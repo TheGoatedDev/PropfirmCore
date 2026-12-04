@@ -230,16 +230,16 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             headers: { cookie: admin },
         });
         const listed = (await staffList.json()) as {
-            items: { id: string; kycVerified?: boolean }[];
+            data: { id: string; kycVerified?: boolean }[];
         };
-        expect(listed.items.find((a) => a.id === id)?.kycVerified).toBe(true);
+        expect(listed.data.find((a) => a.id === id)?.kycVerified).toBe(true);
 
         const okReq = await post(
             `/trading-accounts/${id}/payouts`,
             { amount: 100 },
             { cookie: trader },
         );
-        expect(okReq.ok).toBe(true);
+        expect(okReq.ok, await okReq.clone().text()).toBe(true);
     } finally {
         expect((await putFirm(admin, seed)).ok).toBe(true);
     }

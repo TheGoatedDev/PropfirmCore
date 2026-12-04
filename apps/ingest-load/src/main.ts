@@ -306,7 +306,7 @@ async function main() {
                     .min(1),
             }),
         )
-        .parse(listed.data);
+        .parse(listed.data.data);
     const product = products.find((p) => p.id === profile.productId);
     if (!product) die(`unknown product ${profile.productId}`);
     const phase = product.phases[0];
@@ -376,16 +376,16 @@ async function main() {
                 status.active = 0;
                 status.passed = 0;
                 status.failed = 0;
-                for (const a of data.items) status[a.status]++;
+                for (const a of data.data) status[a.status]++;
                 let page = 2;
-                let seen = data.items.length;
+                let seen = data.data.length;
                 while (seen < data.total) {
                     const next = await client.GET("/trading-accounts", {
                         params: { query: { page, pageSize: 100 } },
                     });
-                    if (!next.data?.items.length) break;
-                    for (const a of next.data.items) status[a.status]++;
-                    seen += next.data.items.length;
+                    if (!next.data?.data.length) break;
+                    for (const a of next.data.data) status[a.status]++;
+                    seen += next.data.data.length;
                     page += 1;
                 }
             }

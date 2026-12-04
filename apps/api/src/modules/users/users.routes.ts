@@ -59,7 +59,6 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
                 pageSize: query.pageSize,
                 q: query.q,
                 sort: query.sort,
-                order: query.order,
                 role: query.role,
                 banned:
                     query.banned === "true"

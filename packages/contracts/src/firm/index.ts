@@ -110,6 +110,16 @@ const productFields = z.object({
 
 export const productSchema = productFields.superRefine(refineProductPayout);
 
+/** A product as traders see it: brokers carry their display name. */
+export const productViewSchema = productFields.extend({
+    brokers: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+
+export const productListSchema = z.object({
+    data: z.array(productViewSchema),
+    nextCursor: z.string().nullable(),
+});
+
 export const productWriteSchema = productFields
     .extend({ id: z.string().min(1).optional() })
     .superRefine(refineProductPayout);
@@ -289,6 +299,7 @@ export type ConsistencyMode = (typeof consistencyModes)[number];
 export type Ruleset = z.infer<typeof rulesetSchema>;
 export type Phase = z.infer<typeof phaseSchema>;
 export type Product = z.infer<typeof productSchema>;
+export type ProductView = z.infer<typeof productViewSchema>;
 export type ProductWrite = z.infer<typeof productWriteSchema>;
 export type KycGate = (typeof kycGates)[number];
 export type KycModule = z.infer<typeof kycModuleSchema>;

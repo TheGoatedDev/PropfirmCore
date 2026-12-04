@@ -1,11 +1,15 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
+    payoutListSchema,
     payoutSchema,
     requestPayoutBodySchema,
 } from "@propfirmcore/contracts/payouts";
-import { idParamSchema } from "@propfirmcore/contracts/shared";
+import {
+    cursorQuerySchema,
+    idParamSchema,
+} from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
@@ -15,12 +19,7 @@ import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { approvePayout } from "./approve-payout.ts";
 import { markPayoutPaid } from "./mark-payout-paid.ts";
-import {
-    accountOwner,
-    getPayout,
-    listPayouts,
-    loadOpen,
-} from "./payouts.repo.ts";
+import { accountOwner, getPayout, listPayouts } from "./payouts.repo.ts";
 import { rejectPayout } from "./reject-payout.ts";
 import { requestPayout } from "./request-payout.ts";
 
@@ -86,17 +85,18 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             operationId: "listTradingAccountPayouts",
             summary: "List a trading account's payouts",
             tags: [tags.payouts],
-            request: { params: idParamSchema },
+            request: { params: idParamSchema, query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Payouts on this trading account.",
+                    description: "Payouts on this trading account, by id.",
                     content: {
-                        "application/json": { schema: z.array(payoutSchema) },
+                        "application/json": { schema: payoutListSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -116,8 +116,12 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             ) {
                 throw new Problem(403);
             }
-            const rows = await loadOpen(deps.db, id);
-            return c.json(rows, 200);
+            const page = await listPayouts(
+                deps.db,
+                { tradingAccountId: id },
+                c.req.valid("query"),
+            );
+            return c.json(page, 200);
         },
     );
 
@@ -128,14 +132,16 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             operationId: "listPayouts",
             summary: "List payouts",
             tags: [tags.payouts],
+            request: { query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Payouts you can see.",
+                    description: "Payouts you can see, by id.",
                     content: {
-                        "application/json": { schema: z.array(payoutSchema) },
+                        "application/json": { schema: payoutListSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -144,13 +150,14 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             });
             if (!session) throw new Problem(401);
             const role = roleOf(session.user);
-            const rows = await listPayouts(
+            const page = await listPayouts(
                 deps.db,
                 roleHasPermission(role, "payout", "list")
-                    ? undefined
-                    : session.user.id,
+                    ? {}
+                    : { userId: session.user.id },
+                c.req.valid("query"),
             );
-            return c.json(rows, 200);
+            return c.json(page, 200);
         },
     );
 

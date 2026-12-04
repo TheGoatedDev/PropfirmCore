@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cursorPageSchema } from "../shared/index.ts";
 
 export const payoutStatuses = [
     "pending",
@@ -20,6 +21,8 @@ export const payoutSchema = z.object({
     status: payoutStatusSchema,
     reason: payoutReasonSchema.nullable(),
 });
+
+export const payoutListSchema = cursorPageSchema(payoutSchema);
 
 export const requestPayoutBodySchema = z.object({
     amount: z.number().positive(),

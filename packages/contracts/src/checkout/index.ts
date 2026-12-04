@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { cursorPageSchema } from "../shared/index.ts";
+import { tradingAccountSchema } from "../trading-accounts/index.ts";
 
 export const paymentStatuses = [
     "pending",
@@ -20,19 +22,21 @@ export const paymentSchema = z.object({
     tradingAccountId: z.string().nullable(),
 });
 
+export const paymentListSchema = cursorPageSchema(paymentSchema);
+
 export const buyProductBodySchema = z.object({
     brokerId: z.string().min(1),
 });
 
 export const checkoutStartedSchema = z.object({
     payment: paymentSchema.nullable(),
-    tradingAccount: z.unknown().nullable(),
+    tradingAccount: tradingAccountSchema.nullable(),
     redirectUrl: z.string().nullable(),
 });
 
 export const paymentCompletedSchema = z.object({
     payment: paymentSchema,
-    tradingAccount: z.unknown().nullable(),
+    tradingAccount: tradingAccountSchema.nullable(),
 });
 
 export type Payment = z.infer<typeof paymentSchema>;

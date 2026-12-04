@@ -170,9 +170,9 @@ it("Role CRUD keeps Staff within their own Role", async () => {
 
     await setRole(lead.id, "support-lead");
 
-    const listed = (await (
+    const { data: listed } = (await (
         await call("GET", "/roles", lead.session)
-    ).json()) as RoleOut[];
+    ).json()) as { data: RoleOut[] };
     expect(listed.map((r) => r.name)).toEqual(
         expect.arrayContaining(["trader", "admin", "support-lead", "finance"]),
     );

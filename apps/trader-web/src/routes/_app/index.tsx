@@ -68,7 +68,7 @@ function Dashboard() {
         queryFn: async () => {
             const { data, error } = await api.GET("/products");
             if (error) throw error;
-            return (data ?? []) as Product[];
+            return data?.data ?? [];
         },
     });
 

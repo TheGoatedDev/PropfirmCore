@@ -1,11 +1,11 @@
 import { z } from "zod";
+import { offsetPageSchema, sortSchema } from "../shared/index.ts";
 
 export const listUsersQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(10),
     q: z.string().optional(),
-    sort: z.enum(["email", "createdAt"]).default("createdAt"),
-    order: z.enum(["asc", "desc"]).default("desc"),
+    sort: sortSchema(["email", "createdAt"]).default("-createdAt"),
     role: z.string().min(1).optional(),
     banned: z.enum(["true", "false"]).optional(),
 });
@@ -19,10 +19,7 @@ export const userOutSchema = z.object({
     createdAt: z.string(),
 });
 
-export const userListSchema = z.object({
-    items: z.array(userOutSchema),
-    total: z.number().int(),
-});
+export const userListSchema = offsetPageSchema(userOutSchema);
 
 export const createUserBodySchema = z.object({
     email: z.email(),

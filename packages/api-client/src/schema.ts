@@ -3264,7 +3264,57 @@ export interface operations {
                             brokerId: string;
                             tradingAccountId: string | null;
                         } | null;
-                        tradingAccount?: unknown;
+                        tradingAccount: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            phaseIndex: number;
+                            /** @enum {string} */
+                            status: "active" | "passed" | "failed";
+                            startBalance: number;
+                            equity: number;
+                            balance: number;
+                            peakEquity: number;
+                            dailyStartEquity: number;
+                            tradingDayKey: string;
+                            tradingDays: string[];
+                            dailyPnls: {
+                                day: string;
+                                pnl: number;
+                            }[];
+                            ruleset: {
+                                profitTarget: number;
+                                maxDrawdown: number;
+                                dailyDrawdown: number;
+                                minTradingDays: number;
+                                maxWarnings?: number;
+                                consistency?: {
+                                    /** @enum {string} */
+                                    mode: "bestDay" | "bestTrade";
+                                    threshold: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                weekend?: {
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                maxLot?: {
+                                    qty: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                            };
+                            brokerId: string;
+                            brokerLogin: string;
+                            brokerPassword: string;
+                        } | null;
                         redirectUrl: string | null;
                     };
                 };
@@ -3359,7 +3409,57 @@ export interface operations {
                             brokerId: string;
                             tradingAccountId: string | null;
                         };
-                        tradingAccount?: unknown;
+                        tradingAccount: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            phaseIndex: number;
+                            /** @enum {string} */
+                            status: "active" | "passed" | "failed";
+                            startBalance: number;
+                            equity: number;
+                            balance: number;
+                            peakEquity: number;
+                            dailyStartEquity: number;
+                            tradingDayKey: string;
+                            tradingDays: string[];
+                            dailyPnls: {
+                                day: string;
+                                pnl: number;
+                            }[];
+                            ruleset: {
+                                profitTarget: number;
+                                maxDrawdown: number;
+                                dailyDrawdown: number;
+                                minTradingDays: number;
+                                maxWarnings?: number;
+                                consistency?: {
+                                    /** @enum {string} */
+                                    mode: "bestDay" | "bestTrade";
+                                    threshold: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                weekend?: {
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                maxLot?: {
+                                    qty: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                            };
+                            brokerId: string;
+                            brokerLogin: string;
+                            brokerPassword: string;
+                        } | null;
                     };
                 };
             };
@@ -3430,36 +3530,51 @@ export interface operations {
     };
     listPayments: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Payments you can see. Admins see every payment; traders see their own. */
+            /** @description Payments you can see, by id. Admins see every payment; traders see their own. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        userId: string;
-                        productId: string;
-                        amount: number;
-                        currency: string;
-                        provider: string;
-                        providerRef: string | null;
-                        /** @enum {string} */
-                        status: "pending" | "paid" | "failed" | "canceled";
-                        brokerId: string;
-                        tradingAccountId: string | null;
-                    }[];
+                        data: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            amount: number;
+                            currency: string;
+                            provider: string;
+                            providerRef: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "paid" | "failed" | "canceled";
+                            brokerId: string;
+                            tradingAccountId: string | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3539,13 +3654,70 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Challenge products this firm sells. */
+            /** @description Challenge products this firm sells, in one page. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[];
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            brokers: {
+                                id: string;
+                                name: string;
+                            }[];
+                            phases: {
+                                name: string;
+                                /** @enum {string} */
+                                kind: "eval" | "funded";
+                                balance: number;
+                                fee?: number;
+                                ruleset: {
+                                    profitTarget: number;
+                                    maxDrawdown: number;
+                                    dailyDrawdown: number;
+                                    minTradingDays: number;
+                                    maxWarnings?: number;
+                                    consistency?: {
+                                        /** @enum {string} */
+                                        mode: "bestDay" | "bestTrade";
+                                        threshold: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    weekend?: {
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    maxLot?: {
+                                        qty: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                };
+                            }[];
+                            payout?: {
+                                /** @default 0.8 */
+                                split: number;
+                                /**
+                                 * @default debitOnApprove
+                                 * @enum {string}
+                                 */
+                                mode: "debitOnApprove" | "freezeUntilApproved";
+                                /** @enum {string} */
+                                onUncoverable?: "failApprove" | "autoReject";
+                            };
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
@@ -3565,8 +3737,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 q?: string;
-                sort?: "id" | "status" | "equity" | "productId" | "userId";
-                order?: "asc" | "desc";
+                sort?: "id" | "-id" | "status" | "-status" | "equity" | "-equity" | "productId" | "-productId" | "userId" | "-userId";
                 status?: "active" | "passed" | "failed";
             };
             header?: never;
@@ -3582,7 +3753,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: {
+                        data: {
                             id: string;
                             userId: string;
                             productId: string;
@@ -3760,7 +3931,10 @@ export interface operations {
     };
     listTradingAccountFills: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -3769,13 +3943,31 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Fills on this trading account. */
+            /** @description Fills on this trading account, oldest first. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[];
+                    "application/json": {
+                        data: {
+                            externalId: string;
+                            positionId: string;
+                            symbol: string;
+                            /** @enum {string} */
+                            class: "fx" | "futures" | "crypto" | "equity";
+                            qty: number;
+                            price: number;
+                            /** @enum {string} */
+                            side: "buy" | "sell";
+                            ts: string;
+                            multiplier: number;
+                            tickSize: number;
+                            currency: string;
+                            tradingAccountId: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
@@ -3798,6 +3990,15 @@ export interface operations {
             };
             /** @description Nothing exists at this id. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3809,7 +4010,10 @@ export interface operations {
     };
     listTradingAccountSnapshots: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -3818,13 +4022,33 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Equity snapshots on this trading account. */
+            /** @description Equity snapshots on this trading account, oldest first. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[];
+                    "application/json": {
+                        data: {
+                            externalId: string;
+                            equity: number;
+                            balance: number;
+                            ts: string;
+                            positions: {
+                                id: string;
+                                symbol: string;
+                                /** @enum {string} */
+                                class: "fx" | "futures" | "crypto" | "equity";
+                                qty: number;
+                                avgPrice: number;
+                                openedAt: string;
+                                closedAt: string | null;
+                                realizedPnl?: number;
+                            }[];
+                            tradingAccountId: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
@@ -3847,6 +4071,15 @@ export interface operations {
             };
             /** @description Nothing exists at this id. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4173,7 +4406,10 @@ export interface operations {
     };
     listTradingAccountBreaches: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -4182,21 +4418,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Rule breaches on this trading account. */
+            /** @description Rule breaches on this trading account, oldest first. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        phaseIndex: number;
-                        ruleId: string;
-                        /** @enum {string} */
-                        severity: "warn" | "flag";
-                        subjectId: string;
-                        positionId: string | null;
-                        ts: string;
-                    }[];
+                        data: {
+                            phaseIndex: number;
+                            ruleId: string;
+                            /** @enum {string} */
+                            severity: "warn" | "flag";
+                            subjectId: string;
+                            positionId: string | null;
+                            ts: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
@@ -4219,6 +4458,15 @@ export interface operations {
             };
             /** @description Nothing exists at this id. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4329,7 +4577,10 @@ export interface operations {
     };
     listTradingAccountPayouts: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -4338,23 +4589,26 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Payouts on this trading account. */
+            /** @description Payouts on this trading account, by id. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        userId: string;
-                        tradingAccountId: string;
-                        amount: number;
-                        currency: string;
-                        /** @enum {string} */
-                        status: "pending" | "approved" | "rejected" | "paid";
-                        /** @enum {string|null} */
-                        reason: "uncoverable" | "admin" | null;
-                    }[];
+                        data: {
+                            id: string;
+                            userId: string;
+                            tradingAccountId: string;
+                            amount: number;
+                            currency: string;
+                            /** @enum {string} */
+                            status: "pending" | "approved" | "rejected" | "paid";
+                            /** @enum {string|null} */
+                            reason: "uncoverable" | "admin" | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
@@ -4377,6 +4631,15 @@ export interface operations {
             };
             /** @description Nothing exists at this id. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4494,34 +4757,49 @@ export interface operations {
     };
     listPayouts: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Payouts you can see. */
+            /** @description Payouts you can see, by id. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        userId: string;
-                        tradingAccountId: string;
-                        amount: number;
-                        currency: string;
-                        /** @enum {string} */
-                        status: "pending" | "approved" | "rejected" | "paid";
-                        /** @enum {string|null} */
-                        reason: "uncoverable" | "admin" | null;
-                    }[];
+                        data: {
+                            id: string;
+                            userId: string;
+                            tradingAccountId: string;
+                            amount: number;
+                            currency: string;
+                            /** @enum {string} */
+                            status: "pending" | "approved" | "rejected" | "paid";
+                            /** @enum {string|null} */
+                            reason: "uncoverable" | "admin" | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4939,8 +5217,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 q?: string;
-                sort?: "email" | "createdAt";
-                order?: "asc" | "desc";
+                sort?: "email" | "-email" | "createdAt" | "-createdAt";
                 role?: string;
                 banned?: "true" | "false";
             };
@@ -4957,7 +5234,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: {
+                        data: {
                             id: string;
                             email: string;
                             name: string;
@@ -5366,27 +5643,30 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Builtin and custom Roles. Any Staff. */
+            /** @description Builtin and custom Roles, in one page. Any Staff. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        name: string;
-                        builtin: boolean;
-                        permissions: {
-                            user?: ("list" | "create" | "ban" | "set-role")[];
-                            role?: "write"[];
-                            payment?: ("complete" | "read" | "list")[];
-                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                            firm?: ("read" | "write")[];
-                            broker?: "credentials"[];
-                            kyc?: "write"[];
-                        };
-                        userCount: number;
-                    }[];
+                        data: {
+                            name: string;
+                            builtin: boolean;
+                            permissions: {
+                                user?: ("list" | "create" | "ban" | "set-role")[];
+                                role?: "write"[];
+                                payment?: ("complete" | "read" | "list")[];
+                                tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                                payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                                firm?: ("read" | "write")[];
+                                broker?: "credentials"[];
+                                kyc?: "write"[];
+                            };
+                            userCount: number;
+                        }[];
+                        nextCursor: string | null;
+                    };
                 };
             };
             /** @description You are not signed in, or the API key is missing or wrong. */

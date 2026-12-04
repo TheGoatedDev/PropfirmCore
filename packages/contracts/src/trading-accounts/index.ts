@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { rulesetSchema } from "../firm/index.ts";
+import { fillSchema, snapshotSchema } from "../ingest/index.ts";
+import {
+    cursorPageSchema,
+    offsetPageSchema,
+    sortSchema,
+} from "../shared/index.ts";
 
 export const tradingAccountStatuses = ["active", "passed", "failed"] as const;
 export const tradingAccountStatusSchema = z.enum(tradingAccountStatuses);
@@ -34,8 +40,9 @@ export const listTradingAccountsQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(10),
     q: z.string().optional(),
-    sort: z.enum(["id", "status", "equity", "productId", "userId"]).optional(),
-    order: z.enum(["asc", "desc"]).default("asc"),
+    sort: sortSchema(["id", "status", "equity", "productId", "userId"]).default(
+        "id",
+    ),
     status: tradingAccountStatusSchema.optional(),
 });
 
@@ -43,10 +50,9 @@ export const tradingAccountOutSchema = tradingAccountSchema.extend({
     kycVerified: z.boolean().optional(),
 });
 
-export const tradingAccountListSchema = z.object({
-    items: z.array(tradingAccountOutSchema),
-    total: z.number().int(),
-});
+export const tradingAccountListSchema = offsetPageSchema(
+    tradingAccountOutSchema,
+);
 
 export const ruleBreachSchema = z.object({
     phaseIndex: z.number().int(),
@@ -56,6 +62,20 @@ export const ruleBreachSchema = z.object({
     positionId: z.string().nullable(),
     ts: z.string(),
 });
+
+export const ruleBreachListSchema = cursorPageSchema(ruleBreachSchema);
+
+/** A settled fill as stored on a trading account. */
+export const fillRowSchema = fillSchema.extend({
+    tradingAccountId: z.string(),
+});
+export const fillListSchema = cursorPageSchema(fillRowSchema);
+
+/** A settled equity snapshot as stored on a trading account. */
+export const snapshotRowSchema = snapshotSchema.extend({
+    tradingAccountId: z.string(),
+});
+export const snapshotListSchema = cursorPageSchema(snapshotRowSchema);
 
 export type TradingAccountStatus = z.infer<typeof tradingAccountStatusSchema>;
 export type TradingAccount = z.infer<typeof tradingAccountSchema>;

@@ -19,7 +19,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, idempotent, keys } from "../api.ts";
+import { api, failMsg, fetchAll, idempotent, keys } from "../api.ts";
 import { fetchFirm } from "../firm-api.ts";
 import { useUi } from "../stores/ui.ts";
 
@@ -62,9 +62,11 @@ export function PaymentsTable() {
     const payments = useQuery({
         queryKey: keys.payments,
         queryFn: async () => {
-            const { data, error } = await api.GET("/payments");
-            if (error) throw error;
-            return (data ?? []) as Row[];
+            return fetchAll((cursor) =>
+                api.GET("/payments", {
+                    params: { query: { limit: 200, cursor } },
+                }),
+            );
         },
     });
     const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });

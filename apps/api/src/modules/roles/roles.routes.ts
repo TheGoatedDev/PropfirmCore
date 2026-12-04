@@ -1,4 +1,4 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
 import {
     createRole,
     deleteRole,
@@ -9,6 +9,7 @@ import {
 import {
     createRoleBodySchema,
     type Role,
+    roleListSchema,
     roleNameParamSchema,
     roleSchema,
     updateRoleBodySchema,
@@ -45,8 +46,9 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             tags: [tags.roles],
             responses: {
                 200: {
-                    description: "Builtin and custom Roles. Any Staff.",
-                    ...json(z.array(roleSchema)),
+                    description:
+                        "Builtin and custom Roles, in one page. Any Staff.",
+                    ...json(roleListSchema),
                 },
                 401: err(httpDesc.unauthorized),
                 403: err(httpDesc.forbidden),
@@ -59,7 +61,11 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             if (result.status === "forbidden") {
                 throw new Problem(403);
             }
-            return c.json(result.roles.map(wire), 200);
+            // shortcut: Roles are few, so one page; add limit and cursor if not.
+            return c.json(
+                { data: result.roles.map(wire), nextCursor: null },
+                200,
+            );
         },
     );
 

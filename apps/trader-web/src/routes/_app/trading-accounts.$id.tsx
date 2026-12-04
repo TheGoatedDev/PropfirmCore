@@ -33,16 +33,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { api, failMsg, idempotent, keys } from "../../api.ts";
+import { api, failMsg, fetchAll, idempotent, keys } from "../../api.ts";
 import { useUi } from "../../stores/ui.ts";
 
 const payoutSchema = z.object({ amount: z.coerce.number().positive() });
 
-type Product = {
-    id: string;
-    name: string;
-    phases: { name: string; kind: string }[];
-};
 type Fill = {
     externalId: string;
     symbol: string;
@@ -91,45 +86,41 @@ function AccountDetail({ id }: { id: string }) {
     const fills = useQuery({
         queryKey: keys.fills(id),
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/fills",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/fills", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return (data ?? []) as Fill[];
         },
     });
     const snapshots = useQuery({
         queryKey: keys.snapshots(id),
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/snapshots",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/snapshots", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return (data ?? []) as Snapshot[];
         },
     });
     const payouts = useQuery({
         queryKey: keys.payouts(id),
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/payouts",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/payouts", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return data ?? [];
         },
     });
     const warnings = useQuery({
         queryKey: keys.breaches(id),
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/breaches",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/breaches", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return data ?? [];
         },
     });
     const products = useQuery({
@@ -137,7 +128,7 @@ function AccountDetail({ id }: { id: string }) {
         queryFn: async () => {
             const { data, error } = await api.GET("/products");
             if (error) throw error;
-            return (data ?? []) as Product[];
+            return data?.data ?? [];
         },
     });
 

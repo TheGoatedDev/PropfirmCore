@@ -39,7 +39,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CircleCheck, CircleX, RefreshCw, RotateCcw } from "lucide-react";
 import { DateTime } from "luxon";
 import { useCan } from "../../access.ts";
-import { api, failMsg, keys } from "../../api.ts";
+import { api, failMsg, fetchAll, keys } from "../../api.ts";
 import {
     failConfirm,
     reactivateConfirm,
@@ -105,34 +105,31 @@ function TradingAccount() {
     const breaches = useQuery({
         queryKey: [...keys.account(id), "breaches"],
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/breaches",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/breaches", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return data ?? [];
         },
     });
     const fills = useQuery({
         queryKey: [...keys.account(id), "fills"],
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/fills",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/fills", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return (data ?? []) as Fill[];
         },
     });
     const snapshots = useQuery({
         queryKey: [...keys.account(id), "snapshots"],
         queryFn: async () => {
-            const { data, error } = await api.GET(
-                "/trading-accounts/{id}/snapshots",
-                { params: { path: { id } } },
+            return fetchAll((cursor) =>
+                api.GET("/trading-accounts/{id}/snapshots", {
+                    params: { path: { id }, query: { limit: 200, cursor } },
+                }),
             );
-            if (error) throw error;
-            return (data ?? []) as Snapshot[];
         },
     });
     const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });

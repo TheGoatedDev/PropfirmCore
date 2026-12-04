@@ -104,8 +104,11 @@ export function TradingAccountsTable() {
         page: page + 1,
         pageSize,
         q: q || undefined,
-        sort: sort ?? undefined,
-        order: sort ? (order ?? "asc") : undefined,
+        sort: sort
+            ? order === "desc"
+                ? (`-${sort}` as const)
+                : sort
+            : undefined,
         status: status ?? undefined,
     };
 
@@ -116,7 +119,7 @@ export function TradingAccountsTable() {
                 params: { query: accountQuery },
             });
             if (error) throw error;
-            return data ?? { items: [], total: 0 };
+            return data ?? { data: [], total: 0 };
         },
         placeholderData: keepPreviousData,
     });
@@ -195,7 +198,7 @@ export function TradingAccountsTable() {
                     ),
                 }),
             ])}
-            data={accounts.data?.items ?? []}
+            data={accounts.data?.data ?? []}
             total={accounts.data?.total ?? 0}
             pagination={pagination}
             onPaginationChange={(updater) => {

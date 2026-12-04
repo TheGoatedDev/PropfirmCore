@@ -70,10 +70,10 @@ it("lists trading accounts with page and q", async () => {
     });
     expect(page.ok).toBe(true);
     const paged = (await page.json()) as {
-        items: { id: string }[];
+        data: { id: string }[];
         total: number;
     };
-    expect(paged.items).toHaveLength(1);
+    expect(paged.data).toHaveLength(1);
     expect(paged.total).toBeGreaterThanOrEqual(1);
 
     const q = await fetch(
@@ -82,29 +82,27 @@ it("lists trading accounts with page and q", async () => {
     );
     expect(q.ok).toBe(true);
     const found = (await q.json()) as {
-        items: { id: string }[];
+        data: { id: string }[];
         total: number;
     };
     expect(found.total).toBe(1);
-    expect(found.items[0]?.id).toBe(tradingAccount.id);
+    expect(found.data[0]?.id).toBe(tradingAccount.id);
 
     const active = await fetch(`${base}/trading-accounts?status=active`, {
         headers: { cookie: trader.cookie },
     });
     expect(active.ok).toBe(true);
     const activeList = (await active.json()) as {
-        items: { id: string; status: string }[];
+        data: { id: string; status: string }[];
     };
-    expect(activeList.items.some((a) => a.id === tradingAccount.id)).toBe(true);
+    expect(activeList.data.some((a) => a.id === tradingAccount.id)).toBe(true);
 
     const failed = await fetch(`${base}/trading-accounts?status=failed`, {
         headers: { cookie: trader.cookie },
     });
     expect(failed.ok).toBe(true);
     const failedList = (await failed.json()) as {
-        items: { id: string }[];
+        data: { id: string }[];
     };
-    expect(failedList.items.some((a) => a.id === tradingAccount.id)).toBe(
-        false,
-    );
+    expect(failedList.data.some((a) => a.id === tradingAccount.id)).toBe(false);
 });

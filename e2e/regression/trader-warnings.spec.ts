@@ -127,7 +127,7 @@ test("trader sees warnings but not flags on their account", async ({
     await expect
         .poll(async () => {
             const res = await admin.get(`/v1/trading-accounts/${id}/breaches`);
-            return ((await res.json()) as unknown[]).length;
+            return ((await res.json()) as { data: unknown[] }).data.length;
         })
         .toBe(2);
 

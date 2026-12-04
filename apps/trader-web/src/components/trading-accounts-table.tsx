@@ -111,8 +111,11 @@ export function TradingAccountsTable() {
         page: page + 1,
         pageSize,
         q: q || undefined,
-        sort: sort ?? undefined,
-        order: sort ? (order ?? "asc") : undefined,
+        sort: sort
+            ? order === "desc"
+                ? (`-${sort}` as const)
+                : sort
+            : undefined,
         status: status ?? undefined,
     };
 
@@ -123,7 +126,7 @@ export function TradingAccountsTable() {
                 params: { query },
             });
             if (error) throw error;
-            return data ?? { items: [], total: 0 };
+            return data ?? { data: [], total: 0 };
         },
         placeholderData: keepPreviousData,
     });
@@ -132,11 +135,11 @@ export function TradingAccountsTable() {
         queryFn: async () => {
             const { data, error } = await api.GET("/products");
             if (error) throw error;
-            return (data ?? []) as { id: string; name: string }[];
+            return data?.data ?? [];
         },
     });
     const names = new Map((products.data ?? []).map((p) => [p.id, p.name]));
-    const rows = (accounts.data?.items ?? []).map((a) => ({
+    const rows = (accounts.data?.data ?? []).map((a) => ({
         ...a,
         productName: names.get(a.productId),
     }));

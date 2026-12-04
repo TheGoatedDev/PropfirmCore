@@ -164,7 +164,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
             who,
         );
         expect(res.status).toBe(200);
-        const rows = (await res.json()) as Breach[];
+        const rows = ((await res.json()) as { data: Breach[] }).data;
         return rows.map((r) => `${r.ruleId}:${r.severity}`).sort();
     };
 

@@ -12,17 +12,13 @@ import type {
     TradingAccount,
     TradingAccountStatus,
 } from "@propfirmcore/domain";
+import { and, asc, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
-    and,
-    asc,
-    count,
-    desc,
-    eq,
-    ilike,
-    inArray,
-    or,
-    sql,
-} from "drizzle-orm";
+    afterCursor,
+    type CursorQuery,
+    orderOf,
+    toPage,
+} from "@/shared/pagination.ts";
 
 const sortColumns = {
     id: tradingAccounts.id,
@@ -32,7 +28,9 @@ const sortColumns = {
     userId: tradingAccounts.userId,
 } as const;
 
-export type AccountListSort = keyof typeof sortColumns;
+export type AccountListSort =
+    | keyof typeof sortColumns
+    | `-${keyof typeof sortColumns}`;
 
 export async function listAccounts(
     db: Db,
@@ -41,11 +39,10 @@ export async function listAccounts(
         page: number;
         pageSize: number;
         q?: string;
-        sort?: AccountListSort;
-        order: "asc" | "desc";
+        sort: AccountListSort;
         status?: TradingAccountStatus;
     },
-): Promise<{ items: TradingAccount[]; total: number }> {
+): Promise<{ data: TradingAccount[]; total: number }> {
     const parts = [];
     if (!roleHasPermission(input.who.role, "tradingAccount", "list")) {
         parts.push(eq(tradingAccounts.userId, input.who.id));
@@ -62,20 +59,19 @@ export async function listAccounts(
     }
     if (input.status) parts.push(eq(tradingAccounts.status, input.status));
     const where = parts.length ? and(...parts) : undefined;
-    const col = sortColumns[input.sort ?? "id"];
-    const order = input.order === "desc" ? desc(col) : asc(col);
+    const order = orderOf(input.sort, sortColumns);
     const [rows, totals] = await Promise.all([
         db
             .select()
             .from(tradingAccounts)
             .where(where)
-            .orderBy(order)
+            .orderBy(order, asc(tradingAccounts.id))
             .limit(input.pageSize)
             .offset((input.page - 1) * input.pageSize),
         db.select({ n: count() }).from(tradingAccounts).where(where),
     ]);
     return {
-        items: rows.map(tradingAccountFromRow),
+        data: rows.map(tradingAccountFromRow),
         total: totals[0]?.n ?? 0,
     };
 }
@@ -92,27 +88,73 @@ export async function getById(
     return rows[0] ? tradingAccountFromRow(rows[0]) : null;
 }
 
+const breachKey = [
+    ruleBreaches.ts,
+    ruleBreaches.phaseIndex,
+    ruleBreaches.ruleId,
+    ruleBreaches.subjectId,
+];
+
 export async function listBreaches(
     db: Db,
     accountId: string,
     includeFlags: boolean,
+    page: CursorQuery,
 ) {
     const rows = await db
         .select()
         .from(ruleBreaches)
-        .where(eq(ruleBreaches.tradingAccountId, accountId));
-    return includeFlags ? rows : rows.filter((r) => r.severity === "warn");
+        .where(
+            and(
+                eq(ruleBreaches.tradingAccountId, accountId),
+                includeFlags ? undefined : eq(ruleBreaches.severity, "warn"),
+                afterCursor(breachKey, page.cursor),
+            ),
+        )
+        .orderBy(...breachKey.map((c) => asc(c)))
+        .limit(page.limit + 1);
+    return toPage(rows, page.limit, (r) => [
+        r.ts,
+        r.phaseIndex,
+        r.ruleId,
+        r.subjectId,
+    ]);
 }
 
-export function listFills(db: Db, accountId: string) {
-    return db.select().from(fills).where(eq(fills.tradingAccountId, accountId));
+export async function listFills(db: Db, accountId: string, page: CursorQuery) {
+    const key = [fills.ts, fills.externalId];
+    const rows = await db
+        .select()
+        .from(fills)
+        .where(
+            and(
+                eq(fills.tradingAccountId, accountId),
+                afterCursor(key, page.cursor),
+            ),
+        )
+        .orderBy(...key.map((c) => asc(c)))
+        .limit(page.limit + 1);
+    return toPage(rows, page.limit, (r) => [r.ts, r.externalId]);
 }
 
-export function listSnapshots(db: Db, accountId: string) {
-    return db
+export async function listSnapshots(
+    db: Db,
+    accountId: string,
+    page: CursorQuery,
+) {
+    const key = [snapshots.ts, snapshots.externalId];
+    const rows = await db
         .select()
         .from(snapshots)
-        .where(eq(snapshots.tradingAccountId, accountId));
+        .where(
+            and(
+                eq(snapshots.tradingAccountId, accountId),
+                afterCursor(key, page.cursor),
+            ),
+        )
+        .orderBy(...key.map((c) => asc(c)))
+        .limit(page.limit + 1);
+    return toPage(rows, page.limit, (r) => [r.ts, r.externalId]);
 }
 
 export async function kycByUserIds(db: Db, userIds: string[]) {

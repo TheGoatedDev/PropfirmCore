@@ -1,6 +1,7 @@
 import type { Actor } from "@propfirmcore/access/server";
 import { type Db, user } from "@propfirmcore/db";
-import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, eq, ilike, or } from "drizzle-orm";
+import { orderOf } from "@/shared/pagination.ts";
 import { listScope, userOut } from "./scope.ts";
 
 const sortColumns = {
@@ -8,7 +9,9 @@ const sortColumns = {
     createdAt: user.createdAt,
 } as const;
 
-export type UserListSort = keyof typeof sortColumns;
+export type UserListSort =
+    | keyof typeof sortColumns
+    | `-${keyof typeof sortColumns}`;
 
 export async function listUsers(
     db: Db,
@@ -17,14 +20,13 @@ export async function listUsers(
         page: number;
         pageSize: number;
         q?: string;
-        sort?: UserListSort;
-        order: "asc" | "desc";
+        sort: UserListSort;
         role?: string;
         banned?: boolean;
     },
-): Promise<{ items: ReturnType<typeof userOut>[]; total: number }> {
+): Promise<{ data: ReturnType<typeof userOut>[]; total: number }> {
     const scope = listScope(input.who);
-    if (scope === "none") return { items: [], total: 0 };
+    if (scope === "none") return { data: [], total: 0 };
 
     const parts = [];
     const q = input.q?.trim();
@@ -44,20 +46,19 @@ export async function listUsers(
         parts.push(eq(user.banned, false));
     }
     const where = parts.length ? and(...parts) : undefined;
-    const col = sortColumns[input.sort ?? "createdAt"];
-    const order = input.order === "asc" ? asc(col) : desc(col);
+    const order = orderOf(input.sort, sortColumns);
     const [rows, totals] = await Promise.all([
         db
             .select()
             .from(user)
             .where(where)
-            .orderBy(order)
+            .orderBy(order, asc(user.id))
             .limit(input.pageSize)
             .offset((input.page - 1) * input.pageSize),
         db.select({ n: count() }).from(user).where(where),
     ]);
     return {
-        items: rows.map(userOut),
+        data: rows.map(userOut),
         total: totals[0]?.n ?? 0,
     };
 }

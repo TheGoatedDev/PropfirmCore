@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cursorPageSchema } from "../shared/index.ts";
 
 export const catalog = {
     user: ["list", "create", "ban", "set-role"],
@@ -43,6 +44,8 @@ export const roleSchema = z.object({
     permissions: permissionsSchema,
     userCount: z.number().int(),
 });
+
+export const roleListSchema = cursorPageSchema(roleSchema);
 
 export const createRoleBodySchema = z.object({
     name: roleNameSchema,

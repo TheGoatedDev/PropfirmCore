@@ -1,10 +1,16 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import { idParamSchema } from "@propfirmcore/contracts/shared";
+import { productListSchema } from "@propfirmcore/contracts/firm";
 import {
+    cursorQuerySchema,
+    idParamSchema,
+} from "@propfirmcore/contracts/shared";
+import {
+    fillListSchema,
     listTradingAccountsQuerySchema,
-    ruleBreachSchema,
+    ruleBreachListSchema,
+    snapshotListSchema,
     tradingAccountListSchema,
     tradingAccountOutSchema,
     tradingAccountSchema,
@@ -54,9 +60,10 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             tags: [tags.products],
             responses: {
                 200: {
-                    description: "Challenge products this firm sells.",
+                    description:
+                        "Challenge products this firm sells, in one page.",
                     content: {
-                        "application/json": { schema: z.array(z.unknown()) },
+                        "application/json": { schema: productListSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -67,16 +74,20 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
+            // shortcut: products come from Firm config and are few, so one page.
             return c.json(
-                deps.firm.products.map((p) => ({
-                    ...p,
-                    brokers: p.brokers.map((id) => ({
-                        id,
-                        name:
-                            deps.firm.brokers.find((b) => b.id === id)?.name ??
+                {
+                    data: deps.firm.products.map((p) => ({
+                        ...p,
+                        brokers: p.brokers.map((id) => ({
                             id,
+                            name:
+                                deps.firm.brokers.find((b) => b.id === id)
+                                    ?.name ?? id,
+                        })),
                     })),
-                })),
+                    nextCursor: null,
+                },
                 200,
             );
         },
@@ -117,11 +128,11 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             if (!canSeeKyc(who.role)) return c.json(listed, 200);
             const kyc = await kycByUserIds(
                 deps.db,
-                listed.items.map((a) => a.userId),
+                listed.data.map((a) => a.userId),
             );
             return c.json(
                 {
-                    items: listed.items.map((a) => ({
+                    data: listed.data.map((a) => ({
                         ...a,
                         kycVerified: kyc.get(a.userId) ?? false,
                     })),
@@ -179,14 +190,15 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             operationId: "listTradingAccountFills",
             summary: "List a trading account's fills",
             tags: [tags.tradingAccounts],
-            request: { params: idParamSchema },
+            request: { params: idParamSchema, query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Fills on this trading account.",
+                    description: "Fills on this trading account, oldest first.",
                     content: {
-                        "application/json": { schema: z.array(z.unknown()) },
+                        "application/json": { schema: fillListSchema },
                     },
                 },
+                422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
@@ -203,8 +215,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(403);
             }
-            const data = await listFills(deps.db, id);
-            return c.json(data, 200);
+            const page = await listFills(deps.db, id, c.req.valid("query"));
+            return c.json(page, 200);
         },
     );
 
@@ -215,14 +227,16 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             operationId: "listTradingAccountSnapshots",
             summary: "List a trading account's equity snapshots",
             tags: [tags.tradingAccounts],
-            request: { params: idParamSchema },
+            request: { params: idParamSchema, query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Equity snapshots on this trading account.",
+                    description:
+                        "Equity snapshots on this trading account, oldest first.",
                     content: {
-                        "application/json": { schema: z.array(z.unknown()) },
+                        "application/json": { schema: snapshotListSchema },
                     },
                 },
+                422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
@@ -239,8 +253,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(403);
             }
-            const data = await listSnapshots(deps.db, id);
-            return c.json(data, 200);
+            const page = await listSnapshots(deps.db, id, c.req.valid("query"));
+            return c.json(page, 200);
         },
     );
 
@@ -398,16 +412,16 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             operationId: "listTradingAccountBreaches",
             summary: "List a trading account's rule breaches",
             tags: [tags.tradingAccounts],
-            request: { params: idParamSchema },
+            request: { params: idParamSchema, query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Rule breaches on this trading account.",
+                    description:
+                        "Rule breaches on this trading account, oldest first.",
                     content: {
-                        "application/json": {
-                            schema: z.array(ruleBreachSchema),
-                        },
+                        "application/json": { schema: ruleBreachListSchema },
                     },
                 },
+                422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
@@ -425,16 +439,24 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
             const staff = roleHasPermission(who.role, "tradingAccount", "read");
-            const rows = await listBreaches(deps.db, account.id, staff);
+            const page = await listBreaches(
+                deps.db,
+                account.id,
+                staff,
+                c.req.valid("query"),
+            );
             return c.json(
-                rows.map((r) => ({
-                    phaseIndex: r.phaseIndex,
-                    ruleId: r.ruleId,
-                    severity: r.severity,
-                    subjectId: r.subjectId,
-                    positionId: r.positionId,
-                    ts: r.ts,
-                })),
+                {
+                    nextCursor: page.nextCursor,
+                    data: page.data.map((r) => ({
+                        phaseIndex: r.phaseIndex,
+                        ruleId: r.ruleId,
+                        severity: r.severity,
+                        subjectId: r.subjectId,
+                        positionId: r.positionId,
+                        ts: r.ts,
+                    })),
+                },
                 200,
             );
         },

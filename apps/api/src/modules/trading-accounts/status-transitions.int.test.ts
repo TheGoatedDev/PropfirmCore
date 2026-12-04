@@ -36,13 +36,15 @@ async function openAccount(admin: string): Promise<string> {
     });
     expect(signup.ok).toBe(true);
     const trader = cookie(signup);
-    const products = (await (
+    const { data: products } = (await (
         await fetch(`${base}/products`, { headers: { cookie: trader } })
     ).json()) as {
-        id: string;
-        brokers: { id: string }[];
-        phases: { fee?: number }[];
-    }[];
+        data: {
+            id: string;
+            brokers: { id: string }[];
+            phases: { fee?: number }[];
+        }[];
+    };
     const paid = products.find((p) => (p.phases[0]?.fee ?? 0) > 0);
     if (!paid?.brokers[0]) throw new Error("no paid product");
     const buy = await post(

@@ -39,13 +39,15 @@ async function signUp(prefix: string): Promise<string> {
 }
 
 async function buyPaid(trader: string): Promise<string> {
-    const products = (await (
+    const { data: products } = (await (
         await fetch(`${base}/products`, { headers: { cookie: trader } })
     ).json()) as {
-        id: string;
-        brokers: { id: string }[];
-        phases: { fee?: number }[];
-    }[];
+        data: {
+            id: string;
+            brokers: { id: string }[];
+            phases: { fee?: number }[];
+        }[];
+    };
     const product = products.find((p) => (p.phases[0]?.fee ?? 0) > 0);
     if (!product?.brokers[0]) throw new Error("no paid product");
     const res = await post(
@@ -71,7 +73,9 @@ it("lists payments: admin sees all, a trader sees only their own", async () => {
 
     const mine = await fetch(`${base}/payments`, { headers: { cookie: a } });
     expect(mine.status).toBe(200);
-    const mineIds = ((await mine.json()) as Payment[]).map((p) => p.id);
+    const mineIds = ((await mine.json()) as { data: Payment[] }).data.map(
+        (p) => p.id,
+    );
     expect(mineIds).toContain(aPayment);
     expect(mineIds).not.toContain(bPayment);
 
@@ -84,7 +88,7 @@ it("lists payments: admin sees all, a trader sees only their own", async () => {
         headers: { cookie: cookie(signin) },
     });
     expect(all.status).toBe(200);
-    const allRows = (await all.json()) as Payment[];
+    const allRows = ((await all.json()) as { data: Payment[] }).data;
     const allIds = allRows.map((p) => p.id);
     expect(allIds).toContain(aPayment);
     expect(allIds).toContain(bPayment);

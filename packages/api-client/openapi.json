@@ -2067,7 +2067,220 @@
                                             ]
                                         },
                                         "tradingAccount": {
-                                            "nullable": true
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "userId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "productId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "phaseIndex": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "active",
+                                                        "passed",
+                                                        "failed"
+                                                    ]
+                                                },
+                                                "startBalance": {
+                                                    "type": "number"
+                                                },
+                                                "equity": {
+                                                    "type": "number"
+                                                },
+                                                "balance": {
+                                                    "type": "number"
+                                                },
+                                                "peakEquity": {
+                                                    "type": "number"
+                                                },
+                                                "dailyStartEquity": {
+                                                    "type": "number"
+                                                },
+                                                "tradingDayKey": {
+                                                    "type": "string"
+                                                },
+                                                "tradingDays": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "dailyPnls": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "string",
+                                                                "minLength": 1
+                                                            },
+                                                            "pnl": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "day",
+                                                            "pnl"
+                                                        ]
+                                                    }
+                                                },
+                                                "ruleset": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "profitTarget": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "maxDrawdown": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "dailyDrawdown": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "minTradingDays": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "maxWarnings": {
+                                                            "type": "integer",
+                                                            "minimum": 0,
+                                                            "exclusiveMinimum": true
+                                                        },
+                                                        "consistency": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "bestDay",
+                                                                        "bestTrade"
+                                                                    ]
+                                                                },
+                                                                "threshold": {
+                                                                    "type": "number",
+                                                                    "minimum": 0,
+                                                                    "maximum": 1
+                                                                },
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "threshold",
+                                                                "onBreach"
+                                                            ]
+                                                        },
+                                                        "weekend": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "onBreach"
+                                                            ]
+                                                        },
+                                                        "maxLot": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "qty": {
+                                                                    "type": "number",
+                                                                    "minimum": 0,
+                                                                    "exclusiveMinimum": true
+                                                                },
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "qty",
+                                                                "onBreach"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "profitTarget",
+                                                        "maxDrawdown",
+                                                        "dailyDrawdown",
+                                                        "minTradingDays"
+                                                    ]
+                                                },
+                                                "brokerId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "brokerLogin": {
+                                                    "type": "string"
+                                                },
+                                                "brokerPassword": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "userId",
+                                                "productId",
+                                                "phaseIndex",
+                                                "status",
+                                                "startBalance",
+                                                "equity",
+                                                "balance",
+                                                "peakEquity",
+                                                "dailyStartEquity",
+                                                "tradingDayKey",
+                                                "tradingDays",
+                                                "dailyPnls",
+                                                "ruleset",
+                                                "brokerId",
+                                                "brokerLogin",
+                                                "brokerPassword"
+                                            ]
                                         },
                                         "redirectUrl": {
                                             "type": "string",
@@ -2076,6 +2289,7 @@
                                     },
                                     "required": [
                                         "payment",
+                                        "tradingAccount",
                                         "redirectUrl"
                                     ]
                                 }
@@ -2240,11 +2454,225 @@
                                             ]
                                         },
                                         "tradingAccount": {
-                                            "nullable": true
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "userId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "productId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "phaseIndex": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "active",
+                                                        "passed",
+                                                        "failed"
+                                                    ]
+                                                },
+                                                "startBalance": {
+                                                    "type": "number"
+                                                },
+                                                "equity": {
+                                                    "type": "number"
+                                                },
+                                                "balance": {
+                                                    "type": "number"
+                                                },
+                                                "peakEquity": {
+                                                    "type": "number"
+                                                },
+                                                "dailyStartEquity": {
+                                                    "type": "number"
+                                                },
+                                                "tradingDayKey": {
+                                                    "type": "string"
+                                                },
+                                                "tradingDays": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "dailyPnls": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "string",
+                                                                "minLength": 1
+                                                            },
+                                                            "pnl": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "day",
+                                                            "pnl"
+                                                        ]
+                                                    }
+                                                },
+                                                "ruleset": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "profitTarget": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "maxDrawdown": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "dailyDrawdown": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        },
+                                                        "minTradingDays": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "maxWarnings": {
+                                                            "type": "integer",
+                                                            "minimum": 0,
+                                                            "exclusiveMinimum": true
+                                                        },
+                                                        "consistency": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "bestDay",
+                                                                        "bestTrade"
+                                                                    ]
+                                                                },
+                                                                "threshold": {
+                                                                    "type": "number",
+                                                                    "minimum": 0,
+                                                                    "maximum": 1
+                                                                },
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "threshold",
+                                                                "onBreach"
+                                                            ]
+                                                        },
+                                                        "weekend": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "onBreach"
+                                                            ]
+                                                        },
+                                                        "maxLot": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "qty": {
+                                                                    "type": "number",
+                                                                    "minimum": 0,
+                                                                    "exclusiveMinimum": true
+                                                                },
+                                                                "onBreach": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fail",
+                                                                        "warn",
+                                                                        "flag"
+                                                                    ]
+                                                                },
+                                                                "closeTrade": {
+                                                                    "type": "boolean",
+                                                                    "default": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "qty",
+                                                                "onBreach"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "profitTarget",
+                                                        "maxDrawdown",
+                                                        "dailyDrawdown",
+                                                        "minTradingDays"
+                                                    ]
+                                                },
+                                                "brokerId": {
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "brokerLogin": {
+                                                    "type": "string"
+                                                },
+                                                "brokerPassword": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "userId",
+                                                "productId",
+                                                "phaseIndex",
+                                                "status",
+                                                "startBalance",
+                                                "equity",
+                                                "balance",
+                                                "peakEquity",
+                                                "dailyStartEquity",
+                                                "tradingDayKey",
+                                                "tradingDays",
+                                                "dailyPnls",
+                                                "ruleset",
+                                                "brokerId",
+                                                "brokerLogin",
+                                                "brokerPassword"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "payment"
+                                        "payment",
+                                        "tradingAccount"
                                     ]
                                 }
                             }
@@ -2330,74 +2758,119 @@
                 "tags": [
                     "Payments"
                 ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Payments you can see. Admins see every payment; traders see their own.",
+                        "description": "Payments you can see, by id. Admins see every payment; traders see their own.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
-                                            },
-                                            "userId": {
-                                                "type": "string"
-                                            },
-                                            "productId": {
-                                                "type": "string"
-                                            },
-                                            "amount": {
-                                                "type": "number"
-                                            },
-                                            "currency": {
-                                                "type": "string"
-                                            },
-                                            "provider": {
-                                                "type": "string"
-                                            },
-                                            "providerRef": {
-                                                "type": "string",
-                                                "nullable": true
-                                            },
-                                            "status": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "pending",
-                                                    "paid",
-                                                    "failed",
-                                                    "canceled"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "userId": {
+                                                        "type": "string"
+                                                    },
+                                                    "productId": {
+                                                        "type": "string"
+                                                    },
+                                                    "amount": {
+                                                        "type": "number"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
+                                                    "provider": {
+                                                        "type": "string"
+                                                    },
+                                                    "providerRef": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "pending",
+                                                            "paid",
+                                                            "failed",
+                                                            "canceled"
+                                                        ]
+                                                    },
+                                                    "brokerId": {
+                                                        "type": "string"
+                                                    },
+                                                    "tradingAccountId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "userId",
+                                                    "productId",
+                                                    "amount",
+                                                    "currency",
+                                                    "provider",
+                                                    "providerRef",
+                                                    "status",
+                                                    "brokerId",
+                                                    "tradingAccountId"
                                                 ]
-                                            },
-                                            "brokerId": {
-                                                "type": "string"
-                                            },
-                                            "tradingAccountId": {
-                                                "type": "string",
-                                                "nullable": true
                                             }
                                         },
-                                        "required": [
-                                            "id",
-                                            "userId",
-                                            "productId",
-                                            "amount",
-                                            "currency",
-                                            "provider",
-                                            "providerRef",
-                                            "status",
-                                            "brokerId",
-                                            "tradingAccountId"
-                                        ]
-                                    }
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2532,14 +3005,237 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Challenge products this firm sells.",
+                        "description": "Challenge products this firm sells, in one page.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "nullable": true
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "brokers": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "phases": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "kind": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "eval",
+                                                                        "funded"
+                                                                    ]
+                                                                },
+                                                                "balance": {
+                                                                    "type": "number",
+                                                                    "minimum": 0,
+                                                                    "exclusiveMinimum": true
+                                                                },
+                                                                "fee": {
+                                                                    "type": "number",
+                                                                    "minimum": 0
+                                                                },
+                                                                "ruleset": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "profitTarget": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "maxDrawdown": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "dailyDrawdown": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "minTradingDays": {
+                                                                            "type": "integer",
+                                                                            "minimum": 0
+                                                                        },
+                                                                        "maxWarnings": {
+                                                                            "type": "integer",
+                                                                            "minimum": 0,
+                                                                            "exclusiveMinimum": true
+                                                                        },
+                                                                        "consistency": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "mode": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "bestDay",
+                                                                                        "bestTrade"
+                                                                                    ]
+                                                                                },
+                                                                                "threshold": {
+                                                                                    "type": "number",
+                                                                                    "minimum": 0,
+                                                                                    "maximum": 1
+                                                                                },
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean",
+                                                                                    "default": false
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "mode",
+                                                                                "threshold",
+                                                                                "onBreach"
+                                                                            ]
+                                                                        },
+                                                                        "weekend": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean",
+                                                                                    "default": false
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "onBreach"
+                                                                            ]
+                                                                        },
+                                                                        "maxLot": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "qty": {
+                                                                                    "type": "number",
+                                                                                    "minimum": 0,
+                                                                                    "exclusiveMinimum": true
+                                                                                },
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean",
+                                                                                    "default": false
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "qty",
+                                                                                "onBreach"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "profitTarget",
+                                                                        "maxDrawdown",
+                                                                        "dailyDrawdown",
+                                                                        "minTradingDays"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "kind",
+                                                                "balance",
+                                                                "ruleset"
+                                                            ]
+                                                        },
+                                                        "minItems": 1
+                                                    },
+                                                    "payout": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "split": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1,
+                                                                "default": 0.8
+                                                            },
+                                                            "mode": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "debitOnApprove",
+                                                                    "freezeUntilApproved"
+                                                                ],
+                                                                "default": "debitOnApprove"
+                                                            },
+                                                            "onUncoverable": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "failApprove",
+                                                                    "autoReject"
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "brokers",
+                                                    "phases"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
@@ -2599,27 +3295,20 @@
                             "type": "string",
                             "enum": [
                                 "id",
+                                "-id",
                                 "status",
+                                "-status",
                                 "equity",
+                                "-equity",
                                 "productId",
-                                "userId"
-                            ]
+                                "-productId",
+                                "userId",
+                                "-userId"
+                            ],
+                            "default": "id"
                         },
                         "required": false,
                         "name": "sort",
-                        "in": "query"
-                    },
-                    {
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc"
-                            ],
-                            "default": "asc"
-                        },
-                        "required": false,
-                        "name": "order",
                         "in": "query"
                     },
                     {
@@ -2644,7 +3333,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "items": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
@@ -2870,7 +3559,7 @@
                                         }
                                     },
                                     "required": [
-                                        "items",
+                                        "data",
                                         "total"
                                     ]
                                 }
@@ -3193,18 +3882,118 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Fills on this trading account.",
+                        "description": "Fills on this trading account, oldest first.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "nullable": true
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "externalId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "positionId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "symbol": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "class": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "fx",
+                                                            "futures",
+                                                            "crypto",
+                                                            "equity"
+                                                        ]
+                                                    },
+                                                    "qty": {
+                                                        "type": "number"
+                                                    },
+                                                    "price": {
+                                                        "type": "number"
+                                                    },
+                                                    "side": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "buy",
+                                                            "sell"
+                                                        ]
+                                                    },
+                                                    "ts": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "multiplier": {
+                                                        "type": "number"
+                                                    },
+                                                    "tickSize": {
+                                                        "type": "number"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "tradingAccountId": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "externalId",
+                                                    "positionId",
+                                                    "symbol",
+                                                    "class",
+                                                    "qty",
+                                                    "price",
+                                                    "side",
+                                                    "ts",
+                                                    "multiplier",
+                                                    "tickSize",
+                                                    "currency",
+                                                    "tradingAccountId"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
@@ -3231,6 +4020,16 @@
                     },
                     "404": {
                         "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3258,18 +4057,130 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Equity snapshots on this trading account.",
+                        "description": "Equity snapshots on this trading account, oldest first.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "nullable": true
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "externalId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "equity": {
+                                                        "type": "number"
+                                                    },
+                                                    "balance": {
+                                                        "type": "number"
+                                                    },
+                                                    "ts": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "positions": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "symbol": {
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "class": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "fx",
+                                                                        "futures",
+                                                                        "crypto",
+                                                                        "equity"
+                                                                    ]
+                                                                },
+                                                                "qty": {
+                                                                    "type": "number"
+                                                                },
+                                                                "avgPrice": {
+                                                                    "type": "number"
+                                                                },
+                                                                "openedAt": {
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "closedAt": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "minLength": 1
+                                                                },
+                                                                "realizedPnl": {
+                                                                    "type": "number"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "symbol",
+                                                                "class",
+                                                                "qty",
+                                                                "avgPrice",
+                                                                "openedAt",
+                                                                "closedAt"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "tradingAccountId": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "externalId",
+                                                    "equity",
+                                                    "balance",
+                                                    "ts",
+                                                    "positions",
+                                                    "tradingAccountId"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
@@ -3296,6 +4207,16 @@
                     },
                     "404": {
                         "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4166,51 +5087,84 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Rule breaches on this trading account.",
+                        "description": "Rule breaches on this trading account, oldest first.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "phaseIndex": {
-                                                "type": "integer"
-                                            },
-                                            "ruleId": {
-                                                "type": "string"
-                                            },
-                                            "severity": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "warn",
-                                                    "flag"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "phaseIndex": {
+                                                        "type": "integer"
+                                                    },
+                                                    "ruleId": {
+                                                        "type": "string"
+                                                    },
+                                                    "severity": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "warn",
+                                                            "flag"
+                                                        ]
+                                                    },
+                                                    "subjectId": {
+                                                        "type": "string"
+                                                    },
+                                                    "positionId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "ts": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "phaseIndex",
+                                                    "ruleId",
+                                                    "severity",
+                                                    "subjectId",
+                                                    "positionId",
+                                                    "ts"
                                                 ]
-                                            },
-                                            "subjectId": {
-                                                "type": "string"
-                                            },
-                                            "positionId": {
-                                                "type": "string",
-                                                "nullable": true
-                                            },
-                                            "ts": {
-                                                "type": "string"
                                             }
                                         },
-                                        "required": [
-                                            "phaseIndex",
-                                            "ruleId",
-                                            "severity",
-                                            "subjectId",
-                                            "positionId",
-                                            "ts"
-                                        ]
-                                    }
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
@@ -4237,6 +5191,16 @@
                     },
                     "404": {
                         "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4729,68 +5693,101 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Payouts on this trading account.",
+                        "description": "Payouts on this trading account, by id.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "userId": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "tradingAccountId": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "amount": {
-                                                "type": "number",
-                                                "minimum": 0,
-                                                "exclusiveMinimum": true
-                                            },
-                                            "currency": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "status": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "pending",
-                                                    "approved",
-                                                    "rejected",
-                                                    "paid"
-                                                ]
-                                            },
-                                            "reason": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                    "uncoverable",
-                                                    "admin",
-                                                    null
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "userId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "tradingAccountId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "amount": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "exclusiveMinimum": true
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "pending",
+                                                            "approved",
+                                                            "rejected",
+                                                            "paid"
+                                                        ]
+                                                    },
+                                                    "reason": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "uncoverable",
+                                                            "admin",
+                                                            null
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "userId",
+                                                    "tradingAccountId",
+                                                    "amount",
+                                                    "currency",
+                                                    "status",
+                                                    "reason"
                                                 ]
                                             }
                                         },
-                                        "required": [
-                                            "id",
-                                            "userId",
-                                            "tradingAccountId",
-                                            "amount",
-                                            "currency",
-                                            "status",
-                                            "reason"
-                                        ]
-                                    }
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
@@ -4824,6 +5821,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4835,72 +5842,117 @@
                 "tags": [
                     "Payouts"
                 ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Payouts you can see.",
+                        "description": "Payouts you can see, by id.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "userId": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "tradingAccountId": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "amount": {
-                                                "type": "number",
-                                                "minimum": 0,
-                                                "exclusiveMinimum": true
-                                            },
-                                            "currency": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "status": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "pending",
-                                                    "approved",
-                                                    "rejected",
-                                                    "paid"
-                                                ]
-                                            },
-                                            "reason": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                    "uncoverable",
-                                                    "admin",
-                                                    null
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "userId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "tradingAccountId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "amount": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "exclusiveMinimum": true
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "pending",
+                                                            "approved",
+                                                            "rejected",
+                                                            "paid"
+                                                        ]
+                                                    },
+                                                    "reason": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "uncoverable",
+                                                            "admin",
+                                                            null
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "userId",
+                                                    "tradingAccountId",
+                                                    "amount",
+                                                    "currency",
+                                                    "status",
+                                                    "reason"
                                                 ]
                                             }
                                         },
-                                        "required": [
-                                            "id",
-                                            "userId",
-                                            "tradingAccountId",
-                                            "amount",
-                                            "currency",
-                                            "status",
-                                            "reason"
-                                        ]
-                                    }
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5643,25 +6695,14 @@
                             "type": "string",
                             "enum": [
                                 "email",
-                                "createdAt"
+                                "-email",
+                                "createdAt",
+                                "-createdAt"
                             ],
-                            "default": "createdAt"
+                            "default": "-createdAt"
                         },
                         "required": false,
                         "name": "sort",
-                        "in": "query"
-                    },
-                    {
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc"
-                            ],
-                            "default": "desc"
-                        },
-                        "required": false,
-                        "name": "order",
                         "in": "query"
                     },
                     {
@@ -5694,7 +6735,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "items": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
@@ -5733,7 +6774,7 @@
                                         }
                                     },
                                     "required": [
-                                        "items",
+                                        "data",
                                         "total"
                                     ]
                                 }
@@ -6350,124 +7391,137 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Builtin and custom Roles. Any Staff.",
+                        "description": "Builtin and custom Roles, in one page. Any Staff.",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "name": {
-                                                "type": "string"
-                                            },
-                                            "builtin": {
-                                                "type": "boolean"
-                                            },
-                                            "permissions": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "user": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "list",
-                                                                "create",
-                                                                "ban",
-                                                                "set-role"
-                                                            ]
-                                                        }
+                                                    "name": {
+                                                        "type": "string"
                                                     },
-                                                    "role": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "write"
-                                                            ]
-                                                        }
+                                                    "builtin": {
+                                                        "type": "boolean"
                                                     },
-                                                    "payment": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "complete",
-                                                                "read",
-                                                                "list"
-                                                            ]
-                                                        }
+                                                    "permissions": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "user": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "list",
+                                                                        "create",
+                                                                        "ban",
+                                                                        "set-role"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "role": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "write"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "payment": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "complete",
+                                                                        "read",
+                                                                        "list"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "tradingAccount": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "read",
+                                                                        "list",
+                                                                        "fail",
+                                                                        "pass",
+                                                                        "resync",
+                                                                        "reactivate"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "payout": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "read",
+                                                                        "list",
+                                                                        "approve",
+                                                                        "reject",
+                                                                        "pay"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "firm": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "read",
+                                                                        "write"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "broker": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "credentials"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "kyc": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "write"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
                                                     },
-                                                    "tradingAccount": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "read",
-                                                                "list",
-                                                                "fail",
-                                                                "pass",
-                                                                "resync",
-                                                                "reactivate"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "payout": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "read",
-                                                                "list",
-                                                                "approve",
-                                                                "reject",
-                                                                "pay"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "firm": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "read",
-                                                                "write"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "broker": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "credentials"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "kyc": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "write"
-                                                            ]
-                                                        }
+                                                    "userCount": {
+                                                        "type": "integer"
                                                     }
                                                 },
-                                                "additionalProperties": false
-                                            },
-                                            "userCount": {
-                                                "type": "integer"
+                                                "required": [
+                                                    "name",
+                                                    "builtin",
+                                                    "permissions",
+                                                    "userCount"
+                                                ]
                                             }
                                         },
-                                        "required": [
-                                            "name",
-                                            "builtin",
-                                            "permissions",
-                                            "userCount"
-                                        ]
-                                    }
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
                                 }
                             }
                         }

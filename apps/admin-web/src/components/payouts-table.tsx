@@ -19,7 +19,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, idempotent, keys } from "../api.ts";
+import { api, failMsg, fetchAll, idempotent, keys } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
@@ -56,9 +56,11 @@ export function PayoutsTable() {
     const payouts = useQuery({
         queryKey: keys.payouts,
         queryFn: async () => {
-            const { data, error } = await api.GET("/payouts");
-            if (error) throw error;
-            return (data ?? []) as Row[];
+            return fetchAll((cursor) =>
+                api.GET("/payouts", {
+                    params: { query: { limit: 200, cursor } },
+                }),
+            );
         },
     });
     const act = useMutation({

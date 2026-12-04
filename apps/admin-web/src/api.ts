@@ -43,10 +43,29 @@ export async function fetchMe() {
 export async function fetchRoles() {
     const { data, error } = await api.GET("/roles");
     if (error) throw error;
-    return data;
+    return data.data;
 }
 
 /** A fresh Idempotency-Key per mutation, for POSTs that move money. */
 export function idempotent() {
     return { "idempotency-key": crypto.randomUUID() };
+}
+
+type Page<T> = { data: T[]; nextCursor: string | null };
+
+/** Every row of a cursor-paginated list, following nextCursor. */
+export async function fetchAll<T>(
+    page: (
+        cursor: string | undefined,
+    ) => Promise<{ data?: Page<T>; error?: unknown }>,
+): Promise<T[]> {
+    const rows: T[] = [];
+    let cursor: string | undefined;
+    do {
+        const { data, error } = await page(cursor);
+        if (error || !data) throw error ?? new Error("Empty page");
+        rows.push(...data.data);
+        cursor = data.nextCursor ?? undefined;
+    } while (cursor);
+    return rows;
 }

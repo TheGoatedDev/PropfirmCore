@@ -39,7 +39,7 @@ async function signIn(email: string) {
 }
 
 type Listed = {
-    items: {
+    data: {
         id: string;
         email: string;
         role: string | null;
@@ -77,7 +77,7 @@ it("scopes list, create, ban, and role", async () => {
     });
     expect(asAdmin.ok).toBe(true);
     const adminList = (await asAdmin.json()) as Listed;
-    expect(adminList.items.some((u) => u.email === "admin@example.com")).toBe(
+    expect(adminList.data.some((u) => u.email === "admin@example.com")).toBe(
         true,
     );
 
@@ -93,7 +93,7 @@ it("scopes list, create, ban, and role", async () => {
         { cookie: admin },
     );
     expect(created.status).toBe(201);
-    const createdUser = (await created.json()) as Listed["items"][0];
+    const createdUser = (await created.json()) as Listed["data"][0];
     expect(created.headers.get("location")).toBe(`/v1/users/${createdUser.id}`);
     const fetched = await fetch(`${base}/users/${createdUser.id}`, {
         headers: {
@@ -120,7 +120,7 @@ it("scopes list, create, ban, and role", async () => {
     );
     const foundList = (await found.json()) as Listed;
     expect(foundList.total).toBe(1);
-    expect(foundList.items[0]?.id).toBe(createdUser.id);
+    expect(foundList.data[0]?.id).toBe(createdUser.id);
 
     const me = await fetch(`${base}/auth/me`, {
         headers: {
@@ -149,13 +149,13 @@ it("scopes list, create, ban, and role", async () => {
         "PUT",
     );
     expect(roleRes.ok).toBe(true);
-    expect(((await roleRes.json()) as Listed["items"][0]).role).toBe("admin");
+    expect(((await roleRes.json()) as Listed["data"][0]).role).toBe("admin");
 
     const banRes = await post(`/users/${createdUser.id}/ban`, undefined, {
         cookie: admin,
     });
     expect(banRes.ok).toBe(true);
-    expect(((await banRes.json()) as Listed["items"][0]).banned).toBe(true);
+    expect(((await banRes.json()) as Listed["data"][0]).banned).toBe(true);
 
     const dup = await post(
         "/users",
@@ -222,7 +222,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
         admin,
     );
     expect(assigned.status).toBe(200);
-    expect(((await assigned.json()) as Listed["items"][0]).role).toBe(
+    expect(((await assigned.json()) as Listed["data"][0]).role).toBe(
         "user-ops",
     );
     expect(
@@ -289,7 +289,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
             },
         })
     ).json()) as Listed;
-    expect(filtered.items.map((u) => u.id)).toEqual(
+    expect(filtered.data.map((u) => u.id)).toEqual(
         expect.arrayContaining([ops.id, peer.id]),
     );
 });
@@ -355,7 +355,7 @@ it("refuses to leave no unbanned Admin", async () => {
             },
         })
     ).json()) as Listed;
-    for (const u of others.items) {
+    for (const u of others.data) {
         if (u.id === adminId) continue;
         expect(
             (await put(`/users/${u.id}/ban`, undefined, rootSession)).ok,
@@ -376,7 +376,7 @@ it("refuses to leave no unbanned Admin", async () => {
         ).status,
     ).toBe(409);
 
-    for (const u of others.items) {
+    for (const u of others.data) {
         if (u.id === adminId) continue;
         await put(`/users/${u.id}/unban`, undefined, admin);
     }
@@ -450,7 +450,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
                 },
             })
         ).json()) as Listed
-    ).items.filter((u) => u.id !== adminId && u.id !== second.id);
+    ).data.filter((u) => u.id !== adminId && u.id !== second.id);
     for (const u of others) {
         expect((await put(`/users/${u.id}/ban`, undefined, admin)).ok).toBe(
             true,

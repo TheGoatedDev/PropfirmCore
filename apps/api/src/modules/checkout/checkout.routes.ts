@@ -1,13 +1,17 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import {
     buyProductBodySchema,
     checkoutStartedSchema,
     paymentCompletedSchema,
+    paymentListSchema,
     paymentSchema,
 } from "@propfirmcore/contracts/checkout";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import { idParamSchema } from "@propfirmcore/contracts/shared";
+import {
+    cursorQuerySchema,
+    idParamSchema,
+} from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { httpDesc } from "@/shared/http.ts";
@@ -154,15 +158,17 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             operationId: "listPayments",
             summary: "List payments",
             tags: [tags.payments],
+            request: { query: cursorQuerySchema },
             responses: {
                 200: {
                     description:
-                        "Payments you can see. Admins see every payment; traders see their own.",
+                        "Payments you can see, by id. Admins see every payment; traders see their own.",
                     content: {
-                        "application/json": { schema: z.array(paymentSchema) },
+                        "application/json": { schema: paymentListSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -170,13 +176,14 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            const rows = await listPayments(
+            const page = await listPayments(
                 deps.db,
                 roleHasPermission(roleOf(session.user), "payment", "list")
                     ? undefined
                     : session.user.id,
+                c.req.valid("query"),
             );
-            return c.json(rows, 200);
+            return c.json(page, 200);
         },
     );
 

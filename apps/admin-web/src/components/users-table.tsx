@@ -92,8 +92,7 @@ export function UsersTable({
         page: page + 1,
         pageSize,
         q: q || undefined,
-        sort,
-        order,
+        sort: order === "desc" ? (`-${sort}` as const) : sort,
         role: role ?? undefined,
         banned: banned ?? undefined,
     };
@@ -105,7 +104,7 @@ export function UsersTable({
                 params: { query: userQuery },
             });
             if (error) throw error;
-            return data ?? { items: [], total: 0 };
+            return data ?? { data: [], total: 0 };
         },
         placeholderData: keepPreviousData,
     });
@@ -228,7 +227,7 @@ export function UsersTable({
                     cell: ({ row }) => row.original.createdAt.slice(0, 10),
                 }),
             ])}
-            data={users.data?.items ?? []}
+            data={users.data?.data ?? []}
             total={users.data?.total ?? 0}
             pagination={pagination}
             onPaginationChange={(updater) => {

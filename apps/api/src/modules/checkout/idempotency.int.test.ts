@@ -27,8 +27,7 @@ async function payments(trader: string): Promise<unknown[]> {
     const res = await fetch(`${base}/payments`, {
         headers: { origin, cookie: trader },
     });
-    const body = (await res.json()) as unknown[] | { data: unknown[] };
-    return Array.isArray(body) ? body : body.data;
+    return ((await res.json()) as { data: unknown[] }).data;
 }
 
 it("buy needs an Idempotency-Key and replays a retry", async () => {
