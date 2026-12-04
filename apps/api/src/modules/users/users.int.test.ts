@@ -19,6 +19,7 @@ async function post(
         method,
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -59,12 +60,20 @@ it("scopes list, create, ban, and role", async () => {
     const trader = cookie(signup);
 
     const denied = await fetch(`${base}/users`, {
-        headers: { origin: new URL(base).origin, cookie: trader },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: trader,
+        },
     });
     expect(denied.status).toBe(403);
 
     const asAdmin = await fetch(`${base}/users?pageSize=100`, {
-        headers: { origin: new URL(base).origin, cookie: admin },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: admin,
+        },
     });
     expect(asAdmin.ok).toBe(true);
     const adminList = (await asAdmin.json()) as Listed;
@@ -87,7 +96,11 @@ it("scopes list, create, ban, and role", async () => {
     const createdUser = (await created.json()) as Listed["items"][0];
     expect(created.headers.get("location")).toBe(`/v1/users/${createdUser.id}`);
     const fetched = await fetch(`${base}/users/${createdUser.id}`, {
-        headers: { origin: new URL(base).origin, cookie: admin },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: admin,
+        },
     });
     expect(((await fetched.json()) as { email: string }).email).toBe(
         createdEmail,
@@ -97,14 +110,24 @@ it("scopes list, create, ban, and role", async () => {
 
     const found = await fetch(
         `${base}/users?q=${encodeURIComponent(createdEmail)}`,
-        { headers: { origin: new URL(base).origin, cookie: admin } },
+        {
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: admin,
+            },
+        },
     );
     const foundList = (await found.json()) as Listed;
     expect(foundList.total).toBe(1);
     expect(foundList.items[0]?.id).toBe(createdUser.id);
 
     const me = await fetch(`${base}/auth/me`, {
-        headers: { origin: new URL(base).origin, cookie: admin },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: admin,
+        },
     });
     const adminMe = (await me.json()) as { id: string };
     const selfBan = await post(`/users/${adminMe.id}/ban`, undefined, {
@@ -177,7 +200,11 @@ it("custom Roles: Staff act only within their own Role", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: new URL(base).origin, cookie: admin },
+                headers: {
+                    origin: new URL(base).origin,
+                    "idempotency-key": crypto.randomUUID(),
+                    cookie: admin,
+                },
             })
         ).json()) as { id: string }
     ).id;
@@ -255,7 +282,11 @@ it("custom Roles: Staff act only within their own Role", async () => {
 
     const filtered = (await (
         await fetch(`${base}/users?role=user-ops&pageSize=100`, {
-            headers: { origin: new URL(base).origin, cookie: admin },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: admin,
+            },
         })
     ).json()) as Listed;
     expect(filtered.items.map((u) => u.id)).toEqual(
@@ -268,7 +299,11 @@ it("refuses to leave no unbanned Admin", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: new URL(base).origin, cookie: admin },
+                headers: {
+                    origin: new URL(base).origin,
+                    "idempotency-key": crypto.randomUUID(),
+                    cookie: admin,
+                },
             })
         ).json()) as { id: string }
     ).id;
@@ -313,7 +348,11 @@ it("refuses to leave no unbanned Admin", async () => {
 
     const others = (await (
         await fetch(`${base}/users?role=admin&banned=false&pageSize=100`, {
-            headers: { origin: new URL(base).origin, cookie: admin },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: admin,
+            },
         })
     ).json()) as Listed;
     for (const u of others.items) {
@@ -348,7 +387,11 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: new URL(base).origin, cookie: admin },
+                headers: {
+                    origin: new URL(base).origin,
+                    "idempotency-key": crypto.randomUUID(),
+                    cookie: admin,
+                },
             })
         ).json()) as { id: string }
     ).id;
@@ -400,7 +443,11 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     const others = (
         (await (
             await fetch(`${base}/users?role=admin&banned=false&pageSize=100`, {
-                headers: { origin: new URL(base).origin, cookie: admin },
+                headers: {
+                    origin: new URL(base).origin,
+                    "idempotency-key": crypto.randomUUID(),
+                    cookie: admin,
+                },
             })
         ).json()) as Listed
     ).items.filter((u) => u.id !== adminId && u.id !== second.id);

@@ -18,6 +18,7 @@ async function post(
         method: "POST",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -82,7 +83,13 @@ it("ingest snapshot settles on worker", async () => {
         .poll(async () => {
             const g = await fetch(
                 `${base}/ingest/trading-accounts/${tradingAccount.id}`,
-                { headers: { origin: new URL(base).origin, ...ingest } },
+                {
+                    headers: {
+                        origin: new URL(base).origin,
+                        "idempotency-key": crypto.randomUUID(),
+                        ...ingest,
+                    },
+                },
             );
             const body = (await g.json()) as { equity: number };
             return body.equity;

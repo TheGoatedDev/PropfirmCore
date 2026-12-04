@@ -20,6 +20,7 @@ async function post(
         method,
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -34,6 +35,7 @@ async function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: cookieHeader,
         },
@@ -60,7 +62,11 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
     const trader = cookie(signup);
 
     const meOff = await fetch(`${base}/auth/me`, {
-        headers: { origin: new URL(base).origin, cookie: trader },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: trader,
+        },
     });
     expect(meOff.ok).toBe(true);
     const offWho = (await meOff.json()) as {
@@ -82,7 +88,11 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
         expect((await putFirm(admin, enabled)).ok).toBe(true);
 
         const meOn = await fetch(`${base}/auth/me`, {
-            headers: { origin: new URL(base).origin, cookie: trader },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: trader,
+            },
         });
         const onWho = (await meOn.json()) as {
             kycVerified: boolean;

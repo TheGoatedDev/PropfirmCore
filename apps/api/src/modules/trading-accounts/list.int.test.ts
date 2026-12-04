@@ -18,6 +18,7 @@ async function post(
         method: "POST",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),

@@ -45,3 +45,8 @@ export async function fetchRoles() {
     if (error) throw error;
     return data;
 }
+
+/** A fresh Idempotency-Key per mutation, for POSTs that move money. */
+export function idempotent() {
+    return { "idempotency-key": crypto.randomUUID() };
+}

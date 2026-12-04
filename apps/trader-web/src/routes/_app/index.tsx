@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { useState } from "react";
-import { api, failMsg, keys } from "../../api.ts";
+import { api, failMsg, idempotent, keys } from "../../api.ts";
 import { TradingAccountsTable } from "../../components/trading-accounts-table.tsx";
 import { useUi } from "../../stores/ui.ts";
 
@@ -75,7 +75,7 @@ function Dashboard() {
     const buy = useMutation({
         mutationFn: async (input: { id: string; brokerId: string }) => {
             const { data, error } = await api.POST("/products/{id}/buy", {
-                params: { path: { id: input.id } },
+                params: { path: { id: input.id }, header: idempotent() },
                 body: { brokerId: input.brokerId },
             });
             if (error) throw error;

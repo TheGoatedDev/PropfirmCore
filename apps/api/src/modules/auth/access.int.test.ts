@@ -25,6 +25,7 @@ async function post(
         method: "POST",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             ...headers,
         },
@@ -38,7 +39,11 @@ async function signIn(email: string, password: string) {
 
 async function me(session: string) {
     const res = await fetch(`${base}/auth/me`, {
-        headers: { origin: new URL(base).origin, cookie: session },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: session,
+        },
     });
     return (await res.json()) as { id: string; role: string };
 }
@@ -46,7 +51,11 @@ async function me(session: string) {
 it("serves no Better Auth admin routes", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const res = await fetch(`${base}/auth/admin/list-users`, {
-        headers: { origin: new URL(base).origin, cookie: admin },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: admin,
+        },
     });
     expect(res.status).toBe(404);
 });
@@ -160,7 +169,11 @@ it("/auth/me lists the caller's Permissions", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const adminMe = (await (
         await fetch(`${base}/auth/me`, {
-            headers: { origin: new URL(base).origin, cookie: admin },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: admin,
+            },
         })
     ).json()) as { permissions: Record<string, string[]> };
     expect(adminMe.permissions.firm).toEqual(["read", "write"]);
@@ -172,7 +185,11 @@ it("/auth/me lists the caller's Permissions", async () => {
     });
     const traderMe = (await (
         await fetch(`${base}/auth/me`, {
-            headers: { origin: new URL(base).origin, cookie: cookie(res) },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: cookie(res),
+            },
         })
     ).json()) as { permissions: Record<string, string[]> };
     expect(traderMe.permissions).toEqual({});

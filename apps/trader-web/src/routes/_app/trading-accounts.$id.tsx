@@ -33,7 +33,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { api, failMsg, keys } from "../../api.ts";
+import { api, failMsg, idempotent, keys } from "../../api.ts";
 import { useUi } from "../../stores/ui.ts";
 
 const payoutSchema = z.object({ amount: z.coerce.number().positive() });
@@ -144,7 +144,7 @@ function AccountDetail({ id }: { id: string }) {
     const requestPayout = useMutation({
         mutationFn: async (amount: number) => {
             const { error } = await api.POST("/trading-accounts/{id}/payouts", {
-                params: { path: { id } },
+                params: { path: { id }, header: idempotent() },
                 body: { amount },
             });
             if (error) throw error;

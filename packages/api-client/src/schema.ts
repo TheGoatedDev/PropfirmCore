@@ -3227,7 +3227,10 @@ export interface operations {
     buyProduct: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -3325,7 +3328,10 @@ export interface operations {
     completePayment: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4383,7 +4389,10 @@ export interface operations {
     createPayout: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4584,7 +4593,10 @@ export interface operations {
     approvePayout: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4647,6 +4659,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description The broker bridge failed. Nothing settled; retry later. */
             502: {
                 headers: {
@@ -4661,7 +4682,10 @@ export interface operations {
     rejectPayout: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4724,6 +4748,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description The broker bridge failed. Nothing settled; retry later. */
             502: {
                 headers: {
@@ -4738,7 +4771,10 @@ export interface operations {
     payPayout: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Unique per operation, such as a UUID. A retry with the same key replays the first response. */
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4794,6 +4830,15 @@ export interface operations {
             };
             /** @description The resource's current state does not allow this. See code. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -11,6 +11,7 @@ import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { httpDesc } from "@/shared/http.ts";
+import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
@@ -31,6 +32,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             tags: [tags.products],
             request: {
                 params: idParamSchema,
+                headers: idempotencyHeaderSchema,
                 body: {
                     content: {
                         "application/json": {
@@ -89,7 +91,10 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             operationId: "completePayment",
             summary: "Complete a payment",
             tags: [tags.payments],
-            request: { params: idParamSchema },
+            request: {
+                params: idParamSchema,
+                headers: idempotencyHeaderSchema,
+            },
             responses: {
                 200: {
                     description:

@@ -20,6 +20,7 @@ async function post(
         method: "POST",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -39,14 +40,22 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const op = { cookie: cookie(signin) };
 
     const me = await fetch(`${base}/auth/me`, {
-        headers: { origin: new URL(base).origin, cookie: op.cookie },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: op.cookie,
+        },
     });
     expect(me.ok).toBe(true);
     const who = (await me.json()) as { role: string };
     expect(who.role).toBe("admin");
 
     const got = await fetch(`${base}/firm`, {
-        headers: { origin: new URL(base).origin, cookie: op.cookie },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: op.cookie,
+        },
     });
     expect(got.status).toBe(200);
     const live = (await got.json()) as { id: string; name: string };
@@ -62,7 +71,11 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     expect(signup.ok).toBe(true);
     const trader = { cookie: cookie(signup) };
     const traderMe = await fetch(`${base}/auth/me`, {
-        headers: { origin: new URL(base).origin, cookie: trader.cookie },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: trader.cookie,
+        },
     });
     const traderWho = (await traderMe.json()) as { role: string };
     expect(traderWho.role).toBe("trader");
@@ -71,6 +84,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: trader.cookie,
         },
@@ -83,6 +97,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: op.cookie,
         },
@@ -107,6 +122,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: op.cookie,
         },
@@ -125,7 +141,11 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     const cookieHeader = cookie(signin);
 
     const got = await fetch(`${base}/firm`, {
-        headers: { origin: new URL(base).origin, cookie: cookieHeader },
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            cookie: cookieHeader,
+        },
     });
     expect(got.status).toBe(200);
     const live = (await got.json()) as typeof seed;
@@ -153,6 +173,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: cookieHeader,
         },
@@ -170,6 +191,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             cookie: cookieHeader,
         },

@@ -19,7 +19,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, keys } from "../api.ts";
+import { api, failMsg, idempotent, keys } from "../api.ts";
 import { fetchFirm } from "../firm-api.ts";
 import { useUi } from "../stores/ui.ts";
 
@@ -71,7 +71,7 @@ export function PaymentsTable() {
     const complete = useMutation({
         mutationFn: async (id: string) => {
             const { error } = await api.POST("/payments/{id}/complete", {
-                params: { path: { id } },
+                params: { path: { id }, header: idempotent() },
             });
             if (error) throw error;
         },

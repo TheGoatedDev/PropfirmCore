@@ -19,7 +19,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, keys } from "../api.ts";
+import { api, failMsg, idempotent, keys } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
@@ -73,7 +73,7 @@ export function PayoutsTable() {
                       ? "/payouts/{id}/reject"
                       : "/payouts/{id}/pay";
             const { error } = await api.POST(path, {
-                params: { path: { id: input.id } },
+                params: { path: { id: input.id }, header: idempotent() },
             });
             if (error) throw error;
         },

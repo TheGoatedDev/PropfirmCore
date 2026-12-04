@@ -67,7 +67,9 @@ test("trader sees warnings but not flags on their account", async ({
         ?.replace("Payment ID:", "")
         .trim();
 
-    const done = await admin.post(`/v1/payments/${paymentId}/complete`);
+    const done = await admin.post(`/v1/payments/${paymentId}/complete`, {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+    });
     expect(done.ok()).toBe(true);
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };

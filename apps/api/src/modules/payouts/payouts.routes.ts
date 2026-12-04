@@ -9,6 +9,7 @@ import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
+import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
@@ -35,6 +36,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             tags: [tags.payouts],
             request: {
                 params: idParamSchema,
+                headers: idempotencyHeaderSchema,
                 body: {
                     content: {
                         "application/json": { schema: requestPayoutBodySchema },
@@ -201,7 +203,10 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 operationId: `${action}Payout`,
                 summary,
                 tags: [tags.payouts],
-                request: { params: idParamSchema },
+                request: {
+                    params: idParamSchema,
+                    headers: idempotencyHeaderSchema,
+                },
                 responses: {
                     200: {
                         description,
@@ -213,6 +218,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     403: problem(httpDesc.forbidden),
                     404: problem(httpDesc.notFound),
                     409: problem(httpDesc.stateConflict),
+                    422: problem(httpDesc.invalid),
                     502: problem(httpDesc.bridgeFailed),
                 },
             }),

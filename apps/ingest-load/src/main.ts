@@ -324,7 +324,10 @@ async function main() {
     const books: Book[] = [];
     for (let i = 0; i < profile.accounts; i++) {
         const bought = await client.POST("/products/{id}/buy", {
-            params: { path: { id: product.id } },
+            params: {
+                path: { id: product.id },
+                header: { "idempotency-key": crypto.randomUUID() },
+            },
             body: { brokerId },
         });
         if (bought.error || !bought.data)

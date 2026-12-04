@@ -39,3 +39,8 @@ export async function fetchMe() {
     const { data } = await api.GET("/auth/me");
     return data ?? null;
 }
+
+/** A fresh Idempotency-Key per mutation, for POSTs that move money. */
+export function idempotent() {
+    return { "idempotency-key": crypto.randomUUID() };
+}

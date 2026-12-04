@@ -19,6 +19,7 @@ import { mountStats } from "@/modules/stats/index.ts";
 import { mountTradingAccounts } from "@/modules/trading-accounts/index.ts";
 import { mountUsers } from "@/modules/users/index.ts";
 import type { Auth } from "@/shared/auth.ts";
+import { idempotency } from "@/shared/idempotency.ts";
 import { log } from "@/shared/logger.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
 import {
@@ -137,6 +138,7 @@ export function createApp(deps: AppDeps) {
         return c.json({ ok: true });
     });
 
+    v1.use("*", idempotency(deps));
     mountAuth(v1, deps);
     if (deps.holder) {
         mountFirm(v1, { ...deps, holder: deps.holder });

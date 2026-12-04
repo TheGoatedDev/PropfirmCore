@@ -23,6 +23,7 @@ async function post(
         method: "POST",
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             "content-type": "application/json",
             ...headers,
         },
@@ -54,7 +55,11 @@ it("a custom Role grants its Permissions after NOTIFY", async () => {
     const lister = await signUp("lister");
     const listUsers = () =>
         fetch(`${base}/users`, {
-            headers: { origin: new URL(base).origin, cookie: lister.session },
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: lister.session,
+            },
         });
     expect((await listUsers()).status).toBe(403);
 
@@ -84,6 +89,7 @@ async function call(
         method,
         headers: {
             origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
             cookie: session,
             ...(body === undefined
                 ? {}
