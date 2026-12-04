@@ -31,8 +31,6 @@ export const createUserBodySchema = z.object({
     role: z.string().min(1),
 });
 
-export const banUserBodySchema = z.object({ banned: z.boolean() });
-
 export const setUserRoleBodySchema = z.object({ role: z.string().min(1) });
 
 export type UserOut = z.infer<typeof userOutSchema>;

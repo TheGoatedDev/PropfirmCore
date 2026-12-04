@@ -15,7 +15,7 @@ import {
 } from "@propfirmcore/contracts/roles";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { httpDesc } from "@/shared/http.ts";
+import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
@@ -40,6 +40,8 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/roles",
+            operationId: "listRoles",
+            summary: "List Roles",
             tags: [tags.roles],
             responses: {
                 200: {
@@ -65,16 +67,23 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/roles",
+            operationId: "createRole",
+            summary: "Create a Role",
             tags: [tags.roles],
             request: {
                 body: { ...json(createRoleBodySchema), required: true },
             },
             responses: {
-                200: { description: "The created Role.", ...json(roleSchema) },
+                201: {
+                    description: "The created Role.",
+                    headers: locationHeader,
+                    ...json(roleSchema),
+                },
                 400: err(httpDesc.badRequest),
                 401: err(httpDesc.unauthorized),
                 403: err(httpDesc.roleForbidden),
                 409: err(httpDesc.exists),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -87,7 +96,36 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             if (result.status === "exists") {
                 throw serviceProblem("exists");
             }
-            return c.json(wire(result.role), 200);
+            c.header("Location", v1Path(`/roles/${result.role.name}`));
+            return c.json(wire(result.role), 201);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/roles/{name}",
+            operationId: "getRole",
+            summary: "Get a Role",
+            tags: [tags.roles],
+            request: { params: roleNameParamSchema },
+            responses: {
+                200: { description: "The Role.", ...json(roleSchema) },
+                401: err(httpDesc.unauthorized),
+                403: err(httpDesc.forbidden),
+                404: err(httpDesc.notFound),
+            },
+        }),
+        async (c) => {
+            const who = await actor(c.req.raw.headers);
+            if (!who) throw new Problem(401);
+            const result = await listRoles(deps.db, deps.auth, who);
+            if (result.status === "forbidden") throw new Problem(403);
+            const role = result.roles.find(
+                (r) => r.name === c.req.valid("param").name,
+            );
+            if (!role) throw new Problem(404);
+            return c.json(wire(role), 200);
         },
     );
 
@@ -95,6 +133,8 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "put",
             path: "/roles/{name}",
+            operationId: "replaceRole",
+            summary: "Replace a Role's Permissions",
             tags: [tags.roles],
             request: {
                 params: roleNameParamSchema,
@@ -106,6 +146,7 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
                 401: err(httpDesc.unauthorized),
                 403: err(httpDesc.roleForbidden),
                 404: err(httpDesc.notFound),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -132,6 +173,8 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "delete",
             path: "/roles/{name}",
+            operationId: "deleteRole",
+            summary: "Delete a Role",
             tags: [tags.roles],
             request: { params: roleNameParamSchema },
             responses: {

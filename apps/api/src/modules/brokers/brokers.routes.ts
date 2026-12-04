@@ -32,6 +32,7 @@ const errors = {
     401: problem(httpDesc.unauthorized),
     403: problem(httpDesc.forbidden),
     404: problem(httpDesc.notFound),
+    422: problem(httpDesc.invalid),
 };
 
 const brokerView = {
@@ -59,8 +60,9 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
     app.openapi(
         createRoute({
             method: "post",
-            path: "/firm/brokers/{id}/ingest-key",
-            tags: [tags.firm],
+            path: "/brokers/{id}/rotate-ingest-key",
+            operationId: "rotateIngestKey",
+            tags: [tags.brokers],
             summary: "Rotate a Broker's Ingest key",
             description:
                 "Makes a new Ingest key and returns it once. The old key stops working now.",
@@ -90,12 +92,13 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
     app.openapi(
         createRoute({
             method: "delete",
-            path: "/firm/brokers/{id}/ingest-key",
-            tags: [tags.firm],
+            path: "/brokers/{id}/ingest-key",
+            operationId: "revokeIngestKey",
+            tags: [tags.brokers],
             summary: "Revoke a Broker's Ingest key",
             description: "Ingest for this Broker is refused until a rotate.",
             request: { params: idParamSchema },
-            responses: { 200: brokerView, ...errors },
+            responses: { 204: { description: "Revoked." }, ...errors },
         }),
         async (c) => {
             const denied = await gate(c);
@@ -105,17 +108,17 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             if (!(await revokeIngestKey(deps.db, id))) {
                 throw new Problem(404);
             }
-            const view = await viewOf(id);
-            if (!view) throw new Problem(404);
-            return c.json(view, 200);
+            await loadBrokerSecrets(deps.db);
+            return c.body(null, 204);
         },
     );
 
     app.openapi(
         createRoute({
             method: "put",
-            path: "/firm/brokers/{id}/bridge-key",
-            tags: [tags.firm],
+            path: "/brokers/{id}/bridge-key",
+            operationId: "replaceBridgeKey",
+            tags: [tags.brokers],
             summary: "Set or clear a Broker's Bridge key",
             description: "Only for a Broker whose bridge provider is webhook.",
             request: {
@@ -130,6 +133,7 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             responses: {
                 200: brokerView,
                 400: problem(httpDesc.badRequest),
+                409: problem("The Broker's bridge is not a webhook bridge."),
                 ...errors,
             },
         }),

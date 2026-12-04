@@ -78,7 +78,7 @@ test("trader sees warnings but not flags on their account", async ({
     // Saturday in every firm timezone from UTC-11 to UTC+7.
     const saturday = "2026-10-03T16:00:00.000Z";
     const snap = await admin.post(
-        `/v1/ingest/trading-accounts/${id}/snapshot`,
+        `/v1/ingest/trading-accounts/${id}/snapshots`,
         {
             headers: ingest,
             data: {

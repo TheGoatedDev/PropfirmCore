@@ -95,7 +95,7 @@ it("rotate returns a key once; old key fails; revoke refuses ingest", async () =
     const br = await addBroker(admin, `rotate-${Date.now()}`, {
         provider: "loopback",
     });
-    const path = `/firm/brokers/${br.id}/ingest-key`;
+    const path = `/brokers/${br.id}/rotate-ingest-key`;
 
     const first = await call("POST", path, admin);
     expect(first.status).toBe(200);
@@ -112,9 +112,10 @@ it("rotate returns a key once; old key fails; revoke refuses ingest", async () =
     const flagged = (await firm(admin)).brokers.find((b) => b.id === br.id);
     expect(flagged?.hasIngestKey).toBe(true);
 
-    const revoked = await call("DELETE", path, admin);
-    expect(revoked.status).toBe(200);
-    expect(((await revoked.json()) as BrokerView).hasIngestKey).toBe(false);
+    const revoked = await call("DELETE", `/brokers/${br.id}/ingest-key`, admin);
+    expect(revoked.status).toBe(204);
+    const unflagged = (await firm(admin)).brokers.find((b) => b.id === br.id);
+    expect(unflagged?.hasIngestKey).toBe(false);
     expect((await ingestGet(k2)).status).toBe(401);
     expect((await ingestGet("dev")).status).toBe(404);
 });
@@ -125,25 +126,19 @@ it("bridge key: webhook only; set and clear", async () => {
         provider: "webhook",
         url: "http://localhost:4999/",
     });
-    const set = await call(
-        "PUT",
-        `/firm/brokers/${hook.id}/bridge-key`,
-        admin,
-        { key: "bk" },
-    );
+    const set = await call("PUT", `/brokers/${hook.id}/bridge-key`, admin, {
+        key: "bk",
+    });
     expect(set.status).toBe(200);
     expect(((await set.json()) as BrokerView).hasBridgeKey).toBe(true);
-    const cleared = await call(
-        "PUT",
-        `/firm/brokers/${hook.id}/bridge-key`,
-        admin,
-        { key: null },
-    );
+    const cleared = await call("PUT", `/brokers/${hook.id}/bridge-key`, admin, {
+        key: null,
+    });
     expect(((await cleared.json()) as BrokerView).hasBridgeKey).toBe(false);
 
     const onLoopback = await call(
         "PUT",
-        "/firm/brokers/loopback/bridge-key",
+        "/brokers/loopback/bridge-key",
         admin,
         { key: "bk" },
     );
@@ -159,7 +154,11 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
     });
     expect(leaked.status).toBe(422);
 
-    const missing = await call("POST", "/firm/brokers/nope/ingest-key", admin);
+    const missing = await call(
+        "POST",
+        "/brokers/nope/rotate-ingest-key",
+        admin,
+    );
     expect(missing.status).toBe(404);
 
     const signup = await call(
@@ -176,7 +175,7 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
     const trader = { cookie: cookie(signup) };
     const denied = await call(
         "POST",
-        "/firm/brokers/loopback/ingest-key",
+        "/brokers/loopback/rotate-ingest-key",
         trader,
     );
     expect(denied.status).toBe(403);

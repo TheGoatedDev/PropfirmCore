@@ -112,7 +112,7 @@ describe("api", () => {
 
     it("validation failures are 422 with errors", async () => {
         const res = await app().request(
-            "/v1/ingest/trading-accounts/a1/snapshot",
+            "/v1/ingest/trading-accounts/a1/snapshots",
             {
                 method: "POST",
                 headers: {
@@ -148,6 +148,48 @@ describe("api", () => {
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
         expect(((await res.json()) as { instance: string }).instance).toBe(id);
+    });
+
+    it("documents every route: operationId, summary, one tag, errors", async () => {
+        const spec = (await (await app().request("/openapi.json")).json()) as {
+            paths: Record<
+                string,
+                Record<
+                    string,
+                    {
+                        operationId?: string;
+                        summary?: string;
+                        tags?: string[];
+                        responses: Record<
+                            string,
+                            { content?: Record<string, unknown> }
+                        >;
+                    }
+                >
+            >;
+        };
+        const ids: string[] = [];
+        for (const [path, item] of Object.entries(spec.paths)) {
+            // Better Auth documents its own routes.
+            if (path.startsWith("/auth/") && path !== "/auth/me") continue;
+            for (const [method, op] of Object.entries(item)) {
+                const where = `${method} ${path}`;
+                expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/);
+                expect(op.summary, where).toBeTruthy();
+                expect(op.tags, where).toHaveLength(1);
+                const errors = Object.entries(op.responses).filter(
+                    ([code]) => Number(code) >= 400,
+                );
+                expect(errors.length, where).toBeGreaterThan(0);
+                for (const [, res] of errors) {
+                    expect(Object.keys(res.content ?? {}), where).toEqual([
+                        "application/problem+json",
+                    ]);
+                }
+                ids.push(op.operationId ?? "");
+            }
+        }
+        expect(new Set(ids).size).toBe(ids.length);
     });
 
     it("serves routes only under /v1", async () => {
@@ -208,7 +250,7 @@ describe("api", () => {
         expect(spec.servers?.[0]?.url).toBe("/v1");
         expect(spec.paths["/ingest/trading-accounts"]).toBeUndefined();
         expect(
-            spec.paths["/ingest/trading-accounts/{id}/snapshot"],
+            spec.paths["/ingest/trading-accounts/{id}/snapshots"],
         ).toBeTruthy();
         expect(spec.paths["/ingest/trading-accounts/{id}/fills"]).toBeTruthy();
         expect(spec.paths["/trading-accounts"]).toBeTruthy();

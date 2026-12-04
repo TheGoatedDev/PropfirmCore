@@ -14,9 +14,10 @@ async function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
+    method = "POST",
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
-        method: "POST",
+        method,
         headers: {
             origin: new URL(base).origin,
             ...(body === undefined
@@ -93,6 +94,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/users/${offWho.id}/kyc`,
             { verified: true },
             { cookie: trader },
+            "PUT",
         );
         expect(forbidden.status).toBe(403);
 
@@ -116,7 +118,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
         const ingest = { "X-Api-Key": "dev" };
 
         const snap = await post(
-            `/ingest/trading-accounts/${id}/snapshot`,
+            `/ingest/trading-accounts/${id}/snapshots`,
             {
                 externalId: `kyc-eval-${Date.now()}`,
                 equity: 53000,
@@ -167,7 +169,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             .toBe(1);
 
         const fundedSnap = await post(
-            `/ingest/trading-accounts/${id}/snapshot`,
+            `/ingest/trading-accounts/${id}/snapshots`,
             {
                 externalId: `kyc-funded-${Date.now()}`,
                 equity: 53000,
@@ -210,6 +212,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/users/${offWho.id}/kyc`,
             { verified: true },
             { cookie: admin },
+            "PUT",
         );
         expect(verified.ok).toBe(true);
 

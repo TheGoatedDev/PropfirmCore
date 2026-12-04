@@ -61,3 +61,8 @@ export async function listUsers(
         total: totals[0]?.n ?? 0,
     };
 }
+
+export async function getUser(db: Db, id: string) {
+    const rows = await db.select().from(user).where(eq(user.id, id)).limit(1);
+    return rows[0] ? userOut(rows[0]) : undefined;
+}

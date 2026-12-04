@@ -82,7 +82,7 @@ export async function postSnapshot(
     ts: string,
 ): Promise<number> {
     const { response } = await client.POST(
-        "/ingest/trading-accounts/{id}/snapshot",
+        "/ingest/trading-accounts/{id}/snapshots",
         {
             params: { path: { id: book.account.id } },
             body: {

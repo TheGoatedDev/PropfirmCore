@@ -280,6 +280,8 @@
     "paths": {
         "/auth/me": {
             "get": {
+                "operationId": "getMe",
+                "summary": "Get the signed-in user",
                 "tags": [
                     "Authentication"
                 ],
@@ -444,6 +446,8 @@
         },
         "/firm": {
             "get": {
+                "operationId": "getFirm",
+                "summary": "Get the live Firm config",
                 "tags": [
                     "Firm"
                 ],
@@ -845,6 +849,8 @@
                 }
             },
             "put": {
+                "operationId": "replaceFirm",
+                "summary": "Replace the Firm config",
                 "tags": [
                     "Firm"
                 ],
@@ -1595,7 +1601,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1623,14 +1629,35 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The id changed, or a product or broker still in use is missing.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        "/firm/brokers/{id}/ingest-key": {
+        "/brokers/{id}/rotate-ingest-key": {
             "post": {
+                "operationId": "rotateIngestKey",
                 "tags": [
-                    "Firm"
+                    "Brokers"
                 ],
                 "summary": "Rotate a Broker's Ingest key",
                 "description": "Makes a new Ingest key and returns it once. The old key stops working now.",
@@ -1694,12 +1721,25 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
-            },
+            }
+        },
+        "/brokers/{id}/ingest-key": {
             "delete": {
+                "operationId": "revokeIngestKey",
                 "tags": [
-                    "Firm"
+                    "Brokers"
                 ],
                 "summary": "Revoke a Broker's Ingest key",
                 "description": "Ingest for this Broker is refused until a rotate.",
@@ -1715,52 +1755,8 @@
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "The Broker with key flags.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "id": {
-                                            "type": "string",
-                                            "minLength": 1
-                                        },
-                                        "name": {
-                                            "type": "string",
-                                            "minLength": 1
-                                        },
-                                        "bridge": {
-                                            "type": "object",
-                                            "properties": {
-                                                "provider": {
-                                                    "type": "string",
-                                                    "minLength": 1,
-                                                    "default": "loopback"
-                                                },
-                                                "url": {
-                                                    "type": "string",
-                                                    "format": "uri"
-                                                }
-                                            }
-                                        },
-                                        "hasIngestKey": {
-                                            "type": "boolean"
-                                        },
-                                        "hasBridgeKey": {
-                                            "type": "boolean"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "name",
-                                        "bridge",
-                                        "hasIngestKey",
-                                        "hasBridgeKey"
-                                    ]
-                                }
-                            }
-                        }
+                    "204": {
+                        "description": "Revoked."
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
@@ -1791,14 +1787,25 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        "/firm/brokers/{id}/bridge-key": {
+        "/brokers/{id}/bridge-key": {
             "put": {
+                "operationId": "replaceBridgeKey",
                 "tags": [
-                    "Firm"
+                    "Brokers"
                 ],
                 "summary": "Set or clear a Broker's Bridge key",
                 "description": "Only for a Broker whose bridge provider is webhook.",
@@ -1883,7 +1890,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1921,12 +1928,34 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The Broker's bridge is not a webhook bridge.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/products/{id}/buy": {
             "post": {
+                "operationId": "buyProduct",
+                "summary": "Buy a product",
                 "tags": [
                     "Products"
                 ],
@@ -2041,7 +2070,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2059,12 +2088,54 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/payments/{id}/complete": {
             "post": {
+                "operationId": "completePayment",
+                "summary": "Complete a payment",
                 "tags": [
                     "Payments"
                 ],
@@ -2154,7 +2225,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2182,12 +2253,54 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/payments": {
             "get": {
+                "operationId": "listPayments",
+                "summary": "List payments",
                 "tags": [
                     "Payments"
                 ],
@@ -2272,6 +2385,8 @@
         },
         "/payments/{id}": {
             "get": {
+                "operationId": "getPayment",
+                "summary": "Get a payment",
                 "tags": [
                     "Payments"
                 ],
@@ -2384,6 +2499,8 @@
         },
         "/products": {
             "get": {
+                "operationId": "listProducts",
+                "summary": "List products",
                 "tags": [
                     "Products"
                 ],
@@ -2416,6 +2533,8 @@
         },
         "/trading-accounts": {
             "get": {
+                "operationId": "listTradingAccounts",
+                "summary": "List trading accounts",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -2741,12 +2860,24 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/trading-accounts/{id}": {
             "get": {
+                "operationId": "getTradingAccount",
+                "summary": "Get a trading account",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3022,6 +3153,8 @@
         },
         "/trading-accounts/{id}/fills": {
             "get": {
+                "operationId": "listTradingAccountFills",
+                "summary": "List a trading account's fills",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3085,6 +3218,8 @@
         },
         "/trading-accounts/{id}/snapshots": {
             "get": {
+                "operationId": "listTradingAccountSnapshots",
+                "summary": "List a trading account's equity snapshots",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3148,6 +3283,8 @@
         },
         "/trading-accounts/{id}/fail": {
             "post": {
+                "operationId": "failTradingAccount",
+                "summary": "Force-fail a trading account",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3430,6 +3567,8 @@
         },
         "/trading-accounts/{id}/reactivate": {
             "post": {
+                "operationId": "reactivateTradingAccount",
+                "summary": "Reactivate a failed trading account",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3713,6 +3852,8 @@
         },
         "/trading-accounts/{id}/pass": {
             "post": {
+                "operationId": "passTradingAccount",
+                "summary": "Force-pass a trading account",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -3985,6 +4126,8 @@
         },
         "/trading-accounts/{id}/breaches": {
             "get": {
+                "operationId": "listTradingAccountBreaches",
+                "summary": "List a trading account's rule breaches",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -4081,6 +4224,8 @@
         },
         "/trading-accounts/{id}/resync-ruleset": {
             "post": {
+                "operationId": "resyncTradingAccountRuleset",
+                "summary": "Re-pin a trading account's ruleset",
                 "tags": [
                     "Trading Accounts"
                 ],
@@ -4353,6 +4498,8 @@
         },
         "/trading-accounts/{id}/payouts": {
             "post": {
+                "operationId": "createPayout",
+                "summary": "Request a payout",
                 "tags": [
                     "Payouts"
                 ],
@@ -4388,8 +4535,16 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "Payout requested. Status is pending.",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created resource.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4449,7 +4604,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4487,10 +4642,42 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             },
             "get": {
+                "operationId": "listTradingAccountPayouts",
+                "summary": "List a trading account's payouts",
                 "tags": [
                     "Payouts"
                 ],
@@ -4604,6 +4791,8 @@
         },
         "/payouts": {
             "get": {
+                "operationId": "listPayouts",
+                "summary": "List payouts",
                 "tags": [
                     "Payouts"
                 ],
@@ -4686,6 +4875,8 @@
         },
         "/payouts/{id}": {
             "get": {
+                "operationId": "getPayout",
+                "summary": "Get a payout",
                 "tags": [
                     "Payouts"
                 ],
@@ -4796,6 +4987,8 @@
         },
         "/payouts/{id}/approve": {
             "post": {
+                "operationId": "approvePayout",
+                "summary": "Approve a payout",
                 "tags": [
                     "Payouts"
                 ],
@@ -4871,16 +5064,6 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
@@ -4910,12 +5093,34 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/payouts/{id}/reject": {
             "post": {
+                "operationId": "rejectPayout",
+                "summary": "Reject a payout",
                 "tags": [
                     "Payouts"
                 ],
@@ -4991,16 +5196,6 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
@@ -5030,12 +5225,34 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/payouts/{id}/pay": {
             "post": {
+                "operationId": "payPayout",
+                "summary": "Mark a payout paid",
                 "tags": [
                     "Payouts"
                 ],
@@ -5111,16 +5328,6 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
@@ -5150,12 +5357,34 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/users/{id}/kyc": {
-            "post": {
+            "put": {
+                "operationId": "replaceUserKyc",
+                "summary": "Set a User's KYC status",
                 "tags": [
                     "KYC"
                 ],
@@ -5211,6 +5440,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
@@ -5240,12 +5479,24 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/users": {
             "get": {
+                "operationId": "listUsers",
+                "summary": "List users",
                 "tags": [
                     "Users"
                 ],
@@ -5400,10 +5651,22 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             },
             "post": {
+                "operationId": "createUser",
+                "summary": "Create a user",
                 "tags": [
                     "Users"
                 ],
@@ -5442,8 +5705,16 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "The created User.",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created resource.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5481,7 +5752,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5519,12 +5790,24 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        "/users/{id}/ban": {
-            "post": {
+        "/users/{id}": {
+            "get": {
+                "operationId": "getUser",
+                "summary": "Get a user",
                 "tags": [
                     "Users"
                 ],
@@ -5539,27 +5822,199 @@
                         "in": "path"
                     }
                 ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "banned": {
-                                        "type": "boolean"
-                                    }
-                                },
-                                "required": [
-                                    "banned"
-                                ]
+                "responses": {
+                    "200": {
+                        "description": "The User.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "role": {
+                                            "type": "string"
+                                        },
+                                        "banned": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "email",
+                                        "name",
+                                        "role",
+                                        "banned",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
                             }
                         }
                     }
-                },
+                }
+            }
+        },
+        "/users/{id}/ban": {
+            "post": {
+                "operationId": "banUser",
+                "summary": "Ban a user",
+                "tags": [
+                    "Users"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "The User ban flag.",
+                        "description": "The User.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "role": {
+                                            "type": "string"
+                                        },
+                                        "banned": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "email",
+                                        "name",
+                                        "role",
+                                        "banned",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "This would leave no unbanned Admin.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/unban": {
+            "post": {
+                "operationId": "unbanUser",
+                "summary": "Unban a user",
+                "tags": [
+                    "Users"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The User.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5640,7 +6095,9 @@
             }
         },
         "/users/{id}/role": {
-            "post": {
+            "put": {
+                "operationId": "replaceUserRole",
+                "summary": "Set a user's Role",
                 "tags": [
                     "Users"
                 ],
@@ -5714,7 +6171,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5762,12 +6219,24 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/roles": {
             "get": {
+                "operationId": "listRoles",
+                "summary": "List Roles",
                 "tags": [
                     "Roles"
                 ],
@@ -5918,6 +6387,8 @@
                 }
             },
             "post": {
+                "operationId": "createRole",
+                "summary": "Create a Role",
                 "tags": [
                     "Roles"
                 ],
@@ -6035,8 +6506,16 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "The created Role.",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created resource.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6156,7 +6635,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -6194,12 +6673,194 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "/roles/{name}": {
+            "get": {
+                "operationId": "getRole",
+                "summary": "Get a Role",
+                "tags": [
+                    "Roles"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "name",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Role.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "builtin": {
+                                            "type": "boolean"
+                                        },
+                                        "permissions": {
+                                            "type": "object",
+                                            "properties": {
+                                                "user": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "list",
+                                                            "create",
+                                                            "ban",
+                                                            "set-role"
+                                                        ]
+                                                    }
+                                                },
+                                                "role": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "write"
+                                                        ]
+                                                    }
+                                                },
+                                                "payment": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "complete",
+                                                            "read",
+                                                            "list"
+                                                        ]
+                                                    }
+                                                },
+                                                "tradingAccount": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "read",
+                                                            "list",
+                                                            "fail",
+                                                            "pass",
+                                                            "resync",
+                                                            "reactivate"
+                                                        ]
+                                                    }
+                                                },
+                                                "payout": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "read",
+                                                            "list",
+                                                            "approve",
+                                                            "reject",
+                                                            "pay"
+                                                        ]
+                                                    }
+                                                },
+                                                "firm": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "read",
+                                                            "write"
+                                                        ]
+                                                    }
+                                                },
+                                                "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "kyc": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "write"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        "userCount": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "builtin",
+                                        "permissions",
+                                        "userCount"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "put": {
+                "operationId": "replaceRole",
+                "summary": "Replace a Role's Permissions",
                 "tags": [
                     "Roles"
                 ],
@@ -6444,7 +7105,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -6482,10 +7143,22 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             },
             "delete": {
+                "operationId": "deleteRole",
+                "summary": "Delete a Role",
                 "tags": [
                     "Roles"
                 ],
@@ -6549,6 +7222,8 @@
         },
         "/stats/overview": {
             "get": {
+                "operationId": "getStatsOverview",
+                "summary": "Get the admin home figures",
                 "tags": [
                     "Stats"
                 ],
@@ -6826,6 +7501,8 @@
         },
         "/ingest/trading-accounts/{id}": {
             "get": {
+                "operationId": "getIngestTradingAccount",
+                "summary": "Get a trading account as its Broker",
                 "tags": [
                     "Ingest"
                 ],
@@ -7091,8 +7768,10 @@
                 }
             }
         },
-        "/ingest/trading-accounts/{id}/snapshot": {
+        "/ingest/trading-accounts/{id}/snapshots": {
             "post": {
+                "operationId": "submitSnapshot",
+                "summary": "Push an equity snapshot",
                 "tags": [
                     "Ingest"
                 ],
@@ -7221,7 +7900,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7250,6 +7929,16 @@
                             }
                         }
                     },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "503": {
                         "description": "The ingest bus is down. Try again.",
                         "content": {
@@ -7265,6 +7954,8 @@
         },
         "/ingest/trading-accounts/{id}/fills": {
             "post": {
+                "operationId": "submitFills",
+                "summary": "Push fills",
                 "tags": [
                     "Ingest"
                 ],
@@ -7396,7 +8087,7 @@
                         }
                     },
                     "400": {
-                        "description": "The request was invalid. Check the body and parameters.",
+                        "description": "The request was malformed, such as JSON that does not parse.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7427,6 +8118,16 @@
                     },
                     "409": {
                         "description": "Trading is frozen until the pending payout is approved or rejected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -12692,6 +13393,10 @@
             "description": "Live Firm config. Admin only."
         },
         {
+            "name": "Brokers",
+            "description": "Broker credentials: Ingest and Bridge keys. Admin only."
+        },
+        {
             "name": "Products",
             "description": "Challenge products this firm sells, including checkout."
         },
@@ -12725,7 +13430,7 @@
         },
         {
             "name": "Ingest",
-            "description": "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state. Use X-Api-Key."
+            "description": "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state."
         }
     ]
 }

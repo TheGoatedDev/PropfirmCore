@@ -33,6 +33,8 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/ingest/trading-accounts/{id}",
+            operationId: "getIngestTradingAccount",
+            summary: "Get a trading account as its Broker",
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
             request: { params: idParamSchema },
@@ -64,7 +66,9 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
     app.openapi(
         createRoute({
             method: "post",
-            path: "/ingest/trading-accounts/{id}/snapshot",
+            path: "/ingest/trading-accounts/{id}/snapshots",
+            operationId: "submitSnapshot",
+            summary: "Push an equity snapshot",
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
             request: {
@@ -85,6 +89,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 401: problem(httpDesc.unauthorized),
                 404: problem(httpDesc.notFound),
                 503: problem(httpDesc.unavailable),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -112,6 +117,8 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/ingest/trading-accounts/{id}/fills",
+            operationId: "submitFills",
+            summary: "Push fills",
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
             request: {
@@ -135,6 +142,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 404: problem(httpDesc.notFound),
                 409: problem(httpDesc.conflict),
                 503: problem(httpDesc.unavailable),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {

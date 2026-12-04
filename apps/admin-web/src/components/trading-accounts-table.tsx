@@ -123,7 +123,7 @@ export function TradingAccountsTable() {
 
     const setKyc = useMutation({
         mutationFn: async (input: { id: string; verified: boolean }) => {
-            const { error } = await api.POST("/users/{id}/kyc", {
+            const { error } = await api.PUT("/users/{id}/kyc", {
                 params: { path: { id: input.id } },
                 body: { verified: input.verified },
             });

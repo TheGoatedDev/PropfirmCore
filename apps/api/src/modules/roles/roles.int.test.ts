@@ -126,7 +126,8 @@ it("Role CRUD keeps Staff within their own Role", async () => {
         name: "support-lead",
         permissions: leadPerms,
     });
-    expect(created.status).toBe(200);
+    expect(created.status).toBe(201);
+    expect(created.headers.get("location")).toBe("/v1/roles/support-lead");
     expect(((await created.json()) as RoleOut).permissions).toEqual({
         user: ["list"],
         role: ["write"],
@@ -159,7 +160,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 permissions: { payout: ["read", "pay"] },
             })
         ).status,
-    ).toBe(200);
+    ).toBe(201);
 
     await setRole(lead.id, "support-lead");
 
@@ -179,7 +180,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 permissions: { payout: ["read"] },
             })
         ).status,
-    ).toBe(200);
+    ).toBe(201);
     expect(
         (
             await call("POST", "/roles", lead.session, {

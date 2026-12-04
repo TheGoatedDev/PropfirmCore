@@ -98,7 +98,7 @@ it("freeze refuses fills until approve then withdraws", {
     const id = tradingAccount.id;
 
     const snap = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `fz-eval-${Date.now()}`,
             equity: 53000,
@@ -128,7 +128,7 @@ it("freeze refuses fills until approve then withdraws", {
         .toBe(1);
 
     const fundedSnap = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `fz-funded-${Date.now()}`,
             equity: 53000,
@@ -160,7 +160,7 @@ it("freeze refuses fills until approve then withdraws", {
     expect(frozen.status).toBe(409);
 
     const stillSnap = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `fz-pending-${Date.now()}`,
             equity: 53000,

@@ -30,6 +30,7 @@ export const openApiInfo = {
 export const tags = {
     authentication: "Authentication",
     firm: "Firm",
+    brokers: "Brokers",
     products: "Products",
     tradingAccounts: "Trading Accounts",
     payments: "Payments",
@@ -43,6 +44,7 @@ export const tags = {
 
 const tagMeta: Record<string, string> = {
     [tags.firm]: "Live Firm config. Admin only.",
+    [tags.brokers]: "Broker credentials: Ingest and Bridge keys. Admin only.",
     [tags.authentication]:
         "Sign-up, sign-in, session, password, and linked accounts.",
     [tags.products]: "Challenge products this firm sells, including checkout.",
@@ -52,7 +54,7 @@ const tagMeta: Record<string, string> = {
     [tags.payouts]:
         "Payouts: trader request, admin approve or reject, mark paid.",
     [tags.ingest]:
-        "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state. Use X-Api-Key.",
+        "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state.",
     [tags.kyc]: "KYC: admin sets verified on a User.",
     [tags.users]: "Users: list, create, ban, and set Role.",
     [tags.roles]:

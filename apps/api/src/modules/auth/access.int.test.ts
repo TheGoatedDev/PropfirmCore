@@ -81,11 +81,7 @@ it("staff-created users sign in; banned users cannot", async () => {
     expect(first.ok).toBe(true);
     expect((await me(cookie(first))).role).toBe("admin");
 
-    const ban = await post(
-        `/users/${id}/ban`,
-        { banned: true },
-        { cookie: admin },
-    );
+    const ban = await post(`/users/${id}/ban`, undefined, { cookie: admin });
     expect(ban.ok).toBe(true);
 
     const refused = await signIn(email, "password12");
@@ -182,7 +178,7 @@ it("/auth/me lists the caller's Permissions", async () => {
     expect(traderMe.permissions).toEqual({});
 });
 
-it("racing creates with one email give one 200 and 409s", async () => {
+it("racing creates with one email give one 201 and 409s", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const email = `race${Date.now()}@example.com`;
     const body = {
@@ -196,7 +192,7 @@ it("racing creates with one email give one 200 and 409s", async () => {
             post("/users", body, { cookie: admin }).then((r) => r.status),
         ),
     );
-    expect(statuses.sort()).toEqual([200, 409, 409, 409, 409]);
+    expect(statuses.sort()).toEqual([201, 409, 409, 409, 409]);
     expect((await signIn(email, "password12")).ok).toBe(true);
 });
 

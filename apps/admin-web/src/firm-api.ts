@@ -40,7 +40,7 @@ export async function saveFirmSlice(
 
 /** Returns the new Ingest key. Shown once. */
 export async function rotateIngestKey(brokerId: string): Promise<string> {
-    const { data, error } = await api.POST("/firm/brokers/{id}/ingest-key", {
+    const { data, error } = await api.POST("/brokers/{id}/rotate-ingest-key", {
         params: { path: { id: brokerId } },
     });
     if (error || !data) throw new Error(failMsg(error, "Rotate failed"));
@@ -48,7 +48,7 @@ export async function rotateIngestKey(brokerId: string): Promise<string> {
 }
 
 export async function revokeIngestKey(brokerId: string): Promise<void> {
-    const { error } = await api.DELETE("/firm/brokers/{id}/ingest-key", {
+    const { error } = await api.DELETE("/brokers/{id}/ingest-key", {
         params: { path: { id: brokerId } },
     });
     if (error) throw new Error(failMsg(error, "Revoke failed"));
@@ -58,7 +58,7 @@ export async function setBridgeKey(
     brokerId: string,
     key: string | null,
 ): Promise<void> {
-    const { error } = await api.PUT("/firm/brokers/{id}/bridge-key", {
+    const { error } = await api.PUT("/brokers/{id}/bridge-key", {
         params: { path: { id: brokerId } },
         body: { key },
     });

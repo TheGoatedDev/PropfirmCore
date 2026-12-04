@@ -22,6 +22,8 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/stats/overview",
+            operationId: "getStatsOverview",
+            summary: "Get the admin home figures",
             tags: [tags.stats],
             responses: {
                 200: {

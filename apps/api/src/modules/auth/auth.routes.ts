@@ -41,6 +41,8 @@ export function mountAuth(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/auth/me",
+            operationId: "getMe",
+            summary: "Get the signed-in user",
             tags: [tags.authentication],
             responses: {
                 200: {

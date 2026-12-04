@@ -8,7 +8,7 @@ import {
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { httpDesc } from "@/shared/http.ts";
+import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
@@ -30,6 +30,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/trading-accounts/{id}/payouts",
+            operationId: "createPayout",
+            summary: "Request a payout",
             tags: [tags.payouts],
             request: {
                 params: idParamSchema,
@@ -41,8 +43,9 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 },
             },
             responses: {
-                200: {
+                201: {
                     description: "Payout requested. Status is pending.",
+                    headers: locationHeader,
                     content: {
                         "application/json": { schema: payoutSchema },
                     },
@@ -51,6 +54,9 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem(httpDesc.bridgeFailed),
             },
         }),
         async (c) => {
@@ -66,7 +72,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 amount,
             });
             if (!result.ok) throw serviceProblem(result.error);
-            return c.json(result.payout, 200);
+            c.header("Location", v1Path(`/payouts/${result.payout.id}`));
+            return c.json(result.payout, 201);
         },
     );
 
@@ -74,6 +81,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}/payouts",
+            operationId: "listTradingAccountPayouts",
+            summary: "List a trading account's payouts",
             tags: [tags.payouts],
             request: { params: idParamSchema },
             responses: {
@@ -114,6 +123,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/payouts",
+            operationId: "listPayouts",
+            summary: "List payouts",
             tags: [tags.payouts],
             responses: {
                 200: {
@@ -145,6 +156,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/payouts/{id}",
+            operationId: "getPayout",
+            summary: "Get a payout",
             tags: [tags.payouts],
             request: { params: idParamSchema },
             responses: {
@@ -177,6 +190,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
     function adminAction(
         action: "approve" | "reject" | "pay",
         permission: "approve" | "reject" | "pay",
+        summary: string,
         description: string,
         run: typeof approvePayout,
     ) {
@@ -184,6 +198,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             createRoute({
                 method: "post",
                 path: `/payouts/{id}/${action}`,
+                operationId: `${action}Payout`,
+                summary,
                 tags: [tags.payouts],
                 request: { params: idParamSchema },
                 responses: {
@@ -193,10 +209,11 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                             "application/json": { schema: payoutSchema },
                         },
                     },
-                    400: problem(httpDesc.badRequest),
                     401: problem(httpDesc.unauthorized),
                     403: problem(httpDesc.forbidden),
                     404: problem(httpDesc.notFound),
+                    409: problem(httpDesc.stateConflict),
+                    502: problem(httpDesc.bridgeFailed),
                 },
             }),
             async (c) => {
@@ -224,18 +241,21 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
     adminAction(
         "approve",
         "approve",
+        "Approve a payout",
         "Payout approved. Bridge withdrew from the trading account.",
         approvePayout,
     );
     adminAction(
         "reject",
         "reject",
+        "Reject a payout",
         "Payout rejected. Approved payouts are deposited back.",
         rejectPayout,
     );
     adminAction(
         "pay",
         "pay",
+        "Mark a payout paid",
         "Payout marked paid. Cash sent outside the system.",
         markPayoutPaid,
     );

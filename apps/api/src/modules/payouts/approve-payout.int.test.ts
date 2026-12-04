@@ -96,7 +96,7 @@ it("approve debit then net snapshot stays active", async () => {
     const id = tradingAccount.id;
 
     const snap = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `p-eval-${Date.now()}`,
             equity: 53000,
@@ -126,7 +126,7 @@ it("approve debit then net snapshot stays active", async () => {
         .toBe(1);
 
     const fundedSnap = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `p-funded-${Date.now()}`,
             equity: 53000,
@@ -160,7 +160,7 @@ it("approve debit then net snapshot stays active", async () => {
     expect(book.status).toBe("active");
 
     const net = await post(
-        `/ingest/trading-accounts/${id}/snapshot`,
+        `/ingest/trading-accounts/${id}/snapshots`,
         {
             externalId: `p-net-${Date.now()}`,
             equity: 50600,

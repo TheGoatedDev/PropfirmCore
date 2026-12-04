@@ -112,10 +112,10 @@ export function UsersTable({
 
     const ban = useMutation({
         mutationFn: async (input: { id: string; banned: boolean }) => {
-            const { error } = await api.POST("/users/{id}/ban", {
-                params: { path: { id: input.id } },
-                body: { banned: input.banned },
-            });
+            const { error } = await api.POST(
+                input.banned ? "/users/{id}/ban" : "/users/{id}/unban",
+                { params: { path: { id: input.id } } },
+            );
             if (error) throw error;
         },
         onSuccess: async () => {
@@ -126,7 +126,7 @@ export function UsersTable({
 
     const setRole = useMutation({
         mutationFn: async (input: { id: string; role: string }) => {
-            const { error } = await api.POST("/users/{id}/role", {
+            const { error } = await api.PUT("/users/{id}/role", {
                 params: { path: { id: input.id } },
                 body: { role: input.role },
             });

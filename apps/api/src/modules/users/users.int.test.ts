@@ -13,9 +13,10 @@ async function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
+    method = "POST",
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
-        method: "POST",
+        method,
         headers: {
             origin: new URL(base).origin,
             ...(body === undefined
@@ -82,8 +83,15 @@ it("scopes list, create, ban, and role", async () => {
         },
         { cookie: admin },
     );
-    expect(created.ok).toBe(true);
+    expect(created.status).toBe(201);
     const createdUser = (await created.json()) as Listed["items"][0];
+    expect(created.headers.get("location")).toBe(`/v1/users/${createdUser.id}`);
+    const fetched = await fetch(`${base}/users/${createdUser.id}`, {
+        headers: { origin: new URL(base).origin, cookie: admin },
+    });
+    expect(((await fetched.json()) as { email: string }).email).toBe(
+        createdEmail,
+    );
     expect(createdUser.email).toBe(createdEmail);
     expect(createdUser.role).toBe("trader");
 
@@ -99,16 +107,15 @@ it("scopes list, create, ban, and role", async () => {
         headers: { origin: new URL(base).origin, cookie: admin },
     });
     const adminMe = (await me.json()) as { id: string };
-    const selfBan = await post(
-        `/users/${adminMe.id}/ban`,
-        { banned: true },
-        { cookie: admin },
-    );
+    const selfBan = await post(`/users/${adminMe.id}/ban`, undefined, {
+        cookie: admin,
+    });
     expect(selfBan.status).toBe(403);
     const selfRole = await post(
         `/users/${adminMe.id}/role`,
         { role: "trader" },
         { cookie: admin },
+        "PUT",
     );
     expect(selfRole.status).toBe(403);
 
@@ -116,15 +123,14 @@ it("scopes list, create, ban, and role", async () => {
         `/users/${createdUser.id}/role`,
         { role: "admin" },
         { cookie: admin },
+        "PUT",
     );
     expect(roleRes.ok).toBe(true);
     expect(((await roleRes.json()) as Listed["items"][0]).role).toBe("admin");
 
-    const banRes = await post(
-        `/users/${createdUser.id}/ban`,
-        { banned: true },
-        { cookie: admin },
-    );
+    const banRes = await post(`/users/${createdUser.id}/ban`, undefined, {
+        cookie: admin,
+    });
     expect(banRes.ok).toBe(true);
     expect(((await banRes.json()) as Listed["items"][0]).banned).toBe(true);
 
@@ -143,6 +149,15 @@ it("scopes list, create, ban, and role", async () => {
 
 async function put(path: string, body: unknown, session: string) {
     return post(path, body, { cookie: session });
+}
+
+async function send(
+    method: string,
+    path: string,
+    body: unknown,
+    session: string,
+) {
+    return post(path, body, { cookie: session }, method);
 }
 
 async function signUpAs(prefix: string) {
@@ -173,7 +188,8 @@ it("custom Roles: Staff act only within their own Role", async () => {
     ).toBe(true);
 
     const ops = await signUpAs("ops");
-    const assigned = await put(
+    const assigned = await send(
+        "PUT",
         `/users/${ops.id}/role`,
         { role: "user-ops" },
         admin,
@@ -183,7 +199,8 @@ it("custom Roles: Staff act only within their own Role", async () => {
         "user-ops",
     );
     expect(
-        (await put(`/users/${ops.id}/role`, { role: "ghost" }, admin)).status,
+        (await send("PUT", `/users/${ops.id}/role`, { role: "ghost" }, admin))
+            .status,
     ).toBe(422);
 
     const opsSession = cookie(
@@ -193,12 +210,17 @@ it("custom Roles: Staff act only within their own Role", async () => {
         }),
     );
     expect(
-        (await put(`/users/${adminId}/ban`, { banned: true }, opsSession))
-            .status,
+        (await put(`/users/${adminId}/ban`, undefined, opsSession)).status,
     ).toBe(403);
     expect(
-        (await put(`/users/${adminId}/role`, { role: "trader" }, opsSession))
-            .status,
+        (
+            await send(
+                "PUT",
+                `/users/${adminId}/role`,
+                { role: "trader" },
+                opsSession,
+            )
+        ).status,
     ).toBe(403);
     const stamp = Date.now();
     expect(
@@ -218,12 +240,17 @@ it("custom Roles: Staff act only within their own Role", async () => {
 
     const peer = await signUpAs("peer");
     expect(
-        (await put(`/users/${peer.id}/role`, { role: "user-ops" }, opsSession))
-            .status,
+        (
+            await send(
+                "PUT",
+                `/users/${peer.id}/role`,
+                { role: "user-ops" },
+                opsSession,
+            )
+        ).status,
     ).toBe(200);
     expect(
-        (await put(`/users/${peer.id}/ban`, { banned: true }, opsSession))
-            .status,
+        (await put(`/users/${peer.id}/ban`, undefined, opsSession)).status,
     ).toBe(200);
 
     const filtered = (await (
@@ -268,7 +295,14 @@ it("refuses to leave no unbanned Admin", async () => {
     ).toBe(true);
     const root = await signUpAs("root");
     expect(
-        (await put(`/users/${root.id}/role`, { role: "everything" }, admin)).ok,
+        (
+            await send(
+                "PUT",
+                `/users/${root.id}/role`,
+                { role: "everything" },
+                admin,
+            )
+        ).ok,
     ).toBe(true);
     const rootSession = cookie(
         await post("/auth/sign-in/email", {
@@ -285,22 +319,27 @@ it("refuses to leave no unbanned Admin", async () => {
     for (const u of others.items) {
         if (u.id === adminId) continue;
         expect(
-            (await put(`/users/${u.id}/ban`, { banned: true }, rootSession)).ok,
+            (await put(`/users/${u.id}/ban`, undefined, rootSession)).ok,
         ).toBe(true);
     }
 
     expect(
-        (await put(`/users/${adminId}/ban`, { banned: true }, rootSession))
-            .status,
+        (await put(`/users/${adminId}/ban`, undefined, rootSession)).status,
     ).toBe(409);
     expect(
-        (await put(`/users/${adminId}/role`, { role: "trader" }, rootSession))
-            .status,
+        (
+            await send(
+                "PUT",
+                `/users/${adminId}/role`,
+                { role: "trader" },
+                rootSession,
+            )
+        ).status,
     ).toBe(409);
 
     for (const u of others.items) {
         if (u.id === adminId) continue;
-        await put(`/users/${u.id}/ban`, { banned: false }, admin);
+        await put(`/users/${u.id}/unban`, undefined, admin);
     }
 });
 
@@ -366,18 +405,18 @@ it("concurrent bans cannot remove the last two Admins", async () => {
         ).json()) as Listed
     ).items.filter((u) => u.id !== adminId && u.id !== second.id);
     for (const u of others) {
-        expect(
-            (await put(`/users/${u.id}/ban`, { banned: true }, admin)).ok,
-        ).toBe(true);
+        expect((await put(`/users/${u.id}/ban`, undefined, admin)).ok).toBe(
+            true,
+        );
     }
 
     const statuses = await Promise.all([
-        put(`/users/${adminId}/ban`, { banned: true }, rootA.session),
-        put(`/users/${second.id}/ban`, { banned: true }, rootB.session),
+        put(`/users/${adminId}/ban`, undefined, rootA.session),
+        put(`/users/${second.id}/ban`, undefined, rootB.session),
     ]).then((rs) => rs.map((r) => r.status).sort());
     expect(statuses).toEqual([200, 409]);
 
     for (const id of [adminId, second.id, ...others.map((u) => u.id)]) {
-        await put(`/users/${id}/ban`, { banned: false }, rootA.session);
+        await put(`/users/${id}/unban`, undefined, rootA.session);
     }
 });

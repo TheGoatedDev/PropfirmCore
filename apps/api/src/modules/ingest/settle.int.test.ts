@@ -66,7 +66,7 @@ it("ingest snapshot settles on worker", async () => {
 
     const ingest = { "X-Api-Key": "dev" };
     const snap = await post(
-        `/ingest/trading-accounts/${tradingAccount.id}/snapshot`,
+        `/ingest/trading-accounts/${tradingAccount.id}/snapshots`,
         {
             externalId: `e2e-${Date.now()}`,
             equity: 51000,

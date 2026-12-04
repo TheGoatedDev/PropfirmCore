@@ -15,8 +15,10 @@ type Deps = { db: Db; auth: Auth };
 export function mountKyc(app: OpenAPIHono, deps: Deps) {
     app.openapi(
         createRoute({
-            method: "post",
+            method: "put",
             path: "/users/{id}/kyc",
+            operationId: "replaceUserKyc",
+            summary: "Set a User's KYC status",
             tags: [tags.kyc],
             request: {
                 params: idParamSchema,
@@ -39,6 +41,8 @@ export function mountKyc(app: OpenAPIHono, deps: Deps) {
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
+                400: problem(httpDesc.badRequest),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {

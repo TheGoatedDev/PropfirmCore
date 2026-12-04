@@ -51,6 +51,8 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/firm",
+            operationId: "getFirm",
+            summary: "Get the live Firm config",
             tags: [tags.firm],
             responses: {
                 200: {
@@ -79,6 +81,8 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "put",
             path: "/firm",
+            operationId: "replaceFirm",
+            summary: "Replace the Firm config",
             tags: [tags.firm],
             request: {
                 body: {
@@ -98,6 +102,10 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
                 400: problem(httpDesc.badRequest),
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
+                409: problem(
+                    "The id changed, or a product or broker still in use is missing.",
+                ),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {

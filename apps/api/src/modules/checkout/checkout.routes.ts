@@ -26,6 +26,8 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/products/{id}/buy",
+            operationId: "buyProduct",
+            summary: "Buy a product",
             tags: [tags.products],
             request: {
                 params: idParamSchema,
@@ -50,6 +52,10 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                 },
                 401: problem(httpDesc.unauthorized),
                 400: problem(httpDesc.badRequest),
+                403: problem(httpDesc.forbidden),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem(httpDesc.bridgeFailed),
             },
         }),
         async (c) => {
@@ -80,6 +86,8 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/payments/{id}/complete",
+            operationId: "completePayment",
+            summary: "Complete a payment",
             tags: [tags.payments],
             request: { params: idParamSchema },
             responses: {
@@ -95,6 +103,10 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                 400: problem(httpDesc.badRequest),
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem(httpDesc.bridgeFailed),
             },
         }),
         async (c) => {
@@ -134,6 +146,8 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/payments",
+            operationId: "listPayments",
+            summary: "List payments",
             tags: [tags.payments],
             responses: {
                 200: {
@@ -165,6 +179,8 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/payments/{id}",
+            operationId: "getPayment",
+            summary: "Get a payment",
             tags: [tags.payments],
             request: { params: idParamSchema },
             responses: {

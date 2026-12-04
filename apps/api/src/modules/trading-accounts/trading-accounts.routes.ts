@@ -49,6 +49,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/products",
+            operationId: "listProducts",
+            summary: "List products",
             tags: [tags.products],
             responses: {
                 200: {
@@ -84,6 +86,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts",
+            operationId: "listTradingAccounts",
+            summary: "List trading accounts",
             tags: [tags.tradingAccounts],
             request: { query: listTradingAccountsQuerySchema },
             responses: {
@@ -96,6 +100,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                     },
                 },
                 401: problem(httpDesc.unauthorized),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -131,6 +136,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}",
+            operationId: "getTradingAccount",
+            summary: "Get a trading account",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -169,6 +176,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}/fills",
+            operationId: "listTradingAccountFills",
+            summary: "List a trading account's fills",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -203,6 +212,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}/snapshots",
+            operationId: "listTradingAccountSnapshots",
+            summary: "List a trading account's equity snapshots",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -237,6 +248,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/trading-accounts/{id}/fail",
+            operationId: "failTradingAccount",
+            summary: "Force-fail a trading account",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -286,6 +299,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/trading-accounts/{id}/reactivate",
+            operationId: "reactivateTradingAccount",
+            summary: "Reactivate a failed trading account",
             tags: [tags.tradingAccounts],
             description:
                 "Admin override: a failed trading account goes back to active on the same phase and book. Rules apply again on the next settle.",
@@ -337,6 +352,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/trading-accounts/{id}/pass",
+            operationId: "passTradingAccount",
+            summary: "Force-pass a trading account",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -378,6 +395,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}/breaches",
+            operationId: "listTradingAccountBreaches",
+            summary: "List a trading account's rule breaches",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {
@@ -425,6 +444,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         createRoute({
             method: "post",
             path: "/trading-accounts/{id}/resync-ruleset",
+            operationId: "resyncTradingAccountRuleset",
+            summary: "Re-pin a trading account's ruleset",
             tags: [tags.tradingAccounts],
             request: { params: idParamSchema },
             responses: {

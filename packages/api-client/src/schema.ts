@@ -11,55 +11,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The signed-in user. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            email: string;
-                            role: string;
-                            permissions: {
-                                user?: ("list" | "create" | "ban" | "set-role")[];
-                                role?: "write"[];
-                                payment?: ("complete" | "read" | "list")[];
-                                tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                                payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                                firm?: ("read" | "write")[];
-                                broker?: "credentials"[];
-                                kyc?: "write"[];
-                            };
-                            kycVerified: boolean;
-                            kyc: {
-                                enabled: boolean;
-                                /** @enum {string} */
-                                gate: "payout" | "funded";
-                            } | null;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get the signed-in user */
+        get: operations["getMe"];
         put?: never;
         post?: never;
         delete?: never;
@@ -75,482 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The live Firm config. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            dailyClose: {
-                                tz: string;
-                                time: string;
-                            };
-                            /**
-                             * @default {
-                             *       "affiliates": false,
-                             *       "kyc": {
-                             *         "enabled": false,
-                             *         "gate": "payout"
-                             *       },
-                             *       "multiBrand": false
-                             *     }
-                             */
-                            modules: {
-                                /** @default false */
-                                affiliates: boolean;
-                                /**
-                                 * @default {
-                                 *       "enabled": false,
-                                 *       "gate": "payout"
-                                 *     }
-                                 */
-                                kyc: {
-                                    /** @default false */
-                                    enabled: boolean;
-                                    /**
-                                     * @default payout
-                                     * @enum {string}
-                                     */
-                                    gate: "payout" | "funded";
-                                };
-                                /** @default false */
-                                multiBrand: boolean;
-                            };
-                            /**
-                             * @default {
-                             *       "provider": "manual",
-                             *       "currency": "usd"
-                             *     }
-                             */
-                            checkout: {
-                                /**
-                                 * @default manual
-                                 * @enum {string}
-                                 */
-                                provider: "manual";
-                                /** @default usd */
-                                currency: string;
-                            };
-                            /**
-                             * @default {
-                             *       "onUncoverable": "failApprove"
-                             *     }
-                             */
-                            payout: {
-                                /**
-                                 * @default failApprove
-                                 * @enum {string}
-                                 */
-                                onUncoverable: "failApprove" | "autoReject";
-                            };
-                            brokers: {
-                                id: string;
-                                name: string;
-                                bridge: {
-                                    /** @default loopback */
-                                    provider: string;
-                                    /** Format: uri */
-                                    url?: string;
-                                };
-                                hasIngestKey: boolean;
-                                hasBridgeKey: boolean;
-                            }[];
-                            products: {
-                                id: string;
-                                name: string;
-                                brokers: string[];
-                                phases: {
-                                    name: string;
-                                    /** @enum {string} */
-                                    kind: "eval" | "funded";
-                                    balance: number;
-                                    fee?: number;
-                                    ruleset: {
-                                        profitTarget: number;
-                                        maxDrawdown: number;
-                                        dailyDrawdown: number;
-                                        minTradingDays: number;
-                                        maxWarnings?: number;
-                                        consistency?: {
-                                            /** @enum {string} */
-                                            mode: "bestDay" | "bestTrade";
-                                            threshold: number;
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                        weekend?: {
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                        maxLot?: {
-                                            qty: number;
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                    };
-                                }[];
-                                payout?: {
-                                    /** @default 0.8 */
-                                    split: number;
-                                    /**
-                                     * @default debitOnApprove
-                                     * @enum {string}
-                                     */
-                                    mode: "debitOnApprove" | "freezeUntilApproved";
-                                    /** @enum {string} */
-                                    onUncoverable?: "failApprove" | "autoReject";
-                                };
-                            }[];
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        id: string;
-                        name: string;
-                        dailyClose: {
-                            tz: string;
-                            time: string;
-                        };
-                        /**
-                         * @default {
-                         *       "affiliates": false,
-                         *       "kyc": {
-                         *         "enabled": false,
-                         *         "gate": "payout"
-                         *       },
-                         *       "multiBrand": false
-                         *     }
-                         */
-                        modules?: {
-                            /** @default false */
-                            affiliates?: boolean;
-                            /**
-                             * @default {
-                             *       "enabled": false,
-                             *       "gate": "payout"
-                             *     }
-                             */
-                            kyc?: {
-                                /** @default false */
-                                enabled?: boolean;
-                                /**
-                                 * @default payout
-                                 * @enum {string}
-                                 */
-                                gate?: "payout" | "funded";
-                            };
-                            /** @default false */
-                            multiBrand?: boolean;
-                        };
-                        /**
-                         * @default {
-                         *       "provider": "manual",
-                         *       "currency": "usd"
-                         *     }
-                         */
-                        checkout?: {
-                            /**
-                             * @default manual
-                             * @enum {string}
-                             */
-                            provider?: "manual";
-                            /** @default usd */
-                            currency?: string;
-                        };
-                        /**
-                         * @default {
-                         *       "onUncoverable": "failApprove"
-                         *     }
-                         */
-                        payout?: {
-                            /**
-                             * @default failApprove
-                             * @enum {string}
-                             */
-                            onUncoverable?: "failApprove" | "autoReject";
-                        };
-                        brokers: {
-                            id?: string;
-                            name: string;
-                            bridge: {
-                                /** @default loopback */
-                                provider?: string;
-                                /** Format: uri */
-                                url?: string;
-                            };
-                            hasIngestKey?: boolean;
-                            hasBridgeKey?: boolean;
-                        }[];
-                        products: {
-                            id?: string;
-                            name: string;
-                            brokers: string[];
-                            phases: {
-                                name: string;
-                                /** @enum {string} */
-                                kind: "eval" | "funded";
-                                balance: number;
-                                fee?: number;
-                                ruleset: {
-                                    profitTarget: number;
-                                    maxDrawdown: number;
-                                    dailyDrawdown: number;
-                                    minTradingDays: number;
-                                    maxWarnings?: number;
-                                    consistency?: {
-                                        /** @enum {string} */
-                                        mode: "bestDay" | "bestTrade";
-                                        threshold: number;
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade?: boolean;
-                                    };
-                                    weekend?: {
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade?: boolean;
-                                    };
-                                    maxLot?: {
-                                        qty: number;
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade?: boolean;
-                                    };
-                                };
-                            }[];
-                            payout?: {
-                                /** @default 0.8 */
-                                split?: number;
-                                /**
-                                 * @default debitOnApprove
-                                 * @enum {string}
-                                 */
-                                mode?: "debitOnApprove" | "freezeUntilApproved";
-                                /** @enum {string} */
-                                onUncoverable?: "failApprove" | "autoReject";
-                            };
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description The live Firm config after replace. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            dailyClose: {
-                                tz: string;
-                                time: string;
-                            };
-                            /**
-                             * @default {
-                             *       "affiliates": false,
-                             *       "kyc": {
-                             *         "enabled": false,
-                             *         "gate": "payout"
-                             *       },
-                             *       "multiBrand": false
-                             *     }
-                             */
-                            modules: {
-                                /** @default false */
-                                affiliates: boolean;
-                                /**
-                                 * @default {
-                                 *       "enabled": false,
-                                 *       "gate": "payout"
-                                 *     }
-                                 */
-                                kyc: {
-                                    /** @default false */
-                                    enabled: boolean;
-                                    /**
-                                     * @default payout
-                                     * @enum {string}
-                                     */
-                                    gate: "payout" | "funded";
-                                };
-                                /** @default false */
-                                multiBrand: boolean;
-                            };
-                            /**
-                             * @default {
-                             *       "provider": "manual",
-                             *       "currency": "usd"
-                             *     }
-                             */
-                            checkout: {
-                                /**
-                                 * @default manual
-                                 * @enum {string}
-                                 */
-                                provider: "manual";
-                                /** @default usd */
-                                currency: string;
-                            };
-                            /**
-                             * @default {
-                             *       "onUncoverable": "failApprove"
-                             *     }
-                             */
-                            payout: {
-                                /**
-                                 * @default failApprove
-                                 * @enum {string}
-                                 */
-                                onUncoverable: "failApprove" | "autoReject";
-                            };
-                            brokers: {
-                                id: string;
-                                name: string;
-                                bridge: {
-                                    /** @default loopback */
-                                    provider: string;
-                                    /** Format: uri */
-                                    url?: string;
-                                };
-                                hasIngestKey: boolean;
-                                hasBridgeKey: boolean;
-                            }[];
-                            products: {
-                                id: string;
-                                name: string;
-                                brokers: string[];
-                                phases: {
-                                    name: string;
-                                    /** @enum {string} */
-                                    kind: "eval" | "funded";
-                                    balance: number;
-                                    fee?: number;
-                                    ruleset: {
-                                        profitTarget: number;
-                                        maxDrawdown: number;
-                                        dailyDrawdown: number;
-                                        minTradingDays: number;
-                                        maxWarnings?: number;
-                                        consistency?: {
-                                            /** @enum {string} */
-                                            mode: "bestDay" | "bestTrade";
-                                            threshold: number;
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                        weekend?: {
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                        maxLot?: {
-                                            qty: number;
-                                            /** @enum {string} */
-                                            onBreach: "fail" | "warn" | "flag";
-                                            /** @default false */
-                                            closeTrade: boolean;
-                                        };
-                                    };
-                                }[];
-                                payout?: {
-                                    /** @default 0.8 */
-                                    split: number;
-                                    /**
-                                     * @default debitOnApprove
-                                     * @enum {string}
-                                     */
-                                    mode: "debitOnApprove" | "freezeUntilApproved";
-                                    /** @enum {string} */
-                                    onUncoverable?: "failApprove" | "autoReject";
-                                };
-                            }[];
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get the live Firm config */
+        get: operations["getFirm"];
+        /** Replace the Firm config */
+        put: operations["replaceFirm"];
         post?: never;
         delete?: never;
         options?: never;
@@ -558,7 +39,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/firm/brokers/{id}/ingest-key": {
+    "/brokers/{id}/rotate-ingest-key": {
         parameters: {
             query?: never;
             header?: never;
@@ -571,128 +52,34 @@ export interface paths {
          * Rotate a Broker's Ingest key
          * @description Makes a new Ingest key and returns it once. The old key stops working now.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The new Ingest key. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description The new Ingest key. Shown once; store it now. */
-                            ingestKey: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
-        /**
-         * Revoke a Broker's Ingest key
-         * @description Ingest for this Broker is refused until a rotate.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The Broker with key flags. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            bridge: {
-                                /** @default loopback */
-                                provider: string;
-                                /** Format: uri */
-                                url?: string;
-                            };
-                            hasIngestKey: boolean;
-                            hasBridgeKey: boolean;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        post: operations["rotateIngestKey"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/firm/brokers/{id}/bridge-key": {
+    "/brokers/{id}/ingest-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a Broker's Ingest key
+         * @description Ingest for this Broker is refused until a rotate.
+         */
+        delete: operations["revokeIngestKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brokers/{id}/bridge-key": {
         parameters: {
             query?: never;
             header?: never;
@@ -704,82 +91,7 @@ export interface paths {
          * Set or clear a Broker's Bridge key
          * @description Only for a Broker whose bridge provider is webhook.
          */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description Bridge key to send as X-Api-Key. Null clears it. */
-                        key: string | null;
-                    };
-                };
-            };
-            responses: {
-                /** @description The Broker with key flags. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            bridge: {
-                                /** @default loopback */
-                                provider: string;
-                                /** Format: uri */
-                                url?: string;
-                            };
-                            hasIngestKey: boolean;
-                            hasBridgeKey: boolean;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        put: operations["replaceBridgeKey"];
         post?: never;
         delete?: never;
         options?: never;
@@ -796,68 +108,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        brokerId: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Checkout started. Follow redirectUrl if set; free products return a trading account immediately. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            payment: {
-                                id: string;
-                                userId: string;
-                                productId: string;
-                                amount: number;
-                                currency: string;
-                                provider: string;
-                                providerRef: string | null;
-                                /** @enum {string} */
-                                status: "pending" | "paid" | "failed" | "canceled";
-                                brokerId: string;
-                                tradingAccountId: string | null;
-                            } | null;
-                            tradingAccount?: unknown;
-                            redirectUrl: string | null;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Buy a product */
+        post: operations["buyProduct"];
         delete?: never;
         options?: never;
         head?: never;
@@ -873,70 +125,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payment marked paid and a trading account opened. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            payment: {
-                                id: string;
-                                userId: string;
-                                productId: string;
-                                amount: number;
-                                currency: string;
-                                provider: string;
-                                providerRef: string | null;
-                                /** @enum {string} */
-                                status: "pending" | "paid" | "failed" | "canceled";
-                                brokerId: string;
-                                tradingAccountId: string | null;
-                            };
-                            tradingAccount?: unknown;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Complete a payment */
+        post: operations["completePayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -950,47 +140,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payments you can see. Admins see every payment; traders see their own. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            amount: number;
-                            currency: string;
-                            provider: string;
-                            providerRef: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "paid" | "failed" | "canceled";
-                            brokerId: string;
-                            tradingAccountId: string | null;
-                        }[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List payments */
+        get: operations["listPayments"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1006,67 +157,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The payment. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            amount: number;
-                            currency: string;
-                            provider: string;
-                            providerRef: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "paid" | "failed" | "canceled";
-                            brokerId: string;
-                            tradingAccountId: string | null;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get a payment */
+        get: operations["getPayment"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1082,35 +174,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Challenge products this firm sells. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List products */
+        get: operations["listProducts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1126,96 +191,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    q?: string;
-                    sort?: "id" | "status" | "equity" | "productId" | "userId";
-                    order?: "asc" | "desc";
-                    status?: "active" | "passed" | "failed";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Trading accounts you can see. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                id: string;
-                                userId: string;
-                                productId: string;
-                                phaseIndex: number;
-                                /** @enum {string} */
-                                status: "active" | "passed" | "failed";
-                                startBalance: number;
-                                equity: number;
-                                balance: number;
-                                peakEquity: number;
-                                dailyStartEquity: number;
-                                tradingDayKey: string;
-                                tradingDays: string[];
-                                dailyPnls: {
-                                    day: string;
-                                    pnl: number;
-                                }[];
-                                ruleset: {
-                                    profitTarget: number;
-                                    maxDrawdown: number;
-                                    dailyDrawdown: number;
-                                    minTradingDays: number;
-                                    maxWarnings?: number;
-                                    consistency?: {
-                                        /** @enum {string} */
-                                        mode: "bestDay" | "bestTrade";
-                                        threshold: number;
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade: boolean;
-                                    };
-                                    weekend?: {
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade: boolean;
-                                    };
-                                    maxLot?: {
-                                        qty: number;
-                                        /** @enum {string} */
-                                        onBreach: "fail" | "warn" | "flag";
-                                        /** @default false */
-                                        closeTrade: boolean;
-                                    };
-                                };
-                                brokerId: string;
-                                brokerLogin: string;
-                                brokerPassword: string;
-                                kycVerified?: boolean;
-                            }[];
-                            total: number;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List trading accounts */
+        get: operations["listTradingAccounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1231,106 +208,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                            kycVerified?: boolean;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get a trading account */
+        get: operations["getTradingAccount"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1346,55 +225,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Fills on this trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List a trading account's fills */
+        get: operations["listTradingAccountFills"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1410,55 +242,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Equity snapshots on this trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List a trading account's equity snapshots */
+        get: operations["listTradingAccountSnapshots"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1476,114 +261,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The trading account is now failed. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Force-fail a trading account */
+        post: operations["failTradingAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1599,115 +278,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Admin override: a failed trading account goes back to active on the same phase and book. Rules apply again on the next settle. */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The trading account is active again. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /**
+         * Reactivate a failed trading account
+         * @description Admin override: a failed trading account goes back to active on the same phase and book. Rules apply again on the next settle.
+         */
+        post: operations["reactivateTradingAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1723,105 +298,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The trading account is now passed. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Force-pass a trading account */
+        post: operations["passTradingAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1835,63 +313,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Rule breaches on this trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            phaseIndex: number;
-                            ruleId: string;
-                            /** @enum {string} */
-                            severity: "warn" | "flag";
-                            subjectId: string;
-                            positionId: string | null;
-                            ts: string;
-                        }[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List a trading account's rule breaches */
+        get: operations["listTradingAccountBreaches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1909,105 +332,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Pinned ruleset replaced from the current product phase. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Re-pin a trading account's ruleset */
+        post: operations["resyncTradingAccountRuleset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2021,140 +347,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payouts on this trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        }[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List a trading account's payouts */
+        get: operations["listTradingAccountPayouts"];
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        amount: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Payout requested. Status is pending. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Request a payout */
+        post: operations["createPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2168,45 +365,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payouts you can see. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        }[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List payouts */
+        get: operations["listPayouts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2222,65 +382,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The payout. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get a payout */
+        get: operations["getPayout"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2298,74 +401,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payout approved. Bridge withdrew from the trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Approve a payout */
+        post: operations["approvePayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2381,74 +418,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payout rejected. Approved payouts are deposited back. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Reject a payout */
+        post: operations["rejectPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2464,74 +435,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Payout marked paid. Cash sent outside the system. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            tradingAccountId: string;
-                            amount: number;
-                            currency: string;
-                            /** @enum {string} */
-                            status: "pending" | "approved" | "rejected" | "paid";
-                            /** @enum {string|null} */
-                            reason: "uncoverable" | "admin" | null;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Mark a payout paid */
+        post: operations["payPayout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2546,65 +451,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        verified: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description KYC flag on the User. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            kycVerified: boolean;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Set a User's KYC status */
+        put: operations["replaceUserKyc"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2618,136 +467,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    q?: string;
-                    sort?: "email" | "createdAt";
-                    order?: "asc" | "desc";
-                    role?: string;
-                    banned?: "true" | "false";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Users you can see. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                id: string;
-                                email: string;
-                                name: string;
-                                role: string;
-                                banned: boolean;
-                                createdAt: string;
-                            }[];
-                            total: number;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List users */
+        get: operations["listUsers"];
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                        name: string;
-                        password: string;
-                        role: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The created User. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            email: string;
-                            name: string;
-                            role: string;
-                            banned: boolean;
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description A resource with this id already exists. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** Create a user */
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        /** Get a user */
+        get: operations["getUser"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2763,77 +504,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        banned: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description The User ban flag. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            email: string;
-                            name: string;
-                            role: string;
-                            banned: boolean;
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description This would leave no unbanned Admin. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
+        /** Ban a user */
+        post: operations["banUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/unban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        put?: never;
+        /** Unban a user */
+        post: operations["unbanUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2848,87 +537,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        role: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The User Role. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            email: string;
-                            name: string;
-                            role: string;
-                            banned: boolean;
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description This would leave no unbanned Admin. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Set a user's Role */
+        put: operations["replaceUserRole"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2942,145 +553,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Builtin and custom Roles. Any Staff. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            name: string;
-                            builtin: boolean;
-                            permissions: {
-                                user?: ("list" | "create" | "ban" | "set-role")[];
-                                role?: "write"[];
-                                payment?: ("complete" | "read" | "list")[];
-                                tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                                payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                                firm?: ("read" | "write")[];
-                                broker?: "credentials"[];
-                                kyc?: "write"[];
-                            };
-                            userCount: number;
-                        }[];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** List Roles */
+        get: operations["listRoles"];
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        permissions: {
-                            user?: ("list" | "create" | "ban" | "set-role")[];
-                            role?: "write"[];
-                            payment?: ("complete" | "read" | "list")[];
-                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                            firm?: ("read" | "write")[];
-                            broker?: "credentials"[];
-                            kyc?: "write"[];
-                        };
-                    };
-                };
-            };
-            responses: {
-                /** @description The created Role. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            name: string;
-                            builtin: boolean;
-                            permissions: {
-                                user?: ("list" | "create" | "ban" | "set-role")[];
-                                role?: "write"[];
-                                payment?: ("complete" | "read" | "list")[];
-                                tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                                payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                                firm?: ("read" | "write")[];
-                                broker?: "credentials"[];
-                                kyc?: "write"[];
-                            };
-                            userCount: number;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description A resource with this id already exists. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Create a Role */
+        post: operations["createRole"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3094,151 +571,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    name: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        permissions: {
-                            user?: ("list" | "create" | "ban" | "set-role")[];
-                            role?: "write"[];
-                            payment?: ("complete" | "read" | "list")[];
-                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                            firm?: ("read" | "write")[];
-                            broker?: "credentials"[];
-                            kyc?: "write"[];
-                        };
-                    };
-                };
-            };
-            responses: {
-                /** @description The edited Role. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            name: string;
-                            builtin: boolean;
-                            permissions: {
-                                user?: ("list" | "create" | "ban" | "set-role")[];
-                                role?: "write"[];
-                                payment?: ("complete" | "read" | "list")[];
-                                tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
-                                payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
-                                firm?: ("read" | "write")[];
-                                broker?: "credentials"[];
-                                kyc?: "write"[];
-                            };
-                            userCount: number;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get a Role */
+        get: operations["getRole"];
+        /** Replace a Role's Permissions */
+        put: operations["replaceRole"];
         post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    name: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Users still hold this Role. Move them to another Role first. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Delete a Role */
+        delete: operations["deleteRole"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3251,99 +590,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Admin home figures. Daily series cover the last 14 trading-clock days in the firm timezone, oldest first. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            accounts: {
-                                active: number;
-                                passed: number;
-                                failed: number;
-                                byProduct: {
-                                    active: number;
-                                    passed: number;
-                                    failed: number;
-                                    productId: string;
-                                }[];
-                            };
-                            payments: {
-                                pending: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                paid: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                failed: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                canceled: {
-                                    count: number;
-                                    amount: number;
-                                };
-                            };
-                            payouts: {
-                                pending: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                approved: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                rejected: {
-                                    count: number;
-                                    amount: number;
-                                };
-                                paid: {
-                                    count: number;
-                                    amount: number;
-                                };
-                            };
-                            days: string[];
-                            fills: number[];
-                            signups: number[];
-                            breaches: {
-                                warn: number[];
-                                flag: number[];
-                            };
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You do not have permission to do this. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get the admin home figures */
+        get: operations["getStatsOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3359,96 +607,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The trading account. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            userId: string;
-                            productId: string;
-                            phaseIndex: number;
-                            /** @enum {string} */
-                            status: "active" | "passed" | "failed";
-                            startBalance: number;
-                            equity: number;
-                            balance: number;
-                            peakEquity: number;
-                            dailyStartEquity: number;
-                            tradingDayKey: string;
-                            tradingDays: string[];
-                            dailyPnls: {
-                                day: string;
-                                pnl: number;
-                            }[];
-                            ruleset: {
-                                profitTarget: number;
-                                maxDrawdown: number;
-                                dailyDrawdown: number;
-                                minTradingDays: number;
-                                maxWarnings?: number;
-                                consistency?: {
-                                    /** @enum {string} */
-                                    mode: "bestDay" | "bestTrade";
-                                    threshold: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                weekend?: {
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                                maxLot?: {
-                                    qty: number;
-                                    /** @enum {string} */
-                                    onBreach: "fail" | "warn" | "flag";
-                                    /** @default false */
-                                    closeTrade: boolean;
-                                };
-                            };
-                            brokerId: string;
-                            brokerLogin: string;
-                            brokerPassword: string;
-                        };
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Get a trading account as its Broker */
+        get: operations["getIngestTradingAccount"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3457,7 +617,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/ingest/trading-accounts/{id}/snapshot": {
+    "/ingest/trading-accounts/{id}/snapshots": {
         parameters: {
             query?: never;
             header?: never;
@@ -3466,87 +626,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        externalId: string;
-                        equity: number;
-                        balance: number;
-                        ts: string;
-                        positions: {
-                            id: string;
-                            symbol: string;
-                            /** @enum {string} */
-                            class: "fx" | "futures" | "crypto" | "equity";
-                            qty: number;
-                            avgPrice: number;
-                            openedAt: string;
-                            closedAt: string | null;
-                            realizedPnl?: number;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Queued. GET the trading account for the settled book. */
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            accountId: string;
-                            externalId: string;
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description The ingest bus is down. Try again. */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Push an equity snapshot */
+        post: operations["submitSnapshot"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3562,96 +643,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        fills: {
-                            externalId: string;
-                            positionId: string;
-                            symbol: string;
-                            /** @enum {string} */
-                            class: "fx" | "futures" | "crypto" | "equity";
-                            qty: number;
-                            price: number;
-                            /** @enum {string} */
-                            side: "buy" | "sell";
-                            ts: string;
-                            multiplier: number;
-                            tickSize: number;
-                            currency: string;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Queued. GET the trading account for the settled book. */
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            accountId: string;
-                            externalIds: string[];
-                        };
-                    };
-                };
-                /** @description The request was invalid. Check the body and parameters. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description You are not signed in, or the API key is missing or wrong. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Nothing exists at this id. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description Trading is frozen until the pending payout is approved or rejected. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-                /** @description The ingest bus is down. Try again. */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["Problem"];
-                    };
-                };
-            };
-        };
+        /** Push fills */
+        post: operations["submitFills"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5477,6 +2470,3584 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        role: string;
+                        permissions: {
+                            user?: ("list" | "create" | "ban" | "set-role")[];
+                            role?: "write"[];
+                            payment?: ("complete" | "read" | "list")[];
+                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                            firm?: ("read" | "write")[];
+                            broker?: "credentials"[];
+                            kyc?: "write"[];
+                        };
+                        kycVerified: boolean;
+                        kyc: {
+                            enabled: boolean;
+                            /** @enum {string} */
+                            gate: "payout" | "funded";
+                        } | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getFirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The live Firm config. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        dailyClose: {
+                            tz: string;
+                            time: string;
+                        };
+                        /**
+                         * @default {
+                         *       "affiliates": false,
+                         *       "kyc": {
+                         *         "enabled": false,
+                         *         "gate": "payout"
+                         *       },
+                         *       "multiBrand": false
+                         *     }
+                         */
+                        modules: {
+                            /** @default false */
+                            affiliates: boolean;
+                            /**
+                             * @default {
+                             *       "enabled": false,
+                             *       "gate": "payout"
+                             *     }
+                             */
+                            kyc: {
+                                /** @default false */
+                                enabled: boolean;
+                                /**
+                                 * @default payout
+                                 * @enum {string}
+                                 */
+                                gate: "payout" | "funded";
+                            };
+                            /** @default false */
+                            multiBrand: boolean;
+                        };
+                        /**
+                         * @default {
+                         *       "provider": "manual",
+                         *       "currency": "usd"
+                         *     }
+                         */
+                        checkout: {
+                            /**
+                             * @default manual
+                             * @enum {string}
+                             */
+                            provider: "manual";
+                            /** @default usd */
+                            currency: string;
+                        };
+                        /**
+                         * @default {
+                         *       "onUncoverable": "failApprove"
+                         *     }
+                         */
+                        payout: {
+                            /**
+                             * @default failApprove
+                             * @enum {string}
+                             */
+                            onUncoverable: "failApprove" | "autoReject";
+                        };
+                        brokers: {
+                            id: string;
+                            name: string;
+                            bridge: {
+                                /** @default loopback */
+                                provider: string;
+                                /** Format: uri */
+                                url?: string;
+                            };
+                            hasIngestKey: boolean;
+                            hasBridgeKey: boolean;
+                        }[];
+                        products: {
+                            id: string;
+                            name: string;
+                            brokers: string[];
+                            phases: {
+                                name: string;
+                                /** @enum {string} */
+                                kind: "eval" | "funded";
+                                balance: number;
+                                fee?: number;
+                                ruleset: {
+                                    profitTarget: number;
+                                    maxDrawdown: number;
+                                    dailyDrawdown: number;
+                                    minTradingDays: number;
+                                    maxWarnings?: number;
+                                    consistency?: {
+                                        /** @enum {string} */
+                                        mode: "bestDay" | "bestTrade";
+                                        threshold: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    weekend?: {
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    maxLot?: {
+                                        qty: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                };
+                            }[];
+                            payout?: {
+                                /** @default 0.8 */
+                                split: number;
+                                /**
+                                 * @default debitOnApprove
+                                 * @enum {string}
+                                 */
+                                mode: "debitOnApprove" | "freezeUntilApproved";
+                                /** @enum {string} */
+                                onUncoverable?: "failApprove" | "autoReject";
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replaceFirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    name: string;
+                    dailyClose: {
+                        tz: string;
+                        time: string;
+                    };
+                    /**
+                     * @default {
+                     *       "affiliates": false,
+                     *       "kyc": {
+                     *         "enabled": false,
+                     *         "gate": "payout"
+                     *       },
+                     *       "multiBrand": false
+                     *     }
+                     */
+                    modules?: {
+                        /** @default false */
+                        affiliates?: boolean;
+                        /**
+                         * @default {
+                         *       "enabled": false,
+                         *       "gate": "payout"
+                         *     }
+                         */
+                        kyc?: {
+                            /** @default false */
+                            enabled?: boolean;
+                            /**
+                             * @default payout
+                             * @enum {string}
+                             */
+                            gate?: "payout" | "funded";
+                        };
+                        /** @default false */
+                        multiBrand?: boolean;
+                    };
+                    /**
+                     * @default {
+                     *       "provider": "manual",
+                     *       "currency": "usd"
+                     *     }
+                     */
+                    checkout?: {
+                        /**
+                         * @default manual
+                         * @enum {string}
+                         */
+                        provider?: "manual";
+                        /** @default usd */
+                        currency?: string;
+                    };
+                    /**
+                     * @default {
+                     *       "onUncoverable": "failApprove"
+                     *     }
+                     */
+                    payout?: {
+                        /**
+                         * @default failApprove
+                         * @enum {string}
+                         */
+                        onUncoverable?: "failApprove" | "autoReject";
+                    };
+                    brokers: {
+                        id?: string;
+                        name: string;
+                        bridge: {
+                            /** @default loopback */
+                            provider?: string;
+                            /** Format: uri */
+                            url?: string;
+                        };
+                        hasIngestKey?: boolean;
+                        hasBridgeKey?: boolean;
+                    }[];
+                    products: {
+                        id?: string;
+                        name: string;
+                        brokers: string[];
+                        phases: {
+                            name: string;
+                            /** @enum {string} */
+                            kind: "eval" | "funded";
+                            balance: number;
+                            fee?: number;
+                            ruleset: {
+                                profitTarget: number;
+                                maxDrawdown: number;
+                                dailyDrawdown: number;
+                                minTradingDays: number;
+                                maxWarnings?: number;
+                                consistency?: {
+                                    /** @enum {string} */
+                                    mode: "bestDay" | "bestTrade";
+                                    threshold: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade?: boolean;
+                                };
+                                weekend?: {
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade?: boolean;
+                                };
+                                maxLot?: {
+                                    qty: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade?: boolean;
+                                };
+                            };
+                        }[];
+                        payout?: {
+                            /** @default 0.8 */
+                            split?: number;
+                            /**
+                             * @default debitOnApprove
+                             * @enum {string}
+                             */
+                            mode?: "debitOnApprove" | "freezeUntilApproved";
+                            /** @enum {string} */
+                            onUncoverable?: "failApprove" | "autoReject";
+                        };
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The live Firm config after replace. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        dailyClose: {
+                            tz: string;
+                            time: string;
+                        };
+                        /**
+                         * @default {
+                         *       "affiliates": false,
+                         *       "kyc": {
+                         *         "enabled": false,
+                         *         "gate": "payout"
+                         *       },
+                         *       "multiBrand": false
+                         *     }
+                         */
+                        modules: {
+                            /** @default false */
+                            affiliates: boolean;
+                            /**
+                             * @default {
+                             *       "enabled": false,
+                             *       "gate": "payout"
+                             *     }
+                             */
+                            kyc: {
+                                /** @default false */
+                                enabled: boolean;
+                                /**
+                                 * @default payout
+                                 * @enum {string}
+                                 */
+                                gate: "payout" | "funded";
+                            };
+                            /** @default false */
+                            multiBrand: boolean;
+                        };
+                        /**
+                         * @default {
+                         *       "provider": "manual",
+                         *       "currency": "usd"
+                         *     }
+                         */
+                        checkout: {
+                            /**
+                             * @default manual
+                             * @enum {string}
+                             */
+                            provider: "manual";
+                            /** @default usd */
+                            currency: string;
+                        };
+                        /**
+                         * @default {
+                         *       "onUncoverable": "failApprove"
+                         *     }
+                         */
+                        payout: {
+                            /**
+                             * @default failApprove
+                             * @enum {string}
+                             */
+                            onUncoverable: "failApprove" | "autoReject";
+                        };
+                        brokers: {
+                            id: string;
+                            name: string;
+                            bridge: {
+                                /** @default loopback */
+                                provider: string;
+                                /** Format: uri */
+                                url?: string;
+                            };
+                            hasIngestKey: boolean;
+                            hasBridgeKey: boolean;
+                        }[];
+                        products: {
+                            id: string;
+                            name: string;
+                            brokers: string[];
+                            phases: {
+                                name: string;
+                                /** @enum {string} */
+                                kind: "eval" | "funded";
+                                balance: number;
+                                fee?: number;
+                                ruleset: {
+                                    profitTarget: number;
+                                    maxDrawdown: number;
+                                    dailyDrawdown: number;
+                                    minTradingDays: number;
+                                    maxWarnings?: number;
+                                    consistency?: {
+                                        /** @enum {string} */
+                                        mode: "bestDay" | "bestTrade";
+                                        threshold: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    weekend?: {
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                    maxLot?: {
+                                        qty: number;
+                                        /** @enum {string} */
+                                        onBreach: "fail" | "warn" | "flag";
+                                        /** @default false */
+                                        closeTrade: boolean;
+                                    };
+                                };
+                            }[];
+                            payout?: {
+                                /** @default 0.8 */
+                                split: number;
+                                /**
+                                 * @default debitOnApprove
+                                 * @enum {string}
+                                 */
+                                mode: "debitOnApprove" | "freezeUntilApproved";
+                                /** @enum {string} */
+                                onUncoverable?: "failApprove" | "autoReject";
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The id changed, or a product or broker still in use is missing. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rotateIngestKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new Ingest key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The new Ingest key. Shown once; store it now. */
+                        ingestKey: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    revokeIngestKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replaceBridgeKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Bridge key to send as X-Api-Key. Null clears it. */
+                    key: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The Broker with key flags. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        bridge: {
+                            /** @default loopback */
+                            provider: string;
+                            /** Format: uri */
+                            url?: string;
+                        };
+                        hasIngestKey: boolean;
+                        hasBridgeKey: boolean;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The Broker's bridge is not a webhook bridge. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    buyProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    brokerId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Checkout started. Follow redirectUrl if set; free products return a trading account immediately. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        payment: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            amount: number;
+                            currency: string;
+                            provider: string;
+                            providerRef: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "paid" | "failed" | "canceled";
+                            brokerId: string;
+                            tradingAccountId: string | null;
+                        } | null;
+                        tradingAccount?: unknown;
+                        redirectUrl: string | null;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    completePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payment marked paid and a trading account opened. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        payment: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            amount: number;
+                            currency: string;
+                            provider: string;
+                            providerRef: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "paid" | "failed" | "canceled";
+                            brokerId: string;
+                            tradingAccountId: string | null;
+                        };
+                        tradingAccount?: unknown;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payments you can see. Admins see every payment; traders see their own. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        amount: number;
+                        currency: string;
+                        provider: string;
+                        providerRef: string | null;
+                        /** @enum {string} */
+                        status: "pending" | "paid" | "failed" | "canceled";
+                        brokerId: string;
+                        tradingAccountId: string | null;
+                    }[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        amount: number;
+                        currency: string;
+                        provider: string;
+                        providerRef: string | null;
+                        /** @enum {string} */
+                        status: "pending" | "paid" | "failed" | "canceled";
+                        brokerId: string;
+                        tradingAccountId: string | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Challenge products this firm sells. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listTradingAccounts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: "id" | "status" | "equity" | "productId" | "userId";
+                order?: "asc" | "desc";
+                status?: "active" | "passed" | "failed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trading accounts you can see. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            userId: string;
+                            productId: string;
+                            phaseIndex: number;
+                            /** @enum {string} */
+                            status: "active" | "passed" | "failed";
+                            startBalance: number;
+                            equity: number;
+                            balance: number;
+                            peakEquity: number;
+                            dailyStartEquity: number;
+                            tradingDayKey: string;
+                            tradingDays: string[];
+                            dailyPnls: {
+                                day: string;
+                                pnl: number;
+                            }[];
+                            ruleset: {
+                                profitTarget: number;
+                                maxDrawdown: number;
+                                dailyDrawdown: number;
+                                minTradingDays: number;
+                                maxWarnings?: number;
+                                consistency?: {
+                                    /** @enum {string} */
+                                    mode: "bestDay" | "bestTrade";
+                                    threshold: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                weekend?: {
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                                maxLot?: {
+                                    qty: number;
+                                    /** @enum {string} */
+                                    onBreach: "fail" | "warn" | "flag";
+                                    /** @default false */
+                                    closeTrade: boolean;
+                                };
+                            };
+                            brokerId: string;
+                            brokerLogin: string;
+                            brokerPassword: string;
+                            kycVerified?: boolean;
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getTradingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                        kycVerified?: boolean;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listTradingAccountFills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fills on this trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listTradingAccountSnapshots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Equity snapshots on this trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    failTradingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trading account is now failed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reactivateTradingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trading account is active again. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    passTradingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trading account is now passed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listTradingAccountBreaches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rule breaches on this trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        phaseIndex: number;
+                        ruleId: string;
+                        /** @enum {string} */
+                        severity: "warn" | "flag";
+                        subjectId: string;
+                        positionId: string | null;
+                        ts: string;
+                    }[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    resyncTradingAccountRuleset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pinned ruleset replaced from the current product phase. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listTradingAccountPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payouts on this trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    }[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Payout requested. Status is pending. */
+            201: {
+                headers: {
+                    /** @description URL of the created resource. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payouts you can see. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    }[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payout. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approvePayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payout approved. Bridge withdrew from the trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rejectPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payout rejected. Approved payouts are deposited back. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    payPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payout marked paid. Cash sent outside the system. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        tradingAccountId: string;
+                        amount: number;
+                        currency: string;
+                        /** @enum {string} */
+                        status: "pending" | "approved" | "rejected" | "paid";
+                        /** @enum {string|null} */
+                        reason: "uncoverable" | "admin" | null;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The resource's current state does not allow this. See code. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The broker bridge failed. Nothing settled; retry later. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replaceUserKyc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    verified: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description KYC flag on the User. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        kycVerified: boolean;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listUsers: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: "email" | "createdAt";
+                order?: "asc" | "desc";
+                role?: string;
+                banned?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users you can see. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            email: string;
+                            name: string;
+                            role: string;
+                            banned: boolean;
+                            createdAt: string;
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name: string;
+                    password: string;
+                    role: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The created User. */
+            201: {
+                headers: {
+                    /** @description URL of the created resource. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string;
+                        role: string;
+                        banned: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A resource with this id already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The User. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string;
+                        role: string;
+                        banned: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    banUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The User. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string;
+                        role: string;
+                        banned: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This would leave no unbanned Admin. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unbanUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The User. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string;
+                        role: string;
+                        banned: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This would leave no unbanned Admin. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replaceUserRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    role: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The User Role. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string;
+                        role: string;
+                        banned: boolean;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This would leave no unbanned Admin. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Builtin and custom Roles. Any Staff. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        builtin: boolean;
+                        permissions: {
+                            user?: ("list" | "create" | "ban" | "set-role")[];
+                            role?: "write"[];
+                            payment?: ("complete" | "read" | "list")[];
+                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                            firm?: ("read" | "write")[];
+                            broker?: "credentials"[];
+                            kyc?: "write"[];
+                        };
+                        userCount: number;
+                    }[];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    permissions: {
+                        user?: ("list" | "create" | "ban" | "set-role")[];
+                        role?: "write"[];
+                        payment?: ("complete" | "read" | "list")[];
+                        tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                        payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                        firm?: ("read" | "write")[];
+                        broker?: "credentials"[];
+                        kyc?: "write"[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The created Role. */
+            201: {
+                headers: {
+                    /** @description URL of the created resource. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        builtin: boolean;
+                        permissions: {
+                            user?: ("list" | "create" | "ban" | "set-role")[];
+                            role?: "write"[];
+                            payment?: ("complete" | "read" | "list")[];
+                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                            firm?: ("read" | "write")[];
+                            broker?: "credentials"[];
+                            kyc?: "write"[];
+                        };
+                        userCount: number;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A resource with this id already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Role. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        builtin: boolean;
+                        permissions: {
+                            user?: ("list" | "create" | "ban" | "set-role")[];
+                            role?: "write"[];
+                            payment?: ("complete" | "read" | "list")[];
+                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                            firm?: ("read" | "write")[];
+                            broker?: "credentials"[];
+                            kyc?: "write"[];
+                        };
+                        userCount: number;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replaceRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    permissions: {
+                        user?: ("list" | "create" | "ban" | "set-role")[];
+                        role?: "write"[];
+                        payment?: ("complete" | "read" | "list")[];
+                        tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                        payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                        firm?: ("read" | "write")[];
+                        broker?: "credentials"[];
+                        kyc?: "write"[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The edited Role. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        builtin: boolean;
+                        permissions: {
+                            user?: ("list" | "create" | "ban" | "set-role")[];
+                            role?: "write"[];
+                            payment?: ("complete" | "read" | "list")[];
+                            tradingAccount?: ("read" | "list" | "fail" | "pass" | "resync" | "reactivate")[];
+                            payout?: ("read" | "list" | "approve" | "reject" | "pay")[];
+                            firm?: ("read" | "write")[];
+                            broker?: "credentials"[];
+                            kyc?: "write"[];
+                        };
+                        userCount: number;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission, or the Role is builtin, your own, or holds Permissions you do not. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Users still hold this Role. Move them to another Role first. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getStatsOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Admin home figures. Daily series cover the last 14 trading-clock days in the firm timezone, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accounts: {
+                            active: number;
+                            passed: number;
+                            failed: number;
+                            byProduct: {
+                                active: number;
+                                passed: number;
+                                failed: number;
+                                productId: string;
+                            }[];
+                        };
+                        payments: {
+                            pending: {
+                                count: number;
+                                amount: number;
+                            };
+                            paid: {
+                                count: number;
+                                amount: number;
+                            };
+                            failed: {
+                                count: number;
+                                amount: number;
+                            };
+                            canceled: {
+                                count: number;
+                                amount: number;
+                            };
+                        };
+                        payouts: {
+                            pending: {
+                                count: number;
+                                amount: number;
+                            };
+                            approved: {
+                                count: number;
+                                amount: number;
+                            };
+                            rejected: {
+                                count: number;
+                                amount: number;
+                            };
+                            paid: {
+                                count: number;
+                                amount: number;
+                            };
+                        };
+                        days: string[];
+                        fills: number[];
+                        signups: number[];
+                        breaches: {
+                            warn: number[];
+                            flag: number[];
+                        };
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getIngestTradingAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trading account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        userId: string;
+                        productId: string;
+                        phaseIndex: number;
+                        /** @enum {string} */
+                        status: "active" | "passed" | "failed";
+                        startBalance: number;
+                        equity: number;
+                        balance: number;
+                        peakEquity: number;
+                        dailyStartEquity: number;
+                        tradingDayKey: string;
+                        tradingDays: string[];
+                        dailyPnls: {
+                            day: string;
+                            pnl: number;
+                        }[];
+                        ruleset: {
+                            profitTarget: number;
+                            maxDrawdown: number;
+                            dailyDrawdown: number;
+                            minTradingDays: number;
+                            maxWarnings?: number;
+                            consistency?: {
+                                /** @enum {string} */
+                                mode: "bestDay" | "bestTrade";
+                                threshold: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            weekend?: {
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                            maxLot?: {
+                                qty: number;
+                                /** @enum {string} */
+                                onBreach: "fail" | "warn" | "flag";
+                                /** @default false */
+                                closeTrade: boolean;
+                            };
+                        };
+                        brokerId: string;
+                        brokerLogin: string;
+                        brokerPassword: string;
+                    };
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submitSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    externalId: string;
+                    equity: number;
+                    balance: number;
+                    ts: string;
+                    positions: {
+                        id: string;
+                        symbol: string;
+                        /** @enum {string} */
+                        class: "fx" | "futures" | "crypto" | "equity";
+                        qty: number;
+                        avgPrice: number;
+                        openedAt: string;
+                        closedAt: string | null;
+                        realizedPnl?: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Queued. GET the trading account for the settled book. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accountId: string;
+                        externalId: string;
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The ingest bus is down. Try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submitFills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    fills: {
+                        externalId: string;
+                        positionId: string;
+                        symbol: string;
+                        /** @enum {string} */
+                        class: "fx" | "futures" | "crypto" | "equity";
+                        qty: number;
+                        price: number;
+                        /** @enum {string} */
+                        side: "buy" | "sell";
+                        ts: string;
+                        multiplier: number;
+                        tickSize: number;
+                        currency: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Queued. GET the trading account for the settled book. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accountId: string;
+                        externalIds: string[];
+                    };
+                };
+            };
+            /** @description The request was malformed, such as JSON that does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description You are not signed in, or the API key is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Nothing exists at this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Trading is frozen until the pending payout is approved or rejected. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request failed validation. See errors[] for each field. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The ingest bus is down. Try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     socialSignIn: {
         parameters: {
             query?: never;

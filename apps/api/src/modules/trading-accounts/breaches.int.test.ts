@@ -110,7 +110,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
     const saturday = "2026-10-03T16:00:00.000Z";
     const snap = await send(
         "POST",
-        `/ingest/trading-accounts/${tradingAccount.id}/snapshot`,
+        `/ingest/trading-accounts/${tradingAccount.id}/snapshots`,
         {
             externalId: `s-${crypto.randomUUID()}`,
             equity: 50_000,
