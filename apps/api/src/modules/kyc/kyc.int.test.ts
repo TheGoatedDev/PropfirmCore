@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -18,7 +18,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -32,7 +32,7 @@ async function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
     return fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: cookieHeader,
         },
@@ -59,7 +59,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
     const trader = cookie(signup);
 
     const meOff = await fetch(`${base}/auth/me`, {
-        headers: { origin: base, cookie: trader },
+        headers: { origin: new URL(base).origin, cookie: trader },
     });
     expect(meOff.ok).toBe(true);
     const offWho = (await meOff.json()) as {
@@ -81,7 +81,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
         expect((await putFirm(admin, enabled)).ok).toBe(true);
 
         const meOn = await fetch(`${base}/auth/me`, {
-            headers: { origin: base, cookie: trader },
+            headers: { origin: new URL(base).origin, cookie: trader },
         });
         const onWho = (await meOn.json()) as {
             kycVerified: boolean;
@@ -196,8 +196,15 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             { amount: 100 },
             { cookie: trader },
         );
-        expect(blocked.status).toBe(400);
-        expect(await blocked.json()).toEqual({ error: "kyc required" });
+        expect(blocked.status).toBe(403);
+        expect(blocked.headers.get("content-type")).toBe(
+            "application/problem+json",
+        );
+        expect(await blocked.json()).toMatchObject({
+            type: "about:blank",
+            status: 403,
+            code: "kyc_required",
+        });
 
         const verified = await post(
             `/users/${offWho.id}/kyc`,

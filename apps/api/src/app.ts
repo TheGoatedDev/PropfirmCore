@@ -1,7 +1,10 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
+import { Scalar } from "@scalar/hono-api-reference";
+import { sql } from "drizzle-orm";
 import { cors } from "hono/cors";
+import { requestId } from "hono/request-id";
 import { mountAuth } from "@/modules/auth/index.ts";
 import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { mountBrokerCredentials } from "@/modules/brokers/index.ts";
@@ -18,6 +21,12 @@ import { mountUsers } from "@/modules/users/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import { log } from "@/shared/logger.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
+import {
+    defaultHook,
+    notFound,
+    onError,
+    problemResponse,
+} from "@/shared/problem.ts";
 
 export type FirmHolder = {
     current: FirmConfig;
@@ -32,8 +41,34 @@ export type AppDeps = {
     publish: IngestPublish;
 };
 
+const probes = new Set(["/health", "/ready"]);
+
+/** Trace id from W3C traceparent, so an error report leads to the trace. */
+export function traceIdOf(traceparent: string | undefined): string | undefined {
+    const id = traceparent?.split("-")[1];
+    return id && /^[0-9a-f]{32}$/.test(id) && !/^0+$/.test(id) ? id : undefined;
+}
+
 export function createApp(deps: AppDeps) {
-    const app = new OpenAPIHono();
+    const app = new OpenAPIHono({ defaultHook });
+    const v1 = new OpenAPIHono({ defaultHook });
+    app.onError(onError);
+    v1.onError(onError);
+    app.notFound(notFound);
+    v1.notFound(notFound);
+
+    // Raw responses (Better Auth) skip c.header, so stamp the final one too.
+    app.use("*", async (c, next) => {
+        await next();
+        c.res.headers.set("X-Request-Id", c.get("requestId"));
+    });
+    app.use(
+        "*",
+        requestId({
+            generator: (c) =>
+                traceIdOf(c.req.header("traceparent")) ?? crypto.randomUUID(),
+        }),
+    );
 
     app.use(
         "*",
@@ -44,7 +79,7 @@ export function createApp(deps: AppDeps) {
     );
 
     app.use("*", async (c, next) => {
-        if (c.req.path === "/health") return next();
+        if (probes.has(c.req.path)) return next();
         const t = performance.now();
         await next();
         log.info({
@@ -55,32 +90,50 @@ export function createApp(deps: AppDeps) {
         });
     });
 
-    app.openAPIRegistry.registerComponent("securitySchemes", "apiKey", {
+    v1.openAPIRegistry.registerComponent("securitySchemes", "apiKey", {
         type: "apiKey",
         in: "header",
         name: "X-Api-Key",
     });
 
+    // Probes sit outside /v1 and the spec. /health checks no dependencies.
     app.get("/health", (c) => c.json({ ok: true }));
+    app.get("/ready", async (c) => {
+        try {
+            await deps.db.execute(sql`select 1`);
+        } catch (err) {
+            log.error({ err }, "ready");
+            return problemResponse(
+                c,
+                503,
+                "not_ready",
+                "Database unreachable.",
+            );
+        }
+        return c.json({ ok: true });
+    });
 
-    mountAuth(app, deps);
+    mountAuth(v1, deps);
     if (deps.holder) {
-        mountFirm(app, { ...deps, holder: deps.holder });
-        mountBrokerCredentials(app, { ...deps, holder: deps.holder });
+        mountFirm(v1, { ...deps, holder: deps.holder });
+        mountBrokerCredentials(v1, { ...deps, holder: deps.holder });
     }
-    mountCheckout(app, deps);
-    mountTradingAccounts(app, deps);
-    mountPayouts(app, deps);
-    mountKyc(app, deps);
-    mountUsers(app, deps);
-    mountRoles(app, deps);
-    mountStats(app, deps);
-    mountIngest(app, deps);
+    mountCheckout(v1, deps);
+    mountTradingAccounts(v1, deps);
+    mountPayouts(v1, deps);
+    mountKyc(v1, deps);
+    mountUsers(v1, deps);
+    mountRoles(v1, deps);
+    mountStats(v1, deps);
+    mountIngest(v1, deps);
+    app.route("/v1", v1);
 
+    // Public: broker bridges are third-party consumers (ADR 0016).
     app.get("/openapi.json", async (c) => {
-        const spec = app.getOpenAPIDocument(openApiInfo);
+        const spec = v1.getOpenAPIDocument(openApiInfo);
         return c.json(await withAuthOpenAPI(spec as never, deps.auth as never));
     });
+    app.get("/docs", Scalar({ url: "/openapi.json" }));
 
     return app;
 }

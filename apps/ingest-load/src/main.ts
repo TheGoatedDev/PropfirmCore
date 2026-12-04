@@ -130,7 +130,7 @@ function makeClient(
     jar?: ReturnType<typeof cookieJar>,
     bearer?: { token?: string },
 ) {
-    return createApiClient(baseUrl, {
+    return createApiClient(`${baseUrl}/v1`, {
         fetch: async (input: Request) => {
             const headers = new Headers(input.headers);
             const cookie = jar?.header();

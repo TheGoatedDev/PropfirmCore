@@ -6,8 +6,8 @@
     },
     "servers": [
         {
-            "url": "http://localhost:3000",
-            "description": "Local"
+            "url": "/v1",
+            "description": "Version 1"
         }
     ],
     "components": {
@@ -202,6 +202,59 @@
                     "createdAt",
                     "updatedAt"
                 ]
+            },
+            "Problem": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "example": "about:blank"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "instance": {
+                        "type": "string",
+                        "description": "The request id."
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Machine-readable error. Branch on this.",
+                        "example": "not_found"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "path",
+                                "message"
+                            ]
+                        },
+                        "description": "Validation failures, on 422 only."
+                    }
+                },
+                "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "instance",
+                    "code"
+                ]
             }
         },
         "securitySchemes": {
@@ -379,18 +432,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -781,18 +825,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -800,18 +835,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1571,18 +1597,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1590,18 +1607,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1609,18 +1617,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1669,18 +1668,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1688,18 +1678,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1707,18 +1688,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1793,18 +1765,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1812,18 +1775,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1831,18 +1785,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1940,18 +1885,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1959,18 +1895,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1978,18 +1905,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -1997,18 +1915,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2134,18 +2043,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2153,18 +2053,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2265,18 +2156,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2284,18 +2166,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2303,18 +2176,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2396,18 +2260,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2497,18 +2352,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2516,18 +2362,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2535,18 +2372,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2576,18 +2404,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -2916,18 +2735,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3180,18 +2990,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3199,18 +3000,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3218,18 +3010,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3270,18 +3053,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3289,18 +3063,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3308,18 +3073,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3360,18 +3116,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3379,18 +3126,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3398,18 +3136,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3659,18 +3388,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3678,18 +3398,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3697,18 +3408,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3716,18 +3418,9 @@
                     "409": {
                         "description": "The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3978,18 +3671,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -3997,18 +3681,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4016,18 +3691,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4035,18 +3701,9 @@
                     "409": {
                         "description": "The trading account's status does not allow this. Only active accounts can be failed; only failed accounts can be reactivated.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4296,18 +3953,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4315,18 +3963,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4334,18 +3973,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4419,18 +4049,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4438,18 +4059,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4457,18 +4069,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4718,18 +4321,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4737,18 +4331,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4756,18 +4341,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4875,18 +4451,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4894,18 +4461,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4913,18 +4471,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -4932,18 +4481,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5032,18 +4572,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5051,18 +4582,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5070,18 +4592,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5161,18 +4674,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5260,18 +4764,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5279,18 +4774,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5298,18 +4784,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5397,18 +4874,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5416,18 +4884,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5435,18 +4894,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5454,18 +4904,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5553,18 +4994,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5572,18 +5004,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5591,18 +5014,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5610,18 +5024,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5709,18 +5114,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5728,18 +5124,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5747,18 +5134,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5766,18 +5144,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5845,18 +5214,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5864,18 +5224,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -5883,18 +5234,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6042,18 +5384,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6061,18 +5394,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6159,18 +5483,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6178,18 +5493,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6197,18 +5503,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6216,18 +5513,9 @@
                     "409": {
                         "description": "A resource with this id already exists.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6311,18 +5599,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6330,18 +5609,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6349,18 +5619,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6368,18 +5629,9 @@
                     "409": {
                         "description": "This would leave no unbanned Admin.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6464,18 +5716,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6483,18 +5726,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6502,18 +5736,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6521,18 +5746,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6540,18 +5756,9 @@
                     "409": {
                         "description": "This would leave no unbanned Admin.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6691,18 +5898,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6710,18 +5908,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6969,18 +6158,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -6988,18 +6168,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7007,18 +6178,9 @@
                     "403": {
                         "description": "You do not have permission, or the Role is builtin, your own, or holds Permissions you do not.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7026,18 +6188,9 @@
                     "409": {
                         "description": "A resource with this id already exists.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7293,18 +6446,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7312,18 +6456,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7331,18 +6466,9 @@
                     "403": {
                         "description": "You do not have permission, or the Role is builtin, your own, or holds Permissions you do not.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7350,18 +6476,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7390,18 +6507,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7409,18 +6517,9 @@
                     "403": {
                         "description": "You do not have permission, or the Role is builtin, your own, or holds Permissions you do not.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7428,18 +6527,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7447,18 +6537,9 @@
                     "409": {
                         "description": "Users still hold this Role. Move them to another Role first.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7723,18 +6804,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -7742,18 +6814,9 @@
                     "403": {
                         "description": "You do not have permission to do this.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8008,18 +7071,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8027,18 +7081,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8178,18 +7223,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8197,18 +7233,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8216,18 +7243,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8235,18 +7253,9 @@
                     "503": {
                         "description": "The ingest bus is down. Try again.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8389,18 +7398,9 @@
                     "400": {
                         "description": "The request was invalid. Check the body and parameters.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8408,18 +7408,9 @@
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8427,18 +7418,9 @@
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8446,18 +7428,9 @@
                     "409": {
                         "description": "Trading is frozen until the pending payout is approved or rejected.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }
@@ -8465,18 +7438,9 @@
                     "503": {
                         "description": "The ingest bus is down. Try again.",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "description": "What went wrong, in plain language."
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
+                                    "$ref": "#/components/schemas/Problem"
                                 }
                             }
                         }

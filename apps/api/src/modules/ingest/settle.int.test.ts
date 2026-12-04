@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -17,7 +17,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -82,7 +82,7 @@ it("ingest snapshot settles on worker", async () => {
         .poll(async () => {
             const g = await fetch(
                 `${base}/ingest/trading-accounts/${tradingAccount.id}`,
-                { headers: { origin: base, ...ingest } },
+                { headers: { origin: new URL(base).origin, ...ingest } },
             );
             const body = (await g.json()) as { equity: number };
             return body.equity;

@@ -3,7 +3,7 @@ import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
 import { type MockBook, nextExternalId } from "./book.ts";
 
 export function makeIngestClient(baseUrl: string, apiKey: string): ApiClient {
-    return createApiClient(baseUrl, {
+    return createApiClient(`${baseUrl}/v1`, {
         fetch: async (input: Request) => {
             const headers = new Headers(input.headers);
             headers.set("X-Api-Key", apiKey);

@@ -11,8 +11,9 @@ import {
 } from "@propfirmcore/contracts/trading-accounts";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 import {
     forceFailAccount,
@@ -56,17 +57,14 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(z.unknown()) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             return c.json(
                 deps.firm.products.map((p) => ({
                     ...p,
@@ -97,17 +95,14 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const query = c.req.valid("query");
             const who = actorOf(session.user);
             const listed = await listAccounts(deps.db, {
@@ -145,30 +140,21 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountOutSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const account = await getById(deps.db, c.req.valid("param").id);
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             if (!canSeeKyc(who.role)) return c.json(account, 200);
             const kyc = await kycByUserIds(deps.db, [account.userId]);
@@ -192,30 +178,21 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(z.unknown()) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const account = await getById(deps.db, id);
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const data = await listFills(deps.db, id);
             return c.json(data, 200);
@@ -235,30 +212,21 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(z.unknown()) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const account = await getById(deps.db, id);
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const data = await listSnapshots(deps.db, id);
             return c.json(data, 200);
@@ -278,29 +246,17 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                409: {
-                    description: httpDesc.statusConflict,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.statusConflict),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
@@ -308,21 +264,19 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                     "fail",
                 )
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const result = await forceFailAccount(
                 deps.db,
                 c.req.valid("param").id,
             );
             if (!result.ok) {
-                return result.error === "not found"
-                    ? c.json({ error: "not found" }, 404)
-                    : c.json(
-                          {
-                              error: "Only an active trading account can be failed.",
-                          },
-                          409,
-                      );
+                throw serviceProblem(
+                    result.error,
+                    result.error === "not found"
+                        ? undefined
+                        : "Only an active trading account can be failed.",
+                );
             }
             return c.json(result.account, 200);
         },
@@ -343,29 +297,17 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                409: {
-                    description: httpDesc.statusConflict,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.statusConflict),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
@@ -373,21 +315,19 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                     "reactivate",
                 )
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const result = await reactivateAccount(
                 deps.db,
                 c.req.valid("param").id,
             );
             if (!result.ok) {
-                return result.error === "not found"
-                    ? c.json({ error: "not found" }, 404)
-                    : c.json(
-                          {
-                              error: "Only a failed trading account can be reactivated.",
-                          },
-                          409,
-                      );
+                throw serviceProblem(
+                    result.error,
+                    result.error === "not found"
+                        ? undefined
+                        : "Only a failed trading account can be reactivated.",
+                );
             }
             return c.json(result.account, 200);
         },
@@ -406,25 +346,16 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
@@ -432,13 +363,13 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                     "pass",
                 )
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const account = await forcePassAccount(
                 deps.db,
                 c.req.valid("param").id,
             );
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             return c.json(account, 200);
         },
     );
@@ -458,30 +389,21 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const account = await getById(deps.db, c.req.valid("param").id);
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const staff = roleHasPermission(who.role, "tradingAccount", "read");
             const rows = await listBreaches(deps.db, account.id, staff);
@@ -513,25 +435,16 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
@@ -539,20 +452,20 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                     "resync",
                 )
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const account = await getById(deps.db, c.req.valid("param").id);
-            if (!account) return c.json({ error: "not found" }, 404);
+            if (!account) throw new Problem(404);
             const product = deps.firm.products.find(
                 (p) => p.id === account.productId,
             );
-            if (!product) return c.json({ error: "not found" }, 404);
+            if (!product) throw new Problem(404);
             const next = await resyncAccountRuleset(
                 deps.db,
                 account.id,
                 product,
             );
-            if (!next) return c.json({ error: "not found" }, 404);
+            if (!next) throw new Problem(404);
             return c.json(next, 200);
         },
     );

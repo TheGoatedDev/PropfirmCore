@@ -10,8 +10,9 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { getPayment, listPayments } from "./checkout.repo.ts";
 import { getAdapter } from "./checkout-adapters.ts";
@@ -47,21 +48,15 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                         },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                400: problem(httpDesc.badRequest),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { brokerId } = c.req.valid("json");
             const result = await startCheckout(deps.db, deps.firm, {
@@ -69,9 +64,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                 productId: id,
                 brokerId,
             });
-            if (!result.ok) {
-                return c.json({ error: result.error }, 400);
-            }
+            if (!result.ok) throw serviceProblem(result.error);
             return c.json(
                 {
                     payment: result.payment ?? null,
@@ -99,41 +92,34 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                         },
                     },
                 },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(roleOf(session.user), "payment", "complete")
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const { id } = c.req.valid("param");
             const adapter = getAdapter(deps.firm.checkout.provider);
-            if (!adapter) return c.json({ error: "unknown provider" }, 400);
+            if (!adapter) throw serviceProblem("unknown provider");
             const proof = await adapter.verify({ kind: "id", paymentId: id });
-            if (!proof.ok) return c.json({ error: proof.reason }, 400);
+            if (!proof.ok) {
+                throw new Problem(400, "payment_not_verified", proof.reason);
+            }
             const result = await completePayment(
                 deps.db,
                 deps.firm,
                 proof.paymentId,
             );
-            if (!result.ok) return c.json({ error: result.error }, 400);
+            if (!result.ok) throw serviceProblem(result.error);
             return c.json(
                 {
                     payment: result.payment,
@@ -157,17 +143,14 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(paymentSchema) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const rows = await listPayments(
                 deps.db,
                 roleHasPermission(roleOf(session.user), "payment", "list")
@@ -189,32 +172,23 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                     description: "The payment.",
                     content: { "application/json": { schema: paymentSchema } },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const payment = await getPayment(deps.db, id);
-            if (!payment) return c.json({ error: "not found" }, 404);
+            if (!payment) throw new Problem(404);
             const role = roleOf(session.user);
             const own = payment.userId === session.user.id;
             if (!own && !roleHasPermission(role, "payment", "read")) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             return c.json(payment, 200);
         },
@@ -223,20 +197,22 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
     app.post("/checkout/webhook/:provider", async (c) => {
         const provider = c.req.param("provider");
         const adapter = getAdapter(provider);
-        if (!adapter) return c.json({ error: "not found" }, 404);
+        if (!adapter) throw new Problem(404);
         const body = await c.req.text();
         const proof = await adapter.verify({
             kind: "webhook",
             headers: c.req.raw.headers,
             body,
         });
-        if (!proof.ok) return c.json({ error: proof.reason }, 400);
+        if (!proof.ok) {
+            throw new Problem(400, "payment_not_verified", proof.reason);
+        }
         const result = await completePayment(
             deps.db,
             deps.firm,
             proof.paymentId,
         );
-        if (!result.ok) return c.json({ error: result.error }, 400);
+        if (!result.ok) throw serviceProblem(result.error);
         return c.json({ ok: true, paymentId: proof.paymentId });
     });
 }

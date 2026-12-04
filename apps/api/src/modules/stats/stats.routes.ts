@@ -4,8 +4,9 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { statsOverviewSchema } from "@propfirmcore/contracts/stats";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { statsOverview } from "./stats.queries.ts";
 
@@ -30,21 +31,15 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: statsOverviewSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (
                 !roleHasPermission(
                     roleOf(session.user),
@@ -52,7 +47,7 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
                     "list",
                 )
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
 
             const tz = (deps.holder?.current ?? deps.firm).dailyClose.tz;

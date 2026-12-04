@@ -12,9 +12,10 @@ import type { Db } from "@propfirmcore/db";
 import { type BrokerSecrets, matchIngestKey } from "@/modules/brokers/index.ts";
 import { fillsFrozenForAccount } from "@/modules/payouts/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
 import { requireIngestKey } from "./ingest-key.ts";
 
@@ -42,14 +43,8 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: tradingAccountSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
@@ -60,7 +55,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 account.brokerId !==
                     matchIngestKey(deps.secrets, c.req.header("x-api-key"))
             ) {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             return c.json(account, 200);
         },
@@ -86,22 +81,10 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: snapshotAcceptedSchema },
                     },
                 },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                503: {
-                    description: httpDesc.unavailable,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+                503: problem(httpDesc.unavailable),
             },
         }),
         async (c) => {
@@ -113,13 +96,13 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 account.brokerId !==
                     matchIngestKey(deps.secrets, c.req.header("x-api-key"))
             ) {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             try {
                 await deps.publish.snapshot({ accountId: id, ...body });
             } catch (err) {
                 log.error({ err, accountId: id, kind: "snapshot" });
-                return c.json({ error: "unavailable" }, 503);
+                throw new Problem(503, "ingest_unavailable");
             }
             return c.json({ accountId: id, externalId: body.externalId }, 202);
         },
@@ -147,26 +130,11 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: fillsAcceptedSchema },
                     },
                 },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                409: {
-                    description: httpDesc.conflict,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                503: {
-                    description: httpDesc.unavailable,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.conflict),
+                503: problem(httpDesc.unavailable),
             },
         }),
         async (c) => {
@@ -178,16 +146,20 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 account.brokerId !==
                     matchIngestKey(deps.secrets, c.req.header("x-api-key"))
             ) {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             if (await fillsFrozenForAccount(deps.db, deps.firm, account)) {
-                return c.json({ error: "frozen" }, 409);
+                throw new Problem(
+                    409,
+                    "frozen",
+                    "Trading is frozen until the pending payout is decided.",
+                );
             }
             try {
                 await deps.publish.fills({ accountId: id, fills: body.fills });
             } catch (err) {
                 log.error({ err, accountId: id, kind: "fills" });
-                return c.json({ error: "unavailable" }, 503);
+                throw new Problem(503, "ingest_unavailable");
             }
             return c.json(
                 {

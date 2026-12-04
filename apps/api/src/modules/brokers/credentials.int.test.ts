@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 type BrokerView = {
     id: string;
@@ -27,7 +27,7 @@ async function call(
     return fetch(`${base}${path}`, {
         method,
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -147,7 +147,7 @@ it("bridge key: webhook only; set and clear", async () => {
         admin,
         { key: "bk" },
     );
-    expect(onLoopback.status).toBe(400);
+    expect(onLoopback.status).toBe(409);
 });
 
 it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
@@ -157,7 +157,7 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
         ...live,
         brokers: live.brokers.map((b) => ({ ...b, ingestKey: "x" })),
     });
-    expect(leaked.status).toBe(400);
+    expect(leaked.status).toBe(422);
 
     const missing = await call("POST", "/firm/brokers/nope/ingest-key", admin);
     expect(missing.status).toBe(404);

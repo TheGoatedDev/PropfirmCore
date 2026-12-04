@@ -15,8 +15,9 @@ import { brokerOf } from "@propfirmcore/domain";
 import type { Context } from "hono";
 import { firmView } from "@/modules/firm/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import {
     loadBrokerSecrets,
@@ -28,18 +29,9 @@ import {
 type Deps = { db: Db; auth: Auth; holder: { current: FirmConfig } };
 
 const errors = {
-    401: {
-        description: httpDesc.unauthorized,
-        content: { "application/json": { schema: errorSchema } },
-    },
-    403: {
-        description: httpDesc.forbidden,
-        content: { "application/json": { schema: errorSchema } },
-    },
-    404: {
-        description: httpDesc.notFound,
-        content: { "application/json": { schema: errorSchema } },
-    },
+    401: problem(httpDesc.unauthorized),
+    403: problem(httpDesc.forbidden),
+    404: problem(httpDesc.notFound),
 };
 
 const brokerView = {
@@ -85,11 +77,11 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const denied = await gate(c);
-            if (denied === 401) return c.json({ error: "unauthorized" }, 401);
-            if (denied === 403) return c.json({ error: "forbidden" }, 403);
+            if (denied === 401) throw new Problem(401);
+            if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
             const key = await rotateIngestKey(deps.db, id);
-            if (!key) return c.json({ error: "not found" }, 404);
+            if (!key) throw new Problem(404);
             await loadBrokerSecrets(deps.db);
             return c.json({ ingestKey: key }, 200);
         },
@@ -107,14 +99,14 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const denied = await gate(c);
-            if (denied === 401) return c.json({ error: "unauthorized" }, 401);
-            if (denied === 403) return c.json({ error: "forbidden" }, 403);
+            if (denied === 401) throw new Problem(401);
+            if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
             if (!(await revokeIngestKey(deps.db, id))) {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             const view = await viewOf(id);
-            if (!view) return c.json({ error: "not found" }, 404);
+            if (!view) throw new Problem(404);
             return c.json(view, 200);
         },
     );
@@ -137,32 +129,30 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             },
             responses: {
                 200: brokerView,
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
                 ...errors,
             },
         }),
         async (c) => {
             const denied = await gate(c);
-            if (denied === 401) return c.json({ error: "unauthorized" }, 401);
-            if (denied === 403) return c.json({ error: "forbidden" }, 403);
+            if (denied === 401) throw new Problem(401);
+            if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
             const { key } = c.req.valid("json");
             const broker = brokerOf(deps.holder.current, id);
-            if (!broker) return c.json({ error: "not found" }, 404);
+            if (!broker) throw new Problem(404);
             if (broker.bridge.provider !== "webhook" && key !== null) {
-                return c.json(
-                    { error: "bridge key needs a webhook bridge" },
-                    400,
+                throw new Problem(
+                    409,
+                    "bridge_not_webhook",
+                    "A Bridge key needs a webhook bridge.",
                 );
             }
             if (!(await setBridgeKey(deps.db, id, key))) {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             const view = await viewOf(id);
-            if (!view) return c.json({ error: "not found" }, 404);
+            if (!view) throw new Problem(404);
             return c.json(view, 200);
         },
     );

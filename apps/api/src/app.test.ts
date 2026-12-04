@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
 import { noopIngestPublish } from "@/modules/ingest/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { type AppDeps, createApp } from "./app.ts";
+import { type AppDeps, createApp, traceIdOf } from "./app.ts";
 
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
@@ -33,15 +33,19 @@ const firm = loadFirmConfig(
     ),
 );
 
-function app() {
-    return createApp({
+function deps(): AppDeps {
+    return {
         secrets: secretsOf({ loopback: "secret" }),
         firm,
         holder: { current: firm },
         db: {} as Db,
         auth,
         publish: noopIngestPublish,
-    } satisfies AppDeps);
+    };
+}
+
+function app() {
+    return createApp(deps());
 }
 
 describe("api", () => {
@@ -51,20 +55,125 @@ describe("api", () => {
         expect(await res.json()).toEqual({ ok: true });
     });
 
+    it("ready pings the database", async () => {
+        const up = createApp({
+            ...deps(),
+            db: { execute: async () => [] } as unknown as Db,
+        });
+        expect((await up.request("/ready")).status).toBe(200);
+        const down = createApp({
+            ...deps(),
+            db: {
+                execute: async () => {
+                    throw new Error("down");
+                },
+            } as unknown as Db,
+        });
+        expect((await down.request("/ready")).status).toBe(503);
+    });
+
+    it("errors are problem+json with the request id as instance", async () => {
+        const res = await app().request("/v1/auth/me");
+        expect(res.status).toBe(401);
+        expect(res.headers.get("content-type")).toBe(
+            "application/problem+json",
+        );
+        const id = res.headers.get("x-request-id");
+        expect(id).toBeTruthy();
+        expect(await res.json()).toEqual({
+            type: "about:blank",
+            title: "Unauthorized",
+            status: 401,
+            instance: id,
+            code: "unauthorized",
+        });
+    });
+
+    it("honors a sent X-Request-Id", async () => {
+        const res = await app().request("/v1/auth/me", {
+            headers: { "x-request-id": "req-123" },
+        });
+        expect(res.headers.get("x-request-id")).toBe("req-123");
+        expect(((await res.json()) as { instance: string }).instance).toBe(
+            "req-123",
+        );
+    });
+
+    it("falls back to the trace id", async () => {
+        const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+        const res = await app().request("/health", {
+            headers: { traceparent: `00-${traceId}-00f067aa0ba902b7-01` },
+        });
+        expect(res.headers.get("x-request-id")).toBe(traceId);
+        expect(traceIdOf("00-00000000000000000000000000000000-x-01")).toBe(
+            undefined,
+        );
+    });
+
+    it("validation failures are 422 with errors", async () => {
+        const res = await app().request(
+            "/v1/ingest/trading-accounts/a1/snapshot",
+            {
+                method: "POST",
+                headers: {
+                    "x-api-key": "secret",
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify({ equity: "lots" }),
+            },
+        );
+        expect(res.status).toBe(422);
+        const body = (await res.json()) as {
+            code: string;
+            errors: { path: string; message: string }[];
+        };
+        expect(body.code).toBe("validation_failed");
+        expect(body.errors.map((e) => e.path)).toContain("equity");
+    });
+
+    it("unknown routes are a 404 problem", async () => {
+        const res = await app().request("/v1/nope");
+        expect(res.status).toBe(404);
+        expect(((await res.json()) as { code: string }).code).toBe("not_found");
+    });
+
+    it("auth errors are reshaped as problems", async () => {
+        const res = await app().request("/v1/auth/sign-in/email", {
+            method: "POST",
+        });
+        expect(res.status).toBe(404);
+        expect(res.headers.get("content-type")).toBe(
+            "application/problem+json",
+        );
+        const id = res.headers.get("x-request-id");
+        expect(id).toBeTruthy();
+        expect(((await res.json()) as { instance: string }).instance).toBe(id);
+    });
+
+    it("serves routes only under /v1", async () => {
+        expect((await app().request("/trading-accounts")).status).toBe(404);
+    });
+
+    it("serves the docs", async () => {
+        const res = await app().request("/docs");
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toContain("text/html");
+    });
+
     it("ingest without key is 401", async () => {
-        const res = await app().request("/ingest/trading-accounts/a1");
+        const res = await app().request("/v1/ingest/trading-accounts/a1");
         expect(res.status).toBe(401);
     });
 
     it("ingest bearer is not enough", async () => {
-        const res = await app().request("/ingest/trading-accounts/a1", {
+        const res = await app().request("/v1/ingest/trading-accounts/a1", {
             headers: { authorization: "Bearer secret" },
         });
         expect(res.status).toBe(401);
     });
 
     it("webhook unknown provider is 404", async () => {
-        const res = await app().request("/checkout/webhook/nope", {
+        const res = await app().request("/v1/checkout/webhook/nope", {
             method: "POST",
             body: "{}",
         });
@@ -72,7 +181,7 @@ describe("api", () => {
     });
 
     it("manual webhook is 400", async () => {
-        const res = await app().request("/checkout/webhook/manual", {
+        const res = await app().request("/v1/checkout/webhook/manual", {
             method: "POST",
             body: "{}",
         });
@@ -80,12 +189,12 @@ describe("api", () => {
     });
 
     it("me without session is 401", async () => {
-        const res = await app().request("/auth/me");
+        const res = await app().request("/v1/auth/me");
         expect(res.status).toBe(401);
     });
 
     it("trading accounts without session is 401", async () => {
-        const res = await app().request("/trading-accounts");
+        const res = await app().request("/v1/trading-accounts");
         expect(res.status).toBe(401);
     });
 
@@ -96,7 +205,7 @@ describe("api", () => {
             paths: Record<string, unknown>;
             servers?: { url: string }[];
         };
-        expect(spec.servers?.[0]?.url).toBe("http://localhost:3000");
+        expect(spec.servers?.[0]?.url).toBe("/v1");
         expect(spec.paths["/ingest/trading-accounts"]).toBeUndefined();
         expect(
             spec.paths["/ingest/trading-accounts/{id}/snapshot"],

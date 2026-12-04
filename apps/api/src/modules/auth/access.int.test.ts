@@ -4,7 +4,7 @@ import { afterAll, expect, inject, it } from "vitest";
 import { createAuth } from "@/shared/auth.ts";
 import { bootstrapAdmin } from "./bootstrap-admin.ts";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const { db, sql } = createDb(inject("databaseUrl"));
 
 afterAll(() => sql.end());
@@ -24,7 +24,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             ...headers,
         },
@@ -38,7 +38,7 @@ async function signIn(email: string, password: string) {
 
 async function me(session: string) {
     const res = await fetch(`${base}/auth/me`, {
-        headers: { origin: base, cookie: session },
+        headers: { origin: new URL(base).origin, cookie: session },
     });
     return (await res.json()) as { id: string; role: string };
 }
@@ -46,7 +46,7 @@ async function me(session: string) {
 it("serves no Better Auth admin routes", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const res = await fetch(`${base}/auth/admin/list-users`, {
-        headers: { origin: base, cookie: admin },
+        headers: { origin: new URL(base).origin, cookie: admin },
     });
     expect(res.status).toBe(404);
 });
@@ -91,7 +91,7 @@ it("staff-created users sign in; banned users cannot", async () => {
     const refused = await signIn(email, "password12");
     expect(refused.status).toBe(403);
     expect(((await refused.json()) as { code: string }).code).toBe(
-        "BANNED_USER",
+        "banned_user",
     );
 });
 
@@ -164,7 +164,7 @@ it("/auth/me lists the caller's Permissions", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const adminMe = (await (
         await fetch(`${base}/auth/me`, {
-            headers: { origin: base, cookie: admin },
+            headers: { origin: new URL(base).origin, cookie: admin },
         })
     ).json()) as { permissions: Record<string, string[]> };
     expect(adminMe.permissions.firm).toEqual(["read", "write"]);
@@ -176,7 +176,7 @@ it("/auth/me lists the caller's Permissions", async () => {
     });
     const traderMe = (await (
         await fetch(`${base}/auth/me`, {
-            headers: { origin: base, cookie: cookie(res) },
+            headers: { origin: new URL(base).origin, cookie: cookie(res) },
         })
     ).json()) as { permissions: Record<string, string[]> };
     expect(traderMe.permissions).toEqual({});

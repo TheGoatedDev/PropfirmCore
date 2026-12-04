@@ -8,8 +8,9 @@ import {
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { approvePayout } from "./approve-payout.ts";
 import { markPayoutPaid } from "./mark-payout-paid.ts";
@@ -46,29 +47,17 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: payoutSchema },
                     },
                 },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { amount } = c.req.valid("json");
             const result = await requestPayout(deps.db, deps.firm, {
@@ -76,15 +65,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 tradingAccountId: id,
                 amount,
             });
-            if (!result.ok) {
-                if (result.error === "not found") {
-                    return c.json({ error: result.error }, 404);
-                }
-                if (result.error === "forbidden") {
-                    return c.json({ error: result.error }, 403);
-                }
-                return c.json({ error: result.error }, 400);
-            }
+            if (!result.ok) throw serviceProblem(result.error);
             return c.json(result.payout, 200);
         },
     );
@@ -102,28 +83,19 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(payoutSchema) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const owner = await accountOwner(deps.db, id);
-            if (owner === undefined) return c.json({ error: "not found" }, 404);
+            if (owner === undefined) throw new Problem(404);
             const role = roleOf(session.user);
             const own = owner === session.user.id;
             if (
@@ -131,7 +103,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 !roleHasPermission(role, "tradingAccount", "read") &&
                 !roleHasPermission(role, "payout", "read")
             ) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const rows = await loadOpen(deps.db, id);
             return c.json(rows, 200);
@@ -150,17 +122,14 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: z.array(payoutSchema) },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const role = roleOf(session.user);
             const rows = await listPayouts(
                 deps.db,
@@ -183,32 +152,23 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     description: "The payout.",
                     content: { "application/json": { schema: payoutSchema } },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                404: {
-                    description: httpDesc.notFound,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const payout = await getPayout(deps.db, id);
-            if (!payout) return c.json({ error: "not found" }, 404);
+            if (!payout) throw new Problem(404);
             const role = roleOf(session.user);
             const own = payout.userId === session.user.id;
             if (!own && !roleHasPermission(role, "payout", "read")) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             return c.json(payout, 200);
         },
@@ -233,37 +193,17 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                             "application/json": { schema: payoutSchema },
                         },
                     },
-                    400: {
-                        description: httpDesc.badRequest,
-                        content: {
-                            "application/json": { schema: errorSchema },
-                        },
-                    },
-                    401: {
-                        description: httpDesc.unauthorized,
-                        content: {
-                            "application/json": { schema: errorSchema },
-                        },
-                    },
-                    403: {
-                        description: httpDesc.forbidden,
-                        content: {
-                            "application/json": { schema: errorSchema },
-                        },
-                    },
-                    404: {
-                        description: httpDesc.notFound,
-                        content: {
-                            "application/json": { schema: errorSchema },
-                        },
-                    },
+                    400: problem(httpDesc.badRequest),
+                    401: problem(httpDesc.unauthorized),
+                    403: problem(httpDesc.forbidden),
+                    404: problem(httpDesc.notFound),
                 },
             }),
             async (c) => {
                 const session = await deps.auth.api.getSession({
                     headers: c.req.raw.headers,
                 });
-                if (!session) return c.json({ error: "unauthorized" }, 401);
+                if (!session) throw new Problem(401);
                 if (
                     !roleHasPermission(
                         roleOf(session.user),
@@ -271,16 +211,11 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                         permission,
                     )
                 ) {
-                    return c.json({ error: "forbidden" }, 403);
+                    throw new Problem(403);
                 }
                 const { id } = c.req.valid("param");
                 const result = await run(deps.db, deps.firm, id);
-                if (!result.ok) {
-                    if (result.error === "not found") {
-                        return c.json({ error: result.error }, 404);
-                    }
-                    return c.json({ error: result.error }, 400);
-                }
+                if (!result.ok) throw serviceProblem(result.error);
                 return c.json(result.payout, 200);
             },
         );

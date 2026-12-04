@@ -1,12 +1,12 @@
 /// <reference path="./provided-context.d.ts" />
 import { type ChildProcess, spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
-import { migrate, startInfra, testAppEnv } from "./infra.ts";
+import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
 
 async function waitHealth(): Promise<void> {
     for (let i = 0; i < 120; i++) {
         try {
-            const res = await fetch("http://localhost:3000/health");
+            const res = await fetch(`http://localhost:${apiPort}/health`);
             if (res.ok) return;
         } catch {
             // not up yet

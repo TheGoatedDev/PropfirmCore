@@ -2,10 +2,14 @@ import { execFileSync } from "node:child_process";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { GenericContainer } from "testcontainers";
 
+/** Override when a dev server already holds 3000. Int tests read the same var. */
+export const apiPort = process.env.TEST_API_PORT ?? "3000";
+
 export const testAppEnv = {
     NATS_TOKEN: "dev",
     BETTER_AUTH_SECRET: "change-me-to-a-long-random-string",
-    BETTER_AUTH_URL: "http://localhost:3000",
+    BETTER_AUTH_URL: `http://localhost:${apiPort}`,
+    PORT: apiPort,
     BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
     BOOTSTRAP_ADMIN_PASSWORD: "changeme",
 };

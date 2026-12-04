@@ -10,16 +10,16 @@ test("trader sees warnings but not flags on their account", async ({
         baseURL: apiUrl,
         extraHTTPHeaders: { origin: apiUrl },
     });
-    const signin = await admin.post("/auth/sign-in/email", {
+    const signin = await admin.post("/v1/auth/sign-in/email", {
         data: { email: "admin@example.com", password: "changeme" },
     });
     expect(signin.ok()).toBe(true);
 
-    const live = (await (await admin.get("/firm")).json()) as {
+    const live = (await (await admin.get("/v1/firm")).json()) as {
         products: { id?: string; name: string }[];
     };
     const name = `warnings-${crypto.randomUUID()}`;
-    const put = await admin.put("/firm", {
+    const put = await admin.put("/v1/firm", {
         data: {
             ...live,
             products: [
@@ -67,7 +67,7 @@ test("trader sees warnings but not flags on their account", async ({
         ?.replace("Payment ID:", "")
         .trim();
 
-    const done = await admin.post(`/payments/${paymentId}/complete`);
+    const done = await admin.post(`/v1/payments/${paymentId}/complete`);
     expect(done.ok()).toBe(true);
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };
@@ -77,28 +77,31 @@ test("trader sees warnings but not flags on their account", async ({
     const ingest = { "X-Api-Key": "dev" };
     // Saturday in every firm timezone from UTC-11 to UTC+7.
     const saturday = "2026-10-03T16:00:00.000Z";
-    const snap = await admin.post(`/ingest/trading-accounts/${id}/snapshot`, {
-        headers: ingest,
-        data: {
-            externalId: `s-${crypto.randomUUID()}`,
-            equity: 50_000,
-            balance: 50_000,
-            ts: saturday,
-            positions: [
-                {
-                    id: "p1",
-                    symbol: "EURUSD",
-                    class: "fx",
-                    qty: 2,
-                    avgPrice: 1.1,
-                    openedAt: saturday,
-                    closedAt: null,
-                },
-            ],
+    const snap = await admin.post(
+        `/v1/ingest/trading-accounts/${id}/snapshot`,
+        {
+            headers: ingest,
+            data: {
+                externalId: `s-${crypto.randomUUID()}`,
+                equity: 50_000,
+                balance: 50_000,
+                ts: saturday,
+                positions: [
+                    {
+                        id: "p1",
+                        symbol: "EURUSD",
+                        class: "fx",
+                        qty: 2,
+                        avgPrice: 1.1,
+                        openedAt: saturday,
+                        closedAt: null,
+                    },
+                ],
+            },
         },
-    });
+    );
     expect(snap.status()).toBe(202);
-    const fill = await admin.post(`/ingest/trading-accounts/${id}/fills`, {
+    const fill = await admin.post(`/v1/ingest/trading-accounts/${id}/fills`, {
         headers: ingest,
         data: {
             fills: [
@@ -121,7 +124,7 @@ test("trader sees warnings but not flags on their account", async ({
     expect(fill.status()).toBe(202);
     await expect
         .poll(async () => {
-            const res = await admin.get(`/trading-accounts/${id}/breaches`);
+            const res = await admin.get(`/v1/trading-accounts/${id}/breaches`);
             return ((await res.json()) as unknown[]).length;
         })
         .toBe(2);

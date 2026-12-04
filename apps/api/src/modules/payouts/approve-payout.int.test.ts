@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const ingest = { "X-Api-Key": "dev" };
-const origin = { origin: base };
+const origin = { origin: new URL(base).origin };
 
 function cookie(res: Response): string {
     return res.headers

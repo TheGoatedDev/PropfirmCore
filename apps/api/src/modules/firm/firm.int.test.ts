@@ -2,7 +2,7 @@ import { isCuid } from "@paralleldrive/cuid2";
 import { expect, it } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -19,7 +19,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -39,14 +39,14 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const op = { cookie: cookie(signin) };
 
     const me = await fetch(`${base}/auth/me`, {
-        headers: { origin: base, cookie: op.cookie },
+        headers: { origin: new URL(base).origin, cookie: op.cookie },
     });
     expect(me.ok).toBe(true);
     const who = (await me.json()) as { role: string };
     expect(who.role).toBe("admin");
 
     const got = await fetch(`${base}/firm`, {
-        headers: { origin: base, cookie: op.cookie },
+        headers: { origin: new URL(base).origin, cookie: op.cookie },
     });
     expect(got.status).toBe(200);
     const live = (await got.json()) as { id: string; name: string };
@@ -62,7 +62,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     expect(signup.ok).toBe(true);
     const trader = { cookie: cookie(signup) };
     const traderMe = await fetch(`${base}/auth/me`, {
-        headers: { origin: base, cookie: trader.cookie },
+        headers: { origin: new URL(base).origin, cookie: trader.cookie },
     });
     const traderWho = (await traderMe.json()) as { role: string };
     expect(traderWho.role).toBe("trader");
@@ -70,7 +70,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const forbidden = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: trader.cookie,
         },
@@ -82,7 +82,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const put = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: op.cookie,
         },
@@ -106,13 +106,13 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const blocked = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: op.cookie,
         },
         body: JSON.stringify(dropped),
     });
-    expect(blocked.status).toBe(400);
+    expect(blocked.status).toBe(409);
 });
 
 it("PUT /firm mints ids; rejects unknown ids", async () => {
@@ -125,7 +125,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     const cookieHeader = cookie(signin);
 
     const got = await fetch(`${base}/firm`, {
-        headers: { origin: base, cookie: cookieHeader },
+        headers: { origin: new URL(base).origin, cookie: cookieHeader },
     });
     expect(got.status).toBe(200);
     const live = (await got.json()) as typeof seed;
@@ -152,7 +152,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     const created = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: cookieHeader,
         },
@@ -169,7 +169,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     const unknown = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             cookie: cookieHeader,
         },
@@ -181,5 +181,5 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
             ],
         }),
     });
-    expect(unknown.status).toBe(400);
+    expect(unknown.status).toBe(422);
 });

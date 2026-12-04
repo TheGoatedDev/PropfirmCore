@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -17,7 +17,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -58,12 +58,12 @@ it("scopes list, create, ban, and role", async () => {
     const trader = cookie(signup);
 
     const denied = await fetch(`${base}/users`, {
-        headers: { origin: base, cookie: trader },
+        headers: { origin: new URL(base).origin, cookie: trader },
     });
     expect(denied.status).toBe(403);
 
     const asAdmin = await fetch(`${base}/users?pageSize=100`, {
-        headers: { origin: base, cookie: admin },
+        headers: { origin: new URL(base).origin, cookie: admin },
     });
     expect(asAdmin.ok).toBe(true);
     const adminList = (await asAdmin.json()) as Listed;
@@ -89,14 +89,14 @@ it("scopes list, create, ban, and role", async () => {
 
     const found = await fetch(
         `${base}/users?q=${encodeURIComponent(createdEmail)}`,
-        { headers: { origin: base, cookie: admin } },
+        { headers: { origin: new URL(base).origin, cookie: admin } },
     );
     const foundList = (await found.json()) as Listed;
     expect(foundList.total).toBe(1);
     expect(foundList.items[0]?.id).toBe(createdUser.id);
 
     const me = await fetch(`${base}/auth/me`, {
-        headers: { origin: base, cookie: admin },
+        headers: { origin: new URL(base).origin, cookie: admin },
     });
     const adminMe = (await me.json()) as { id: string };
     const selfBan = await post(
@@ -162,7 +162,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: base, cookie: admin },
+                headers: { origin: new URL(base).origin, cookie: admin },
             })
         ).json()) as { id: string }
     ).id;
@@ -184,7 +184,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
     );
     expect(
         (await put(`/users/${ops.id}/role`, { role: "ghost" }, admin)).status,
-    ).toBe(400);
+    ).toBe(422);
 
     const opsSession = cookie(
         await post("/auth/sign-in/email", {
@@ -228,7 +228,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
 
     const filtered = (await (
         await fetch(`${base}/users?role=user-ops&pageSize=100`, {
-            headers: { origin: base, cookie: admin },
+            headers: { origin: new URL(base).origin, cookie: admin },
         })
     ).json()) as Listed;
     expect(filtered.items.map((u) => u.id)).toEqual(
@@ -241,7 +241,7 @@ it("refuses to leave no unbanned Admin", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: base, cookie: admin },
+                headers: { origin: new URL(base).origin, cookie: admin },
             })
         ).json()) as { id: string }
     ).id;
@@ -279,7 +279,7 @@ it("refuses to leave no unbanned Admin", async () => {
 
     const others = (await (
         await fetch(`${base}/users?role=admin&banned=false&pageSize=100`, {
-            headers: { origin: base, cookie: admin },
+            headers: { origin: new URL(base).origin, cookie: admin },
         })
     ).json()) as Listed;
     for (const u of others.items) {
@@ -309,7 +309,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     const adminId = (
         (await (
             await fetch(`${base}/auth/me`, {
-                headers: { origin: base, cookie: admin },
+                headers: { origin: new URL(base).origin, cookie: admin },
             })
         ).json()) as { id: string }
     ).id;
@@ -361,7 +361,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     const others = (
         (await (
             await fetch(`${base}/users?role=admin&banned=false&pageSize=100`, {
-                headers: { origin: base, cookie: admin },
+                headers: { origin: new URL(base).origin, cookie: admin },
             })
         ).json()) as Listed
     ).items.filter((u) => u.id !== adminId && u.id !== second.id);

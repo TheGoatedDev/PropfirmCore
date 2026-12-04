@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -18,7 +18,7 @@ async function send(
     return fetch(`${base}${path}`, {
         method,
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),

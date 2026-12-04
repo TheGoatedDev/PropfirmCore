@@ -117,7 +117,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/snapshot",
+            "/v1/ingest/trading-accounts/acc_1/snapshot",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
@@ -135,7 +135,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/snapshot",
+            "/v1/ingest/trading-accounts/acc_1/snapshot",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
@@ -160,7 +160,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/fills",
+            "/v1/ingest/trading-accounts/acc_1/fills",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
@@ -186,7 +186,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/fills",
+            "/v1/ingest/trading-accounts/acc_1/fills",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
@@ -205,7 +205,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/snapshot",
+            "/v1/ingest/trading-accounts/acc_1/snapshot",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
@@ -228,7 +228,7 @@ describe("ingest http", () => {
             db: {} as Db,
             auth,
             publish,
-        }).request("/ingest/trading-accounts/acc_1/snapshot", {
+        }).request("/v1/ingest/trading-accounts/acc_1/snapshot", {
             method: "POST",
             headers: {
                 "x-api-key": "other",
@@ -249,7 +249,7 @@ describe("ingest http", () => {
             fills: vi.fn(),
         };
         const res = await app(publish).request(
-            "/ingest/trading-accounts/acc_1/snapshot",
+            "/v1/ingest/trading-accounts/acc_1/snapshot",
             {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },

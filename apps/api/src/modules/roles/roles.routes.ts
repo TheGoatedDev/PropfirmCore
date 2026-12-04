@@ -15,8 +15,9 @@ import {
 } from "@propfirmcore/contracts/roles";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 
 // Permissions arrays are readonly in @propfirmcore/access; the wire shape is not.
@@ -25,7 +26,7 @@ const wire = (role: RoleOut) => role as Role;
 const json = <T extends z.ZodType>(schema: T) => ({
     content: { "application/json": { schema } },
 });
-const err = (description: string) => ({ description, ...json(errorSchema) });
+const err = problem;
 
 type Deps = { db: Db; auth: Auth };
 
@@ -51,10 +52,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const who = await actor(c.req.raw.headers);
-            if (!who) return c.json({ error: "unauthorized" }, 401);
+            if (!who) throw new Problem(401);
             const result = await listRoles(deps.db, deps.auth, who);
             if (result.status === "forbidden") {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             return c.json(result.roles.map(wire), 200);
         },
@@ -78,13 +79,13 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const who = await actor(c.req.raw.headers);
-            if (!who) return c.json({ error: "unauthorized" }, 401);
+            if (!who) throw new Problem(401);
             const result = await createRole(deps.db, who, c.req.valid("json"));
             if (result.status === "forbidden") {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             if (result.status === "exists") {
-                return c.json({ error: "exists" }, 409);
+                throw serviceProblem("exists");
             }
             return c.json(wire(result.role), 200);
         },
@@ -109,7 +110,7 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const who = await actor(c.req.raw.headers);
-            if (!who) return c.json({ error: "unauthorized" }, 401);
+            if (!who) throw new Problem(401);
             const result = await updateRole(
                 deps.db,
                 deps.auth,
@@ -118,10 +119,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
                 c.req.valid("json"),
             );
             if (result.status === "forbidden") {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             if (result.status === "notFound") {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             return c.json(wire(result.role), 200);
         },
@@ -143,7 +144,7 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
         }),
         async (c) => {
             const who = await actor(c.req.raw.headers);
-            if (!who) return c.json({ error: "unauthorized" }, 401);
+            if (!who) throw new Problem(401);
             const result = await deleteRole(
                 deps.db,
                 deps.auth,
@@ -151,13 +152,13 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
                 c.req.valid("param").name,
             );
             if (result.status === "forbidden") {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             if (result.status === "notFound") {
-                return c.json({ error: "not found" }, 404);
+                throw new Problem(404);
             }
             if (result.status === "inUse") {
-                return c.json({ error: "role in use" }, 409);
+                throw new Problem(409, "role_in_use", httpDesc.roleInUse);
             }
             return c.body(null, 204);
         },

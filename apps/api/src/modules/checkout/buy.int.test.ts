@@ -1,7 +1,7 @@
 import { isCuid } from "@paralleldrive/cuid2";
 import { expect, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
     return res.headers
@@ -18,7 +18,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             ...(body === undefined
                 ? {}
                 : { "content-type": "application/json" }),
@@ -41,14 +41,14 @@ it("buy requires brokerId and provisions on fee 0", async () => {
     const missing = await post("/products/50k/buy", undefined, {
         cookie: trader.cookie,
     });
-    expect(missing.status).toBe(400);
+    expect(missing.status).toBe(422);
 
     const bad = await post(
         "/products/50k/buy",
         { brokerId: "nope" },
         { cookie: trader.cookie },
     );
-    expect(bad.status).toBe(400);
+    expect(bad.status).toBe(422);
 
     const buy = await post(
         "/products/load/buy",

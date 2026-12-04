@@ -13,8 +13,9 @@ import {
     loadBrokerSecrets,
 } from "@/modules/brokers/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { errorSchema, httpDesc } from "@/shared/http.ts";
+import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import {
     loadFirm,
@@ -58,23 +59,17 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: firmViewSchema },
                     },
                 },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             return c.json(firmView(deps.holder.current), 200);
         },
@@ -100,43 +95,35 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
                         "application/json": { schema: firmViewSchema },
                     },
                 },
-                400: {
-                    description: httpDesc.badRequest,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                401: {
-                    description: httpDesc.unauthorized,
-                    content: { "application/json": { schema: errorSchema } },
-                },
-                403: {
-                    description: httpDesc.forbidden,
-                    content: { "application/json": { schema: errorSchema } },
-                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
             },
         }),
         async (c) => {
             const session = await deps.auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) return c.json({ error: "unauthorized" }, 401);
+            if (!session) throw new Problem(401);
             if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
-                return c.json({ error: "forbidden" }, 403);
+                throw new Problem(403);
             }
             const body = c.req.valid("json");
             if (body.id !== deps.holder.current.id) {
-                return c.json({ error: "id is immutable" }, 400);
+                throw new Problem(409, "firm_id_immutable", "id is immutable");
             }
             const unknown = unknownIds(body, deps.holder.current);
             if (unknown.length) {
-                return c.json(
-                    { error: `unknown id: ${unknown.join(", ")}` },
-                    400,
+                throw new Problem(
+                    422,
+                    "unknown_id",
+                    `unknown id: ${unknown.join(", ")}`,
                 );
             }
             const used = await usedIds(deps.db);
             const stuck = missingInUse(body, used);
             if (stuck.length) {
-                return c.json({ error: `in use: ${stuck.join(", ")}` }, 400);
+                throw new Problem(409, "in_use", `in use: ${stuck.join(", ")}`);
             }
             await replaceFirm(deps.db, body);
             const live = await loadFirm(deps.db, body.id);

@@ -1,6 +1,6 @@
 import { createApiClient } from "@propfirmcore/api-client";
 
-export const api = createApiClient("/api", { credentials: "include" });
+export const api = createApiClient("/api/v1", { credentials: "include" });
 
 export const keys = {
     me: ["me"] as const,
@@ -14,7 +14,7 @@ export const keys = {
 };
 
 export async function authPost(path: string, body?: Record<string, unknown>) {
-    const res = await fetch(`/api${path}`, {
+    const res = await fetch(`/api/v1${path}`, {
         method: "POST",
         credentials: "include",
         headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -25,9 +25,11 @@ export async function authPost(path: string, body?: Record<string, unknown>) {
     return { data: json };
 }
 
+/** Text for an RFC 9457 problem. Branch on `code`, show `detail`. */
 export function failMsg(error: unknown, fallback: string) {
     if (error && typeof error === "object") {
-        if ("error" in error) return String(error.error);
+        if ("detail" in error && error.detail) return String(error.detail);
+        if ("title" in error && error.title) return String(error.title);
         if ("message" in error) return String(error.message);
     }
     return fallback;

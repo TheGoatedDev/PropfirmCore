@@ -2,7 +2,7 @@ import { createDb, firmRoles, user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, inject, it } from "vitest";
 
-const base = "http://localhost:3000";
+const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const { db, sql } = createDb(inject("databaseUrl"));
 
 afterAll(() => sql.end());
@@ -22,7 +22,7 @@ async function post(
     return fetch(`${base}${path}`, {
         method: "POST",
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             "content-type": "application/json",
             ...headers,
         },
@@ -54,7 +54,7 @@ it("a custom Role grants its Permissions after NOTIFY", async () => {
     const lister = await signUp("lister");
     const listUsers = () =>
         fetch(`${base}/users`, {
-            headers: { origin: base, cookie: lister.session },
+            headers: { origin: new URL(base).origin, cookie: lister.session },
         });
     expect((await listUsers()).status).toBe(403);
 
@@ -83,7 +83,7 @@ async function call(
     return fetch(`${base}${path}`, {
         method,
         headers: {
-            origin: base,
+            origin: new URL(base).origin,
             cookie: session,
             ...(body === undefined
                 ? {}
@@ -136,7 +136,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
     for (const [name, status] of [
         ["admin", 409],
         ["support-lead", 409],
-        ["Bad Name", 400],
+        ["Bad Name", 422],
     ] as const) {
         const res = await call("POST", "/roles", admin, {
             name,
@@ -151,7 +151,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 permissions: { session: ["list"] },
             })
         ).status,
-    ).toBe(400);
+    ).toBe(422);
     expect(
         (
             await call("POST", "/roles", admin, {

@@ -10,7 +10,7 @@ export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
     return betterAuth({
         secret: opts.secret,
         baseURL: opts.baseURL,
-        basePath: "/auth",
+        basePath: "/v1/auth",
         database: drizzleAdapter(db, {
             provider: "pg",
             schema: { user, session, account, verification },
