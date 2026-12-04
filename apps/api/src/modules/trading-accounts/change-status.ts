@@ -1,4 +1,4 @@
-import type { Product } from "@propfirmcore/contracts/firm";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     type Db,
     tradingAccounts,
@@ -70,11 +70,13 @@ export async function forcePassAccount(
 
 export async function resyncAccountRuleset(
     db: Db,
+    firm: FirmConfig,
     id: string,
-    product: Product,
 ): Promise<TradingAccount | null> {
     const account = await getById(db, id);
     if (!account) return null;
+    const product = firm.products.find((p) => p.id === account.productId);
+    if (!product) return null;
     const next = resyncRuleset(account, product);
     await db
         .update(tradingAccounts)

@@ -9,14 +9,12 @@ import {
     paymentListSchema,
     paymentOutSchema,
 } from "@propfirmcore/contracts/checkout";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     cursorQuerySchema,
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -36,9 +34,7 @@ function paymentOut(p: Payment): PaymentOut {
     };
 }
 
-type Deps = { db: Db; firm: FirmConfig; auth: Auth };
-
-export function mountCheckout(app: OpenAPIHono, deps: Deps) {
+export function mountCheckout(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "post",
@@ -77,13 +73,14 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db, firm } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { brokerId } = c.req.valid("json");
-            const result = await startCheckout(deps.db, deps.firm, {
+            const result = await startCheckout(db, firm, {
                 userId: session.user.id,
                 productId: id,
                 brokerId,
@@ -131,7 +128,8 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, firm, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -141,17 +139,13 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
             const { id } = c.req.valid("param");
-            const adapter = getAdapter(deps.firm.checkout.provider);
+            const adapter = getAdapter(firm.checkout.provider);
             if (!adapter) throw serviceProblem("unknown provider");
             const proof = await adapter.verify({ kind: "id", paymentId: id });
             if (!proof.ok) {
                 throw new Problem(400, "payment_not_verified", proof.reason);
             }
-            const result = await completePayment(
-                deps.db,
-                deps.firm,
-                proof.paymentId,
-            );
+            const result = await completePayment(db, firm, proof.paymentId);
             if (!result.ok) throw serviceProblem(result.error);
             return c.json(
                 {
@@ -184,12 +178,13 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const page = await listPayments(
-                deps.db,
+                db,
                 roleHasPermission(roleOf(session.user), "payment", "list")
                     ? undefined
                     : session.user.id,
@@ -220,12 +215,13 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
-            const payment = await getPayment(deps.db, id);
+            const payment = await getPayment(db, id);
             if (!payment) throw new Problem(404);
             const role = roleOf(session.user);
             const own = payment.userId === session.user.id;
@@ -237,6 +233,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
     );
 
     app.post("/checkout/webhook/:provider", async (c) => {
+        const { db, firm } = c.var.scope.cradle;
         const provider = c.req.param("provider");
         const adapter = getAdapter(provider);
         if (!adapter) throw new Problem(404);
@@ -249,11 +246,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
         if (!proof.ok) {
             throw new Problem(400, "payment_not_verified", proof.reason);
         }
-        const result = await completePayment(
-            deps.db,
-            deps.firm,
-            proof.paymentId,
-        );
+        const result = await completePayment(db, firm, proof.paymentId);
         if (!result.ok) throw serviceProblem(result.error);
         return c.json({ ok: true, paymentId: proof.paymentId });
     });

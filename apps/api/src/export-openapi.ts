@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
+import { asValue } from "awilix";
 import { createApp } from "@/app.ts";
-import { brokerSecrets } from "@/modules/brokers/index.ts";
-import { noopIngestPublish } from "@/modules/ingest/index.ts";
+import { createAppContainer } from "@/container.ts";
 import { createAuth } from "@/shared/auth.ts";
 
 const firm = loadFirmConfig(
@@ -13,19 +13,19 @@ const firm = loadFirmConfig(
     ),
 );
 
-const auth = createAuth({} as Db, {
+const db = {} as Db;
+const auth = createAuth(db, {
     secret: "export-openapi-secret-32-chars-min",
     baseURL: "http://localhost:3000",
 });
 
-const app = createApp({
-    secrets: brokerSecrets,
-    firm,
-    holder: { current: firm },
-    db: {} as Db,
-    auth,
-    publish: noopIngestPublish,
-});
+const app = createApp(
+    createAppContainer().register({
+        db: asValue(db),
+        auth: asValue(auth),
+        firmHolder: asValue({ current: firm }),
+    }),
+);
 
 const res = await app.request("/openapi.json");
 const spec = await res.json();

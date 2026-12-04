@@ -1,9 +1,11 @@
 import { serve } from "@hono/node-server";
 import { loadRoles } from "@propfirmcore/access/server";
 import { createDb } from "@propfirmcore/db";
+import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
+import { createAppContainer, type FirmHolder } from "@/container.ts";
 import { bootstrapAdmin } from "@/modules/auth/index.ts";
-import { brokerSecrets, loadBrokerSecrets } from "@/modules/brokers/index.ts";
+import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, natsPublish } from "@/modules/ingest/index.ts";
 import { createAuth } from "@/shared/auth.ts";
@@ -11,16 +13,25 @@ import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 
 const { db, sql } = createDb(env.DATABASE_URL);
+const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 
-const firm = await ensureFirm(db, env.FIRM_CONFIG_PATH);
-const holder = { current: firm };
-await loadBrokerSecrets(db);
-
-const auth = createAuth(db, {
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
-    trustedOrigins: env.CORS_ORIGINS,
+const container = createAppContainer().register({
+    db: asValue(db),
+    firmHolder: asValue<FirmHolder>({
+        current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
+    }),
+    auth: asFunction(({ db }) =>
+        createAuth(db, {
+            secret: env.BETTER_AUTH_SECRET,
+            baseURL: env.BETTER_AUTH_URL,
+            trustedOrigins: env.CORS_ORIGINS,
+        }),
+    ).singleton(),
+    publish: asValue(natsPublish(nc)),
+    corsOrigins: asValue(env.CORS_ORIGINS),
 });
+const { auth, firmHolder, secrets } = container.cradle;
+await loadBrokerSecrets(db, secrets);
 
 if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
     await bootstrapAdmin(db, auth, {
@@ -42,25 +53,14 @@ await loadRoles(db);
 
 await sql.listen("firm_config", async () => {
     try {
-        holder.current = await loadLiveFirm(db);
-        await loadBrokerSecrets(db);
+        firmHolder.current = await loadLiveFirm(db);
+        await loadBrokerSecrets(db, secrets);
     } catch (err) {
         log.error({ err }, "firm reload");
     }
 });
 
-const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
-const app = createApp({
-    db,
-    get firm() {
-        return holder.current;
-    },
-    secrets: brokerSecrets,
-    holder,
-    auth,
-    publish: natsPublish(nc),
-    corsOrigins: env.CORS_ORIGINS,
-});
+const app = createApp(container);
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: "0.0.0.0" });
 log.info({ port: env.PORT }, "api listening");

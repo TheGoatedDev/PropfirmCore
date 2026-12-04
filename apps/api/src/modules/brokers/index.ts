@@ -9,3 +9,5 @@ export {
     loadBrokerSecrets,
     matchIngestKey,
 } from "./credentials.ts";
+
+export const brokersModule = {};

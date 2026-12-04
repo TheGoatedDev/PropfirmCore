@@ -7,14 +7,12 @@ import {
 import {
     type BrokerView,
     brokerViewSchema,
-    type FirmConfig,
 } from "@propfirmcore/contracts/firm";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
-import type { Db } from "@propfirmcore/db";
 import { brokerOf } from "@propfirmcore/domain";
 import type { Context } from "hono";
+import type { AppEnv } from "@/container.ts";
 import { firmView } from "@/modules/firm/index.ts";
-import type { Auth } from "@/shared/auth.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
@@ -25,8 +23,6 @@ import {
     rotateIngestKey,
     setBridgeKey,
 } from "./credentials.ts";
-
-type Deps = { db: Db; auth: Auth; holder: { current: FirmConfig } };
 
 const errors = {
     401: problem(httpDesc.unauthorized),
@@ -40,9 +36,9 @@ const brokerView = {
     content: { "application/json": { schema: brokerViewSchema } },
 };
 
-export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
-    async function gate(c: Context): Promise<401 | 403 | undefined> {
-        const session = await deps.auth.api.getSession({
+export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
+    async function gate(c: Context<AppEnv>): Promise<401 | 403 | undefined> {
+        const session = await c.var.scope.cradle.auth.api.getSession({
             headers: c.req.raw.headers,
         });
         if (!session) return 401;
@@ -52,9 +48,13 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
         return undefined;
     }
 
-    async function viewOf(id: string): Promise<BrokerView | undefined> {
-        await loadBrokerSecrets(deps.db);
-        return firmView(deps.holder.current).brokers.find((b) => b.id === id);
+    async function viewOf(
+        c: Context<AppEnv>,
+        id: string,
+    ): Promise<BrokerView | undefined> {
+        const { db, firm, secrets } = c.var.scope.cradle;
+        await loadBrokerSecrets(db, secrets);
+        return firmView(firm, secrets).brokers.find((b) => b.id === id);
     }
 
     app.openapi(
@@ -78,13 +78,14 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
+            const { db, secrets } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            const key = await rotateIngestKey(deps.db, id);
+            const key = await rotateIngestKey(db, id);
             if (!key) throw new Problem(404);
-            await loadBrokerSecrets(deps.db);
+            await loadBrokerSecrets(db, secrets);
             return c.json({ ingestKey: key }, 200);
         },
     );
@@ -101,14 +102,15 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             responses: { 204: { description: "Revoked." }, ...errors },
         }),
         async (c) => {
+            const { db, secrets } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            if (!(await revokeIngestKey(deps.db, id))) {
+            if (!(await revokeIngestKey(db, id))) {
                 throw new Problem(404);
             }
-            await loadBrokerSecrets(deps.db);
+            await loadBrokerSecrets(db, secrets);
             return c.body(null, 204);
         },
     );
@@ -138,12 +140,13 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
+            const { firm, db } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
             const { key } = c.req.valid("json");
-            const broker = brokerOf(deps.holder.current, id);
+            const broker = brokerOf(firm, id);
             if (!broker) throw new Problem(404);
             if (broker.bridge.provider !== "webhook" && key !== null) {
                 throw new Problem(
@@ -152,10 +155,10 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
                     "A Bridge key needs a webhook bridge.",
                 );
             }
-            if (!(await setBridgeKey(deps.db, id, key))) {
+            if (!(await setBridgeKey(db, id, key))) {
                 throw new Problem(404);
             }
-            const view = await viewOf(id);
+            const view = await viewOf(c, id);
             if (!view) throw new Problem(404);
             return c.json(view, 200);
         },

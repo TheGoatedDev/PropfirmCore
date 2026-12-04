@@ -1,7 +1,6 @@
 import { AckPolicy, jetstream, jetstreamManager } from "@nats-io/jetstream";
 import { connect } from "@nats-io/transport-node";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
+import type { AppContainer } from "@/container.ts";
 import { log } from "@/shared/logger.ts";
 import {
     decodeFills,
@@ -13,7 +12,6 @@ import {
     ingestSnapshotSubject,
     ingestStream,
 } from "./ingest-bus.ts";
-import { ingestFills, ingestSnapshot } from "./settle-ingest.ts";
 
 type Nc = Awaited<ReturnType<typeof connect>>;
 
@@ -56,10 +54,10 @@ export function natsPublish(nc: Nc): IngestPublish {
     };
 }
 
+/** One container scope per message, so it sees one Firm config. */
 export async function runIngestWorker(
     nc: Nc,
-    db: Db,
-    getFirm: () => FirmConfig,
+    container: AppContainer,
 ): Promise<void> {
     const js = jetstream(nc);
     const consumer = await js.consumers.get(ingestStream, ingestConsumer);
@@ -67,13 +65,11 @@ export async function runIngestWorker(
     log.info("worker ready");
     for await (const m of messages) {
         try {
-            const firm = getFirm();
+            const { settle } = container.createScope().cradle;
             if (m.subject === ingestSnapshotSubject) {
-                const msg = decodeSnapshot(m.data);
-                await ingestSnapshot(db, firm, msg.accountId, msg);
+                await settle.snapshot(decodeSnapshot(m.data));
             } else if (m.subject === ingestFillsSubject) {
-                const msg = decodeFills(m.data);
-                await ingestFills(db, firm, msg.accountId, msg.fills);
+                await settle.fills(decodeFills(m.data));
             }
             m.ack();
         } catch (e) {

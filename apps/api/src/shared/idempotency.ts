@@ -24,8 +24,11 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
  * Stores the first response to a POST carrying Idempotency-Key and replays
  * it on retry. Routes that require the header say so in their schema.
  */
-export function idempotency(deps: { db: Db; auth: Auth }): MiddlewareHandler {
+export function idempotency(): MiddlewareHandler<{
+    Variables: { scope: { cradle: { db: Db; auth: Auth } } };
+}> {
     return async (c, next) => {
+        const deps = c.var.scope.cradle;
         const key = c.req.header("idempotency-key");
         // Better Auth's own POSTs set cookies; leave them alone.
         if (

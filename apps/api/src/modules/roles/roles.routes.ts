@@ -1,11 +1,5 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
-import {
-    createRole,
-    deleteRole,
-    listRoles,
-    type RoleOut,
-    updateRole,
-} from "@propfirmcore/access/server";
+import type { RoleOut } from "@propfirmcore/access/server";
 import {
     createRoleBodySchema,
     type Role,
@@ -14,8 +8,8 @@ import {
     roleSchema,
     updateRoleBodySchema,
 } from "@propfirmcore/contracts/roles";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { Context } from "hono";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
@@ -29,11 +23,11 @@ const json = <T extends z.ZodType>(schema: T) => ({
 });
 const err = problem;
 
-type Deps = { db: Db; auth: Auth };
-
-export function mountRoles(app: OpenAPIHono, deps: Deps) {
-    async function actor(headers: Headers) {
-        const session = await deps.auth.api.getSession({ headers });
+export function mountRoles(app: OpenAPIHono<AppEnv>) {
+    async function actor(c: Context<AppEnv>) {
+        const session = await c.var.scope.cradle.auth.api.getSession({
+            headers: c.req.raw.headers,
+        });
         return session ? actorOf(session.user) : null;
     }
 
@@ -55,9 +49,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const who = await actor(c.req.raw.headers);
+            const { roles } = c.var.scope.cradle;
+            const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await listRoles(deps.db, deps.auth, who);
+            const result = await roles.list(who);
             if (result.status === "forbidden") {
                 throw new Problem(403);
             }
@@ -93,9 +88,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const who = await actor(c.req.raw.headers);
+            const { roles } = c.var.scope.cradle;
+            const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await createRole(deps.db, who, c.req.valid("json"));
+            const result = await roles.create(who, c.req.valid("json"));
             if (result.status === "forbidden") {
                 throw new Problem(403);
             }
@@ -123,9 +119,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const who = await actor(c.req.raw.headers);
+            const { roles } = c.var.scope.cradle;
+            const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await listRoles(deps.db, deps.auth, who);
+            const result = await roles.list(who);
             if (result.status === "forbidden") throw new Problem(403);
             const role = result.roles.find(
                 (r) => r.name === c.req.valid("param").name,
@@ -156,11 +153,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const who = await actor(c.req.raw.headers);
+            const { roles } = c.var.scope.cradle;
+            const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await updateRole(
-                deps.db,
-                deps.auth,
+            const result = await roles.update(
                 who,
                 c.req.valid("param").name,
                 c.req.valid("json"),
@@ -192,14 +188,10 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const who = await actor(c.req.raw.headers);
+            const { roles } = c.var.scope.cradle;
+            const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await deleteRole(
-                deps.db,
-                deps.auth,
-                who,
-                c.req.valid("param").name,
-            );
+            const result = await roles.remove(who, c.req.valid("param").name);
             if (result.status === "forbidden") {
                 throw new Problem(403);
             }

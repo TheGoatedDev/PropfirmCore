@@ -8,21 +8,15 @@ import {
     userListSchema,
     userOutSchema,
 } from "@propfirmcore/contracts/users";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
-import { createListedUser } from "./create-listed-user.ts";
 import { listScope } from "./scope.ts";
-import { setUserBanned } from "./set-user-banned.ts";
-import { setUserRole } from "./set-user-role.ts";
 import { getUser, listUsers } from "./users.queries.ts";
 
-type Deps = { db: Db; auth: Auth };
-
-export function mountUsers(app: OpenAPIHono, deps: Deps) {
+export function mountUsers(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
@@ -44,7 +38,8 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -53,7 +48,7 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
             const query = c.req.valid("query");
-            const listed = await listUsers(deps.db, {
+            const listed = await listUsers(db, {
                 who,
                 page: query.page,
                 pageSize: query.pageSize,
@@ -102,17 +97,13 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, users } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const body = c.req.valid("json");
-            const result = await createListedUser(
-                deps.db,
-                deps.auth,
-                actorOf(session.user),
-                body,
-            );
+            const result = await users.create(actorOf(session.user), body);
             if (result.status === "forbidden") {
                 throw new Problem(403);
             }
@@ -148,14 +139,15 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             if (listScope(actorOf(session.user)) === "none") {
                 throw new Problem(403);
             }
-            const found = await getUser(deps.db, c.req.valid("param").id);
+            const found = await getUser(db, c.req.valid("param").id);
             if (!found) throw new Problem(404);
             return c.json(found, 200);
         },
@@ -187,12 +179,12 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
                 },
             }),
             async (c) => {
-                const session = await deps.auth.api.getSession({
+                const { auth, users } = c.var.scope.cradle;
+                const session = await auth.api.getSession({
                     headers: c.req.raw.headers,
                 });
                 if (!session) throw new Problem(401);
-                const result = await setUserBanned(
-                    deps.db,
+                const result = await users.setBanned(
                     actorOf(session.user),
                     c.req.valid("param").id,
                     banned,
@@ -243,12 +235,12 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, users } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            const result = await setUserRole(
-                deps.db,
+            const result = await users.setRole(
                 actorOf(session.user),
                 c.req.valid("param").id,
                 c.req.valid("json").role,

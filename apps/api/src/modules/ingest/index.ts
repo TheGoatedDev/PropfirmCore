@@ -1,3 +1,6 @@
+import { asFunction } from "awilix";
+import { makeSettle } from "./ingest.service.ts";
+
 export { mountIngest } from "./ingest.routes.ts";
 export {
     type IngestPublish,
@@ -8,3 +11,7 @@ export {
     natsPublish,
     runIngestWorker,
 } from "./nats-ingest-bus.ts";
+
+export const ingestModule = {
+    settle: asFunction(makeSettle).scoped(),
+};

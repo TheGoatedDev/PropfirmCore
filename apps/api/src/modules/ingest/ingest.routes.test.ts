@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
+import { asValue } from "awilix";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "@/app.ts";
+import { createAppContainer } from "@/container.ts";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
+import type { Payouts } from "@/modules/payouts/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
 
@@ -13,13 +16,9 @@ vi.mock("@/modules/trading-accounts/index.ts", async (importOriginal) => ({
     >()),
     getById: vi.fn(),
 }));
-vi.mock("@/modules/payouts/index.ts", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@/modules/payouts/index.ts")>()),
-    fillsFrozenForAccount: vi.fn(async () => false),
-}));
 
 const { getById } = await import("@/modules/trading-accounts/index.ts");
-const { fillsFrozenForAccount } = await import("@/modules/payouts/index.ts");
+const fillsFrozen = vi.fn(async () => false);
 
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
@@ -97,14 +96,20 @@ const fill = {
     currency: "USD",
 };
 
-function app(publish: IngestPublish) {
-    return createApp({
-        secrets: secretsOf({ loopback: "secret" }),
-        firm,
-        db: {} as Db,
-        auth,
-        publish,
-    });
+function app(
+    publish: IngestPublish,
+    secrets: BrokerSecrets = secretsOf({ loopback: "secret" }),
+) {
+    return createApp(
+        createAppContainer().register({
+            db: asValue({} as Db),
+            auth: asValue(auth),
+            firmHolder: asValue({ current: firm }),
+            secrets: asValue(secrets),
+            publish: asValue(publish),
+            payouts: asValue({ fillsFrozen } as unknown as Payouts),
+        }),
+    );
 }
 
 const key = { authorization: "Bearer secret" };
@@ -180,7 +185,7 @@ describe("ingest http", () => {
 
     it("409 fills when frozen does not publish", async () => {
         vi.mocked(getById).mockResolvedValue(account);
-        vi.mocked(fillsFrozenForAccount).mockResolvedValueOnce(true);
+        fillsFrozen.mockResolvedValueOnce(true);
         const publish: IngestPublish = {
             snapshot: vi.fn(),
             fills: vi.fn(),
@@ -199,7 +204,7 @@ describe("ingest http", () => {
 
     it("202 snapshot when frozen", async () => {
         vi.mocked(getById).mockResolvedValue(account);
-        vi.mocked(fillsFrozenForAccount).mockResolvedValueOnce(true);
+        fillsFrozen.mockResolvedValueOnce(true);
         const publish: IngestPublish = {
             snapshot: vi.fn(),
             fills: vi.fn(),
@@ -222,13 +227,10 @@ describe("ingest http", () => {
             snapshot: vi.fn(),
             fills: vi.fn(),
         };
-        const res = await createApp({
-            secrets: secretsOf({ loopback: "secret", mock: "other" }),
-            firm,
-            db: {} as Db,
-            auth,
+        const res = await app(
             publish,
-        }).request("/v1/ingest/trading-accounts/acc_1/snapshots", {
+            secretsOf({ loopback: "secret", mock: "other" }),
+        ).request("/v1/ingest/trading-accounts/acc_1/snapshots", {
             method: "POST",
             headers: {
                 authorization: "Bearer other",

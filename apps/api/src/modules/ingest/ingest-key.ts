@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "hono";
-import { type BrokerSecrets, matchIngestKey } from "@/modules/brokers/index.ts";
+import type { AppEnv } from "@/container.ts";
+import { matchIngestKey } from "@/modules/brokers/index.ts";
 import { Problem } from "@/shared/problem.ts";
 
 /** The key from `Authorization: Bearer <key>`. */
@@ -8,10 +9,10 @@ export function bearerKey(header: string | undefined): string | undefined {
     return m?.[1];
 }
 
-export function requireIngestKey(secrets: BrokerSecrets): MiddlewareHandler {
+export function requireIngestKey(): MiddlewareHandler<AppEnv> {
     return async (c, next) => {
         const id = matchIngestKey(
-            secrets,
+            c.var.scope.cradle.secrets,
             bearerKey(c.req.header("authorization")),
         );
         if (!id) throw new Problem(401);

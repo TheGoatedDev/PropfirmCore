@@ -6,13 +6,12 @@ import {
     firmConfigWriteSchema,
     firmViewSchema,
 } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
+import type { AppEnv } from "@/container.ts";
 import {
     type BrokerSecrets,
     brokerSecrets,
     loadBrokerSecrets,
 } from "@/modules/brokers/index.ts";
-import type { Auth } from "@/shared/auth.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
@@ -24,10 +23,6 @@ import {
     unknownIds,
     usedIds,
 } from "./firm.repo.ts";
-
-type Holder = { current: FirmConfig };
-
-type Deps = { db: Db; auth: Auth; holder: Holder };
 
 export function firmView(
     firm: FirmConfig,
@@ -46,7 +41,7 @@ export function firmView(
     };
 }
 
-export function mountFirm(app: OpenAPIHono, deps: Deps) {
+export function mountFirm(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
@@ -66,14 +61,15 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, firm, secrets } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
                 throw new Problem(403);
             }
-            return c.json(firmView(deps.holder.current), 200);
+            return c.json(firmView(firm, secrets), 200);
         },
     );
 
@@ -109,7 +105,13 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const {
+                auth,
+                firmHolder: holder,
+                db,
+                secrets,
+            } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -117,10 +119,10 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
             const body = c.req.valid("json");
-            if (body.id !== deps.holder.current.id) {
+            if (body.id !== holder.current.id) {
                 throw new Problem(409, "firm_id_immutable", "id is immutable");
             }
-            const unknown = unknownIds(body, deps.holder.current);
+            const unknown = unknownIds(body, holder.current);
             if (unknown.length) {
                 throw new Problem(
                     422,
@@ -128,16 +130,16 @@ export function mountFirm(app: OpenAPIHono, deps: Deps) {
                     `unknown id: ${unknown.join(", ")}`,
                 );
             }
-            const used = await usedIds(deps.db);
+            const used = await usedIds(db);
             const stuck = missingInUse(body, used);
             if (stuck.length) {
                 throw new Problem(409, "in_use", `in use: ${stuck.join(", ")}`);
             }
-            await replaceFirm(deps.db, body);
-            const live = await loadFirm(deps.db, body.id);
-            deps.holder.current = live;
-            await loadBrokerSecrets(deps.db);
-            return c.json(firmView(live), 200);
+            await replaceFirm(db, body);
+            const live = await loadFirm(db, body.id);
+            holder.current = live;
+            await loadBrokerSecrets(db, secrets);
+            return c.json(firmView(live, secrets), 200);
         },
     );
 }

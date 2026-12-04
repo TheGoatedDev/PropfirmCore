@@ -1,11 +1,9 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
 import { permissionsFor } from "@propfirmcore/access/server";
 import { meSchema } from "@propfirmcore/contracts/auth";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
 import type { Context } from "hono";
+import type { AppEnv } from "@/container.ts";
 import { kycForMe, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import type { Auth } from "@/shared/auth.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, problemBody } from "@/shared/problem.ts";
@@ -34,9 +32,7 @@ async function betterAuthProblem(c: Context, res: Response) {
     );
 }
 
-type Deps = { auth: Auth; db: Db; firm: FirmConfig };
-
-export function mountAuth(app: OpenAPIHono, deps: Deps) {
+export function mountAuth(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
@@ -53,7 +49,8 @@ export function mountAuth(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db, firm } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -66,15 +63,16 @@ export function mountAuth(app: OpenAPIHono, deps: Deps) {
                     permissions: permissionsFor(
                         roleOf(session.user),
                     ) as z.infer<typeof meSchema>["permissions"],
-                    kycVerified: await kycVerifiedOf(deps.db, session.user.id),
-                    kyc: kycForMe(deps.firm),
+                    kycVerified: await kycVerifiedOf(db, session.user.id),
+                    kyc: kycForMe(firm),
                 },
                 200,
             );
         },
     );
     app.on(["POST", "GET"], "/auth/*", async (c) => {
-        const res = await deps.auth.handler(c.req.raw);
+        const { auth } = c.var.scope.cradle;
+        const res = await auth.handler(c.req.raw);
         if (res.status < 400) return res;
         return betterAuthProblem(c, res);
     });

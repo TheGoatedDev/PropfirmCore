@@ -1,24 +1,14 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { toMinor } from "@propfirmcore/contracts/shared";
 import { statsOverviewSchema } from "@propfirmcore/contracts/stats";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { statsOverview } from "./stats.queries.ts";
-
-type Deps = {
-    db: Db;
-    firm: FirmConfig;
-    holder?: { current: FirmConfig };
-    auth: Auth;
-};
-
-export function mountStats(app: OpenAPIHono, deps: Deps) {
+export function mountStats(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
@@ -39,7 +29,8 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, firm, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -53,8 +44,7 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
 
-            const firm = deps.holder?.current ?? deps.firm;
-            const stats = await statsOverview(deps.db, firm.dailyClose.tz);
+            const stats = await statsOverview(db, firm.dailyClose.tz);
             const currency = firm.checkout.currency;
             const minor = <K extends string>(
                 buckets: Record<K, { count: number; amount: number }>,

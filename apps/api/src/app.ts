@@ -1,16 +1,13 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sql } from "drizzle-orm";
 import { cors } from "hono/cors";
 import { requestId } from "hono/request-id";
+import type { AppContainer, AppEnv } from "@/container.ts";
 import { mountAuth } from "@/modules/auth/index.ts";
-import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { mountBrokerCredentials } from "@/modules/brokers/index.ts";
 import { mountCheckout } from "@/modules/checkout/index.ts";
 import { mountFirm } from "@/modules/firm/index.ts";
-import type { IngestPublish } from "@/modules/ingest/index.ts";
 import { mountIngest } from "@/modules/ingest/index.ts";
 import { mountKyc } from "@/modules/kyc/index.ts";
 import { mountPayouts } from "@/modules/payouts/index.ts";
@@ -18,7 +15,6 @@ import { mountRoles } from "@/modules/roles/index.ts";
 import { mountStats } from "@/modules/stats/index.ts";
 import { mountTradingAccounts } from "@/modules/trading-accounts/index.ts";
 import { mountUsers } from "@/modules/users/index.ts";
-import type { Auth } from "@/shared/auth.ts";
 import { idempotency } from "@/shared/idempotency.ts";
 import { log } from "@/shared/logger.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
@@ -29,21 +25,6 @@ import {
     problemResponse,
 } from "@/shared/problem.ts";
 
-export type FirmHolder = {
-    current: FirmConfig;
-};
-
-export type AppDeps = {
-    secrets: BrokerSecrets;
-    firm: FirmConfig;
-    holder?: FirmHolder;
-    db: Db;
-    auth: Auth;
-    publish: IngestPublish;
-    /** Our own web origins: the only ones allowed, with credentials. */
-    corsOrigins?: string[];
-};
-
 const probes = new Set(["/health", "/ready"]);
 
 /** Trace id from W3C traceparent, so an error report leads to the trace. */
@@ -52,9 +33,9 @@ export function traceIdOf(traceparent: string | undefined): string | undefined {
     return id && /^[0-9a-f]{32}$/.test(id) && !/^0+$/.test(id) ? id : undefined;
 }
 
-export function createApp(deps: AppDeps) {
-    const app = new OpenAPIHono({ defaultHook });
-    const v1 = new OpenAPIHono({ defaultHook });
+export function createApp(container: AppContainer) {
+    const app = new OpenAPIHono<AppEnv>({ defaultHook });
+    const v1 = new OpenAPIHono<AppEnv>({ defaultHook });
     app.onError(onError);
     v1.onError(onError);
     app.notFound(notFound);
@@ -73,7 +54,13 @@ export function createApp(deps: AppDeps) {
         }),
     );
 
-    const origins = new Set(deps.corsOrigins ?? []);
+    // One scope per request: services see one Firm config throughout.
+    app.use("*", async (c, next) => {
+        c.set("scope", container.createScope());
+        await next();
+    });
+
+    const origins = new Set(container.cradle.corsOrigins);
     app.use(
         "*",
         cors({
@@ -125,7 +112,7 @@ export function createApp(deps: AppDeps) {
     app.get("/health", (c) => c.json({ ok: true }));
     app.get("/ready", async (c) => {
         try {
-            await deps.db.execute(sql`select 1`);
+            await c.var.scope.cradle.db.execute(sql`select 1`);
         } catch (err) {
             log.error({ err }, "ready");
             return problemResponse(
@@ -138,26 +125,29 @@ export function createApp(deps: AppDeps) {
         return c.json({ ok: true });
     });
 
-    v1.use("*", idempotency(deps));
-    mountAuth(v1, deps);
-    if (deps.holder) {
-        mountFirm(v1, { ...deps, holder: deps.holder });
-        mountBrokerCredentials(v1, { ...deps, holder: deps.holder });
-    }
-    mountCheckout(v1, deps);
-    mountTradingAccounts(v1, deps);
-    mountPayouts(v1, deps);
-    mountKyc(v1, deps);
-    mountUsers(v1, deps);
-    mountRoles(v1, deps);
-    mountStats(v1, deps);
-    mountIngest(v1, deps);
+    v1.use("*", idempotency());
+    mountAuth(v1);
+    mountFirm(v1);
+    mountBrokerCredentials(v1);
+    mountCheckout(v1);
+    mountTradingAccounts(v1);
+    mountPayouts(v1);
+    mountKyc(v1);
+    mountUsers(v1);
+    mountRoles(v1);
+    mountStats(v1);
+    mountIngest(v1);
     app.route("/v1", v1);
 
     // Public: broker bridges are third-party consumers (ADR 0016).
     app.get("/openapi.json", async (c) => {
         const spec = v1.getOpenAPIDocument(openApiInfo);
-        return c.json(await withAuthOpenAPI(spec as never, deps.auth as never));
+        return c.json(
+            await withAuthOpenAPI(
+                spec as never,
+                container.cradle.auth as never,
+            ),
+        );
     });
     app.get("/docs", Scalar({ url: "/openapi.json" }));
 

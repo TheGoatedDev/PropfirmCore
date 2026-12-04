@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
+import { asValue, type Resolver } from "awilix";
 import { describe, expect, it } from "vitest";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
-import { noopIngestPublish } from "@/modules/ingest/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { type AppDeps, createApp, traceIdOf } from "./app.ts";
+import { createApp, traceIdOf } from "./app.ts";
+import { type Cradle, createAppContainer } from "./container.ts";
 
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
@@ -33,19 +34,17 @@ const firm = loadFirmConfig(
     ),
 );
 
-function deps(): AppDeps {
-    return {
-        secrets: secretsOf({ loopback: "secret" }),
-        firm,
-        holder: { current: firm },
-        db: {} as Db,
-        auth,
-        publish: noopIngestPublish,
-    };
-}
-
-function app() {
-    return createApp(deps());
+/** The app on a container with stub infra; `over` replaces registrations. */
+function app(over: { [K in keyof Cradle]?: Resolver<Cradle[K]> } = {}) {
+    return createApp(
+        createAppContainer().register({
+            db: asValue({} as Db),
+            auth: asValue(auth),
+            firmHolder: asValue({ current: firm }),
+            secrets: asValue(secretsOf({ loopback: "secret" })),
+            ...over,
+        }),
+    );
 }
 
 describe("api", () => {
@@ -56,18 +55,16 @@ describe("api", () => {
     });
 
     it("ready pings the database", async () => {
-        const up = createApp({
-            ...deps(),
-            db: { execute: async () => [] } as unknown as Db,
+        const up = app({
+            db: asValue({ execute: async () => [] } as unknown as Db),
         });
         expect((await up.request("/ready")).status).toBe(200);
-        const down = createApp({
-            ...deps(),
-            db: {
+        const down = app({
+            db: asValue({
                 execute: async () => {
                     throw new Error("down");
                 },
-            } as unknown as Db,
+            } as unknown as Db),
         });
         expect((await down.request("/ready")).status).toBe(503);
     });
@@ -193,9 +190,8 @@ describe("api", () => {
     });
 
     it("CORS allows only listed origins, with credentials", async () => {
-        const cors = createApp({
-            ...deps(),
-            corsOrigins: ["http://localhost:5173"],
+        const cors = app({
+            corsOrigins: asValue(["http://localhost:5173"]),
         });
         const ok = await cors.request("/v1/auth/me", {
             method: "OPTIONS",

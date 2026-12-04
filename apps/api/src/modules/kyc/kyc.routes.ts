@@ -2,17 +2,13 @@ import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { kycStatusSchema, setKycBodySchema } from "@propfirmcore/contracts/kyc";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import { setKycVerified } from "./kyc.ts";
 
-type Deps = { db: Db; auth: Auth };
-
-export function mountKyc(app: OpenAPIHono, deps: Deps) {
+export function mountKyc(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "put",
@@ -46,7 +42,8 @@ export function mountKyc(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, kyc } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -55,7 +52,7 @@ export function mountKyc(app: OpenAPIHono, deps: Deps) {
             }
             const { id } = c.req.valid("param");
             const { verified } = c.req.valid("json");
-            const ok = await setKycVerified(deps.db, id, verified);
+            const ok = await kyc.setVerified(id, verified);
             if (!ok) throw new Problem(404);
             return c.json({ id, kycVerified: verified }, 200);
         },

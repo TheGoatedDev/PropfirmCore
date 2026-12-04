@@ -1,6 +1,5 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     type Payout,
     type PayoutOut,
@@ -14,18 +13,14 @@ import {
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import { approvePayout } from "./approve-payout.ts";
-import { markPayoutPaid } from "./mark-payout-paid.ts";
 import { accountOwner, getPayout, listPayouts } from "./payouts.repo.ts";
-import { rejectPayout } from "./reject-payout.ts";
-import { requestPayout } from "./request-payout.ts";
+import type { Payouts } from "./payouts.service.ts";
 
 /** Money on the wire is integer minor units with an upper-case ISO code. */
 function payoutOut(p: Payout): PayoutOut {
@@ -36,9 +31,7 @@ function payoutOut(p: Payout): PayoutOut {
     };
 }
 
-type Deps = { db: Db; firm: FirmConfig; auth: Auth };
-
-export function mountPayouts(app: OpenAPIHono, deps: Deps) {
+export function mountPayouts(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "post",
@@ -74,16 +67,17 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, firm, payouts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { amount } = c.req.valid("json");
-            const result = await requestPayout(deps.db, deps.firm, {
+            const result = await payouts.request({
                 userId: session.user.id,
                 tradingAccountId: id,
-                amount: fromMinor(amount, deps.firm.checkout.currency),
+                amount: fromMinor(amount, firm.checkout.currency),
             });
             if (!result.ok) throw serviceProblem(result.error);
             c.header("Location", v1Path(`/payouts/${result.payout.id}`));
@@ -113,12 +107,13 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
-            const owner = await accountOwner(deps.db, id);
+            const owner = await accountOwner(db, id);
             if (owner === undefined) throw new Problem(404);
             const role = roleOf(session.user);
             const own = owner === session.user.id;
@@ -130,7 +125,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
             const page = await listPayouts(
-                deps.db,
+                db,
                 { tradingAccountId: id },
                 c.req.valid("query"),
             );
@@ -158,13 +153,14 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const role = roleOf(session.user);
             const page = await listPayouts(
-                deps.db,
+                db,
                 roleHasPermission(role, "payout", "list")
                     ? {}
                     : { userId: session.user.id },
@@ -195,12 +191,13 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
-            const payout = await getPayout(deps.db, id);
+            const payout = await getPayout(db, id);
             if (!payout) throw new Problem(404);
             const role = roleOf(session.user);
             const own = payout.userId === session.user.id;
@@ -216,7 +213,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         permission: "approve" | "reject" | "pay",
         summary: string,
         description: string,
-        run: typeof approvePayout,
+        run: (p: Payouts) => Payouts["approve"],
     ) {
         app.openapi(
             createRoute({
@@ -245,7 +242,8 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 },
             }),
             async (c) => {
-                const session = await deps.auth.api.getSession({
+                const { auth, payouts } = c.var.scope.cradle;
+                const session = await auth.api.getSession({
                     headers: c.req.raw.headers,
                 });
                 if (!session) throw new Problem(401);
@@ -259,7 +257,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     throw new Problem(403);
                 }
                 const { id } = c.req.valid("param");
-                const result = await run(deps.db, deps.firm, id);
+                const result = await run(payouts)(id);
                 if (!result.ok) throw serviceProblem(result.error);
                 return c.json(payoutOut(result.payout), 200);
             },
@@ -271,20 +269,20 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
         "approve",
         "Approve a payout",
         "Payout approved. Bridge withdrew from the trading account.",
-        approvePayout,
+        (p) => p.approve,
     );
     adminAction(
         "reject",
         "reject",
         "Reject a payout",
         "Payout rejected. Approved payouts are deposited back.",
-        rejectPayout,
+        (p) => p.reject,
     );
     adminAction(
         "pay",
         "pay",
         "Mark a payout paid",
         "Payout marked paid. Cash sent outside the system.",
-        markPayoutPaid,
+        (p) => p.markPaid,
     );
 }

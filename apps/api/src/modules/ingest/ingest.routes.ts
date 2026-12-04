@@ -1,5 +1,4 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     fillsAcceptedSchema,
     ingestFillsBodySchema,
@@ -8,26 +7,17 @@ import {
 } from "@propfirmcore/contracts/ingest";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
-import type { Db } from "@propfirmcore/db";
-import { type BrokerSecrets, matchIngestKey } from "@/modules/brokers/index.ts";
-import { fillsFrozenForAccount } from "@/modules/payouts/index.ts";
+import type { AppEnv } from "@/container.ts";
+import { matchIngestKey } from "@/modules/brokers/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
-import type { IngestPublish } from "./ingest-bus.ts";
 import { bearerKey, requireIngestKey } from "./ingest-key.ts";
 
-type Deps = {
-    secrets: BrokerSecrets;
-    db: Db;
-    firm: FirmConfig;
-    publish: IngestPublish;
-};
-
-export function mountIngest(app: OpenAPIHono, deps: Deps) {
-    app.use("/ingest/*", requireIngestKey(deps.secrets));
+export function mountIngest(app: OpenAPIHono<AppEnv>) {
+    app.use("/ingest/*", requireIngestKey());
 
     app.openapi(
         createRoute({
@@ -50,13 +40,14 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
+            const { db, secrets } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
-            const account = await getById(deps.db, id);
+            const account = await getById(db, id);
             if (
                 !account ||
                 account.brokerId !==
                     matchIngestKey(
-                        deps.secrets,
+                        secrets,
                         bearerKey(c.req.header("authorization")),
                     )
             ) {
@@ -96,21 +87,22 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
+            const { db, secrets, publish } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const body = c.req.valid("json");
-            const account = await getById(deps.db, id);
+            const account = await getById(db, id);
             if (
                 !account ||
                 account.brokerId !==
                     matchIngestKey(
-                        deps.secrets,
+                        secrets,
                         bearerKey(c.req.header("authorization")),
                     )
             ) {
                 throw new Problem(404);
             }
             try {
-                await deps.publish.snapshot({ accountId: id, ...body });
+                await publish.snapshot({ accountId: id, ...body });
             } catch (err) {
                 log.error({ err, accountId: id, kind: "snapshot" });
                 throw new Problem(503, "ingest_unavailable");
@@ -152,20 +144,21 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
+            const { db, secrets, payouts, publish } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const body = c.req.valid("json");
-            const account = await getById(deps.db, id);
+            const account = await getById(db, id);
             if (
                 !account ||
                 account.brokerId !==
                     matchIngestKey(
-                        deps.secrets,
+                        secrets,
                         bearerKey(c.req.header("authorization")),
                     )
             ) {
                 throw new Problem(404);
             }
-            if (await fillsFrozenForAccount(deps.db, deps.firm, account)) {
+            if (await payouts.fillsFrozen(account)) {
                 throw new Problem(
                     409,
                     "frozen",
@@ -173,7 +166,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 );
             }
             try {
-                await deps.publish.fills({ accountId: id, fills: body.fills });
+                await publish.fills({ accountId: id, fills: body.fills });
             } catch (err) {
                 log.error({ err, accountId: id, kind: "fills" });
                 throw new Problem(503, "ingest_unavailable");

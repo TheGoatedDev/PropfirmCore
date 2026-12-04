@@ -1,6 +1,5 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { productListSchema } from "@propfirmcore/contracts/firm";
 import {
     cursorQuerySchema,
@@ -15,18 +14,11 @@ import {
     tradingAccountOutSchema,
     tradingAccountSchema,
 } from "@propfirmcore/contracts/trading-accounts";
-import type { Db } from "@propfirmcore/db";
-import type { Auth } from "@/shared/auth.ts";
+import type { AppEnv } from "@/container.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
-import {
-    forceFailAccount,
-    forcePassAccount,
-    reactivateAccount,
-    resyncAccountRuleset,
-} from "./change-status.ts";
 import {
     getById,
     kycByUserIds,
@@ -35,8 +27,6 @@ import {
     listFills,
     listSnapshots,
 } from "./trading-accounts.queries.ts";
-
-type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
 function canRead(
     who: { id: string; role: string },
@@ -50,7 +40,7 @@ function canSeeKyc(role: string) {
     return roleHasPermission(role, "kyc", "write");
 }
 
-export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
+export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
@@ -70,21 +60,22 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, firm } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             // shortcut: products come from Firm config and are few, so one page.
             return c.json(
                 {
-                    data: deps.firm.products.map((p) => ({
+                    data: firm.products.map((p) => ({
                         ...p,
-                        currency: deps.firm.checkout.currency.toUpperCase(),
+                        currency: firm.checkout.currency.toUpperCase(),
                         brokers: p.brokers.map((id) => ({
                             id,
                             name:
-                                deps.firm.brokers.find((b) => b.id === id)
-                                    ?.name ?? id,
+                                firm.brokers.find((b) => b.id === id)?.name ??
+                                id,
                         })),
                     })),
                     nextCursor: null,
@@ -116,19 +107,20 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const query = c.req.valid("query");
             const who = actorOf(session.user);
-            const listed = await listAccounts(deps.db, {
+            const listed = await listAccounts(db, {
                 who,
                 ...query,
             });
             if (!canSeeKyc(who.role)) return c.json(listed, 200);
             const kyc = await kycByUserIds(
-                deps.db,
+                db,
                 listed.data.map((a) => a.userId),
             );
             return c.json(
@@ -165,18 +157,19 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            const account = await getById(deps.db, c.req.valid("param").id);
+            const account = await getById(db, c.req.valid("param").id);
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
                 throw new Problem(403);
             }
             if (!canSeeKyc(who.role)) return c.json(account, 200);
-            const kyc = await kycByUserIds(deps.db, [account.userId]);
+            const kyc = await kycByUserIds(db, [account.userId]);
             return c.json(
                 { ...account, kycVerified: kyc.get(account.userId) ?? false },
                 200,
@@ -206,17 +199,18 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
-            const account = await getById(deps.db, id);
+            const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(403);
             }
-            const page = await listFills(deps.db, id, c.req.valid("query"));
+            const page = await listFills(db, id, c.req.valid("query"));
             return c.json(page, 200);
         },
     );
@@ -244,17 +238,18 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
-            const account = await getById(deps.db, id);
+            const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(403);
             }
-            const page = await listSnapshots(deps.db, id, c.req.valid("query"));
+            const page = await listSnapshots(db, id, c.req.valid("query"));
             return c.json(page, 200);
         },
     );
@@ -281,7 +276,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -294,10 +290,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             ) {
                 throw new Problem(403);
             }
-            const result = await forceFailAccount(
-                deps.db,
-                c.req.valid("param").id,
-            );
+            const result = await tradingAccounts.fail(c.req.valid("param").id);
             if (!result.ok) {
                 throw serviceProblem(
                     result.error,
@@ -334,7 +327,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -347,8 +341,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             ) {
                 throw new Problem(403);
             }
-            const result = await reactivateAccount(
-                deps.db,
+            const result = await tradingAccounts.reactivate(
                 c.req.valid("param").id,
             );
             if (!result.ok) {
@@ -384,7 +377,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -397,10 +391,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             ) {
                 throw new Problem(403);
             }
-            const account = await forcePassAccount(
-                deps.db,
-                c.req.valid("param").id,
-            );
+            const account = await tradingAccounts.pass(c.req.valid("param").id);
             if (!account) throw new Problem(404);
             return c.json(account, 200);
         },
@@ -429,11 +420,12 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            const account = await getById(deps.db, c.req.valid("param").id);
+            const account = await getById(db, c.req.valid("param").id);
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
@@ -441,7 +433,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             }
             const staff = roleHasPermission(who.role, "tradingAccount", "read");
             const page = await listBreaches(
-                deps.db,
+                db,
                 account.id,
                 staff,
                 c.req.valid("query"),
@@ -485,7 +477,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             },
         }),
         async (c) => {
-            const session = await deps.auth.api.getSession({
+            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
@@ -498,16 +491,8 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             ) {
                 throw new Problem(403);
             }
-            const account = await getById(deps.db, c.req.valid("param").id);
-            if (!account) throw new Problem(404);
-            const product = deps.firm.products.find(
-                (p) => p.id === account.productId,
-            );
-            if (!product) throw new Problem(404);
-            const next = await resyncAccountRuleset(
-                deps.db,
-                account.id,
-                product,
+            const next = await tradingAccounts.resyncRuleset(
+                c.req.valid("param").id,
             );
             if (!next) throw new Problem(404);
             return c.json(next, 200);
