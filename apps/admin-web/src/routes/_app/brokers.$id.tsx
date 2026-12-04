@@ -1,4 +1,4 @@
-import type { BrokerWrite } from "@propfirmcore/config";
+import type { BrokerWrite } from "@propfirmcore/contracts/firm";
 import { EmptyNote } from "@propfirmcore/ui/components/page-section";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";

@@ -1,4 +1,4 @@
-import type { DailyClose } from "@propfirmcore/config";
+import type { DailyClose } from "@propfirmcore/contracts/firm";
 import { DateTime } from "luxon";
 
 export function tradingDayKey(iso: string, dailyClose: DailyClose): string {

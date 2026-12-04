@@ -1,5 +1,5 @@
 import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { tradingAccountSchema } from "@propfirmcore/domain";
+import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
 import { type MockBook, nextExternalId } from "./book.ts";
 
 export function makeIngestClient(baseUrl: string, apiKey: string): ApiClient {

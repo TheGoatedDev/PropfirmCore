@@ -5,7 +5,7 @@ import {
     type FirmView,
     firmConfigWriteSchema,
     firmViewSchema,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import {
     type BrokerSecrets,

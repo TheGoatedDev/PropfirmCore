@@ -1,14 +1,13 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
+import { kycStatusSchema, setKycBodySchema } from "@propfirmcore/contracts/kyc";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { roleOf } from "@/shared/session.ts";
 import { setKycVerified } from "./kyc.ts";
-
-const idParam = z.object({ id: z.string().min(1) });
-const body = z.object({ verified: z.boolean() });
 
 type Deps = { db: Db; auth: Auth };
 
@@ -19,9 +18,11 @@ export function mountKyc(app: OpenAPIHono, deps: Deps) {
             path: "/users/{id}/kyc",
             tags: [tags.kyc],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: body } },
+                    content: {
+                        "application/json": { schema: setKycBodySchema },
+                    },
                     required: true,
                 },
             },
@@ -30,10 +31,7 @@ export function mountKyc(app: OpenAPIHono, deps: Deps) {
                     description: "KYC flag on the User.",
                     content: {
                         "application/json": {
-                            schema: z.object({
-                                id: z.string(),
-                                kycVerified: z.boolean(),
-                            }),
+                            schema: kycStatusSchema,
                         },
                     },
                 },

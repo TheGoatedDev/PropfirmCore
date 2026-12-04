@@ -3,7 +3,7 @@ import {
     type Payout,
     payoutReasons,
     payoutStatuses,
-} from "@propfirmcore/domain";
+} from "@propfirmcore/contracts/payouts";
 import { doublePrecision, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
 import { user } from "./auth.ts";
 import { tradingAccounts } from "./trading-accounts.ts";

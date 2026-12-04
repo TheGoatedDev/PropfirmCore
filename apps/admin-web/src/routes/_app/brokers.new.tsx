@@ -1,4 +1,4 @@
-import type { BrokerWrite } from "@propfirmcore/config";
+import type { BrokerWrite } from "@propfirmcore/contracts/firm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { requires } from "../../access.ts";

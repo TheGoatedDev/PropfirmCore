@@ -1,5 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { cors } from "hono/cors";
 import { mountAuth } from "@/modules/auth/index.ts";

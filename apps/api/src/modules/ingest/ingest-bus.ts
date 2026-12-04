@@ -1,21 +1,14 @@
-import { fillSchema, snapshotSchema } from "@propfirmcore/domain";
-import { z } from "zod";
+import {
+    type IngestFillsMsg,
+    type IngestSnapshotMsg,
+    ingestFillsMsg,
+    ingestSnapshotMsg,
+} from "@propfirmcore/contracts/ingest";
 
 export const ingestStream = "INGEST";
 export const ingestConsumer = "worker";
 export const ingestSnapshotSubject = "ingest.snapshot";
 export const ingestFillsSubject = "ingest.fills";
-
-export const ingestSnapshotMsg = snapshotSchema.extend({
-    accountId: z.string().min(1),
-});
-export const ingestFillsMsg = z.object({
-    accountId: z.string().min(1),
-    fills: z.array(fillSchema).min(1),
-});
-
-export type IngestSnapshotMsg = z.infer<typeof ingestSnapshotMsg>;
-export type IngestFillsMsg = z.infer<typeof ingestFillsMsg>;
 
 export type IngestPublish = {
     snapshot(msg: IngestSnapshotMsg): Promise<void>;

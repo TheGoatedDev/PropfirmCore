@@ -4,7 +4,7 @@ import {
     payoutModes,
     phaseKinds,
     productWriteSchema,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import { Button } from "@propfirmcore/ui/components/button";
 import { Checkbox } from "@propfirmcore/ui/components/checkbox";
 import {

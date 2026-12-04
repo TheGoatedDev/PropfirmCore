@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { type Db, payments } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";

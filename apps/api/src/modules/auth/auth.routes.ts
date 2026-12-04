@@ -1,27 +1,13 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
-import { permissionsSchema } from "@propfirmcore/access";
+import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
 import { permissionsFor } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/config";
+import { meSchema } from "@propfirmcore/contracts/auth";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { kycForMe, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { roleOf } from "@/shared/session.ts";
-
-const meSchema = z.object({
-    id: z.string(),
-    email: z.string(),
-    role: z.string(),
-    permissions: permissionsSchema,
-    kycVerified: z.boolean(),
-    kyc: z
-        .object({
-            enabled: z.boolean(),
-            gate: z.enum(["payout", "funded"]),
-        })
-        .nullable(),
-});
 
 type Deps = { auth: Auth; db: Db; firm: FirmConfig };
 
@@ -57,7 +43,7 @@ export function mountAuth(app: OpenAPIHono, deps: Deps) {
                     // Readonly in @propfirmcore/access; the wire shape is not.
                     permissions: permissionsFor(
                         roleOf(session.user),
-                    ) as z.infer<typeof permissionsSchema>,
+                    ) as z.infer<typeof meSchema>["permissions"],
                     kycVerified: await kycVerifiedOf(deps.db, session.user.id),
                     kyc: kycForMe(deps.firm),
                 },

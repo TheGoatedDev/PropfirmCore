@@ -1,4 +1,4 @@
-import type { Product } from "@propfirmcore/config";
+import type { Product } from "@propfirmcore/contracts/firm";
 import {
     type Db,
     tradingAccounts,

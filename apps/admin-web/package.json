@@ -12,7 +12,7 @@
         "@hookform/resolvers": "5.9.1",
         "@propfirmcore/access": "workspace:*",
         "@propfirmcore/api-client": "workspace:*",
-        "@propfirmcore/config": "workspace:*",
+        "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/ui": "workspace:*",
         "@tanstack/react-query": "5.102.8",
         "@tanstack/react-query-devtools": "5.102.8",

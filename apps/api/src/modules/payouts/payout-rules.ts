@@ -1,4 +1,4 @@
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     availablePayout,
     fillsFrozen,

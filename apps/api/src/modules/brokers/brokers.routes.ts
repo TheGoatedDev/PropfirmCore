@@ -1,12 +1,17 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import {
+    ingestKeyCreatedSchema,
+    setBridgeKeyBodySchema,
+} from "@propfirmcore/contracts/brokers";
+import {
     type BrokerView,
-    brokerOf,
     brokerViewSchema,
     type FirmConfig,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
+import { brokerOf } from "@propfirmcore/domain";
 import type { Context } from "hono";
 import { firmView } from "@/modules/firm/index.ts";
 import type { Auth } from "@/shared/auth.ts";
@@ -21,20 +26,6 @@ import {
 } from "./credentials.ts";
 
 type Deps = { db: Db; auth: Auth; holder: { current: FirmConfig } };
-
-const idParam = z.object({ id: z.string().min(1) });
-const ingestKeyCreated = z.object({
-    ingestKey: z
-        .string()
-        .describe("The new Ingest key. Shown once; store it now."),
-});
-const bridgeKeyBody = z.object({
-    key: z
-        .string()
-        .min(1)
-        .nullable()
-        .describe("Bridge key to send as X-Api-Key. Null clears it."),
-});
 
 const errors = {
     401: {
@@ -81,12 +72,12 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             summary: "Rotate a Broker's Ingest key",
             description:
                 "Makes a new Ingest key and returns it once. The old key stops working now.",
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The new Ingest key.",
                     content: {
-                        "application/json": { schema: ingestKeyCreated },
+                        "application/json": { schema: ingestKeyCreatedSchema },
                     },
                 },
                 ...errors,
@@ -111,7 +102,7 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             tags: [tags.firm],
             summary: "Revoke a Broker's Ingest key",
             description: "Ingest for this Broker is refused until a rotate.",
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: { 200: brokerView, ...errors },
         }),
         async (c) => {
@@ -136,9 +127,11 @@ export function mountBrokerCredentials(app: OpenAPIHono, deps: Deps) {
             summary: "Set or clear a Broker's Bridge key",
             description: "Only for a Broker whose bridge provider is webhook.",
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: bridgeKeyBody } },
+                    content: {
+                        "application/json": { schema: setBridgeKeyBodySchema },
+                    },
                     required: true,
                 },
             },

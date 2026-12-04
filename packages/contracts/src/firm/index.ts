@@ -310,17 +310,6 @@ export type FirmConfig = z.infer<typeof firmConfigSchema>;
 export type FirmSettings = z.infer<typeof firmSettingsSchema>;
 export type FirmConfigWrite = z.infer<typeof firmConfigWriteSchema>;
 
-export function brokerOf(firm: FirmConfig, id: string): Broker | undefined {
-    return firm.brokers.find((b) => b.id === id);
-}
-
-export function onUncoverableFor(
-    firm: FirmConfig,
-    product: Product,
-): OnUncoverable {
-    return product.payout?.onUncoverable ?? firm.payout.onUncoverable;
-}
-
 export function parseFirmConfig(input: unknown): FirmConfig {
     return firmConfigSchema.parse(input);
 }

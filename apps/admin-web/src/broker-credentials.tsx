@@ -1,4 +1,4 @@
-import type { BrokerView } from "@propfirmcore/config";
+import type { BrokerView } from "@propfirmcore/contracts/firm";
 import {
     Alert,
     AlertDescription,

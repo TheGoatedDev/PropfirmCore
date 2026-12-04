@@ -1,5 +1,4 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
-import { permissionsSchema, roleNameSchema } from "@propfirmcore/access";
 import {
     createRole,
     deleteRole,
@@ -7,28 +6,21 @@ import {
     type RoleOut,
     updateRole,
 } from "@propfirmcore/access/server";
+import {
+    createRoleBodySchema,
+    type Role,
+    roleNameParamSchema,
+    roleSchema,
+    updateRoleBodySchema,
+} from "@propfirmcore/contracts/roles";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { actorOf } from "@/shared/session.ts";
 
-const nameParam = z.object({ name: z.string().min(1) });
-const roleSchema = z.object({
-    name: z.string(),
-    builtin: z.boolean(),
-    permissions: permissionsSchema,
-    userCount: z.number().int(),
-});
-const createBody = z.object({
-    name: roleNameSchema,
-    permissions: permissionsSchema,
-});
-const updateBody = z.object({ permissions: permissionsSchema });
-
 // Permissions arrays are readonly in @propfirmcore/access; the wire shape is not.
-type RoleWire = z.infer<typeof roleSchema>;
-const wire = (role: RoleOut) => role as RoleWire;
+const wire = (role: RoleOut) => role as Role;
 
 const json = <T extends z.ZodType>(schema: T) => ({
     content: { "application/json": { schema } },
@@ -73,7 +65,9 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             method: "post",
             path: "/roles",
             tags: [tags.roles],
-            request: { body: { ...json(createBody), required: true } },
+            request: {
+                body: { ...json(createRoleBodySchema), required: true },
+            },
             responses: {
                 200: { description: "The created Role.", ...json(roleSchema) },
                 400: err(httpDesc.badRequest),
@@ -102,8 +96,8 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             path: "/roles/{name}",
             tags: [tags.roles],
             request: {
-                params: nameParam,
-                body: { ...json(updateBody), required: true },
+                params: roleNameParamSchema,
+                body: { ...json(updateRoleBodySchema), required: true },
             },
             responses: {
                 200: { description: "The edited Role.", ...json(roleSchema) },
@@ -138,7 +132,7 @@ export function mountRoles(app: OpenAPIHono, deps: Deps) {
             method: "delete",
             path: "/roles/{name}",
             tags: [tags.roles],
-            request: { params: nameParam },
+            request: { params: roleNameParamSchema },
             responses: {
                 204: { description: "Deleted." },
                 401: err(httpDesc.unauthorized),

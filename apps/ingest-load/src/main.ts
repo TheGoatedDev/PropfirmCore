@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { productSchema } from "@propfirmcore/config";
+import { productSchema } from "@propfirmcore/contracts/firm";
 import {
     type MockBook,
     makeIngestClient,

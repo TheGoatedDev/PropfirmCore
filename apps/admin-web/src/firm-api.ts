@@ -3,7 +3,7 @@ import {
     type FirmView,
     firmViewSchema,
     parseFirmConfigWrite,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import { api, failMsg } from "./api.ts";
 
 export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {

@@ -62,9 +62,9 @@ importers:
       '@propfirmcore/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@propfirmcore/config':
+      '@propfirmcore/contracts':
         specifier: workspace:*
-        version: link:../../packages/config
+        version: link:../../packages/contracts
       '@propfirmcore/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -153,9 +153,9 @@ importers:
       '@propfirmcore/access':
         specifier: workspace:*
         version: link:../../packages/access
-      '@propfirmcore/config':
+      '@propfirmcore/contracts':
         specifier: workspace:*
-        version: link:../../packages/config
+        version: link:../../packages/contracts
       '@propfirmcore/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -208,9 +208,9 @@ importers:
       '@propfirmcore/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@propfirmcore/config':
+      '@propfirmcore/contracts':
         specifier: workspace:*
-        version: link:../../packages/config
+        version: link:../../packages/contracts
       '@propfirmcore/mock-broker':
         specifier: workspace:*
         version: link:../../packages/mock-broker
@@ -325,6 +325,9 @@ importers:
 
   packages/access:
     dependencies:
+      '@propfirmcore/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@propfirmcore/db':
         specifier: workspace:*
         version: link:../db
@@ -352,7 +355,9 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  packages/config:
+  packages/config: {}
+
+  packages/contracts:
     dependencies:
       zod:
         specifier: 4.5.4
@@ -367,12 +372,9 @@ importers:
       '@paralleldrive/cuid2':
         specifier: 3.3.0
         version: 3.3.0
-      '@propfirmcore/config':
+      '@propfirmcore/contracts':
         specifier: workspace:*
-        version: link:../config
-      '@propfirmcore/domain':
-        specifier: workspace:*
-        version: link:../domain
+        version: link:../contracts
       drizzle-orm:
         specifier: 0.45.2
         version: 0.45.2(kysely@0.29.5)(postgres@3.4.9)
@@ -389,15 +391,12 @@ importers:
 
   packages/domain:
     dependencies:
-      '@propfirmcore/config':
+      '@propfirmcore/contracts':
         specifier: workspace:*
-        version: link:../config
+        version: link:../contracts
       luxon:
         specifier: 3.7.2
         version: 3.7.2
-      zod:
-        specifier: 4.5.4
-        version: 4.5.4
     devDependencies:
       '@types/luxon':
         specifier: 3.7.5
@@ -411,6 +410,9 @@ importers:
       '@propfirmcore/api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@propfirmcore/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@propfirmcore/domain':
         specifier: workspace:*
         version: link:../domain

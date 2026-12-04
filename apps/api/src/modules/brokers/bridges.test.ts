@@ -1,4 +1,4 @@
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { TradingAccount } from "@propfirmcore/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getBridge } from "./bridges.ts";

@@ -1,8 +1,12 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import {
+    payoutSchema,
+    requestPayoutBodySchema,
+} from "@propfirmcore/contracts/payouts";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
-import { payoutSchema } from "@propfirmcore/domain";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -18,9 +22,6 @@ import {
 import { rejectPayout } from "./reject-payout.ts";
 import { requestPayout } from "./request-payout.ts";
 
-const idParam = z.object({ id: z.string().min(1) });
-const amountBody = z.object({ amount: z.number().positive() });
-
 type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
 export function mountPayouts(app: OpenAPIHono, deps: Deps) {
@@ -30,9 +31,11 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             path: "/trading-accounts/{id}/payouts",
             tags: [tags.payouts],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: amountBody } },
+                    content: {
+                        "application/json": { schema: requestPayoutBodySchema },
+                    },
                     required: true,
                 },
             },
@@ -91,7 +94,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/trading-accounts/{id}/payouts",
             tags: [tags.payouts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "Payouts on this trading account.",
@@ -174,7 +177,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/payouts/{id}",
             tags: [tags.payouts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The payout.",
@@ -222,7 +225,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 method: "post",
                 path: `/payouts/{id}/${action}`,
                 tags: [tags.payouts],
-                request: { params: idParam },
+                request: { params: idParamSchema },
                 responses: {
                     200: {
                         description,

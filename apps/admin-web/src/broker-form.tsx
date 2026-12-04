@@ -1,5 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type BrokerWrite, brokerWriteSchema } from "@propfirmcore/config";
+import {
+    type BrokerWrite,
+    brokerWriteSchema,
+} from "@propfirmcore/contracts/firm";
 import {
     type Choice,
     ChoiceGroup,

@@ -6,7 +6,7 @@ import {
     firmSettingsSchema,
     kycGates,
     onUncoverablePolicies,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import {
     type Choice,
     ChoiceGroup,

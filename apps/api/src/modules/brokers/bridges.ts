@@ -1,4 +1,5 @@
-import { brokerOf, type FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { brokerOf } from "@propfirmcore/domain";
 import type { Bridge } from "./bridge.port.ts";
 import {
     type BrokerSecrets,

@@ -1,4 +1,4 @@
-import type { FirmConfig, Product } from "@propfirmcore/config";
+import type { FirmConfig, Product } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";

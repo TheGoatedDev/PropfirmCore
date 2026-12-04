@@ -1,43 +1,13 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/config";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { statsOverviewSchema } from "@propfirmcore/contracts/stats";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { roleOf } from "@/shared/session.ts";
 import { statsOverview } from "./stats.queries.ts";
-
-const bucket = z.object({ count: z.number(), amount: z.number() });
-const statusCounts = z.object({
-    active: z.number(),
-    passed: z.number(),
-    failed: z.number(),
-});
-const overviewSchema = z.object({
-    accounts: statusCounts.extend({
-        byProduct: z.array(statusCounts.extend({ productId: z.string() })),
-    }),
-    payments: z.object({
-        pending: bucket,
-        paid: bucket,
-        failed: bucket,
-        canceled: bucket,
-    }),
-    payouts: z.object({
-        pending: bucket,
-        approved: bucket,
-        rejected: bucket,
-        paid: bucket,
-    }),
-    days: z.array(z.string()),
-    fills: z.array(z.number()),
-    signups: z.array(z.number()),
-    breaches: z.object({
-        warn: z.array(z.number()),
-        flag: z.array(z.number()),
-    }),
-});
 
 type Deps = {
     db: Db;
@@ -56,7 +26,9 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
                 200: {
                     description:
                         "Admin home figures. Daily series cover the last 14 trading-clock days in the firm timezone, oldest first.",
-                    content: { "application/json": { schema: overviewSchema } },
+                    content: {
+                        "application/json": { schema: statsOverviewSchema },
+                    },
                 },
                 401: {
                     description: httpDesc.unauthorized,

@@ -1,4 +1,4 @@
-import type { Ruleset } from "@propfirmcore/config";
+import type { Ruleset } from "@propfirmcore/contracts/firm";
 import { DateTime } from "luxon";
 
 export const behaviors = ["passEval", "blowMaxDd", "blowDailyDd"] as const;

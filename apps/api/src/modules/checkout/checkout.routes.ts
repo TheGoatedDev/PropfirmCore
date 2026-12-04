@@ -1,6 +1,13 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/config";
+import {
+    buyProductBodySchema,
+    checkoutStartedSchema,
+    paymentCompletedSchema,
+    paymentSchema,
+} from "@propfirmcore/contracts/checkout";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
@@ -11,19 +18,6 @@ import { getAdapter } from "./checkout-adapters.ts";
 import { completePayment } from "./complete-payment.ts";
 import { startCheckout } from "./start-checkout.ts";
 
-const paymentSchema = z.object({
-    id: z.string(),
-    userId: z.string(),
-    productId: z.string(),
-    amount: z.number(),
-    currency: z.string(),
-    provider: z.string(),
-    providerRef: z.string().nullable(),
-    status: z.enum(["pending", "paid", "failed", "canceled"]),
-    brokerId: z.string(),
-    tradingAccountId: z.string().nullable(),
-});
-
 type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
 export function mountCheckout(app: OpenAPIHono, deps: Deps) {
@@ -33,13 +27,11 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             path: "/products/{id}/buy",
             tags: [tags.products],
             request: {
-                params: z.object({ id: z.string().min(1) }),
+                params: idParamSchema,
                 body: {
                     content: {
                         "application/json": {
-                            schema: z.object({
-                                brokerId: z.string().min(1),
-                            }),
+                            schema: buyProductBodySchema,
                         },
                     },
                     required: true,
@@ -51,11 +43,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                         "Checkout started. Follow redirectUrl if set; free products return a trading account immediately.",
                     content: {
                         "application/json": {
-                            schema: z.object({
-                                payment: paymentSchema.nullable(),
-                                tradingAccount: z.unknown().nullable(),
-                                redirectUrl: z.string().nullable(),
-                            }),
+                            schema: checkoutStartedSchema,
                         },
                     },
                 },
@@ -100,17 +88,14 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             method: "post",
             path: "/payments/{id}/complete",
             tags: [tags.payments],
-            request: { params: z.object({ id: z.string().min(1) }) },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description:
                         "Payment marked paid and a trading account opened.",
                     content: {
                         "application/json": {
-                            schema: z.object({
-                                payment: paymentSchema,
-                                tradingAccount: z.unknown().nullable(),
-                            }),
+                            schema: paymentCompletedSchema,
                         },
                     },
                 },
@@ -198,7 +183,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/payments/{id}",
             tags: [tags.payments],
-            request: { params: z.object({ id: z.string().min(1) }) },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The payment.",

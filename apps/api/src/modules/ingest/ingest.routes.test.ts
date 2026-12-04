@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { loadFirmConfig } from "@propfirmcore/config";
+import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "@/app.ts";

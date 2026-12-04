@@ -1,11 +1,14 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
-import type { FirmConfig } from "@propfirmcore/config";
-import type { Db } from "@propfirmcore/db";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
-    fillSchema,
+    fillsAcceptedSchema,
+    ingestFillsBodySchema,
+    snapshotAcceptedSchema,
     snapshotSchema,
-    tradingAccountSchema,
-} from "@propfirmcore/domain";
+} from "@propfirmcore/contracts/ingest";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
+import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
+import type { Db } from "@propfirmcore/db";
 import { type BrokerSecrets, matchIngestKey } from "@/modules/brokers/index.ts";
 import { fillsFrozenForAccount } from "@/modules/payouts/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
@@ -14,17 +17,6 @@ import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
 import { requireIngestKey } from "./ingest-key.ts";
-
-const fillsBody = z.object({ fills: z.array(fillSchema).min(1) });
-const idParam = z.object({ id: z.string().min(1) });
-const snapshotAccepted = z.object({
-    accountId: z.string(),
-    externalId: z.string(),
-});
-const fillsAccepted = z.object({
-    accountId: z.string(),
-    externalIds: z.array(z.string()),
-});
 
 type Deps = {
     secrets: BrokerSecrets;
@@ -42,7 +34,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             path: "/ingest/trading-accounts/{id}",
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The trading account.",
@@ -81,7 +73,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
                     content: { "application/json": { schema: snapshotSchema } },
                     required: true,
@@ -91,7 +83,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 202: {
                     description: httpDesc.accepted,
                     content: {
-                        "application/json": { schema: snapshotAccepted },
+                        "application/json": { schema: snapshotAcceptedSchema },
                     },
                 },
                 400: {
@@ -140,9 +132,11 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             tags: [tags.ingest],
             security: [{ apiKey: [] }],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: fillsBody } },
+                    content: {
+                        "application/json": { schema: ingestFillsBodySchema },
+                    },
                     required: true,
                 },
             },
@@ -150,7 +144,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
                 202: {
                     description: httpDesc.accepted,
                     content: {
-                        "application/json": { schema: fillsAccepted },
+                        "application/json": { schema: fillsAcceptedSchema },
                     },
                 },
                 400: {

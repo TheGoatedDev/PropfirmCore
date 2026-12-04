@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { Ruleset } from "@propfirmcore/config";
+import type { Ruleset } from "@propfirmcore/contracts/firm";
 import {
     assetClasses,
     type Fill,
@@ -7,10 +7,12 @@ import {
     fillSides,
     type Position,
     type Snapshot,
+} from "@propfirmcore/contracts/ingest";
+import {
     type TradingAccount,
     tradingAccountSchema,
     tradingAccountStatuses,
-} from "@propfirmcore/domain";
+} from "@propfirmcore/contracts/trading-accounts";
 import {
     doublePrecision,
     integer,

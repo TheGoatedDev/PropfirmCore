@@ -1,12 +1,9 @@
-import { rulesetSchema } from "@propfirmcore/config";
 import { z } from "zod";
 
 export const assetClasses = ["fx", "futures", "crypto", "equity"] as const;
-export const tradingAccountStatuses = ["active", "passed", "failed"] as const;
 export const fillSides = ["buy", "sell"] as const;
 
 export const assetClassSchema = z.enum(assetClasses);
-export const tradingAccountStatusSchema = z.enum(tradingAccountStatuses);
 
 export const sessionSchema = z.object({
     open: z.string().min(1),
@@ -59,61 +56,36 @@ export const snapshotSchema = z.object({
     positions: z.array(positionSchema),
 });
 
-export const payoutStatuses = [
-    "pending",
-    "approved",
-    "rejected",
-    "paid",
-] as const;
-export const payoutReasons = ["uncoverable", "admin"] as const;
-
-export const payoutStatusSchema = z.enum(payoutStatuses);
-export const payoutReasonSchema = z.enum(payoutReasons);
-
-export const payoutSchema = z.object({
-    id: z.string().min(1),
-    userId: z.string().min(1),
-    tradingAccountId: z.string().min(1),
-    amount: z.number().positive(),
-    currency: z.string().min(1),
-    status: payoutStatusSchema,
-    reason: payoutReasonSchema.nullable(),
+/** NATS payload on `ingest.snapshot`. */
+export const ingestSnapshotMsg = snapshotSchema.extend({
+    accountId: z.string().min(1),
 });
 
-export const tradingAccountSchema = z.object({
-    id: z.string().min(1),
-    userId: z.string().min(1),
-    productId: z.string().min(1),
-    phaseIndex: z.number().int(),
-    status: tradingAccountStatusSchema,
-    startBalance: z.number(),
-    equity: z.number(),
-    balance: z.number(),
-    peakEquity: z.number(),
-    dailyStartEquity: z.number(),
-    tradingDayKey: z.string(),
-    tradingDays: z.array(z.string()),
-    dailyPnls: z.array(
-        z.object({
-            day: z.string().min(1),
-            pnl: z.number(),
-        }),
-    ),
-    ruleset: rulesetSchema,
-    brokerId: z.string().min(1),
-    brokerLogin: z.string(),
-    // ponytail: plaintext; encrypt at rest if credentials leave this box
-    brokerPassword: z.string(),
+/** NATS payload on `ingest.fills`. */
+export const ingestFillsMsg = z.object({
+    accountId: z.string().min(1),
+    fills: z.array(fillSchema).min(1),
+});
+
+export const ingestFillsBodySchema = z.object({
+    fills: z.array(fillSchema).min(1),
+});
+
+export const snapshotAcceptedSchema = z.object({
+    accountId: z.string(),
+    externalId: z.string(),
+});
+
+export const fillsAcceptedSchema = z.object({
+    accountId: z.string(),
+    externalIds: z.array(z.string()),
 });
 
 export type AssetClass = z.infer<typeof assetClassSchema>;
-export type TradingAccountStatus = z.infer<typeof tradingAccountStatusSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type Instrument = z.infer<typeof instrumentSchema>;
 export type Position = z.infer<typeof positionSchema>;
 export type Fill = z.infer<typeof fillSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;
-export type TradingAccount = z.infer<typeof tradingAccountSchema>;
-export type PayoutStatus = z.infer<typeof payoutStatusSchema>;
-export type PayoutReason = z.infer<typeof payoutReasonSchema>;
-export type Payout = z.infer<typeof payoutSchema>;
+export type IngestSnapshotMsg = z.infer<typeof ingestSnapshotMsg>;
+export type IngestFillsMsg = z.infer<typeof ingestFillsMsg>;

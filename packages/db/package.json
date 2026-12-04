@@ -14,8 +14,7 @@
     },
     "dependencies": {
         "@paralleldrive/cuid2": "3.3.0",
-        "@propfirmcore/config": "workspace:*",
-        "@propfirmcore/domain": "workspace:*",
+        "@propfirmcore/contracts": "workspace:*",
         "drizzle-orm": "0.45.2",
         "postgres": "3.4.9"
     },

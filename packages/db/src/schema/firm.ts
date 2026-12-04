@@ -5,7 +5,7 @@ import {
     payoutModes,
     phaseKinds,
     type Ruleset,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import {
     boolean,
     doublePrecision,

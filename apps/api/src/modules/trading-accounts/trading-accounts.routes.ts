@@ -1,11 +1,15 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { FirmConfig } from "@propfirmcore/config";
-import type { Db } from "@propfirmcore/db";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
+    listTradingAccountsQuerySchema,
+    ruleBreachSchema,
+    tradingAccountListSchema,
+    tradingAccountOutSchema,
     tradingAccountSchema,
-    tradingAccountStatusSchema,
-} from "@propfirmcore/domain";
+} from "@propfirmcore/contracts/trading-accounts";
+import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -24,23 +28,6 @@ import {
     listFills,
     listSnapshots,
 } from "./trading-accounts.queries.ts";
-
-const idParam = z.object({ id: z.string().min(1) });
-const listQuery = z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    pageSize: z.coerce.number().int().min(1).max(100).default(10),
-    q: z.string().optional(),
-    sort: z.enum(["id", "status", "equity", "productId", "userId"]).optional(),
-    order: z.enum(["asc", "desc"]).default("asc"),
-    status: tradingAccountStatusSchema.optional(),
-});
-const accountOutSchema = tradingAccountSchema.extend({
-    kycVerified: z.boolean().optional(),
-});
-const listSchema = z.object({
-    items: z.array(accountOutSchema),
-    total: z.number().int(),
-});
 
 type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
@@ -100,13 +87,13 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/trading-accounts",
             tags: [tags.tradingAccounts],
-            request: { query: listQuery },
+            request: { query: listTradingAccountsQuerySchema },
             responses: {
                 200: {
                     description: "Trading accounts you can see.",
                     content: {
                         "application/json": {
-                            schema: listSchema,
+                            schema: tradingAccountListSchema,
                         },
                     },
                 },
@@ -150,12 +137,12 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/trading-accounts/{id}",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The trading account.",
                     content: {
-                        "application/json": { schema: accountOutSchema },
+                        "application/json": { schema: tradingAccountOutSchema },
                     },
                 },
                 401: {
@@ -197,7 +184,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/trading-accounts/{id}/fills",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "Fills on this trading account.",
@@ -240,7 +227,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/trading-accounts/{id}/snapshots",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "Equity snapshots on this trading account.",
@@ -283,7 +270,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "post",
             path: "/trading-accounts/{id}/fail",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The trading account is now failed.",
@@ -348,7 +335,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             tags: [tags.tradingAccounts],
             description:
                 "Admin override: a failed trading account goes back to active on the same phase and book. Rules apply again on the next settle.",
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The trading account is active again.",
@@ -411,7 +398,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "post",
             path: "/trading-accounts/{id}/pass",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "The trading account is now passed.",
@@ -456,27 +443,18 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
         },
     );
 
-    const breachSchema = z.object({
-        phaseIndex: z.number().int(),
-        ruleId: z.string(),
-        severity: z.enum(["warn", "flag"]),
-        subjectId: z.string(),
-        positionId: z.string().nullable(),
-        ts: z.string(),
-    });
-
     app.openapi(
         createRoute({
             method: "get",
             path: "/trading-accounts/{id}/breaches",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description: "Rule breaches on this trading account.",
                     content: {
                         "application/json": {
-                            schema: z.array(breachSchema),
+                            schema: z.array(ruleBreachSchema),
                         },
                     },
                 },
@@ -526,7 +504,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
             method: "post",
             path: "/trading-accounts/{id}/resync-ruleset",
             tags: [tags.tradingAccounts],
-            request: { params: idParam },
+            request: { params: idParamSchema },
             responses: {
                 200: {
                     description:

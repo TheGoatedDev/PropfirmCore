@@ -1,4 +1,4 @@
-import type { ProductWrite } from "@propfirmcore/config";
+import type { ProductWrite } from "@propfirmcore/contracts/firm";
 
 export const defaultPayout = {
     split: 0.8,

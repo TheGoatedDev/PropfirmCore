@@ -1,5 +1,14 @@
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
+import {
+    banUserBodySchema,
+    createUserBodySchema,
+    listUsersQuerySchema,
+    setUserRoleBodySchema,
+    userListSchema,
+    userOutSchema,
+} from "@propfirmcore/contracts/users";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
 import { errorSchema, httpDesc } from "@/shared/http.ts";
@@ -10,37 +19,6 @@ import { setUserBanned } from "./set-user-banned.ts";
 import { setUserRole } from "./set-user-role.ts";
 import { listUsers } from "./users.queries.ts";
 
-const idParam = z.object({ id: z.string().min(1) });
-const listQuery = z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    pageSize: z.coerce.number().int().min(1).max(100).default(10),
-    q: z.string().optional(),
-    sort: z.enum(["email", "createdAt"]).default("createdAt"),
-    order: z.enum(["asc", "desc"]).default("desc"),
-    role: z.string().min(1).optional(),
-    banned: z.enum(["true", "false"]).optional(),
-});
-const userOutSchema = z.object({
-    id: z.string(),
-    email: z.string(),
-    name: z.string(),
-    role: z.string(),
-    banned: z.boolean(),
-    createdAt: z.string(),
-});
-const listSchema = z.object({
-    items: z.array(userOutSchema),
-    total: z.number().int(),
-});
-const createBody = z.object({
-    email: z.email(),
-    name: z.string().min(1),
-    password: z.string().min(8),
-    role: z.string().min(1),
-});
-const banBody = z.object({ banned: z.boolean() });
-const roleBody = z.object({ role: z.string().min(1) });
-
 type Deps = { db: Db; auth: Auth };
 
 export function mountUsers(app: OpenAPIHono, deps: Deps) {
@@ -49,12 +27,12 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             method: "get",
             path: "/users",
             tags: [tags.users],
-            request: { query: listQuery },
+            request: { query: listUsersQuerySchema },
             responses: {
                 200: {
                     description: "Users you can see.",
                     content: {
-                        "application/json": { schema: listSchema },
+                        "application/json": { schema: userListSchema },
                     },
                 },
                 401: {
@@ -103,7 +81,9 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             tags: [tags.users],
             request: {
                 body: {
-                    content: { "application/json": { schema: createBody } },
+                    content: {
+                        "application/json": { schema: createUserBodySchema },
+                    },
                     required: true,
                 },
             },
@@ -163,9 +143,11 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             path: "/users/{id}/ban",
             tags: [tags.users],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: banBody } },
+                    content: {
+                        "application/json": { schema: banUserBodySchema },
+                    },
                     required: true,
                 },
             },
@@ -224,9 +206,11 @@ export function mountUsers(app: OpenAPIHono, deps: Deps) {
             path: "/users/{id}/role",
             tags: [tags.users],
             request: {
-                params: idParam,
+                params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: roleBody } },
+                    content: {
+                        "application/json": { schema: setUserRoleBodySchema },
+                    },
                     required: true,
                 },
             },

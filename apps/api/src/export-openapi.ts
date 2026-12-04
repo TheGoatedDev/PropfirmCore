@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { loadFirmConfig } from "@propfirmcore/config";
+import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { createApp } from "@/app.ts";
 import { brokerSecrets } from "@/modules/brokers/index.ts";

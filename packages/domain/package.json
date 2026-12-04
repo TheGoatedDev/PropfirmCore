@@ -10,9 +10,8 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
-        "@propfirmcore/config": "workspace:*",
-        "luxon": "3.7.2",
-        "zod": "4.5.4"
+        "@propfirmcore/contracts": "workspace:*",
+        "luxon": "3.7.2"
     },
     "devDependencies": {
         "@types/luxon": "3.7.5",

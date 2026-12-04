@@ -1,4 +1,4 @@
-import { productWriteSchema } from "@propfirmcore/config";
+import { productWriteSchema } from "@propfirmcore/contracts/firm";
 import { describe, expect, it } from "vitest";
 import { productForSave } from "./product-payout.ts";
 

@@ -9,7 +9,7 @@ import {
     loadFirmSeed,
     type ProductWrite,
     parseFirmConfig,
-} from "@propfirmcore/config";
+} from "@propfirmcore/contracts/firm";
 import {
     brokers,
     type Db,
