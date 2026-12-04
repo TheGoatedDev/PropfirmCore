@@ -1,8 +1,10 @@
-import { sql } from "drizzle-orm";
+import { createId } from "@paralleldrive/cuid2";
 import { pgTable, text } from "drizzle-orm/pg-core";
 
 export const brokers = pgTable("brokers", {
-    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
     name: text("name").notNull(),
     bridgeProvider: text("bridge_provider").notNull(),
     bridgeUrl: text("bridge_url"),

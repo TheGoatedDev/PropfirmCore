@@ -48,8 +48,10 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
     );
     await admin.getByTestId("broker-save").click();
     await savedBroker;
-    await expect(admin).toHaveURL(/\/brokers\/[0-9a-f-]{36}$/i);
-    await expect(admin.getByTestId("broker-id")).toHaveValue(/[0-9a-f-]{36}/i);
+    await expect(admin).toHaveURL(/\/brokers\/[a-z][a-z0-9]{23}$/);
+    await expect(admin.getByTestId("broker-id")).toHaveValue(
+        /^[a-z][a-z0-9]{23}$/,
+    );
     await expect(admin.getByTestId("broker-ingest-key")).toHaveValue(
         /^pfc_ik_/,
     );
@@ -67,7 +69,7 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
     );
     await admin.getByTestId("product-save").click();
     await savedProduct;
-    await expect(admin).toHaveURL(/\/products\/[0-9a-f-]{36}$/i);
+    await expect(admin).toHaveURL(/\/products\/[a-z][a-z0-9]{23}$/);
     const productId = admin.url().split("/").pop() ?? "";
 
     const trader = await browser.newPage();

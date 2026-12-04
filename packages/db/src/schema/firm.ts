@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import {
     kycGates,
     onUncoverablePolicies,
@@ -5,7 +6,6 @@ import {
     phaseKinds,
     type Ruleset,
 } from "@propfirmcore/config";
-import { sql } from "drizzle-orm";
 import {
     boolean,
     doublePrecision,
@@ -26,7 +26,9 @@ export const onUncoverableEnum = pgEnum(
 export const kycGateEnum = pgEnum("kyc_gate", kycGates);
 
 export const firms = pgTable("firm", {
-    id: text("id").primaryKey(),
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
     name: text("name").notNull(),
     dailyCloseTz: text("daily_close_tz").notNull(),
     dailyCloseTime: text("daily_close_time").notNull(),
@@ -40,7 +42,9 @@ export const firms = pgTable("firm", {
 });
 
 export const products = pgTable("products", {
-    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
     name: text("name").notNull(),
     payoutSplit: doublePrecision("payout_split"),
     payoutMode: payoutModeEnum("payout_mode"),

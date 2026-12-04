@@ -1,3 +1,4 @@
+import { isCuid } from "@paralleldrive/cuid2";
 import { expect, it } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.ts";
 
@@ -163,9 +164,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     expect(created.status).toBe(200);
     const after = (await created.json()) as typeof seed;
     const minted = after.products.find((p) => p.name === "minted");
-    expect(minted?.id).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
+    expect(isCuid(minted?.id ?? "")).toBe(true);
 
     const unknown = await fetch(`${base}/firm`, {
         method: "PUT",

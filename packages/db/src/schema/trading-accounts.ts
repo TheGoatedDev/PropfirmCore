@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import type { Ruleset } from "@propfirmcore/config";
 import {
     assetClasses,
@@ -31,7 +32,9 @@ export const assetClassEnum = pgEnum("asset_class", assetClasses);
 export const fillSideEnum = pgEnum("fill_side", fillSides);
 
 export const tradingAccounts = pgTable("trading_accounts", {
-    id: text("id").primaryKey(),
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
     userId: text("user_id")
         .notNull()
         .references(() => user.id),

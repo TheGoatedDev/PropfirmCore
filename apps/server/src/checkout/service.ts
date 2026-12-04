@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/config";
 import {
     type Db,
@@ -63,7 +64,7 @@ export async function completePayment(
     const bridge = getBridge(firm, payment.brokerId);
     if (!bridge) return { ok: false as const, error: "unknown bridge" };
     const account = openTradingAccount(
-        crypto.randomUUID(),
+        createId(),
         product,
         firm.dailyClose,
         now,
@@ -129,7 +130,7 @@ export async function startCheckout(
     const provider = firm.checkout.provider;
     const adapter = getAdapter(provider);
     if (!adapter) return { ok: false as const, error: "unknown provider" };
-    const paymentId = crypto.randomUUID();
+    const paymentId = createId();
     await db.insert(payments).values({
         id: paymentId,
         userId: input.userId,

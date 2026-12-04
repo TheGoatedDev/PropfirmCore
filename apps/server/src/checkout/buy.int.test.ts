@@ -1,3 +1,4 @@
+import { isCuid } from "@paralleldrive/cuid2";
 import { expect, it } from "vitest";
 
 const base = "http://localhost:3000";
@@ -66,4 +67,26 @@ it("buy requires brokerId and provisions on fee 0", async () => {
     expect(bought.tradingAccount.brokerId).toBe("loopback");
     expect(bought.tradingAccount.brokerLogin).toBe(bought.tradingAccount.id);
     expect(bought.tradingAccount.brokerPassword).toBe("loopback");
+});
+
+it("new users and trading accounts get CUID2 ids", async () => {
+    const signup = await post("/auth/sign-up/email", {
+        name: "Trader",
+        email: `c${Date.now()}@example.com`,
+        password: "password12",
+    });
+    expect(signup.ok).toBe(true);
+    const { user } = (await signup.json()) as { user: { id: string } };
+    expect(isCuid(user.id)).toBe(true);
+
+    const buy = await post(
+        "/products/load/buy",
+        { brokerId: "loopback" },
+        { cookie: cookie(signup) },
+    );
+    expect(buy.ok).toBe(true);
+    const { tradingAccount } = (await buy.json()) as {
+        tradingAccount: { id: string };
+    };
+    expect(isCuid(tradingAccount.id)).toBe(true);
 });

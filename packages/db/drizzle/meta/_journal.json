@@ -106,6 +106,13 @@
       "when": 1791493241794,
       "tag": "0014_puzzling_reptil",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796400466215,
+      "tag": "0015_lucky_shadow_king",
+      "breakpoints": true
     }
   ]
 }

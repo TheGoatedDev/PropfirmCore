@@ -1,4 +1,5 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { createId } from "@paralleldrive/cuid2";
 import { firmAccess } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
 import { account, session, user, verification } from "@propfirmcore/db";
@@ -14,6 +15,7 @@ export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
             provider: "pg",
             schema: { user, session, account, verification },
         }),
+        advanced: { database: { generateId: () => createId() } },
         emailAndPassword: { enabled: true },
         user: {
             additionalFields: {

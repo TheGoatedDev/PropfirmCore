@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import {
     type Payout,
     payoutReasons,
@@ -13,7 +14,9 @@ export const payoutStatusEnum = pgEnum("payout_status", payoutStatuses);
 export const payoutReasonEnum = pgEnum("payout_reason", payoutReasons);
 
 export const payouts = pgTable("payouts", {
-    id: text("id").primaryKey(),
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
     userId: text("user_id")
         .notNull()
         .references(() => user.id),

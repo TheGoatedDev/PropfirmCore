@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import { type FirmConfig, onUncoverableFor } from "@propfirmcore/config";
 import {
     type Db,
@@ -126,7 +127,7 @@ export async function requestPayout(
             }
         }
         const payout: Payout = {
-            id: crypto.randomUUID(),
+            id: createId(),
             userId: account.userId,
             tradingAccountId: account.id,
             amount: input.amount,
