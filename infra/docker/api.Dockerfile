@@ -7,4 +7,4 @@ COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile
 WORKDIR /app/apps/api
 ENV ROLE=api
-CMD ["sh", "-c", "if [ \"$ROLE\" = worker ]; then exec pnpm exec tsx src/worker.ts; else exec pnpm exec tsx src/api.ts; fi"]
+CMD ["sh", "-c", "if [ \"$ROLE\" = worker ]; then exec pnpm exec tsx src/worker.ts; else exec pnpm exec tsx src/main.ts; fi"]

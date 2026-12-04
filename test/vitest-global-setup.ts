@@ -1,12 +1,7 @@
+/// <reference path="./provided-context.d.ts" />
 import { type ChildProcess, spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
 import { migrate, startInfra, testAppEnv } from "./infra.ts";
-
-declare module "vitest" {
-    export interface ProvidedContext {
-        databaseUrl: string;
-    }
-}
 
 async function waitHealth(): Promise<void> {
     for (let i = 0; i < 120; i++) {

@@ -3,6 +3,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 const exclude = [...configDefaults.exclude, "e2e/**"];
 
 export default defineConfig({
+    resolve: { tsconfigPaths: true },
     test: {
         passWithNoTests: true,
         coverage: {
@@ -12,6 +13,7 @@ export default defineConfig({
         },
         projects: [
             {
+                extends: true,
                 test: {
                     name: "unit",
                     env: { LOG_LEVEL: "silent" },
@@ -19,6 +21,7 @@ export default defineConfig({
                 },
             },
             {
+                extends: true,
                 test: {
                     name: "int",
                     include: ["**/*.int.test.ts"],

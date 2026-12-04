@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/config";
 import type { Db } from "@propfirmcore/db";
-import { createAuth } from "./auth/auth.ts";
-import { brokerSecrets } from "./brokers/credentials.ts";
-import { createApp } from "./http/app.ts";
-import { noopIngestPublish } from "./ingest/bus.ts";
+import { createApp } from "@/app.ts";
+import { brokerSecrets } from "@/modules/brokers/index.ts";
+import { noopIngestPublish } from "@/modules/ingest/index.ts";
+import { createAuth } from "@/shared/auth.ts";
 
 const firm = loadFirmConfig(
     readFileSync(

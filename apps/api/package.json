@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "node scripts/dev.mjs",
         "dev:worker": "tsx watch --env-file=../../.env.example src/worker.ts",
-        "start": "tsx src/api.ts",
+        "start": "tsx src/main.ts",
         "start:worker": "tsx src/worker.ts",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "openapi": "tsx src/export-openapi.ts"

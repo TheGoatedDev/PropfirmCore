@@ -1,9 +1,9 @@
 import { createDb } from "@propfirmcore/db";
-import { loadBrokerSecrets } from "./brokers/credentials.ts";
-import { env } from "./env.ts";
-import { ensureFirm, loadLiveFirm } from "./firm.ts";
-import { connectIngest, runIngestWorker } from "./ingest/nats.ts";
-import { log } from "./logger.ts";
+import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
+import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
+import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
+import { env } from "@/shared/env.ts";
+import { log } from "@/shared/logger.ts";
 
 const { db, sql } = createDb(env.DATABASE_URL);
 const holder = { current: await ensureFirm(db, env.FIRM_CONFIG_PATH) };
