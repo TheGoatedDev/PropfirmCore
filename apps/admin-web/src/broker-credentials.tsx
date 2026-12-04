@@ -72,8 +72,9 @@ function IngestKey({ broker }: { broker: BrokerView }) {
             title="Ingest key"
             description={
                 <>
-                    The broker sends this as <code>X-Api-Key</code> when it
-                    pushes snapshots and fills. Without it, ingest is refused.
+                    The broker sends this as <code>Authorization: Bearer</code>{" "}
+                    when it pushes snapshots and fills. Without it, ingest is
+                    refused.
                 </>
             }
             fields="space-y-3"
@@ -192,8 +193,8 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
             title="Bridge key"
             description={
                 <>
-                    Sent as <code>X-Api-Key</code> on every call to the bridge
-                    URL. Write-only: it is never shown again.
+                    Sent as <code>Authorization: Bearer</code> on every call to
+                    the bridge URL. Write-only: it is never shown again.
                 </>
             }
             fields="space-y-3"

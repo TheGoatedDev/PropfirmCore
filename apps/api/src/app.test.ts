@@ -116,7 +116,7 @@ describe("api", () => {
             {
                 method: "POST",
                 headers: {
-                    "x-api-key": "secret",
+                    authorization: "Bearer secret",
                     "content-type": "application/json",
                 },
                 body: JSON.stringify({ equity: "lots" }),
@@ -242,9 +242,16 @@ describe("api", () => {
         expect(res.status).toBe(401);
     });
 
-    it("ingest bearer is not enough", async () => {
+    it("ingest with a wrong bearer key is 401", async () => {
         const res = await app().request("/v1/ingest/trading-accounts/a1", {
-            headers: { authorization: "Bearer secret" },
+            headers: { authorization: "Bearer nope" },
+        });
+        expect(res.status).toBe(401);
+    });
+
+    it("ingest no longer reads X-Api-Key", async () => {
+        const res = await app().request("/v1/ingest/trading-accounts/a1", {
+            headers: { "x-api-key": "secret" },
         });
         expect(res.status).toBe(401);
     });

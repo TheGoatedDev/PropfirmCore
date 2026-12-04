@@ -72,7 +72,9 @@ async function addBroker(
 }
 
 function ingestGet(key: string): Promise<Response> {
-    return call("GET", "/ingest/trading-accounts/none", { "X-Api-Key": key });
+    return call("GET", "/ingest/trading-accounts/none", {
+        Authorization: `Bearer ${key}`,
+    });
 }
 
 it("seeded loopback key works; new broker has no key", async () => {

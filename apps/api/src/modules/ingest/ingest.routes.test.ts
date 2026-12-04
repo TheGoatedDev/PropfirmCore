@@ -107,7 +107,7 @@ function app(publish: IngestPublish) {
     });
 }
 
-const key = { "x-api-key": "secret" };
+const key = { authorization: "Bearer secret" };
 
 describe("ingest http", () => {
     it("404 snapshot does not publish", async () => {
@@ -231,7 +231,7 @@ describe("ingest http", () => {
         }).request("/v1/ingest/trading-accounts/acc_1/snapshots", {
             method: "POST",
             headers: {
-                "x-api-key": "other",
+                authorization: "Bearer other",
                 "content-type": "application/json",
             },
             body: JSON.stringify(snapshot),

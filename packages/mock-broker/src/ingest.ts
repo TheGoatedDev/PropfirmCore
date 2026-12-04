@@ -6,7 +6,7 @@ export function makeIngestClient(baseUrl: string, apiKey: string): ApiClient {
     return createApiClient(`${baseUrl}/v1`, {
         fetch: async (input: Request) => {
             const headers = new Headers(input.headers);
-            headers.set("X-Api-Key", apiKey);
+            headers.set("Authorization", `Bearer ${apiKey}`);
             headers.set("Origin", baseUrl);
             return fetch(new Request(input, { headers }));
         },

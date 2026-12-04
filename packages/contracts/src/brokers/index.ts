@@ -11,5 +11,7 @@ export const setBridgeKeyBodySchema = z.object({
         .string()
         .min(1)
         .nullable()
-        .describe("Bridge key to send as X-Api-Key. Null clears it."),
+        .describe(
+            "Bridge key, sent to the bridge as Authorization: Bearer. Null clears it.",
+        ),
 });

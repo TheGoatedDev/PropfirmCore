@@ -113,10 +113,11 @@ export function createApp(deps: AppDeps) {
         });
     });
 
-    v1.openAPIRegistry.registerComponent("securitySchemes", "apiKey", {
-        type: "apiKey",
-        in: "header",
-        name: "X-Api-Key",
+    v1.openAPIRegistry.registerComponent("securitySchemes", "ingestKey", {
+        type: "http",
+        scheme: "bearer",
+        description:
+            "A Broker's Ingest key, sent as Authorization: Bearer <key>. Admins rotate it.",
     });
 
     // Probes sit outside /v1 and the spec. /health checks no dependencies.

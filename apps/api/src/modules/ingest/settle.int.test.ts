@@ -64,7 +64,7 @@ it("ingest snapshot settles on worker", async () => {
         tradingAccount: { id: string };
     };
 
-    const ingest = { "X-Api-Key": "dev" };
+    const ingest = { Authorization: "Bearer dev" };
     const snap = await post(
         `/ingest/trading-accounts/${tradingAccount.id}/snapshots`,
         {

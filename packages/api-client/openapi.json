@@ -269,10 +269,10 @@
                 "scheme": "bearer",
                 "description": "Bearer token authentication"
             },
-            "apiKey": {
-                "type": "apiKey",
-                "in": "header",
-                "name": "X-Api-Key"
+            "ingestKey": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "A Broker's Ingest key, sent as Authorization: Bearer <key>. Admins rotate it."
             }
         },
         "parameters": {}
@@ -1831,7 +1831,7 @@
                                         "type": "string",
                                         "nullable": true,
                                         "minLength": 1,
-                                        "description": "Bridge key to send as X-Api-Key. Null clears it."
+                                        "description": "Bridge key, sent to the bridge as Authorization: Bearer. Null clears it."
                                     }
                                 },
                                 "required": [
@@ -7508,7 +7508,7 @@
                 ],
                 "security": [
                     {
-                        "apiKey": []
+                        "ingestKey": []
                     }
                 ],
                 "parameters": [
@@ -7777,7 +7777,7 @@
                 ],
                 "security": [
                     {
-                        "apiKey": []
+                        "ingestKey": []
                     }
                 ],
                 "parameters": [
@@ -7961,7 +7961,7 @@
                 ],
                 "security": [
                     {
-                        "apiKey": []
+                        "ingestKey": []
                     }
                 ],
                 "parameters": [

@@ -74,9 +74,7 @@ const server = createServer((req, res) => {
         return;
     }
     const headerKey =
-        typeof req.headers["x-api-key"] === "string"
-            ? req.headers["x-api-key"]
-            : undefined;
+        req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
     void readJson(req)
         .then(async (body) => {
             const id = accountIdOf(body);

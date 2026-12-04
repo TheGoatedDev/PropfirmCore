@@ -17,7 +17,7 @@ import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
-import { requireIngestKey } from "./ingest-key.ts";
+import { bearerKey, requireIngestKey } from "./ingest-key.ts";
 
 type Deps = {
     secrets: BrokerSecrets;
@@ -36,7 +36,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             operationId: "getIngestTradingAccount",
             summary: "Get a trading account as its Broker",
             tags: [tags.ingest],
-            security: [{ apiKey: [] }],
+            security: [{ ingestKey: [] }],
             request: { params: idParamSchema },
             responses: {
                 200: {
@@ -55,7 +55,10 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             if (
                 !account ||
                 account.brokerId !==
-                    matchIngestKey(deps.secrets, c.req.header("x-api-key"))
+                    matchIngestKey(
+                        deps.secrets,
+                        bearerKey(c.req.header("authorization")),
+                    )
             ) {
                 throw new Problem(404);
             }
@@ -70,7 +73,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             operationId: "submitSnapshot",
             summary: "Push an equity snapshot",
             tags: [tags.ingest],
-            security: [{ apiKey: [] }],
+            security: [{ ingestKey: [] }],
             request: {
                 params: idParamSchema,
                 body: {
@@ -99,7 +102,10 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             if (
                 !account ||
                 account.brokerId !==
-                    matchIngestKey(deps.secrets, c.req.header("x-api-key"))
+                    matchIngestKey(
+                        deps.secrets,
+                        bearerKey(c.req.header("authorization")),
+                    )
             ) {
                 throw new Problem(404);
             }
@@ -120,7 +126,7 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             operationId: "submitFills",
             summary: "Push fills",
             tags: [tags.ingest],
-            security: [{ apiKey: [] }],
+            security: [{ ingestKey: [] }],
             request: {
                 params: idParamSchema,
                 body: {
@@ -152,7 +158,10 @@ export function mountIngest(app: OpenAPIHono, deps: Deps) {
             if (
                 !account ||
                 account.brokerId !==
-                    matchIngestKey(deps.secrets, c.req.header("x-api-key"))
+                    matchIngestKey(
+                        deps.secrets,
+                        bearerKey(c.req.header("authorization")),
+                    )
             ) {
                 throw new Problem(404);
             }

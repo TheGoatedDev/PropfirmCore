@@ -115,7 +115,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             tradingAccount: { id: string };
         };
         const id = tradingAccount.id;
-        const ingest = { "X-Api-Key": "dev" };
+        const ingest = { Authorization: "Bearer dev" };
 
         const snap = await post(
             `/ingest/trading-accounts/${id}/snapshots`,

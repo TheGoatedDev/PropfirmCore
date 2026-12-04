@@ -135,9 +135,12 @@ function makeClient(
             const headers = new Headers(input.headers);
             const cookie = jar?.header();
             if (cookie) headers.set("cookie", cookie);
-            if (bearer?.token)
-                headers.set("Authorization", `Bearer ${bearer.token}`);
-            headers.set("X-Api-Key", apiKey);
+            // Ingest takes the Broker key as bearer; the rest, the session.
+            const ingest = new URL(input.url).pathname.startsWith(
+                "/v1/ingest/",
+            );
+            const token = ingest ? apiKey : bearer?.token;
+            if (token) headers.set("Authorization", `Bearer ${token}`);
             headers.set("Origin", baseUrl);
             const res = await fetch(new Request(input, { headers }));
             jar?.store(res);

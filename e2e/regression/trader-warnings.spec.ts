@@ -74,7 +74,7 @@ test("trader sees warnings but not flags on their account", async ({
     };
     const id = tradingAccount.id;
 
-    const ingest = { "X-Api-Key": "dev" };
+    const ingest = { Authorization: "Bearer dev" };
     // Saturday in every firm timezone from UTC-11 to UTC+7.
     const saturday = "2026-10-03T16:00:00.000Z";
     const snap = await admin.post(

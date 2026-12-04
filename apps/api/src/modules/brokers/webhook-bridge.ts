@@ -11,7 +11,7 @@ async function post(url: string, key: string | undefined, body: Body) {
     const headers: Record<string, string> = {
         "content-type": "application/json",
     };
-    if (key) headers["X-Api-Key"] = key;
+    if (key) headers.Authorization = `Bearer ${key}`;
     const res = await fetch(url, {
         method: "POST",
         headers,
@@ -49,7 +49,7 @@ export function createWebhookBridge(url: string, key?: string): Bridge {
             const headers: Record<string, string> = {
                 "content-type": "application/json",
             };
-            if (key) headers["X-Api-Key"] = key;
+            if (key) headers.Authorization = `Bearer ${key}`;
             const res = await fetch(url, {
                 method: "POST",
                 headers,

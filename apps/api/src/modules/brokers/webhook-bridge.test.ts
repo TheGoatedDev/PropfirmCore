@@ -50,7 +50,7 @@ describe("webhookBridge", () => {
         expect(init.method).toBe("POST");
         expect(init.headers).toEqual({
             "content-type": "application/json",
-            "X-Api-Key": "secret",
+            Authorization: "Bearer secret",
         });
         expect(JSON.parse(init.body as string)).toEqual({
             action: "withdraw",

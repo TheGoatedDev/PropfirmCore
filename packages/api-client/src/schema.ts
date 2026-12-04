@@ -3142,7 +3142,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description Bridge key to send as X-Api-Key. Null clears it. */
+                    /** @description Bridge key, sent to the bridge as Authorization: Bearer. Null clears it. */
                     key: string | null;
                 };
             };

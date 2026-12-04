@@ -32,18 +32,18 @@ describe("getBridge", () => {
         );
         await bridge?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-        expect((init.headers as Record<string, string>)["X-Api-Key"]).toBe(
-            "bk",
+        expect((init.headers as Record<string, string>).Authorization).toBe(
+            "Bearer bk",
         );
     });
 
-    it("webhook without a Bridge key sends no X-Api-Key", async () => {
+    it("webhook without a Bridge key sends no Authorization", async () => {
         const fetchMock = vi
             .fn()
             .mockResolvedValue(new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
         await getBridge(firm, "w", new Map())?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-        expect(init.headers).not.toHaveProperty("X-Api-Key");
+        expect(init.headers).not.toHaveProperty("Authorization");
     });
 });

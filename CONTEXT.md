@@ -244,4 +244,4 @@ Bridge action when a Payment completes. The Broker creates the remote book and r
 The default bridge. Applies `applyPayout` here: equity, balance, and daily start move; rules do not run. Freeze and unfreeze are no-ops. Provision returns login = account id, password = `loopback`.
 
 **HTTP adapter**:
-Bridge with `provider: "webhook"`. POST `{ action, accountId, amount? }` to the broker's `bridge.url`. `withdraw` and `deposit` then `applyPayout`. `freeze` and `unfreeze` do not move sim. `provision` returns `{ login, password }`. Sends the Broker's Bridge key, if set, as `X-Api-Key`.
+Bridge with `provider: "webhook"`. POST `{ action, accountId, amount? }` to the broker's `bridge.url`. `withdraw` and `deposit` then `applyPayout`. `freeze` and `unfreeze` do not move sim. `provision` returns `{ login, password }`. Sends the Broker's Bridge key, if set, as `Authorization: Bearer`.
