@@ -26,7 +26,7 @@ function run(
     env: NodeJS.ProcessEnv,
     stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit",
 ): ChildProcess {
-    return spawn("pnpm", ["--filter", "@propfirmcore/server", script], {
+    return spawn("pnpm", ["--filter", "@propfirmcore/api", script], {
         env,
         stdio,
         detached: true,

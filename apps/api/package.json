@@ -1,5 +1,5 @@
 {
-    "name": "@propfirmcore/server",
+    "name": "@propfirmcore/api",
     "version": "0.0.0",
     "private": true,
     "type": "module",

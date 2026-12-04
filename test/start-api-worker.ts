@@ -11,7 +11,7 @@ const env = {
 };
 
 function run(script: string) {
-    const child = spawn("pnpm", ["--filter", "@propfirmcore/server", script], {
+    const child = spawn("pnpm", ["--filter", "@propfirmcore/api", script], {
         env,
         stdio: "inherit",
     });
