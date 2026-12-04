@@ -2,13 +2,17 @@ import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
+    type Payout,
+    type PayoutOut,
     payoutListSchema,
-    payoutSchema,
+    payoutOutSchema,
     requestPayoutBodySchema,
 } from "@propfirmcore/contracts/payouts";
 import {
     cursorQuerySchema,
+    fromMinor,
     idParamSchema,
+    toMinor,
 } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
@@ -22,6 +26,15 @@ import { markPayoutPaid } from "./mark-payout-paid.ts";
 import { accountOwner, getPayout, listPayouts } from "./payouts.repo.ts";
 import { rejectPayout } from "./reject-payout.ts";
 import { requestPayout } from "./request-payout.ts";
+
+/** Money on the wire is integer minor units with an upper-case ISO code. */
+function payoutOut(p: Payout): PayoutOut {
+    return {
+        ...p,
+        amount: toMinor(p.amount, p.currency),
+        currency: p.currency.toUpperCase(),
+    };
+}
 
 type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
@@ -48,7 +61,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     description: "Payout requested. Status is pending.",
                     headers: locationHeader,
                     content: {
-                        "application/json": { schema: payoutSchema },
+                        "application/json": { schema: payoutOutSchema },
                     },
                 },
                 400: problem(httpDesc.badRequest),
@@ -70,11 +83,11 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             const result = await requestPayout(deps.db, deps.firm, {
                 userId: session.user.id,
                 tradingAccountId: id,
-                amount,
+                amount: fromMinor(amount, deps.firm.checkout.currency),
             });
             if (!result.ok) throw serviceProblem(result.error);
             c.header("Location", v1Path(`/payouts/${result.payout.id}`));
-            return c.json(result.payout, 201);
+            return c.json(payoutOut(result.payout), 201);
         },
     );
 
@@ -121,7 +134,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 { tradingAccountId: id },
                 c.req.valid("query"),
             );
-            return c.json(page, 200);
+            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
         },
     );
 
@@ -157,7 +170,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     : { userId: session.user.id },
                 c.req.valid("query"),
             );
-            return c.json(page, 200);
+            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
         },
     );
 
@@ -172,7 +185,9 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             responses: {
                 200: {
                     description: "The payout.",
-                    content: { "application/json": { schema: payoutSchema } },
+                    content: {
+                        "application/json": { schema: payoutOutSchema },
+                    },
                 },
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
@@ -192,7 +207,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
             if (!own && !roleHasPermission(role, "payout", "read")) {
                 throw new Problem(403);
             }
-            return c.json(payout, 200);
+            return c.json(payoutOut(payout), 200);
         },
     );
 
@@ -218,7 +233,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                     200: {
                         description,
                         content: {
-                            "application/json": { schema: payoutSchema },
+                            "application/json": { schema: payoutOutSchema },
                         },
                     },
                     401: problem(httpDesc.unauthorized),
@@ -246,7 +261,7 @@ export function mountPayouts(app: OpenAPIHono, deps: Deps) {
                 const { id } = c.req.valid("param");
                 const result = await run(deps.db, deps.firm, id);
                 if (!result.ok) throw serviceProblem(result.error);
-                return c.json(result.payout, 200);
+                return c.json(payoutOut(result.payout), 200);
             },
         );
     }

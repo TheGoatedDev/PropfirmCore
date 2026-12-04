@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { cursorPageSchema } from "../shared/index.ts";
+import {
+    currencyCodeSchema,
+    cursorPageSchema,
+    minorUnitsSchema,
+} from "../shared/index.ts";
 
 export const payoutStatuses = [
     "pending",
@@ -22,12 +26,21 @@ export const payoutSchema = z.object({
     reason: payoutReasonSchema.nullable(),
 });
 
-export const payoutListSchema = cursorPageSchema(payoutSchema);
+/** A payout on the wire: money in integer minor units. */
+export const payoutOutSchema = payoutSchema.extend({
+    amount: minorUnitsSchema.positive(),
+    currency: currencyCodeSchema,
+});
+
+export const payoutListSchema = cursorPageSchema(payoutOutSchema);
 
 export const requestPayoutBodySchema = z.object({
-    amount: z.number().positive(),
+    amount: minorUnitsSchema
+        .positive()
+        .describe("Integer minor units of the firm currency, such as cents."),
 });
 
 export type PayoutStatus = z.infer<typeof payoutStatusSchema>;
 export type PayoutReason = z.infer<typeof payoutReasonSchema>;
 export type Payout = z.infer<typeof payoutSchema>;
+export type PayoutOut = z.infer<typeof payoutOutSchema>;

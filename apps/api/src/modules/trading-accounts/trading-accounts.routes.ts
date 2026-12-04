@@ -79,6 +79,7 @@ export function mountTradingAccounts(app: OpenAPIHono, deps: Deps) {
                 {
                     data: deps.firm.products.map((p) => ({
                         ...p,
+                        currency: deps.firm.checkout.currency.toUpperCase(),
                         brokers: p.brokers.map((id) => ({
                             id,
                             name:

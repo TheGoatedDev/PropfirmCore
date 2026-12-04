@@ -3,14 +3,17 @@ import { roleHasPermission } from "@propfirmcore/access/server";
 import {
     buyProductBodySchema,
     checkoutStartedSchema,
+    type Payment,
+    type PaymentOut,
     paymentCompletedSchema,
     paymentListSchema,
-    paymentSchema,
+    paymentOutSchema,
 } from "@propfirmcore/contracts/checkout";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import {
     cursorQuerySchema,
     idParamSchema,
+    toMinor,
 } from "@propfirmcore/contracts/shared";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
@@ -23,6 +26,15 @@ import { getPayment, listPayments } from "./checkout.repo.ts";
 import { getAdapter } from "./checkout-adapters.ts";
 import { completePayment } from "./complete-payment.ts";
 import { startCheckout } from "./start-checkout.ts";
+
+/** Money on the wire is integer minor units with an upper-case ISO code. */
+function paymentOut(p: Payment): PaymentOut {
+    return {
+        ...p,
+        amount: toMinor(p.amount, p.currency),
+        currency: p.currency.toUpperCase(),
+    };
+}
 
 type Deps = { db: Db; firm: FirmConfig; auth: Auth };
 
@@ -79,7 +91,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             if (!result.ok) throw serviceProblem(result.error);
             return c.json(
                 {
-                    payment: result.payment ?? null,
+                    payment: result.payment ? paymentOut(result.payment) : null,
                     tradingAccount: result.tradingAccount ?? null,
                     redirectUrl: result.redirectUrl ?? null,
                 },
@@ -143,7 +155,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             if (!result.ok) throw serviceProblem(result.error);
             return c.json(
                 {
-                    payment: result.payment,
+                    payment: paymentOut(result.payment),
                     tradingAccount: result.tradingAccount,
                 },
                 200,
@@ -183,7 +195,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
                     : session.user.id,
                 c.req.valid("query"),
             );
-            return c.json(page, 200);
+            return c.json({ ...page, data: page.data.map(paymentOut) }, 200);
         },
     );
 
@@ -198,7 +210,9 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             responses: {
                 200: {
                     description: "The payment.",
-                    content: { "application/json": { schema: paymentSchema } },
+                    content: {
+                        "application/json": { schema: paymentOutSchema },
+                    },
                 },
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
@@ -218,7 +232,7 @@ export function mountCheckout(app: OpenAPIHono, deps: Deps) {
             if (!own && !roleHasPermission(role, "payment", "read")) {
                 throw new Problem(403);
             }
-            return c.json(payment, 200);
+            return c.json(paymentOut(payment), 200);
         },
     );
 

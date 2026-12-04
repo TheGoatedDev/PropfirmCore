@@ -31,3 +31,35 @@ export function sortSchema<const F extends string>(fields: readonly F[]) {
 }
 
 export type CursorPage<T> = { data: T[]; nextCursor: string | null };
+
+/** ISO 4217 code on the wire, upper case: `USD`. */
+export const currencyCodeSchema = z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .describe("ISO 4217 currency code.");
+
+/** Money on the wire: integer minor units of `currency` (cents for USD). */
+export const minorUnitsSchema = z
+    .number()
+    .int()
+    .describe("Integer minor units of the currency, such as cents.");
+
+/** Digits after the decimal point for an ISO 4217 currency (2 for USD). */
+export function minorDigits(currency: string): number {
+    return (
+        new Intl.NumberFormat("en", {
+            style: "currency",
+            currency: currency.toUpperCase(),
+        }).resolvedOptions().maximumFractionDigits ?? 2
+    );
+}
+
+/** Major units (12.34) to integer minor units (1234). */
+export function toMinor(amount: number, currency: string): number {
+    return Math.round(amount * 10 ** minorDigits(currency));
+}
+
+/** Integer minor units (1234) to major units (12.34). */
+export function fromMinor(minor: number, currency: string): number {
+    return minor / 10 ** minorDigits(currency);
+}

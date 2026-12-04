@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { cursorPageSchema } from "../shared/index.ts";
+import {
+    currencyCodeSchema,
+    cursorPageSchema,
+    minorUnitsSchema,
+} from "../shared/index.ts";
 import { tradingAccountSchema } from "../trading-accounts/index.ts";
 
 export const paymentStatuses = [
@@ -22,21 +26,28 @@ export const paymentSchema = z.object({
     tradingAccountId: z.string().nullable(),
 });
 
-export const paymentListSchema = cursorPageSchema(paymentSchema);
+/** A payment on the wire: money in integer minor units. */
+export const paymentOutSchema = paymentSchema.extend({
+    amount: minorUnitsSchema,
+    currency: currencyCodeSchema,
+});
+
+export const paymentListSchema = cursorPageSchema(paymentOutSchema);
 
 export const buyProductBodySchema = z.object({
     brokerId: z.string().min(1),
 });
 
 export const checkoutStartedSchema = z.object({
-    payment: paymentSchema.nullable(),
+    payment: paymentOutSchema.nullable(),
     tradingAccount: tradingAccountSchema.nullable(),
     redirectUrl: z.string().nullable(),
 });
 
 export const paymentCompletedSchema = z.object({
-    payment: paymentSchema,
+    payment: paymentOutSchema,
     tradingAccount: tradingAccountSchema.nullable(),
 });
 
 export type Payment = z.infer<typeof paymentSchema>;
+export type PaymentOut = z.infer<typeof paymentOutSchema>;

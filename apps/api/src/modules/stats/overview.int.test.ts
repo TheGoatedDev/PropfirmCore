@@ -30,6 +30,7 @@ async function post(
 
 type Bucket = { count: number; amount: number };
 type Overview = {
+    currency: string;
     accounts: {
         active: number;
         passed: number;
@@ -94,6 +95,8 @@ it("admin overview counts accounts, money and recent activity", async () => {
 
     expect(o.payments.pending.count).toBeGreaterThanOrEqual(1);
     expect(o.payments.pending.amount).toBeGreaterThan(0);
+    expect(Number.isInteger(o.payments.pending.amount)).toBe(true);
+    expect(o.currency).toBe("USD");
     for (const k of ["active", "passed", "failed"] as const) {
         expect(o.accounts[k]).toBe(
             o.accounts.byProduct.reduce((n, p) => n + p[k], 0),

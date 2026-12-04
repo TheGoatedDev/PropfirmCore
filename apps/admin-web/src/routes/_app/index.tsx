@@ -1,3 +1,4 @@
+import { fromMinor } from "@propfirmcore/contracts/shared";
 import {
     Card,
     CardContent,
@@ -139,7 +140,7 @@ function AttentionTile({
                         <div className="text-sm text-muted-foreground">
                             {idle
                                 ? "Nothing waiting"
-                                : `${formatAmount(amount)} ${currency}`}
+                                : `${formatAmount(fromMinor(amount, currency))} ${currency}`}
                         </div>
                     </div>
                     <ArrowRight
@@ -203,7 +204,8 @@ function AdminHome() {
     }
 
     const o = overview.data;
-    const currency = (firm.data?.checkout.currency ?? "").toUpperCase();
+    const currency =
+        o?.currency ?? (firm.data?.checkout.currency ?? "USD").toUpperCase();
     const names = new Map(
         (firm.data?.products ?? []).map((p) => [p.id, p.name]),
     );
@@ -287,7 +289,16 @@ function AdminHome() {
                     />
                     <Kpi
                         label="Fees collected"
-                        value={o ? formatAmount(o.payments.paid.amount) : "–"}
+                        value={
+                            o
+                                ? formatAmount(
+                                      fromMinor(
+                                          o.payments.paid.amount,
+                                          currency,
+                                      ),
+                                  )
+                                : "–"
+                        }
                         detail={
                             o
                                 ? `${currency} from ${o.payments.paid.count.toLocaleString("en-US")} ${o.payments.paid.count === 1 ? "payment" : "payments"}`
@@ -296,7 +307,16 @@ function AdminHome() {
                     />
                     <Kpi
                         label="Paid out"
-                        value={o ? formatAmount(o.payouts.paid.amount) : "–"}
+                        value={
+                            o
+                                ? formatAmount(
+                                      fromMinor(
+                                          o.payouts.paid.amount,
+                                          currency,
+                                      ),
+                                  )
+                                : "–"
+                        }
                         detail={
                             o
                                 ? `${currency} across ${o.payouts.paid.count} ${o.payouts.paid.count === 1 ? "payout" : "payouts"}`

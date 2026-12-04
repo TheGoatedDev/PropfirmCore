@@ -1,6 +1,7 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { toMinor } from "@propfirmcore/contracts/shared";
 import { statsOverviewSchema } from "@propfirmcore/contracts/stats";
 import type { Db } from "@propfirmcore/db";
 import type { Auth } from "@/shared/auth.ts";
@@ -52,8 +53,30 @@ export function mountStats(app: OpenAPIHono, deps: Deps) {
                 throw new Problem(403);
             }
 
-            const tz = (deps.holder?.current ?? deps.firm).dailyClose.tz;
-            return c.json(await statsOverview(deps.db, tz), 200);
+            const firm = deps.holder?.current ?? deps.firm;
+            const stats = await statsOverview(deps.db, firm.dailyClose.tz);
+            const currency = firm.checkout.currency;
+            const minor = <K extends string>(
+                buckets: Record<K, { count: number; amount: number }>,
+            ) => {
+                const out = { ...buckets };
+                for (const k of Object.keys(out) as K[]) {
+                    out[k] = {
+                        ...out[k],
+                        amount: toMinor(out[k].amount, currency),
+                    };
+                }
+                return out;
+            };
+            return c.json(
+                {
+                    ...stats,
+                    currency: currency.toUpperCase(),
+                    payments: minor(stats.payments),
+                    payouts: minor(stats.payouts),
+                },
+                200,
+            );
         },
     );
 }

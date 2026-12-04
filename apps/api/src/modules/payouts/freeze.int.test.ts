@@ -147,7 +147,7 @@ it("freeze refuses fills until approve then withdraws", {
 
     const req = await post(
         `/trading-accounts/${id}/payouts`,
-        { amount: 2400 },
+        { amount: 240_000 },
         { cookie: trader.cookie },
     );
     expect(req.ok).toBe(true);

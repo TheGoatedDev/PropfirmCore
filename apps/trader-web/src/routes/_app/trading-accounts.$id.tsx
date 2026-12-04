@@ -1,3 +1,4 @@
+import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -134,9 +135,10 @@ function AccountDetail({ id }: { id: string }) {
 
     const requestPayout = useMutation({
         mutationFn: async (amount: number) => {
+            const currency = products.data?.[0]?.currency ?? "USD";
             const { error } = await api.POST("/trading-accounts/{id}/payouts", {
                 params: { path: { id }, header: idempotent() },
-                body: { amount },
+                body: { amount: toMinor(amount, currency) },
             });
             if (error) throw error;
         },
@@ -311,7 +313,9 @@ function AccountDetail({ id }: { id: string }) {
                                 <TableRow key={p.id}>
                                     <TableCell>{p.id}</TableCell>
                                     <TableCell className="text-right">
-                                        {formatAmount(p.amount)}
+                                        {formatAmount(
+                                            fromMinor(p.amount, p.currency),
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         <StatusBadge status={p.status} />

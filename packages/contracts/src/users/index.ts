@@ -16,7 +16,7 @@ export const userOutSchema = z.object({
     name: z.string(),
     role: z.string(),
     banned: z.boolean(),
-    createdAt: z.string(),
+    createdAt: z.iso.datetime(),
 });
 
 export const userListSchema = offsetPageSchema(userOutSchema);

@@ -1,3 +1,4 @@
+import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
     type ColumnFiltersState,
@@ -132,7 +133,12 @@ export function PaymentsTable() {
                     enableSorting: false,
                     cell: ({ row }) => (
                         <span className="block text-right">
-                            {formatAmount(row.original.amount)}{" "}
+                            {formatAmount(
+                                fromMinor(
+                                    row.original.amount,
+                                    row.original.currency,
+                                ),
+                            )}{" "}
                             <span className="text-muted-foreground">
                                 {row.original.currency.toUpperCase()}
                             </span>
@@ -205,7 +211,7 @@ export function PaymentsTable() {
                     disabled: row.status !== "pending" || complete.isPending,
                     onSelect: async () => {
                         const ok = await confirm({
-                            title: `Mark ${formatAmount(row.amount)} ${row.currency.toUpperCase()} as paid?`,
+                            title: `Mark ${formatAmount(fromMinor(row.amount, row.currency))} ${row.currency} as paid?`,
                             description:
                                 "Only do this once the cash has arrived. A trading account opens for the trader straight away.",
                             confirmLabel: "Mark paid",

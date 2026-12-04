@@ -145,11 +145,18 @@ it("approve debit then net snapshot stays active", async () => {
 
     const req = await post(
         `/trading-accounts/${id}/payouts`,
-        { amount: 2400 },
+        { amount: 240_000 },
         { cookie: trader.cookie },
     );
-    expect(req.ok).toBe(true);
-    const payout = (await req.json()) as { id: string };
+    expect(req.status).toBe(201);
+    const payout = (await req.json()) as {
+        id: string;
+        amount: number;
+        currency: string;
+    };
+    // Money on the wire is integer minor units with an ISO 4217 code.
+    expect(payout.amount).toBe(240_000);
+    expect(payout.currency).toBe("USD");
 
     const approved = await post(`/payouts/${payout.id}/approve`, undefined, {
         cookie: admin.cookie,

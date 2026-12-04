@@ -3255,7 +3255,9 @@ export interface operations {
                             id: string;
                             userId: string;
                             productId: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             amount: number;
+                            /** @description ISO 4217 currency code. */
                             currency: string;
                             provider: string;
                             providerRef: string | null;
@@ -3400,7 +3402,9 @@ export interface operations {
                             id: string;
                             userId: string;
                             productId: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             amount: number;
+                            /** @description ISO 4217 currency code. */
                             currency: string;
                             provider: string;
                             providerRef: string | null;
@@ -3551,7 +3555,9 @@ export interface operations {
                             id: string;
                             userId: string;
                             productId: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             amount: number;
+                            /** @description ISO 4217 currency code. */
                             currency: string;
                             provider: string;
                             providerRef: string | null;
@@ -3605,7 +3611,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         productId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         provider: string;
                         providerRef: string | null;
@@ -3715,6 +3723,8 @@ export interface operations {
                                 /** @enum {string} */
                                 onUncoverable?: "failApprove" | "autoReject";
                             };
+                            /** @description ISO 4217 code that fees and payouts are in. */
+                            currency: string;
                         }[];
                         nextCursor: string | null;
                     };
@@ -4600,7 +4610,9 @@ export interface operations {
                             id: string;
                             userId: string;
                             tradingAccountId: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             amount: number;
+                            /** @description ISO 4217 currency code. */
                             currency: string;
                             /** @enum {string} */
                             status: "pending" | "approved" | "rejected" | "paid";
@@ -4664,6 +4676,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Integer minor units of the firm currency, such as cents. */
                     amount: number;
                 };
             };
@@ -4681,7 +4694,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         tradingAccountId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         /** @enum {string} */
                         status: "pending" | "approved" | "rejected" | "paid";
@@ -4778,7 +4793,9 @@ export interface operations {
                             id: string;
                             userId: string;
                             tradingAccountId: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             amount: number;
+                            /** @description ISO 4217 currency code. */
                             currency: string;
                             /** @enum {string} */
                             status: "pending" | "approved" | "rejected" | "paid";
@@ -4830,7 +4847,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         tradingAccountId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         /** @enum {string} */
                         status: "pending" | "approved" | "rejected" | "paid";
@@ -4892,7 +4911,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         tradingAccountId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         /** @enum {string} */
                         status: "pending" | "approved" | "rejected" | "paid";
@@ -4981,7 +5002,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         tradingAccountId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         /** @enum {string} */
                         status: "pending" | "approved" | "rejected" | "paid";
@@ -5070,7 +5093,9 @@ export interface operations {
                         id: string;
                         userId: string;
                         tradingAccountId: string;
+                        /** @description Integer minor units of the currency, such as cents. */
                         amount: number;
+                        /** @description ISO 4217 currency code. */
                         currency: string;
                         /** @enum {string} */
                         status: "pending" | "approved" | "rejected" | "paid";
@@ -5240,6 +5265,7 @@ export interface operations {
                             name: string;
                             role: string;
                             banned: boolean;
+                            /** Format: date-time */
                             createdAt: string;
                         }[];
                         total: number;
@@ -5308,6 +5334,7 @@ export interface operations {
                         name: string;
                         role: string;
                         banned: boolean;
+                        /** Format: date-time */
                         createdAt: string;
                     };
                 };
@@ -5382,6 +5409,7 @@ export interface operations {
                         name: string;
                         role: string;
                         banned: boolean;
+                        /** Format: date-time */
                         createdAt: string;
                     };
                 };
@@ -5438,6 +5466,7 @@ export interface operations {
                         name: string;
                         role: string;
                         banned: boolean;
+                        /** Format: date-time */
                         createdAt: string;
                     };
                 };
@@ -5503,6 +5532,7 @@ export interface operations {
                         name: string;
                         role: string;
                         banned: boolean;
+                        /** Format: date-time */
                         createdAt: string;
                     };
                 };
@@ -5574,6 +5604,7 @@ export interface operations {
                         name: string;
                         role: string;
                         banned: boolean;
+                        /** Format: date-time */
                         createdAt: string;
                     };
                 };
@@ -6017,6 +6048,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                         accounts: {
                             active: number;
                             passed: number;
@@ -6031,36 +6064,44 @@ export interface operations {
                         payments: {
                             pending: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             paid: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             failed: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             canceled: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                         };
                         payouts: {
                             pending: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             approved: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             rejected: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                             paid: {
                                 count: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 amount: number;
                             };
                         };

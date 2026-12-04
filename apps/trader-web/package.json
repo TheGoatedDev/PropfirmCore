@@ -10,6 +10,7 @@
     },
     "dependencies": {
         "@propfirmcore/api-client": "workspace:*",
+        "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/ui": "workspace:*",
         "@tanstack/react-query": "5.102.8",
         "@tanstack/react-query-devtools": "5.102.8",

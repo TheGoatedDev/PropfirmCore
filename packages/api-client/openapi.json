@@ -2024,10 +2024,13 @@
                                                     "type": "string"
                                                 },
                                                 "amount": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "currency": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 },
                                                 "provider": {
                                                     "type": "string"
@@ -2411,10 +2414,13 @@
                                                     "type": "string"
                                                 },
                                                 "amount": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "currency": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 },
                                                 "provider": {
                                                     "type": "string"
@@ -2803,10 +2809,13 @@
                                                         "type": "string"
                                                     },
                                                     "amount": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "currency": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
                                                     },
                                                     "provider": {
                                                         "type": "string"
@@ -2918,10 +2927,13 @@
                                             "type": "string"
                                         },
                                         "amount": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "provider": {
                                             "type": "string"
@@ -3217,13 +3229,19 @@
                                                                 ]
                                                             }
                                                         }
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 code that fees and payouts are in."
                                                     }
                                                 },
                                                 "required": [
                                                     "id",
                                                     "name",
                                                     "brokers",
-                                                    "phases"
+                                                    "phases",
+                                                    "currency"
                                                 ]
                                             }
                                         },
@@ -5525,9 +5543,10 @@
                                 "type": "object",
                                 "properties": {
                                     "amount": {
-                                        "type": "number",
+                                        "type": "integer",
                                         "minimum": 0,
-                                        "exclusiveMinimum": true
+                                        "exclusiveMinimum": true,
+                                        "description": "Integer minor units of the firm currency, such as cents."
                                     }
                                 },
                                 "required": [
@@ -5566,13 +5585,15 @@
                                             "minLength": 1
                                         },
                                         "amount": {
-                                            "type": "number",
+                                            "type": "integer",
                                             "minimum": 0,
-                                            "exclusiveMinimum": true
+                                            "exclusiveMinimum": true,
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
                                             "type": "string",
-                                            "minLength": 1
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "status": {
                                             "type": "string",
@@ -5741,13 +5762,15 @@
                                                         "minLength": 1
                                                     },
                                                     "amount": {
-                                                        "type": "number",
+                                                        "type": "integer",
                                                         "minimum": 0,
-                                                        "exclusiveMinimum": true
+                                                        "exclusiveMinimum": true,
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "currency": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
                                                     },
                                                     "status": {
                                                         "type": "string",
@@ -5890,13 +5913,15 @@
                                                         "minLength": 1
                                                     },
                                                     "amount": {
-                                                        "type": "number",
+                                                        "type": "integer",
                                                         "minimum": 0,
-                                                        "exclusiveMinimum": true
+                                                        "exclusiveMinimum": true,
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "currency": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
                                                     },
                                                     "status": {
                                                         "type": "string",
@@ -6003,13 +6028,15 @@
                                             "minLength": 1
                                         },
                                         "amount": {
-                                            "type": "number",
+                                            "type": "integer",
                                             "minimum": 0,
-                                            "exclusiveMinimum": true
+                                            "exclusiveMinimum": true,
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
                                             "type": "string",
-                                            "minLength": 1
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "status": {
                                             "type": "string",
@@ -6128,13 +6155,15 @@
                                             "minLength": 1
                                         },
                                         "amount": {
-                                            "type": "number",
+                                            "type": "integer",
                                             "minimum": 0,
-                                            "exclusiveMinimum": true
+                                            "exclusiveMinimum": true,
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
                                             "type": "string",
-                                            "minLength": 1
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "status": {
                                             "type": "string",
@@ -6283,13 +6312,15 @@
                                             "minLength": 1
                                         },
                                         "amount": {
-                                            "type": "number",
+                                            "type": "integer",
                                             "minimum": 0,
-                                            "exclusiveMinimum": true
+                                            "exclusiveMinimum": true,
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
                                             "type": "string",
-                                            "minLength": 1
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "status": {
                                             "type": "string",
@@ -6438,13 +6469,15 @@
                                             "minLength": 1
                                         },
                                         "amount": {
-                                            "type": "number",
+                                            "type": "integer",
                                             "minimum": 0,
-                                            "exclusiveMinimum": true
+                                            "exclusiveMinimum": true,
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "currency": {
                                             "type": "string",
-                                            "minLength": 1
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         },
                                         "status": {
                                             "type": "string",
@@ -6756,7 +6789,8 @@
                                                         "type": "boolean"
                                                     },
                                                     "createdAt": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "required": [
@@ -6885,7 +6919,8 @@
                                             "type": "boolean"
                                         },
                                         "createdAt": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -6995,7 +7030,8 @@
                                             "type": "boolean"
                                         },
                                         "createdAt": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -7085,7 +7121,8 @@
                                             "type": "boolean"
                                         },
                                         "createdAt": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -7185,7 +7222,8 @@
                                             "type": "boolean"
                                         },
                                         "createdAt": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -7304,7 +7342,8 @@
                                             "type": "boolean"
                                         },
                                         "createdAt": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -8397,6 +8436,11 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
+                                        },
                                         "accounts": {
                                             "type": "object",
                                             "properties": {
@@ -8450,10 +8494,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8465,10 +8510,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8480,10 +8526,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8495,10 +8542,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8521,10 +8569,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8536,10 +8585,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8551,10 +8601,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8566,10 +8617,11 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "count": {
-                                                            "type": "number"
+                                                            "type": "integer"
                                                         },
                                                         "amount": {
-                                                            "type": "number"
+                                                            "type": "integer",
+                                                            "description": "Integer minor units of the currency, such as cents."
                                                         }
                                                     },
                                                     "required": [
@@ -8588,7 +8640,8 @@
                                         "days": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "fills": {
@@ -8626,6 +8679,7 @@
                                         }
                                     },
                                     "required": [
+                                        "currency",
                                         "accounts",
                                         "payments",
                                         "payouts",

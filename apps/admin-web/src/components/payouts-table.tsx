@@ -1,3 +1,4 @@
+import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
     type ColumnFiltersState,
@@ -28,6 +29,7 @@ type Row = {
     id: string;
     tradingAccountId: string;
     amount: number;
+    currency: string;
     status: string;
     reason: string | null;
 };
@@ -125,7 +127,12 @@ export function PayoutsTable() {
                     enableSorting: false,
                     cell: ({ row }) => (
                         <span className="block text-right">
-                            {formatAmount(row.original.amount)}
+                            {formatAmount(
+                                fromMinor(
+                                    row.original.amount,
+                                    row.original.currency,
+                                ),
+                            )}
                         </span>
                     ),
                 }),
@@ -227,7 +234,7 @@ export function PayoutsTable() {
                         row.status !== "pending" && row.status !== "approved",
                     onSelect: async () => {
                         const ok = await confirm({
-                            title: `Reject this payout of ${formatAmount(row.amount)}?`,
+                            title: `Reject this payout of ${formatAmount(fromMinor(row.amount, row.currency))}?`,
                             description:
                                 "The trader can request a new payout. A rejected payout cannot be approved later.",
                             confirmLabel: "Reject payout",

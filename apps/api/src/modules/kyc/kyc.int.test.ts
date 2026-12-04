@@ -205,7 +205,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
 
         const blocked = await post(
             `/trading-accounts/${id}/payouts`,
-            { amount: 100 },
+            { amount: 10_000 },
             { cookie: trader },
         );
         expect(blocked.status).toBe(403);
@@ -236,7 +236,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
 
         const okReq = await post(
             `/trading-accounts/${id}/payouts`,
-            { amount: 100 },
+            { amount: 10_000 },
             { cookie: trader },
         );
         expect(okReq.ok, await okReq.clone().text()).toBe(true);

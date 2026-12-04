@@ -1,6 +1,10 @@
 import { z } from "zod";
+import { currencyCodeSchema, minorUnitsSchema } from "../shared/index.ts";
 
-const bucket = z.object({ count: z.number(), amount: z.number() });
+const bucket = z.object({
+    count: z.number().int(),
+    amount: minorUnitsSchema,
+});
 const statusCounts = z.object({
     active: z.number(),
     passed: z.number(),
@@ -8,6 +12,7 @@ const statusCounts = z.object({
 });
 
 export const statsOverviewSchema = z.object({
+    currency: currencyCodeSchema,
     accounts: statusCounts.extend({
         byProduct: z.array(statusCounts.extend({ productId: z.string() })),
     }),
@@ -23,7 +28,7 @@ export const statsOverviewSchema = z.object({
         rejected: bucket,
         paid: bucket,
     }),
-    days: z.array(z.string()),
+    days: z.array(z.iso.date()),
     fills: z.array(z.number()),
     signups: z.array(z.number()),
     breaches: z.object({

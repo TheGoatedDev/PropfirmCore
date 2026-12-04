@@ -113,6 +113,10 @@ export const productSchema = productFields.superRefine(refineProductPayout);
 /** A product as traders see it: brokers carry their display name. */
 export const productViewSchema = productFields.extend({
     brokers: z.array(z.object({ id: z.string(), name: z.string() })),
+    currency: z
+        .string()
+        .regex(/^[A-Z]{3}$/)
+        .describe("ISO 4217 code that fees and payouts are in."),
 });
 
 export const productListSchema = z.object({
