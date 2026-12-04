@@ -1,8 +1,7 @@
+import { createDb, user } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
 import { afterAll, expect, inject, it } from "vitest";
-import { createDb } from "../db/db.ts";
 import { createAuth } from "./auth.ts";
-import { user } from "./auth-schema.ts";
 import { bootstrapAdmin } from "./bootstrap-admin.ts";
 
 const base = "http://localhost:3000";

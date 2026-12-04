@@ -9,8 +9,7 @@
         "start": "tsx src/api.ts",
         "start:worker": "tsx src/worker.ts",
         "typecheck": "tsc --noEmit -p tsconfig.json",
-        "openapi": "tsx src/export-openapi.ts",
-        "db:generate": "drizzle-kit generate"
+        "openapi": "tsx src/export-openapi.ts"
     },
     "dependencies": {
         "@better-auth/drizzle-adapter": "1.7.2",
@@ -20,6 +19,7 @@
         "@nats-io/transport-node": "3.4.0",
         "@propfirmcore/access": "workspace:*",
         "@propfirmcore/config": "workspace:*",
+        "@propfirmcore/db": "workspace:*",
         "@propfirmcore/domain": "workspace:*",
         "@t3-oss/env-core": "0.13.11",
         "better-auth": "1.7.2",
@@ -35,7 +35,6 @@
     "devDependencies": {
         "@types/luxon": "3.7.5",
         "@types/node": "24.10.0",
-        "drizzle-kit": "0.31.10",
         "typescript": "7.0.2"
     }
 }

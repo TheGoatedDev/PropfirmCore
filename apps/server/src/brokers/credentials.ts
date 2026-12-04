@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
+import { brokers, type Db } from "@propfirmcore/db";
 import { eq, sql } from "drizzle-orm";
-import { brokers, type Db } from "../db/db.ts";
 
 export const ingestKeyPrefix = "pfc_ik_";
 

@@ -1,8 +1,8 @@
 import { createStaffUser } from "@propfirmcore/access/server";
+import type { Db } from "@propfirmcore/db";
+import { user } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
-import type { Db } from "../db/db.ts";
 import type { Auth } from "./auth.ts";
-import { user } from "./auth-schema.ts";
 
 /** Make sure one unbanned Admin exists. Doubles as lock-out recovery. */
 export async function bootstrapAdmin(

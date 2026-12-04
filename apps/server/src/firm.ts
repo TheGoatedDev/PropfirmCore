@@ -10,8 +10,6 @@ import {
     type ProductWrite,
     parseFirmConfig,
 } from "@propfirmcore/config";
-import { eq, notInArray, sql } from "drizzle-orm";
-import { hashKey, ingestKeyPrefix } from "./brokers/credentials.ts";
 import {
     brokers,
     type Db,
@@ -21,7 +19,9 @@ import {
     productBrokers,
     products,
     tradingAccounts,
-} from "./db/db.ts";
+} from "@propfirmcore/db";
+import { eq, notInArray, sql } from "drizzle-orm";
+import { hashKey, ingestKeyPrefix } from "./brokers/credentials.ts";
 import { log } from "./logger.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");

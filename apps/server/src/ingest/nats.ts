@@ -1,7 +1,7 @@
 import { AckPolicy, jetstream, jetstreamManager } from "@nats-io/jetstream";
 import { connect } from "@nats-io/transport-node";
 import type { FirmConfig } from "@propfirmcore/config";
-import type { Db } from "../db/db.ts";
+import type { Db } from "@propfirmcore/db";
 import { log } from "../logger.ts";
 import {
     decodeFills,

@@ -1,14 +1,14 @@
 import type { FirmConfig } from "@propfirmcore/config";
-import { openTradingAccount } from "@propfirmcore/domain";
-import { eq } from "drizzle-orm";
-import { DateTime } from "luxon";
 import {
     type Db,
     payments,
     tradingAccountFromRow,
     tradingAccounts,
     tradingAccountToRow,
-} from "../db/db.ts";
+} from "@propfirmcore/db";
+import { openTradingAccount } from "@propfirmcore/domain";
+import { eq } from "drizzle-orm";
+import { DateTime } from "luxon";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "../kyc.ts";
 import { log } from "../logger.ts";
 import { getBridge } from "../payouts/adapters.ts";

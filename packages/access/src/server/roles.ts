@@ -1,3 +1,4 @@
+import { firmRoles } from "@propfirmcore/db/schema";
 import type { AuthContext } from "better-auth";
 import { eq, sql } from "drizzle-orm";
 import {
@@ -14,7 +15,6 @@ import {
     permissionsFor,
     roleHasPermission,
 } from "./index.ts";
-import { firmRoles } from "./schema.ts";
 
 export type Actor = { id: string; role: string };
 

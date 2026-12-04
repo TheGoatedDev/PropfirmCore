@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import { describe, expect, it, vi } from "vitest";
 import type { Auth } from "../auth/auth.ts";
 import { type BrokerSecrets, hashKey } from "../brokers/credentials.ts";
-import type { Db } from "../db/db.ts";
 import { createApp } from "../http/app.ts";
 import type { IngestPublish } from "./bus.ts";
 

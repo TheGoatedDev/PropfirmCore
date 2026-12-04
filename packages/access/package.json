@@ -11,6 +11,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@propfirmcore/db": "workspace:*",
         "zod": "4.5.4"
     },
     "devDependencies": {

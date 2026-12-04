@@ -2,7 +2,7 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { permissionsSchema } from "@propfirmcore/access";
 import { permissionsFor } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/config";
-import type { Db } from "../db/db.ts";
+import type { Db } from "@propfirmcore/db";
 import { errorSchema, httpDesc } from "../http/http-desc.ts";
 import { tags } from "../http/openapi.ts";
 import { roleOf } from "../http/session.ts";

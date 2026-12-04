@@ -1,8 +1,8 @@
 import { type Actor, createStaffUser } from "@propfirmcore/access/server";
+import type { Db } from "@propfirmcore/db";
+import { session, user } from "@propfirmcore/db";
 import { and, asc, count, desc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import type { Auth } from "../auth/auth.ts";
-import { session, user } from "../auth/auth-schema.ts";
-import type { Db } from "../db/db.ts";
 import {
     banPlan,
     createPlan,

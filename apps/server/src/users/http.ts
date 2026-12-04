@@ -1,7 +1,7 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
+import type { Db } from "@propfirmcore/db";
 import type { Auth } from "../auth/auth.ts";
-import type { Db } from "../db/db.ts";
 import { errorSchema, httpDesc } from "../http/http-desc.ts";
 import { tags } from "../http/openapi.ts";
 import { actorOf } from "../http/session.ts";

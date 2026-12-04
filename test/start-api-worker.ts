@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { startInfra, testAppEnv } from "./infra.ts";
+import { migrate, startInfra, testAppEnv } from "./infra.ts";
 
 const infra = await startInfra();
+migrate(infra.databaseUrl);
 const env = {
     ...process.env,
     ...testAppEnv,

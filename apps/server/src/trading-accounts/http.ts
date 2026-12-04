@@ -1,14 +1,13 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { FirmConfig } from "@propfirmcore/config";
+import { type Db, fills, snapshots, user } from "@propfirmcore/db";
 import {
     tradingAccountSchema,
     tradingAccountStatusSchema,
 } from "@propfirmcore/domain";
 import { eq, inArray } from "drizzle-orm";
 import type { Auth } from "../auth/auth.ts";
-import { user } from "../auth/auth-schema.ts";
-import { type Db, fills, snapshots } from "../db/db.ts";
 import { errorSchema, httpDesc } from "../http/http-desc.ts";
 import { tags } from "../http/openapi.ts";
 import { actorOf } from "../http/session.ts";

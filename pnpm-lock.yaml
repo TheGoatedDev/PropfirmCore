@@ -212,6 +212,9 @@ importers:
       '@propfirmcore/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@propfirmcore/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@propfirmcore/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -252,9 +255,6 @@ importers:
       '@types/node':
         specifier: 24.10.0
         version: 24.10.0
-      drizzle-kit:
-        specifier: 0.31.10
-        version: 0.31.10
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -322,6 +322,9 @@ importers:
 
   packages/access:
     dependencies:
+      '@propfirmcore/db':
+        specifier: workspace:*
+        version: link:../db
       zod:
         specifier: 4.5.4
         version: 4.5.4
@@ -352,6 +355,28 @@ importers:
         specifier: 4.5.4
         version: 4.5.4
     devDependencies:
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
+  packages/db:
+    dependencies:
+      '@propfirmcore/config':
+        specifier: workspace:*
+        version: link:../config
+      '@propfirmcore/domain':
+        specifier: workspace:*
+        version: link:../domain
+      drizzle-orm:
+        specifier: 0.45.2
+        version: 0.45.2(kysely@0.29.5)(postgres@3.4.9)
+      postgres:
+        specifier: 3.4.9
+        version: 3.4.9
+    devDependencies:
+      drizzle-kit:
+        specifier: 0.31.10
+        version: 0.31.10
       typescript:
         specifier: 7.0.2
         version: 7.0.2

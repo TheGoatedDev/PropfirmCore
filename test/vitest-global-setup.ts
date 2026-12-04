@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
-import { startInfra, testAppEnv } from "./infra.ts";
+import { migrate, startInfra, testAppEnv } from "./infra.ts";
 
 declare module "vitest" {
     export interface ProvidedContext {
@@ -72,6 +72,7 @@ function killTree(child: ChildProcess) {
 
 export async function setup(project: TestProject) {
     const infra = await startInfra();
+    migrate(infra.databaseUrl);
     project.provide("databaseUrl", infra.databaseUrl);
     const env = {
         ...process.env,

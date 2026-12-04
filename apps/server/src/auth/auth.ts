@@ -1,9 +1,9 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { firmAccess } from "@propfirmcore/access/server";
+import type { Db } from "@propfirmcore/db";
+import { account, session, user, verification } from "@propfirmcore/db";
 import { betterAuth } from "better-auth";
 import { bearer, openAPI } from "better-auth/plugins";
-import type { Db } from "../db/db.ts";
-import * as authSchema from "./auth-schema.ts";
 
 export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
     return betterAuth({
@@ -12,7 +12,7 @@ export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
         basePath: "/auth",
         database: drizzleAdapter(db, {
             provider: "pg",
-            schema: authSchema,
+            schema: { user, session, account, verification },
         }),
         emailAndPassword: { enabled: true },
         user: {

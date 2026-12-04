@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadFirmConfig } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import { createAuth } from "./auth/auth.ts";
 import { brokerSecrets } from "./brokers/credentials.ts";
-import type { Db } from "./db/db.ts";
 import { createApp } from "./http/app.ts";
 import { noopIngestPublish } from "./ingest/bus.ts";
 

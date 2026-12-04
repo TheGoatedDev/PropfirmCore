@@ -1,12 +1,12 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import type { FirmConfig } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import { cors } from "hono/cors";
 import type { Auth } from "../auth/auth.ts";
 import { mountAuth } from "../auth/http.ts";
 import type { BrokerSecrets } from "../brokers/credentials.ts";
 import { mountBrokerCredentials } from "../brokers/http.ts";
 import { mountCheckout } from "../checkout/http.ts";
-import type { Db } from "../db/db.ts";
 import { mountFirm } from "../firm/http.ts";
 import type { IngestPublish } from "../ingest/bus.ts";
 import { mountIngest } from "../ingest/http.ts";

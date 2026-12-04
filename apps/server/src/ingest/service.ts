@@ -1,5 +1,16 @@
 import type { FirmConfig } from "@propfirmcore/config";
 import {
+    type Db,
+    fills,
+    fillToRow,
+    payouts,
+    ruleBreaches,
+    snapshots,
+    tradingAccountFromRow,
+    tradingAccounts,
+    tradingAccountToRow,
+} from "@propfirmcore/db";
+import {
     applyFills,
     applySnapshot,
     type ExistingBreach,
@@ -11,17 +22,6 @@ import {
     type TradingAccount,
 } from "@propfirmcore/domain";
 import { and, eq, inArray } from "drizzle-orm";
-import {
-    type Db,
-    fills,
-    fillToRow,
-    payouts,
-    ruleBreaches,
-    snapshots,
-    tradingAccountFromRow,
-    tradingAccounts,
-    tradingAccountToRow,
-} from "../db/db.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "../kyc.ts";
 import { log } from "../logger.ts";
 import { getBridge } from "../payouts/adapters.ts";

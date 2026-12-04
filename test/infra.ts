@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { GenericContainer } from "testcontainers";
 
@@ -32,4 +33,12 @@ export async function startInfra(): Promise<Infra> {
             await Promise.all([pg.stop(), nats.stop()]);
         },
     };
+}
+
+/** Same path as a deploy: the API never migrates on its own. */
+export function migrate(databaseUrl: string): void {
+    execFileSync("pnpm", ["--filter", "@propfirmcore/db", "db:migrate"], {
+        env: { ...process.env, DATABASE_URL: databaseUrl },
+        stdio: "inherit",
+    });
 }

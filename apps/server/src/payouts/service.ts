@@ -1,5 +1,12 @@
 import { type FirmConfig, onUncoverableFor } from "@propfirmcore/config";
 import {
+    type Db,
+    payouts,
+    tradingAccountFromRow,
+    tradingAccounts,
+    tradingAccountToRow,
+} from "@propfirmcore/db";
+import {
     availablePayout,
     fillsFrozen,
     onFundedPhase,
@@ -8,13 +15,6 @@ import {
     type TradingAccount,
 } from "@propfirmcore/domain";
 import { eq } from "drizzle-orm";
-import {
-    type Db,
-    payouts,
-    tradingAccountFromRow,
-    tradingAccounts,
-    tradingAccountToRow,
-} from "../db/db.ts";
 import { kycBlocksCash, kycVerifiedOf } from "../kyc.ts";
 import { log } from "../logger.ts";
 import { getBridge } from "./adapters.ts";

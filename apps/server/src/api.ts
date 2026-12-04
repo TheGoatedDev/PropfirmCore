@@ -1,9 +1,9 @@
 import { serve } from "@hono/node-server";
 import { loadRoles } from "@propfirmcore/access/server";
+import { createDb } from "@propfirmcore/db";
 import { createAuth } from "./auth/auth.ts";
 import { bootstrapAdmin } from "./auth/bootstrap-admin.ts";
 import { brokerSecrets, loadBrokerSecrets } from "./brokers/credentials.ts";
-import { createDb, migrate } from "./db/db.ts";
 import { env } from "./env.ts";
 import { ensureFirm, loadLiveFirm } from "./firm.ts";
 import { createApp } from "./http/app.ts";
@@ -11,7 +11,6 @@ import { connectIngest, natsPublish } from "./ingest/nats.ts";
 import { log } from "./logger.ts";
 
 const { db, sql } = createDb(env.DATABASE_URL);
-await migrate(db);
 
 const firm = await ensureFirm(db, env.FIRM_CONFIG_PATH);
 const holder = { current: firm };

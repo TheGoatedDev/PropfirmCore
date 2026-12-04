@@ -1,7 +1,7 @@
 import type { FirmConfig, Product } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
+import { user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
-import { user } from "./auth/auth-schema.ts";
-import type { Db } from "./db/db.ts";
 
 type Exec = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 

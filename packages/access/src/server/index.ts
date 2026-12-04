@@ -1,3 +1,4 @@
+import { firmRoles } from "@propfirmcore/db/schema";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
     type Action,
@@ -7,7 +8,6 @@ import {
     permissionsOf,
     type Resource,
 } from "../index.ts";
-import { firmRoles } from "./schema.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: any schema; we only touch firm_role.
 export type AccessDb = PgDatabase<PgQueryResultHKT, any>;
@@ -58,4 +58,3 @@ export {
     type RoleOut,
     updateRole,
 } from "./roles.ts";
-export { firmRoles } from "./schema.ts";

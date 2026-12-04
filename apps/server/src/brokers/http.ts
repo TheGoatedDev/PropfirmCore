@@ -6,9 +6,9 @@ import {
     brokerViewSchema,
     type FirmConfig,
 } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import type { Context } from "hono";
 import type { Auth } from "../auth/auth.ts";
-import type { Db } from "../db/db.ts";
 import { firmView } from "../firm/http.ts";
 import { errorSchema, httpDesc } from "../http/http-desc.ts";
 import { tags } from "../http/openapi.ts";

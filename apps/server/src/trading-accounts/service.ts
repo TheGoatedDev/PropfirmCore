@@ -1,6 +1,13 @@
 import { roleHasPermission } from "@propfirmcore/access/server";
 import type { Product } from "@propfirmcore/config";
 import {
+    type Db,
+    ruleBreaches,
+    tradingAccountFromRow,
+    tradingAccounts,
+    tradingAccountToRow,
+} from "@propfirmcore/db";
+import {
     canForceFail,
     canReactivate,
     forceFail,
@@ -11,13 +18,6 @@ import {
     type TradingAccountStatus,
 } from "@propfirmcore/domain";
 import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
-import {
-    type Db,
-    ruleBreaches,
-    tradingAccountFromRow,
-    tradingAccounts,
-    tradingAccountToRow,
-} from "../db/db.ts";
 import { log } from "../logger.ts";
 
 const sortColumns = {

@@ -9,9 +9,11 @@
         "node": ">=24"
     },
     "scripts": {
-        "dev": "docker compose -f infra/compose.yaml up -d --wait && turbo run dev",
+        "dev": "docker compose -f infra/compose.yaml up -d --wait && node --env-file=.env.example --run db:migrate && turbo run dev",
         "build": "turbo run build",
         "typecheck": "turbo run typecheck",
+        "db:generate": "turbo run db:generate",
+        "db:migrate": "turbo run db:migrate",
         "test": "pnpm test:unit && pnpm test:int && pnpm test:e2e",
         "test:unit": "vitest run --project unit",
         "test:int": "vitest run --project int",

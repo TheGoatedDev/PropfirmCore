@@ -1,8 +1,6 @@
-import { firmRoles } from "@propfirmcore/access/server";
+import { createDb, firmRoles, user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, inject, it } from "vitest";
-import { user } from "../auth/auth-schema.ts";
-import { createDb } from "../db/db.ts";
 
 const base = "http://localhost:3000";
 const { db, sql } = createDb(inject("databaseUrl"));

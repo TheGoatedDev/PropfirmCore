@@ -6,13 +6,13 @@ import {
     firmConfigWriteSchema,
     firmViewSchema,
 } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import type { Auth } from "../auth/auth.ts";
 import {
     type BrokerSecrets,
     brokerSecrets,
     loadBrokerSecrets,
 } from "../brokers/credentials.ts";
-import type { Db } from "../db/db.ts";
 import {
     loadFirm,
     missingInUse,

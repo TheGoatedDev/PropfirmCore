@@ -1,12 +1,12 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { FirmConfig } from "@propfirmcore/config";
+import type { Db } from "@propfirmcore/db";
 import {
     fillSchema,
     snapshotSchema,
     tradingAccountSchema,
 } from "@propfirmcore/domain";
 import { type BrokerSecrets, matchIngestKey } from "../brokers/credentials.ts";
-import type { Db } from "../db/db.ts";
 import { errorSchema, httpDesc } from "../http/http-desc.ts";
 import { tags } from "../http/openapi.ts";
 import { log } from "../logger.ts";
