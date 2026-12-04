@@ -6,7 +6,10 @@ import { account, session, user, verification } from "@propfirmcore/db";
 import { betterAuth } from "better-auth";
 import { bearer, openAPI } from "better-auth/plugins";
 
-export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
+export function createAuth(
+    db: Db,
+    opts: { secret: string; baseURL: string; trustedOrigins?: string[] },
+) {
     return betterAuth({
         secret: opts.secret,
         baseURL: opts.baseURL,
@@ -27,13 +30,7 @@ export function createAuth(db: Db, opts: { secret: string; baseURL: string }) {
                 },
             },
         },
-        trustedOrigins: [
-            "http://localhost",
-            "http://localhost:3000",
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:8081",
-        ],
+        trustedOrigins: opts.trustedOrigins ?? [],
         plugins: [
             firmAccess(),
             bearer(),

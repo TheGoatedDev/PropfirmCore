@@ -9,6 +9,19 @@ export const env = createEnv({
         BETTER_AUTH_SECRET: z.string().min(1),
         BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
         PORT: z.coerce.number().default(3000),
+        /** Comma-separated. Our own web apps; they get credentialed CORS. */
+        CORS_ORIGINS: z
+            .string()
+            .default(
+                "http://localhost:5173,http://localhost:5174,http://localhost:8081",
+            )
+            .transform((s) =>
+                s
+                    .split(",")
+                    .map((o) => o.trim())
+                    .filter(Boolean),
+            )
+            .pipe(z.array(z.url())),
         LOG_LEVEL: z
             .enum([
                 "fatal",

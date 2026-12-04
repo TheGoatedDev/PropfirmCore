@@ -19,6 +19,7 @@ await loadBrokerSecrets(db);
 const auth = createAuth(db, {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
+    trustedOrigins: env.CORS_ORIGINS,
 });
 
 if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
@@ -58,6 +59,7 @@ const app = createApp({
     holder,
     auth,
     publish: natsPublish(nc),
+    corsOrigins: env.CORS_ORIGINS,
 });
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: "0.0.0.0" });

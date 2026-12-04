@@ -192,6 +192,41 @@ describe("api", () => {
         expect(new Set(ids).size).toBe(ids.length);
     });
 
+    it("CORS allows only listed origins, with credentials", async () => {
+        const cors = createApp({
+            ...deps(),
+            corsOrigins: ["http://localhost:5173"],
+        });
+        const ok = await cors.request("/v1/auth/me", {
+            method: "OPTIONS",
+            headers: {
+                origin: "http://localhost:5173",
+                "access-control-request-method": "POST",
+            },
+        });
+        expect(ok.headers.get("access-control-allow-origin")).toBe(
+            "http://localhost:5173",
+        );
+        expect(ok.headers.get("access-control-allow-credentials")).toBe("true");
+        expect(ok.headers.get("access-control-allow-headers")).toContain(
+            "Idempotency-Key",
+        );
+        const get = await cors.request("/health", {
+            headers: { origin: "http://localhost:5173" },
+        });
+        expect(get.headers.get("access-control-expose-headers")).toContain(
+            "X-Request-Id",
+        );
+        const evil = await cors.request("/v1/auth/me", {
+            method: "OPTIONS",
+            headers: {
+                origin: "https://evil.example",
+                "access-control-request-method": "POST",
+            },
+        });
+        expect(evil.headers.get("access-control-allow-origin")).toBeNull();
+    });
+
     it("serves routes only under /v1", async () => {
         expect((await app().request("/trading-accounts")).status).toBe(404);
     });

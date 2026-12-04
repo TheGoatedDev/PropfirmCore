@@ -39,6 +39,8 @@ export type AppDeps = {
     db: Db;
     auth: Auth;
     publish: IngestPublish;
+    /** Our own web origins: the only ones allowed, with credentials. */
+    corsOrigins?: string[];
 };
 
 const probes = new Set(["/health", "/ready"]);
@@ -70,11 +72,32 @@ export function createApp(deps: AppDeps) {
         }),
     );
 
+    const origins = new Set(deps.corsOrigins ?? []);
     app.use(
         "*",
         cors({
-            origin: "http://localhost:8081",
+            origin: (origin) => (origins.has(origin) ? origin : null),
             credentials: true,
+            allowMethods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+            // Content-Type and Authorization carry JSON bodies and bearer keys.
+            allowHeaders: [
+                "Content-Type",
+                "Authorization",
+                "Idempotency-Key",
+                "X-Request-Id",
+                "X-PostHog-Session-ID",
+                "X-PostHog-Distinct-ID",
+                "X-Client-Version",
+                "X-Client-Platform",
+            ],
+            exposeHeaders: [
+                "X-Request-Id",
+                "Location",
+                "Retry-After",
+                "ETag",
+                "RateLimit",
+                "RateLimit-Policy",
+            ],
         }),
     );
 
