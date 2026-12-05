@@ -52,7 +52,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 
 - `CONTEXT.md` (glossary) and `docs/adr/0001`–`0013` (decisions).
 - `packages/config/firm.example.json`: the example firm "Acme" with the "50k one-step" Product (fee $99, 50,000 balance, 6% target, 5% max drawdown, 2% daily drawdown, 4 min trading days, 80% payout split). This is sample data, not a customer.
-- `e2e/smoke/challenge-flow.spec.ts`: the end-to-end buy-to-active flow.
+- `apps/trader-web/e2e/smoke/challenge-flow.spec.ts`: the end-to-end buy-to-active flow.
 - There are no customers, testimonials, logos, pricing for PropfirmCore itself, or benchmarks. Future work must not invent them.
 
 ## Product Principles

@@ -1,6 +1,6 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
-const exclude = [...configDefaults.exclude, "e2e/**"];
+const exclude = [...configDefaults.exclude, "**/e2e/**"];
 
 export default defineConfig({
     resolve: { tsconfigPaths: true },

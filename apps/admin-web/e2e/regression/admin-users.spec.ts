@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminUrl } from "../../test/ports.ts";
+import { adminUrl } from "../../../../test/ports.ts";
 
 test("admin users table create", async ({ page }) => {
     await page.goto(`${adminUrl}/signin`);

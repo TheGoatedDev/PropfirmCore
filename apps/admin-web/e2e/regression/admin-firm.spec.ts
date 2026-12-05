@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminUrl, traderUrl } from "../../test/ports.ts";
+import { adminUrl, traderUrl } from "../../../../test/ports.ts";
 
 test.describe.configure({ mode: "serial" });
 

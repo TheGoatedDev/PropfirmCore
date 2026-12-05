@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminUrl, traderUrl } from "../../test/ports.ts";
+import { adminUrl, traderUrl } from "../../../../test/ports.ts";
 
 test("trader cannot use admin", async ({ browser }) => {
     const email = `t${crypto.randomUUID()}@example.com`;

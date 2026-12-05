@@ -24,8 +24,16 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
     },
     projects: [
-        { name: "smoke", testDir: "./e2e/smoke" },
-        { name: "regression", testDir: "./e2e/regression" },
+        {
+            name: "smoke",
+            testDir: "./apps",
+            testMatch: "*/e2e/smoke/**/*.spec.ts",
+        },
+        {
+            name: "regression",
+            testDir: "./apps",
+            testMatch: "*/e2e/regression/**/*.spec.ts",
+        },
     ],
     webServer: [
         {
