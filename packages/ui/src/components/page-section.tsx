@@ -1,6 +1,5 @@
+import { cn } from "@propfirmcore/ui/lib/utils";
 import type * as React from "react";
-
-import { cn } from "@/lib/utils";
 
 // A titled block inside a page. The page title lives in the breadcrumb, so
 // sections start at h2.

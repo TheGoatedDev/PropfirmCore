@@ -14,8 +14,12 @@ import { SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { create } from "zustand";
-import { revokeIngestKey, rotateIngestKey, setBridgeKey } from "./firm-api.ts";
-import { useUi } from "./stores/ui.ts";
+import {
+    revokeIngestKey,
+    rotateIngestKey,
+    setBridgeKey,
+} from "@/features/firm/firm-api.ts";
+import { useUi } from "@/hooks/use-ui.ts";
 
 /** The one-time Ingest key, held in memory only until the Admin dismisses it. */
 export const useRevealedKey = create<{

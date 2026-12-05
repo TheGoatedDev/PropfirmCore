@@ -17,3 +17,16 @@ export const meSchema = z.object({
 });
 
 export type Me = z.infer<typeof meSchema>;
+
+/** Body of Better Auth's POST /auth/sign-in/email, shared with the sign-in forms. */
+export const signInBodySchema = z.object({
+    email: z.email(),
+    password: z.string().min(1),
+});
+
+/** Body of Better Auth's POST /auth/sign-up/email, shared with the sign-up form. */
+export const signUpBodySchema = z.object({
+    name: z.string().min(1),
+    email: z.email(),
+    password: z.string().min(1),
+});

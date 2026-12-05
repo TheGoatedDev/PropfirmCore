@@ -19,7 +19,7 @@ import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { useCan } from "./access.ts";
+import { useCan } from "@/hooks/use-access.ts";
 
 export function emptyBroker(): BrokerWrite {
     return {

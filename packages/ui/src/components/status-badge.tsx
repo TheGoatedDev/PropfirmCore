@@ -1,3 +1,4 @@
+import { formatEnum } from "@propfirmcore/ui/lib/format";
 import {
     Ban,
     Banknote,
@@ -10,8 +11,6 @@ import {
     X,
 } from "lucide-react";
 import type * as React from "react";
-
-import { formatEnum } from "@/lib/format";
 
 import { Badge } from "./badge";
 

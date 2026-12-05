@@ -7,8 +7,8 @@ import type {
 } from "@propfirmcore/contracts/roles";
 import { useQuery } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
-import { fetchRoles } from "./api.ts";
-import { Route as AppRoute } from "./routes/_app.tsx";
+import { fetchRoles } from "@/lib/api.ts";
+import { Route as AppRoute } from "@/routes/_app.tsx";
 
 type Me = { permissions: Permissions };
 

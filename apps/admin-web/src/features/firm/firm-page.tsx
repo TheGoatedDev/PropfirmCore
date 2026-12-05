@@ -1,0 +1,40 @@
+import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
+import { FirmSettingsForm } from "@/features/firm/firm-settings-form.tsx";
+import { useUi } from "@/hooks/use-ui.ts";
+
+export function FirmPage() {
+    const setError = useUi((s) => s.setError);
+    const qc = useQueryClient();
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
+    const save = useMutation({
+        mutationFn: (settings: Omit<FirmConfig, "brokers" | "products">) =>
+            saveFirmSlice((current) => ({
+                ...settings,
+                brokers: current.brokers,
+                products: current.products,
+            })),
+        onSuccess: (data) => {
+            setError(null);
+            qc.setQueryData(getFirmQueryKey(), data);
+        },
+        onError: (err) => setError(errorMessage(err, "Save failed")),
+    });
+
+    if (firm.isPending) return <p>Loading</p>;
+    if (firm.isError || !firm.data) {
+        return <p>{errorMessage(firm.error, "Could not load firm")}</p>;
+    }
+
+    return (
+        <div data-testid="firm-heading">
+            <FirmSettingsForm
+                firm={firm.data}
+                saving={save.isPending}
+                onSave={(next) => save.mutate(next)}
+            />
+        </div>
+    );
+}

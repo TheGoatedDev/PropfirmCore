@@ -1,6 +1,5 @@
+import { cn } from "@propfirmcore/ui/lib/utils";
 import type { ReactNode } from "react";
-
-import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
 import { FormMessage } from "./form";

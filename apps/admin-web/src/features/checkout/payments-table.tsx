@@ -18,20 +18,20 @@ import {
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { CircleCheck, SquareMousePointer } from "lucide-react";
+import { useCallback, useMemo } from "react";
+import { z } from "zod";
+import { fetchFirm } from "@/features/firm/firm-api.ts";
+import { useCan } from "@/hooks/use-access.ts";
+import { useUi } from "@/hooks/use-ui.ts";
+import { idempotent } from "@/lib/api.ts";
 import {
-    parseAsIndex,
-    parseAsInteger,
-    parseAsString,
-    parseAsStringLiteral,
-    useQueryStates,
-} from "nuqs";
-import { useMemo } from "react";
-import { useCan } from "../access.ts";
-import { idempotent } from "../api.ts";
-import { fetchFirm } from "../firm-api.ts";
-import { useUi } from "../stores/ui.ts";
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@/lib/table-search.ts";
 
 const paymentStatuses = ["pending", "paid", "failed", "canceled"] as const;
 
@@ -49,21 +49,33 @@ type Row = {
 };
 
 const col = createDataTableColumnHelper<Row>();
-const paymentSearch = {
-    q: parseAsString.withDefault(""),
-    status: parseAsStringLiteral(paymentStatuses),
-    page: parseAsIndex.withDefault(0),
-    pageSize: parseAsInteger.withDefault(10),
-};
+export const paymentSearchSchema = tableSearchSchema.extend({
+    status: z.enum(paymentStatuses).optional().catch(undefined),
+});
+export const paymentSearchDefaults = {
+    ...tableSearchDefaults,
+} as const;
+type PaymentSearch = z.infer<typeof paymentSearchSchema>;
+const route = getRouteApi("/_app/payments");
 
 export function PaymentsTable() {
     const setError = useUi((s) => s.setError);
     const confirm = useConfirm();
     const can = useCan();
     const qc = useQueryClient();
-    const navigate = useNavigate();
-    const [{ q, status, page, pageSize }, setSearch] =
-        useQueryStates(paymentSearch);
+    const _navigate = useNavigate();
+    const search = route.useSearch();
+    const { q, status, pageSize } = search;
+    const page = search.page - 1;
+    const navigate = route.useNavigate();
+    const setSearch = useCallback(
+        (patch: SearchPatch<PaymentSearch>) =>
+            navigate({
+                search: (prev) => applySearch(prev, patch),
+                replace: true,
+            }),
+        [navigate],
+    );
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const columnFilters: ColumnFiltersState = status
         ? [{ id: "status", value: status }]

@@ -8,17 +8,18 @@ import {
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { SquareMousePointer, Trash2 } from "lucide-react";
+import { type ReactNode, useCallback, useMemo } from "react";
+import { z } from "zod";
+import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
+import { useUi } from "@/hooks/use-ui.ts";
 import {
-    parseAsIndex,
-    parseAsInteger,
-    parseAsString,
-    useQueryStates,
-} from "nuqs";
-import { type ReactNode, useMemo } from "react";
-import { fetchFirm, saveFirmSlice } from "../firm-api.ts";
-import { useUi } from "../stores/ui.ts";
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@/lib/table-search.ts";
 
 type Row = {
     id: string;
@@ -29,22 +30,36 @@ type Row = {
 
 const col = createDataTableColumnHelper<Row>();
 const textFilter = { filter: { variant: "text" as const } };
-const brokerSearch = {
-    q: parseAsString.withDefault(""),
-    id: parseAsString.withDefault(""),
-    name: parseAsString.withDefault(""),
-    page: parseAsIndex.withDefault(0),
-    pageSize: parseAsInteger.withDefault(10),
-};
+export const brokerSearchSchema = tableSearchSchema.extend({
+    id: z.string().default("").catch(""),
+    name: z.string().default("").catch(""),
+});
+export const brokerSearchDefaults = {
+    ...tableSearchDefaults,
+    id: "",
+    name: "",
+} as const;
+type BrokerSearch = z.infer<typeof brokerSearchSchema>;
+const route = getRouteApi("/_app/brokers/");
 
 export function BrokersTable({ actions }: { actions?: ReactNode }) {
     const setError = useUi((s) => s.setError);
     const confirm = useConfirm();
     const qc = useQueryClient();
-    const navigate = useNavigate();
+    const _navigate = useNavigate();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
-    const [{ q, id, name, page, pageSize }, setSearch] =
-        useQueryStates(brokerSearch);
+    const search = route.useSearch();
+    const { q, id, name, pageSize } = search;
+    const page = search.page - 1;
+    const navigate = route.useNavigate();
+    const setSearch = useCallback(
+        (patch: SearchPatch<BrokerSearch>) =>
+            navigate({
+                search: (prev) => applySearch(prev, patch),
+                replace: true,
+            }),
+        [navigate],
+    );
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const columnFilters: ColumnFiltersState = [
         ...(id ? [{ id: "id", value: id }] : []),

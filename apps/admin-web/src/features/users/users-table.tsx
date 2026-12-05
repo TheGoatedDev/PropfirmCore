@@ -25,19 +25,20 @@ import {
     useQuery,
     useQueryClient,
 } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 import { Ban } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { z } from "zod";
+import { nextUserSort } from "@/features/users/users-sort.ts";
+import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
+import { useUi } from "@/hooks/use-ui.ts";
+import { fetchRoles } from "@/lib/api.ts";
 import {
-    parseAsIndex,
-    parseAsInteger,
-    parseAsString,
-    parseAsStringLiteral,
-    useQueryStates,
-} from "nuqs";
-import { type ReactNode, useEffect, useState } from "react";
-import { useAssignableRoles, useCan } from "../access.ts";
-import { fetchRoles } from "../api.ts";
-import { useUi } from "../stores/ui.ts";
-import { nextUserSort } from "./users-sort.ts";
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@/lib/table-search.ts";
 
 type User = {
     id: string;
@@ -50,15 +51,19 @@ type User = {
 
 const col = createDataTableColumnHelper<User>();
 const sortIds = ["email", "createdAt"] as const;
-const userSearch = {
-    q: parseAsString.withDefault(""),
-    page: parseAsIndex.withDefault(0),
-    pageSize: parseAsInteger.withDefault(10),
-    sort: parseAsStringLiteral(sortIds).withDefault("createdAt"),
-    order: parseAsStringLiteral(["asc", "desc"]).withDefault("desc"),
-    role: parseAsString,
-    banned: parseAsStringLiteral(["true", "false"]),
-};
+export const userSearchSchema = tableSearchSchema.extend({
+    sort: z.enum(sortIds).default("createdAt").catch("createdAt"),
+    order: z.enum(["asc", "desc"]).default("desc").catch("desc"),
+    role: z.string().optional().catch(undefined),
+    banned: z.enum(["true", "false"]).optional().catch(undefined),
+});
+export const userSearchDefaults = {
+    ...tableSearchDefaults,
+    sort: "createdAt",
+    order: "desc",
+} as const;
+type UserSearch = z.infer<typeof userSearchSchema>;
+const route = getRouteApi("/_app/users");
 const selectClass =
     "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";
 
@@ -78,8 +83,18 @@ export function UsersTable({
     });
     const assignable = useAssignableRoles();
     const qc = useQueryClient();
-    const [{ q, page, pageSize, sort, order, role, banned }, setSearch] =
-        useQueryStates(userSearch);
+    const search = route.useSearch();
+    const { q, pageSize, sort, order, role, banned } = search;
+    const page = search.page - 1;
+    const navigate = route.useNavigate();
+    const setSearch = useCallback(
+        (patch: SearchPatch<UserSearch>) =>
+            navigate({
+                search: (prev) => applySearch(prev, patch),
+                replace: true,
+            }),
+        [navigate],
+    );
     const [filter, setFilter] = useState(q);
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const sorting: SortingState = [{ id: sort, desc: order === "desc" }];

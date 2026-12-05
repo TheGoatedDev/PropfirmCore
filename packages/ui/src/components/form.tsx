@@ -1,3 +1,5 @@
+import { Label } from "@propfirmcore/ui/components/label";
+import { cn } from "@propfirmcore/ui/lib/utils";
 import type { ComponentProps } from "react";
 import {
     Controller,
@@ -6,8 +8,6 @@ import {
     type FieldValues,
     FormProvider,
 } from "react-hook-form";
-import { Label } from "@/components/label";
-import { cn } from "@/lib/utils";
 
 const Form = FormProvider;
 

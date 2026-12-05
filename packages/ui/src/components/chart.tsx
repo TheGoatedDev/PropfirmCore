@@ -1,3 +1,4 @@
+import { cn } from "@propfirmcore/ui/lib/utils";
 import { barX, barY, defineChart, lineY, ruleY, text } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -5,8 +6,6 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { Table2 } from "lucide-react";
 import { type ReactNode, useId, useMemo, useState } from "react";
-
-import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
 import {

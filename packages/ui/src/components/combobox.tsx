@@ -1,8 +1,7 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { cn } from "@propfirmcore/ui/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
 import type * as React from "react";
-
-import { cn } from "@/lib/utils";
 
 export type ComboboxOption = {
     value: string;

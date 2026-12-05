@@ -25,7 +25,7 @@ import {
     useQuery,
     useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import {
     BadgeCheck,
     CircleCheck,
@@ -33,16 +33,16 @@ import {
     RotateCcw,
     SquareMousePointer,
 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { z } from "zod";
+import { useCan } from "@/hooks/use-access.ts";
+import { useUi } from "@/hooks/use-ui.ts";
 import {
-    parseAsIndex,
-    parseAsInteger,
-    parseAsString,
-    parseAsStringLiteral,
-    useQueryStates,
-} from "nuqs";
-import { useEffect, useState } from "react";
-import { useCan } from "../access.ts";
-import { useUi } from "../stores/ui.ts";
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@/lib/table-search.ts";
 
 type Account = {
     id: string;
@@ -55,14 +55,16 @@ type Account = {
 const col = createDataTableColumnHelper<Account>();
 const sortIds = ["id", "status", "equity", "productId", "userId"] as const;
 const accountStatuses = ["active", "passed", "failed"] as const;
-const accountSearch = {
-    q: parseAsString.withDefault(""),
-    page: parseAsIndex.withDefault(0),
-    pageSize: parseAsInteger.withDefault(10),
-    sort: parseAsStringLiteral(sortIds),
-    order: parseAsStringLiteral(["asc", "desc"]),
-    status: parseAsStringLiteral(accountStatuses),
-};
+export const accountSearchSchema = tableSearchSchema.extend({
+    sort: z.enum(sortIds).optional().catch(undefined),
+    order: z.enum(["asc", "desc"]).optional().catch(undefined),
+    status: z.enum(accountStatuses).optional().catch(undefined),
+});
+export const accountSearchDefaults = {
+    ...tableSearchDefaults,
+} as const;
+type AccountSearch = z.infer<typeof accountSearchSchema>;
+const route = getRouteApi("/_app/trading-accounts/");
 
 export const failConfirm = {
     title: "Fail this trading account?",
@@ -84,9 +86,19 @@ export function TradingAccountsTable() {
     const confirm = useConfirm();
     const can = useCan();
     const qc = useQueryClient();
-    const navigate = useNavigate();
-    const [{ q, page, pageSize, sort, order, status }, setSearch] =
-        useQueryStates(accountSearch);
+    const _navigate = useNavigate();
+    const search = route.useSearch();
+    const { q, pageSize, sort, order, status } = search;
+    const page = search.page - 1;
+    const navigate = route.useNavigate();
+    const setSearch = useCallback(
+        (patch: SearchPatch<AccountSearch>) =>
+            navigate({
+                search: (prev) => applySearch(prev, patch),
+                replace: true,
+            }),
+        [navigate],
+    );
     const [filter, setFilter] = useState(q);
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const sorting: SortingState = sort

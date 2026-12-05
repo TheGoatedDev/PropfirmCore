@@ -22,8 +22,8 @@ import {
     Users,
     Wallet,
 } from "lucide-react";
-import { fetchMe } from "../api.ts";
-import { useUi } from "../stores/ui.ts";
+import { useUi } from "@/hooks/use-ui.ts";
+import { fetchMe } from "@/lib/api.ts";
 
 export const Route = createFileRoute("/_app")({
     beforeLoad: async ({ context }) => {

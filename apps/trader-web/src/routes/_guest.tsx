@@ -1,8 +1,8 @@
 import { getMeQueryKey } from "@propfirmcore/api-client";
 import { Alert, AlertDescription } from "@propfirmcore/ui/components/alert";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { fetchMe } from "../api.ts";
-import { useUi } from "../stores/ui.ts";
+import { useUi } from "@/hooks/use-ui.ts";
+import { fetchMe } from "@/lib/api.ts";
 
 export const Route = createFileRoute("/_guest")({
     beforeLoad: async ({ context }) => {

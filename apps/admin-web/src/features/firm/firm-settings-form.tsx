@@ -35,7 +35,7 @@ import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { Switch } from "@propfirmcore/ui/components/switch";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useForm } from "react-hook-form";
-import { useCan } from "./access.ts";
+import { useCan } from "@/hooks/use-access.ts";
 
 function utcOffset(tz: string): string {
     const part = new Intl.DateTimeFormat("en-US", {
