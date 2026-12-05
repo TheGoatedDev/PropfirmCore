@@ -1,0 +1,24 @@
+{
+    "name": "@propfirmcore/test-utils",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Int and e2e test helpers: ports, Testcontainers infra, the Vitest global setup and fixtures.",
+    "exports": {
+        "./ports": "./src/ports.ts",
+        "./infra": "./src/infra.ts",
+        "./firm-fixture": "./src/firm-fixture.ts",
+        "./vitest-global-setup": "./src/vitest-global-setup.ts",
+        "./start-api-worker": "./src/start-api-worker.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit -p tsconfig.json"
+    },
+    "devDependencies": {
+        "@testcontainers/postgresql": "12.1.0",
+        "@types/node": "24.10.0",
+        "testcontainers": "12.1.0",
+        "typescript": "7.0.2",
+        "vitest": "4.1.11"
+    }
+}

@@ -1,6 +1,6 @@
 import { isCuid } from "@paralleldrive/cuid2";
+import { addProductInUse } from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it } from "vitest";
-import { addProductInUse } from "../../../../../test/firm-fixture.ts";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;

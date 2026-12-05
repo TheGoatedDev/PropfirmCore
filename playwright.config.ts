@@ -6,7 +6,7 @@ import {
     apiUrl,
     traderPort,
     traderUrl,
-} from "./test/ports.ts";
+} from "@propfirmcore/test-utils/ports";
 
 /** The SPAs proxy /api to the test API, wherever it listens. */
 const webEnv = { API_PORT: apiPort };
@@ -37,7 +37,8 @@ export default defineConfig({
     ],
     webServer: [
         {
-            command: "node --experimental-strip-types test/start-api-worker.ts",
+            command:
+                "node --experimental-strip-types packages/test-utils/src/start-api-worker.ts",
             url: `${apiUrl}/health`,
             reuseExistingServer: false,
             timeout: 120_000,

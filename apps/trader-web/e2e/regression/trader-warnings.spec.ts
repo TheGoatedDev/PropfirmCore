@@ -1,5 +1,5 @@
 import { expect, request, test } from "@playwright/test";
-import { apiUrl, traderUrl } from "../../../../test/ports.ts";
+import { apiUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
 test("trader sees warnings but not flags on their account", async ({
     page,

@@ -1,6 +1,6 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import { addProductInUse } from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it } from "vitest";
-import { addProductInUse } from "../../../../../test/firm-fixture.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 

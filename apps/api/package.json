@@ -50,6 +50,7 @@
     "devDependencies": {
         "@opentelemetry/context-async-hooks": "3.1.2",
         "@opentelemetry/core": "3.1.2",
+        "@propfirmcore/test-utils": "workspace:*",
         "@types/node": "24.10.0",
         "typescript": "7.0.2"
     }

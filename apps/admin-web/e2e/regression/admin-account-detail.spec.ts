@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { adminUrl, traderUrl } from "../../../../test/ports.ts";
+import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
 async function signInAdmin(page: Page) {
     await page.goto(`${adminUrl}/signin`);

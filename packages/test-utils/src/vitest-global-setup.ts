@@ -1,4 +1,3 @@
-/// <reference path="./provided-context.d.ts" />
 import { type ChildProcess, spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
 import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
@@ -68,7 +67,12 @@ function killTree(child: ChildProcess) {
 export async function setup(project: TestProject) {
     const infra = await startInfra();
     migrate(infra.databaseUrl);
-    project.provide("databaseUrl", infra.databaseUrl);
+    // Typed for tests in apps/api/src/provided-context.d.ts; tsgo does not see
+    // that augmentation from here.
+    (project.provide as (key: "databaseUrl", value: string) => void)(
+        "databaseUrl",
+        infra.databaseUrl,
+    );
     const env = {
         ...process.env,
         ...testAppEnv,

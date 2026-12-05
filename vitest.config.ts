@@ -1,4 +1,7 @@
+import { createRequire } from "node:module";
 import { configDefaults, defineConfig } from "vitest/config";
+
+const require = createRequire(import.meta.url);
 
 const exclude = [...configDefaults.exclude, "**/e2e/**"];
 
@@ -27,7 +30,11 @@ export default defineConfig({
                     include: ["**/*.int.test.ts"],
                     exclude,
                     fileParallelism: false,
-                    globalSetup: ["./test/vitest-global-setup.ts"],
+                    globalSetup: [
+                        require.resolve(
+                            "@propfirmcore/test-utils/vitest-global-setup",
+                        ),
+                    ],
                 },
             },
         ],

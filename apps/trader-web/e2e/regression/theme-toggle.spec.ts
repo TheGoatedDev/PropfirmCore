@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { traderUrl } from "../../../../test/ports.ts";
+import { traderUrl } from "@propfirmcore/test-utils/ports";
 
 test("theme toggle sets html class", async ({ page }) => {
     const email = `t${crypto.randomUUID()}@example.com`;
