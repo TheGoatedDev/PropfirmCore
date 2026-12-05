@@ -8,16 +8,8 @@ import {
     postSnapshot,
     trySeedBook,
 } from "@propfirmcore/mock-broker";
+import { env } from "./env.ts";
 import { log } from "./logger.ts";
-
-function env(name: string, fallback?: string): string {
-    const v = process.env[name] ?? fallback;
-    if (v == null || v === "") {
-        log.error(`missing ${name}`);
-        process.exit(1);
-    }
-    return v;
-}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,15 +40,12 @@ function accountIdOf(body: unknown): string | undefined {
     return typeof id === "string" && id.length > 0 ? id : undefined;
 }
 
-const baseUrl = env("BASE_URL", "http://localhost:3000");
-const apiKey = env("MOCK_INGEST_KEY", "dev");
-const port = Number(env("MOCK_BROKER_PORT", "4000"));
-const tickMs = Number(env("TICK_MS", "1000"));
-const expectedKey = process.env.MOCK_BRIDGE_KEY || undefined;
-const wantedIds = (process.env.ACCOUNT_IDS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+const baseUrl = env.BASE_URL;
+const apiKey = env.MOCK_INGEST_KEY;
+const port = env.MOCK_BROKER_PORT;
+const tickMs = env.TICK_MS;
+const expectedKey = env.MOCK_BRIDGE_KEY;
+const wantedIds = env.ACCOUNT_IDS;
 const client = makeIngestClient(baseUrl, apiKey);
 const books = new Map<string, MockBook>();
 

@@ -24,6 +24,7 @@ import {
     seedBooks,
 } from "@propfirmcore/mock-broker";
 import { z } from "zod";
+import { env } from "./env.ts";
 import { log } from "./logger.ts";
 import {
     addMs,
@@ -293,7 +294,7 @@ async function main() {
         JSON.parse(readFileSync(profilePath, "utf8")) as unknown,
     );
     const durationMs = parseDuration(profile.duration);
-    const apiKey = process.env.MOCK_INGEST_KEY ?? "dev";
+    const apiKey = env.MOCK_INGEST_KEY;
     const jar = cookieJar();
     const bearer: { token?: string } = {};
     const client = makeClient(profile.baseUrl, apiKey, jar, bearer);
@@ -460,5 +461,5 @@ async function main() {
     if (errors > 0) process.exit(1);
 }
 
-if (process.env.INGEST_LOAD_WORKER === "1") await workerMain();
+if (env.INGEST_LOAD_WORKER === "1") await workerMain();
 else await main();

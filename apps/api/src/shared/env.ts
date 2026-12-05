@@ -1,7 +1,9 @@
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
+import { logEnv } from "./log-env.ts";
 
 export const env = createEnv({
+    extends: [logEnv],
     server: {
         DATABASE_URL: z.string().min(1),
         NATS_URL: z.string().min(1),
@@ -22,17 +24,6 @@ export const env = createEnv({
                     .filter(Boolean),
             )
             .pipe(z.array(z.url())),
-        LOG_LEVEL: z
-            .enum([
-                "fatal",
-                "error",
-                "warn",
-                "info",
-                "debug",
-                "trace",
-                "silent",
-            ])
-            .default("info"),
         FIRM_CONFIG_PATH: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),

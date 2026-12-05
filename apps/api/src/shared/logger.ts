@@ -1,7 +1,8 @@
 import pino from "pino";
+import { logEnv as env } from "./log-env.ts";
 
-const level = process.env.LOG_LEVEL ?? "info";
-const pretty = process.env.NODE_ENV !== "production" && level !== "silent";
+const level = env.LOG_LEVEL;
+const pretty = env.NODE_ENV !== "production" && level !== "silent";
 
 export const log = pino({
     level,

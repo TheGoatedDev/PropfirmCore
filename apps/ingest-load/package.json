@@ -12,6 +12,7 @@
         "@propfirmcore/api-client": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/mock-broker": "workspace:*",
+        "@t3-oss/env-core": "0.13.11",
         "date-fns": "4.4.0",
         "pino": "10.3.1",
         "pino-pretty": "13.1.3",
