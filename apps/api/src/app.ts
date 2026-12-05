@@ -19,12 +19,11 @@ import { mountTradingAccounts } from "@/modules/trading-accounts/index.ts";
 import { mountUsers } from "@/modules/users/index.ts";
 import { idempotency } from "@/shared/idempotency.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
+import { defaultHook, onError, problemResponse } from "@/shared/problem.ts";
 import {
-    defaultHook,
-    notFound,
-    onError,
-    problemResponse,
-} from "@/shared/problem.ts";
+    notFoundOrMethodNotAllowed,
+    requireDeclaredMediaType,
+} from "@/shared/route-guards.ts";
 import { operationIds, traceIdOrUuid, wideEvent } from "@/shared/wide-event.ts";
 
 export function createApp(container: AppContainer) {
@@ -32,8 +31,9 @@ export function createApp(container: AppContainer) {
     const v1 = new OpenAPIHono<AppEnv>({ defaultHook });
     app.onError(onError);
     v1.onError(onError);
-    app.notFound(notFound);
-    v1.notFound(notFound);
+    const missing = notFoundOrMethodNotAllowed(app);
+    app.notFound(missing);
+    v1.notFound(missing);
 
     // The server span is the wide event; allowlisted headers only, no query.
     app.use(
@@ -117,6 +117,7 @@ export function createApp(container: AppContainer) {
         return c.json({ ok: true });
     });
 
+    v1.use("*", requireDeclaredMediaType(v1 as never, "/v1"));
     v1.use("*", idempotency());
     mountAuth(v1);
     mountFirm(v1);

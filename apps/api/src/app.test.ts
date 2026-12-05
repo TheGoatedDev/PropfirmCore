@@ -100,6 +100,52 @@ describe("api", () => {
         });
     });
 
+    it("405 with Allow for a wrong method on a known path", async () => {
+        const res = await app().request("/v1/payouts", { method: "DELETE" });
+        expect(res.status).toBe(405);
+        expect(res.headers.get("content-type")).toBe(
+            "application/problem+json",
+        );
+        expect(res.headers.get("allow")?.split(", ").sort()).toEqual([
+            "GET",
+            "HEAD",
+            "OPTIONS",
+        ]);
+        expect(((await res.json()) as { code: string }).code).toBe(
+            "method_not_allowed",
+        );
+        const approve = await app().request("/v1/payouts/p1/approve", {
+            method: "GET",
+        });
+        expect(approve.status).toBe(405);
+        expect(approve.headers.get("allow")).toContain("POST");
+        const health = await app().request("/health", { method: "POST" });
+        expect(health.status).toBe(405);
+        const unknown = await app().request("/v1/nope", { method: "DELETE" });
+        expect(unknown.status).toBe(404);
+    });
+
+    it("415 for a JSON route sent another Content-Type", async () => {
+        const url = "/v1/ingest/trading-accounts/acc_1/snapshots";
+        const auth = { authorization: "Bearer secret" };
+        const text = await app().request(url, {
+            method: "POST",
+            headers: { ...auth, "content-type": "text/plain" },
+            body: "{}",
+        });
+        expect(text.status).toBe(415);
+        expect(((await text.json()) as { code: string }).code).toBe(
+            "unsupported_media_type",
+        );
+        const none = await app().request(url, {
+            method: "POST",
+            // A Blob without a type sends no Content-Type.
+            headers: { ...auth, "content-length": "2" },
+            body: new Blob(["{}"]),
+        });
+        expect(none.status).toBe(415);
+    });
+
     it("honors a sent X-Request-Id", async () => {
         const res = await app().request("/v1/auth/me", {
             headers: { "x-request-id": "req-123" },
