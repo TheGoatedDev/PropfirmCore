@@ -15,6 +15,7 @@ export interface EventFields {
     // Identity
     "user.id": string;
     "app.auth.method": "session" | "api_key";
+    "app.api_key.id": string;
     "app.user.role": string;
 
     // Client link (untrusted headers; never used for auth)

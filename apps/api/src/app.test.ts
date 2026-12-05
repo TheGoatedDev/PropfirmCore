@@ -516,6 +516,8 @@ describe("wide event", () => {
         expect(root.attributes["app.error.code"]).toBe("internal_error");
         expect(root.attributes["app.auth.method"]).toBe("api_key");
         expect(root.attributes["app.broker.id"]).toBe("loopback");
+        expect(root.attributes["app.api_key.id"]).toMatch(/^[0-9a-f]{12}$/);
+        expect(JSON.stringify(root.attributes)).not.toContain("secret");
         expect(root.events.map((e) => e.name)).toContain("exception");
     });
 });
