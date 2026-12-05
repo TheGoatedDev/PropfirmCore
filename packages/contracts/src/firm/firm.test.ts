@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import {
     firmSeedSchema,
@@ -341,7 +342,9 @@ describe("parseFirmConfig", () => {
 
     it("parses firm.example.json", () => {
         const json = readFileSync(
-            new URL("../../../config/firm.example.json", import.meta.url),
+            createRequire(import.meta.url).resolve(
+                "@propfirmcore/config/firm.example.json",
+            ),
             "utf8",
         );
         expect(loadFirmConfig(json).name).toBe("Acme");

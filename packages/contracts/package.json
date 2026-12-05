@@ -13,6 +13,7 @@
         "zod": "4.5.4"
     },
     "devDependencies": {
+        "@propfirmcore/config": "workspace:*",
         "typescript": "7.0.2"
     }
 }

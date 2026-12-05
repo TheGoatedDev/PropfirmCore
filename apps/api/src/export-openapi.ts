@@ -1,17 +1,12 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { loadFirmConfig } from "@propfirmcore/contracts/firm";
+import { writeFileSync } from "node:fs";
 import type { Db } from "@propfirmcore/db";
 import { asValue } from "awilix";
 import { createApp } from "@/app.ts";
 import { createAppContainer } from "@/container.ts";
+import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import { createAuth } from "@/shared/auth.ts";
 
-const firm = loadFirmConfig(
-    readFileSync(
-        new URL("../../../packages/config/firm.example.json", import.meta.url),
-        "utf8",
-    ),
-);
+const firm = loadFirmFromPath(defaultFirmPath());
 
 const db = {} as Db;
 const auth = createAuth(db, {

@@ -28,6 +28,7 @@
         "@opentelemetry/semantic-conventions": "1.45.0",
         "@paralleldrive/cuid2": "3.3.0",
         "@propfirmcore/access": "workspace:*",
+        "@propfirmcore/config": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/db": "workspace:*",
         "@propfirmcore/domain": "workspace:*",

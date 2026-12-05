@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { isAbsolute } from "node:path";
 import {
     type BrokerWrite,
     type FirmConfig,
@@ -24,16 +25,17 @@ import { eq, notInArray, sql } from "drizzle-orm";
 import { hashKey, ingestKeyPrefix } from "@/modules/brokers/index.ts";
 import { log } from "@/shared/logger.ts";
 
-const repoRoot = resolve(import.meta.dirname, "../../../../..");
+const require = createRequire(import.meta.url);
 
 export function loadFirmFromPath(path: string): FirmConfig {
     return loadFirmConfig(readFileSync(path, "utf8"));
 }
 
-export function defaultFirmPath(fromEnv?: string): string {
-    if (!fromEnv) return resolve(repoRoot, "packages/config/firm.example.json");
-    if (isAbsolute(fromEnv)) return fromEnv;
-    return resolve(repoRoot, fromEnv);
+/** An absolute path, or a package specifier such as `@propfirmcore/config/firm.mock.json`. */
+export function defaultFirmPath(
+    fromEnv = "@propfirmcore/config/firm.example.json",
+): string {
+    return isAbsolute(fromEnv) ? fromEnv : require.resolve(fromEnv);
 }
 
 export function missingInUse(

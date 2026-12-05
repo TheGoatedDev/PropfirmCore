@@ -1,11 +1,10 @@
-import { readFileSync } from "node:fs";
-import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { asValue } from "awilix";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "@/app.ts";
 import { createAppContainer } from "@/container.ts";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
+import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import type { Payouts } from "@/modules/payouts/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
@@ -39,15 +38,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
     );
 }
 
-const firm = loadFirmConfig(
-    readFileSync(
-        new URL(
-            "../../../../../packages/config/firm.example.json",
-            import.meta.url,
-        ),
-        "utf8",
-    ),
-);
+const firm = loadFirmFromPath(defaultFirmPath());
 
 const account = {
     id: "acc_1",
