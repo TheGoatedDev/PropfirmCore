@@ -30,6 +30,7 @@ type SubmitSnapshotOptions = {
     closedAt: string | null;
     realizedPnl?: number;
   }[];
+  currency: string;
 });
   path: ({
   id: string;

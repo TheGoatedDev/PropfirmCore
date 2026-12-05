@@ -36,6 +36,10 @@ const httpCodes: Record<string, { status: number; detail: string }> = {
         status: 422,
         detail: "Send a cursor exactly as a previous page returned it.",
     },
+    currency_mismatch: {
+        status: 422,
+        detail: "Send money in the firm's currency, as integer minor units.",
+    },
     rate_limited: { status: 429, detail: "Wait for Retry-After seconds." },
     internal_error: {
         status: 500,

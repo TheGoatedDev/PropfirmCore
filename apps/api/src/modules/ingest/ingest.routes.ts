@@ -3,7 +3,8 @@ import {
     fillsAcceptedSchema,
     ingestFillsBodySchema,
     snapshotAcceptedSchema,
-    snapshotSchema,
+    snapshotFromWire,
+    snapshotWireSchema,
 } from "@propfirmcore/contracts/ingest";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
@@ -79,7 +80,9 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             request: {
                 params: idParamSchema,
                 body: {
-                    content: { "application/json": { schema: snapshotSchema } },
+                    content: {
+                        "application/json": { schema: snapshotWireSchema },
+                    },
                     required: true,
                 },
             },
@@ -98,9 +101,19 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets, publish } = c.var.scope.cradle;
+            const { db, secrets, publish, firm } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
-            const body = c.req.valid("json");
+            const wire = c.req.valid("json");
+            const currency = firm.checkout.currency.toUpperCase();
+            if (wire.currency !== currency) {
+                throw new Problem(
+                    422,
+                    "currency_mismatch",
+                    `Send money in ${currency}, the firm's currency.`,
+                    [{ path: "currency", message: `Expected ${currency}.` }],
+                );
+            }
+            const body = snapshotFromWire(wire);
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (

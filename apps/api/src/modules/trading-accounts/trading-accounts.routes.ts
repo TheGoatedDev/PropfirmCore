@@ -1,6 +1,7 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { productListSchema, productToWire } from "@propfirmcore/contracts/firm";
+import { snapshotToWire } from "@propfirmcore/contracts/ingest";
 import {
     cursorQuerySchema,
     idParamSchema,
@@ -273,7 +274,16 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const page = await listFills(db, id, c.req.valid("query"));
             event.set({ "app.fill.count": page.data.length });
-            return c.json(page, 200);
+            return c.json(
+                {
+                    ...page,
+                    data: page.data.map((f) => ({
+                        ...f,
+                        currency: f.currency.toUpperCase(),
+                    })),
+                },
+                200,
+            );
         },
     );
 
@@ -299,7 +309,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db } = c.var.scope.cradle;
+            const { auth, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -313,7 +323,15 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const page = await listSnapshots(db, id, c.req.valid("query"));
             event.set({ "app.snapshot.count": page.data.length });
-            return c.json(page, 200);
+            return c.json(
+                {
+                    ...page,
+                    data: page.data.map((s) =>
+                        snapshotToWire(s, firm.checkout.currency),
+                    ),
+                },
+                200,
+            );
         },
     );
 

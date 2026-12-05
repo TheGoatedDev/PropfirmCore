@@ -42,6 +42,7 @@ export function submitSnapshot<ThrowOnError extends boolean = true>(options: Opt
     closedAt: string | null;
     realizedPnl?: number;
   }[];
+  currency: string;
 });
   path: ({
   id: string;

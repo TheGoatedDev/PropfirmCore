@@ -85,8 +85,9 @@ test("trader sees warnings but not flags on their account", async ({
             headers: ingest,
             data: {
                 externalId: `s-${crypto.randomUUID()}`,
-                equity: 50_000,
-                balance: 50_000,
+                equity: 5_000_000,
+                balance: 5_000_000,
+                currency: "USD",
                 ts: saturday,
                 positions: [
                     {

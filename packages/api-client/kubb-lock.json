@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "a5bdf019f5ae82d17ddf09e026a8d5e6dccc7018ecebcbefe885cc26ee062574",
+      "hash": "07002afa08217e41c7ac928d0642ed00d50de9aeab1deff8bc60e08626dd653c",
       "sources": [
         "openapi.json"
       ]
@@ -206,8 +206,8 @@
       "output": "ed0409beb38f4620669362a542001f4f79f1852fdf902ecee34d2685571f5f04"
     },
     "src/gen/clients/listTradingAccountSnapshots.ts": {
-      "source": "4c95ad8372813503fc62e1a29fb6509b28c93b85a0bfa4ed3713ce88083f4187",
-      "output": "2bc0c072c19e4deefe4dc03a34e9ebf5454694f38efb8abd2f1cc7ea80659bcc"
+      "source": "83f574aa177e1ac587007a0c2d8280e4e2537c141b39fab493521d2ae72256cf",
+      "output": "01849002457009343d6104c69ef4b989f367085435269638b656ba79f0831d17"
     },
     "src/gen/clients/listTradingAccounts.ts": {
       "source": "5994026a728d92a39d7672210d4a1a9e63c4172a2f16e7a9cde5e7193824c9b9",
@@ -338,8 +338,8 @@
       "output": "68de0af2d5fbd9daf46e9486567741e8a50b800df6024dc7730e39266b51279f"
     },
     "src/gen/clients/submitSnapshot.ts": {
-      "source": "2ad02e0a28dbf55b49c4744ded8316aae1d4b32426505a7bec5a404d361d98e9",
-      "output": "5ca1447649d760155dc2233c3a455bd032a2c24080269208c24364293cdd4cff"
+      "source": "cff75bb2e76018a236ccd8997312c8d8ffd22c035e3c53b76ca53df1976808a4",
+      "output": "e2249612d6ea68c59bc54c862a89c27e2b67def09ffec7019fcc9522b33c09ff"
     },
     "src/gen/clients/unbanUser.ts": {
       "source": "fef11b083e09651b3e966c254aad4025ce3e0351ec54f54dcc636a6375cd96e1",
@@ -510,8 +510,8 @@
       "output": "b9c4de7f9c0cb588cc020d0df03b9649f47be276e16564fae701eae94c0cea3f"
     },
     "src/gen/hooks/useListTradingAccountSnapshots.ts": {
-      "source": "d36aee0b9da7659f2ed47d1d5e3b98d41744debfe3953cfcc0e70b51f483c0df",
-      "output": "46f088bf1b83f7d136e4456cd752e164cb0746fb0a0d8c68f450b6a9b6c83c21"
+      "source": "afab603322542e3b8cbb7890dbc8f610faab7e84e830e05078e73d3d9d473aff",
+      "output": "946e716f19649ebb4a1e05934ff0af65d1f1a20635e2ea0ec64c60c3dc446983"
     },
     "src/gen/hooks/useListTradingAccounts.ts": {
       "source": "ec6693489253988bc906af70d52b3a49d9a0d47d6a628af05d02c81d22c6062f",
@@ -642,8 +642,8 @@
       "output": "b94b35c127bfebae16aa3c3f45c185429c527f440b0bb5d361038f5985fc845a"
     },
     "src/gen/hooks/useSubmitSnapshot.ts": {
-      "source": "ade997c45630e8c10f322cb998eb81dfda87fbaaae82c97b6764fc95aef33e07",
-      "output": "f9f6a029384c58a7867734bf76ea1096cdcd47593b4433eb6be47cde3bf3b2aa"
+      "source": "e762588ef3769aef2ab425f55ade46dcdf6a8e2c22c880f282e65cbef455ca9b",
+      "output": "76e1aa4996df0e4e2e6093492078bbf0ebe37856f1f0a8c4a9b10b45127daf72"
     },
     "src/gen/hooks/useUnbanUser.ts": {
       "source": "8ceb595e4370c5ff5c5817cdd64152dc79561587beff71a571db13916aaa138b",

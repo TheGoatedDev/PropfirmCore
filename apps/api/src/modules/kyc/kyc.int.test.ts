@@ -146,8 +146,9 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/ingest/trading-accounts/${id}/snapshots`,
             {
                 externalId: `kyc-eval-${Date.now()}`,
-                equity: 53000,
-                balance: 53000,
+                equity: 5_300_000,
+                balance: 5_300_000,
+                currency: "USD",
                 ts: "2026-01-15T16:00:00.000Z",
                 positions: [],
             },
@@ -197,8 +198,9 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/ingest/trading-accounts/${id}/snapshots`,
             {
                 externalId: `kyc-funded-${Date.now()}`,
-                equity: 53000,
-                balance: 53000,
+                equity: 5_300_000,
+                balance: 5_300_000,
+                currency: "USD",
                 ts: "2026-01-16T16:00:00.000Z",
                 positions: [],
             },

@@ -5,6 +5,7 @@ import {
     submitFills,
     submitSnapshot,
 } from "@propfirmcore/api-client";
+import { snapshotToWire } from "@propfirmcore/contracts/ingest";
 import {
     tradingAccountFromWire,
     tradingAccountWireSchema,
@@ -32,9 +33,11 @@ export async function trySeedBook(
         throwOnError: false,
     });
     if (error || !data) return null;
+    const wire = tradingAccountWireSchema.parse(data);
     return {
+        currency: wire.currency,
         // The book works in major units; the API sends minor units.
-        account: tradingAccountFromWire(tradingAccountWireSchema.parse(data)),
+        account: tradingAccountFromWire(wire),
         frozen: false,
         seq: 0,
     };
@@ -97,11 +100,16 @@ export async function postSnapshot(
         throwOnError: false,
         path: { id: book.account.id },
         body: {
-            externalId: nextExternalId(book),
-            equity: book.account.equity,
-            balance: book.account.balance,
-            ts,
-            positions: [],
+            ...snapshotToWire(
+                {
+                    externalId: nextExternalId(book),
+                    equity: book.account.equity,
+                    balance: book.account.balance,
+                    ts,
+                    positions: [],
+                },
+                book.currency ?? "USD",
+            ),
         },
     });
     return status;

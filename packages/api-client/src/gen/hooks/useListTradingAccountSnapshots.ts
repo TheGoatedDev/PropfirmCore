@@ -38,6 +38,7 @@ type ListTradingAccountSnapshotsStatus200 = {
       closedAt: string | null;
       realizedPnl?: number;
     }[];
+    currency: string;
     tradingAccountId: string;
   }[];
   nextCursor: string | null;

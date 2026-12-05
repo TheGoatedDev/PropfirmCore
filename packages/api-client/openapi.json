@@ -4796,7 +4796,8 @@
                                                     },
                                                     "currency": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
                                                     },
                                                     "tradingAccountId": {
                                                         "type": "string"
@@ -4930,10 +4931,12 @@
                                                         "minLength": 1
                                                     },
                                                     "equity": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "balance": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "ts": {
                                                         "type": "string",
@@ -4980,7 +4983,8 @@
                                                                     "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                                 },
                                                                 "realizedPnl": {
-                                                                    "type": "number"
+                                                                    "type": "integer",
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 }
                                                             },
                                                             "required": [
@@ -4994,6 +4998,11 @@
                                                             ]
                                                         }
                                                     },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
+                                                    },
                                                     "tradingAccountId": {
                                                         "type": "string"
                                                     }
@@ -5004,6 +5013,7 @@
                                                     "balance",
                                                     "ts",
                                                     "positions",
+                                                    "currency",
                                                     "tradingAccountId"
                                                 ]
                                             }
@@ -10376,10 +10386,12 @@
                                         "minLength": 1
                                     },
                                     "equity": {
-                                        "type": "number"
+                                        "type": "integer",
+                                        "description": "Integer minor units of the currency, such as cents."
                                     },
                                     "balance": {
-                                        "type": "number"
+                                        "type": "integer",
+                                        "description": "Integer minor units of the currency, such as cents."
                                     },
                                     "ts": {
                                         "type": "string",
@@ -10426,7 +10438,8 @@
                                                     "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                 },
                                                 "realizedPnl": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 }
                                             },
                                             "required": [
@@ -10439,6 +10452,11 @@
                                                 "closedAt"
                                             ]
                                         }
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$",
+                                        "description": "ISO 4217 currency code."
                                     }
                                 },
                                 "required": [
@@ -10446,7 +10464,8 @@
                                     "equity",
                                     "balance",
                                     "ts",
-                                    "positions"
+                                    "positions",
+                                    "currency"
                                 ]
                             }
                         }
@@ -10640,7 +10659,8 @@
                                                 },
                                                 "currency": {
                                                     "type": "string",
-                                                    "minLength": 1
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 }
                                             },
                                             "required": [

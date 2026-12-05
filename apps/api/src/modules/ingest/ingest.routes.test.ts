@@ -67,8 +67,9 @@ const account = {
 
 const snapshot = {
     externalId: "s1",
-    equity: 51_000,
-    balance: 50_000,
+    equity: 5_100_000,
+    balance: 5_000_000,
+    currency: "USD",
     ts: "2026-01-01T00:00:00.000Z",
     positions: [],
 };
@@ -143,10 +144,30 @@ describe("ingest http", () => {
             accountId: "acc_1",
             externalId: "s1",
         });
+        // Minor units on the wire, major units on the bus.
+        const { currency: _, ...rest } = snapshot;
         expect(publish.snapshot).toHaveBeenCalledWith({
             accountId: "acc_1",
-            ...snapshot,
+            ...rest,
+            equity: 51_000,
+            balance: 50_000,
         });
+    });
+
+    it("422 when the snapshot is not in the firm currency", async () => {
+        vi.mocked(getById).mockResolvedValue(account);
+        const publish: IngestPublish = { snapshot: vi.fn(), fills: vi.fn() };
+        const res = await app(publish).request(
+            "/v1/ingest/trading-accounts/acc_1/snapshots",
+            {
+                method: "POST",
+                headers: { ...key, "content-type": "application/json" },
+                body: JSON.stringify({ ...snapshot, currency: "EUR" }),
+            },
+        );
+        expect(res.status).toBe(422);
+        expect((await res.json()).code).toBe("currency_mismatch");
+        expect(publish.snapshot).not.toHaveBeenCalled();
     });
 
     it("202 fills", async () => {

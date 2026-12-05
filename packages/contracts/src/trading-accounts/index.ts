@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { rulesetSchema } from "#/firm/index.ts";
-import { fillSchema, snapshotSchema } from "#/ingest/index.ts";
+import { fillWireSchema, snapshotWireSchema } from "#/ingest/index.ts";
 import {
     currencyCodeSchema,
     cursorPageSchema,
@@ -101,13 +101,13 @@ export const ruleBreachSchema = z.object({
 export const ruleBreachListSchema = cursorPageSchema(ruleBreachSchema);
 
 /** A settled fill as stored on a trading account. */
-export const fillRowSchema = fillSchema.extend({
+export const fillRowSchema = fillWireSchema.extend({
     tradingAccountId: z.string(),
 });
 export const fillListSchema = cursorPageSchema(fillRowSchema);
 
 /** A settled equity snapshot as stored on a trading account. */
-export const snapshotRowSchema = snapshotSchema.extend({
+export const snapshotRowSchema = snapshotWireSchema.extend({
     tradingAccountId: z.string(),
 });
 export const snapshotListSchema = cursorPageSchema(snapshotRowSchema);

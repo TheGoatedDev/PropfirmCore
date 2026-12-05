@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+    currencyCodeSchema,
+    fromMinor,
+    minorUnitsSchema,
+    toMinor,
+} from "#/shared/index.ts";
 
 export const assetClasses = ["fx", "futures", "crypto", "equity"] as const;
 export const fillSides = ["buy", "sell"] as const;
@@ -61,6 +67,65 @@ export const snapshotSchema = z.object({
     positions: z.array(positionSchema),
 });
 
+/**
+ * Money on the wire, here too: equity, balance and realized P&L are integer
+ * minor units of `currency`, the firm's checkout currency. The domain and the
+ * NATS payloads keep major units.
+ */
+export const positionWireSchema = positionSchema.extend({
+    realizedPnl: minorUnitsSchema.optional(),
+});
+export const snapshotWireSchema = snapshotSchema.extend({
+    equity: minorUnitsSchema,
+    balance: minorUnitsSchema,
+    currency: currencyCodeSchema,
+    positions: z.array(positionWireSchema),
+});
+
+/** A fill's `currency` is the instrument's quote currency, an ISO 4217 code. */
+export const fillWireSchema = fillSchema.extend({
+    currency: currencyCodeSchema,
+});
+
+export type SnapshotWire = z.infer<typeof snapshotWireSchema>;
+
+export function snapshotToWire<S extends Snapshot>(
+    snapshot: S,
+    currency: string,
+): S & SnapshotWire {
+    const cur = currency.toUpperCase();
+    return {
+        ...snapshot,
+        equity: toMinor(snapshot.equity, cur),
+        balance: toMinor(snapshot.balance, cur),
+        currency: cur,
+        positions: snapshot.positions.map((p) => ({
+            ...p,
+            ...(p.realizedPnl === undefined
+                ? {}
+                : { realizedPnl: toMinor(p.realizedPnl, cur) }),
+        })),
+    };
+}
+
+/** Wire snapshot back to major units; `currency` is dropped. */
+export function snapshotFromWire<S extends SnapshotWire>(
+    wire: S,
+): Omit<S, "currency"> {
+    const { currency, ...rest } = wire;
+    return {
+        ...rest,
+        equity: fromMinor(wire.equity, currency),
+        balance: fromMinor(wire.balance, currency),
+        positions: wire.positions.map((p) => ({
+            ...p,
+            ...(p.realizedPnl === undefined
+                ? {}
+                : { realizedPnl: fromMinor(p.realizedPnl, currency) }),
+        })),
+    };
+}
+
 /** NATS payload on `ingest.snapshot`. */
 export const ingestSnapshotMsg = snapshotSchema.extend({
     accountId: z.string().min(1),
@@ -73,7 +138,7 @@ export const ingestFillsMsg = z.object({
 });
 
 export const ingestFillsBodySchema = z.object({
-    fills: z.array(fillSchema).min(1),
+    fills: z.array(fillWireSchema).min(1),
 });
 
 export const snapshotAcceptedSchema = z.object({

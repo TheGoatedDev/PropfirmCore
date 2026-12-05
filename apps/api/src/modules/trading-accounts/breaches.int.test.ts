@@ -115,8 +115,9 @@ it("traders see warnings on their account; admins also see flags", async () => {
         `/ingest/trading-accounts/${tradingAccount.id}/snapshots`,
         {
             externalId: `s-${crypto.randomUUID()}`,
-            equity: 50_000,
-            balance: 50_000,
+            equity: 5_000_000,
+            balance: 5_000_000,
+            currency: "USD",
             ts: saturday,
             positions: [
                 {

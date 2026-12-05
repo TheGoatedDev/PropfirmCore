@@ -70,8 +70,9 @@ it("ingest snapshot settles on worker", async () => {
         `/ingest/trading-accounts/${tradingAccount.id}/snapshots`,
         {
             externalId: `e2e-${Date.now()}`,
-            equity: 51000,
-            balance: 50000,
+            equity: 5_100_000,
+            balance: 5_000_000,
+            currency: "USD",
             ts: new Date().toISOString(),
             positions: [],
         },

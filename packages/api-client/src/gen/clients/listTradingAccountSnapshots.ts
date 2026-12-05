@@ -24,6 +24,7 @@ type ListTradingAccountSnapshotsResponses = {
       closedAt: string | null;
       realizedPnl?: number;
     }[];
+    currency: string;
     tradingAccountId: string;
   }[];
   nextCursor: string | null;

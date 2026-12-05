@@ -15,6 +15,7 @@ import {
     reactivateTradingAccount,
     resyncTradingAccountRuleset,
 } from "@propfirmcore/api-client";
+import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
 import {
     type TradingAccountWire,
     tradingAccountFromWire,
@@ -134,12 +135,14 @@ export function AccountDetail({ id }: { id: string }) {
     const snapshots = useQuery({
         queryKey: listTradingAccountSnapshotsQueryKey({ path: { id } }),
         queryFn: () =>
-            fetchAll((cursor) =>
-                listTradingAccountSnapshots({
-                    path: { id },
-                    query: { limit: 200, cursor },
-                }),
-            ),
+            fetchAll(
+                (cursor) =>
+                    listTradingAccountSnapshots({
+                        path: { id },
+                        query: { limit: 200, cursor },
+                    }),
+                // Money is minor units on the wire; display works in major.
+            ).then((rows) => rows.map(snapshotFromWire)),
     });
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
 

@@ -3,6 +3,8 @@ import { applyPayout } from "@propfirmcore/domain";
 
 export type MockBook = {
     account: TradingAccount;
+    /** The firm currency the API sent; snapshots go back in its minor units. */
+    currency?: string;
     frozen: boolean;
     seq: number;
 };
