@@ -1,7 +1,12 @@
-import { expect, it } from "vitest";
+import { createDb, idempotencyKeys } from "@propfirmcore/db";
+import { lt } from "drizzle-orm";
+import { afterAll, expect, inject, it } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const origin = new URL(base).origin;
+
+const { db, sql } = createDb(inject("databaseUrl"));
+afterAll(() => sql.end());
 
 function cookie(res: Response): string {
     return res.headers
@@ -65,4 +70,27 @@ it("buy needs an Idempotency-Key and replays a retry", async () => {
     expect(((await reused.json()) as { code: string }).code).toBe(
         "idempotency_key_reused",
     );
+});
+
+it("expires keys older than 24h", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    await db.insert(idempotencyKeys).values({
+        scope: "anonymous",
+        key: `old-${crypto.randomUUID()}`,
+        method: "POST",
+        path: "/v1/products/50k/buy",
+        requestHash: "x",
+        status: 200,
+        body: "{}",
+        createdAt: new Date(Date.now() - day - 60_000),
+    });
+
+    // Any keyed POST sweeps expired rows.
+    await buy("", { brokerId: "loopback" }, crypto.randomUUID());
+
+    const stale = await db
+        .select()
+        .from(idempotencyKeys)
+        .where(lt(idempotencyKeys.createdAt, new Date(Date.now() - day)));
+    expect(stale).toEqual([]);
 });

@@ -1,4 +1,5 @@
 import {
+    index,
     integer,
     jsonb,
     pgTable,
@@ -9,8 +10,7 @@ import {
 
 /**
  * Idempotency-Key replay store. A row with a null status is in flight.
- * shortcut: rows never expire; add a sweep of rows older than 24h when the
- * table grows.
+ * Rows expire after 24h; the API sweeps them on each keyed write.
  */
 export const idempotencyKeys = pgTable(
     "idempotency_keys",
@@ -28,5 +28,8 @@ export const idempotencyKeys = pgTable(
             .notNull()
             .defaultNow(),
     },
-    (t) => [primaryKey({ columns: [t.scope, t.key] })],
+    (t) => [
+        primaryKey({ columns: [t.scope, t.key] }),
+        index("idempotency_keys_created_at_idx").on(t.createdAt),
+    ],
 );

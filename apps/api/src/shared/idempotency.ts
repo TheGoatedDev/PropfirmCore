@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "@hono/zod-openapi";
 import { type Db, idempotencyKeys } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import type { Auth } from "./auth.ts";
 import { failureResponse } from "./errors.ts";
@@ -50,6 +50,13 @@ export function idempotency(): MiddlewareHandler<{
         const requestHash = sha256(
             `${c.req.method} ${c.req.path}\n${await c.req.text()}`,
         );
+
+        // Keys live 24h. Sweeping on write keeps an expired key from replaying.
+        await deps.db
+            .delete(idempotencyKeys)
+            .where(
+                lt(idempotencyKeys.createdAt, sql`now() - interval '24 hours'`),
+            );
 
         const claimed = await deps.db
             .insert(idempotencyKeys)
