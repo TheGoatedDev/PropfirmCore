@@ -9,6 +9,7 @@ import {
     updateRoleBodySchema,
 } from "@propfirmcore/contracts/roles";
 import { cursorQuerySchema } from "@propfirmcore/contracts/shared";
+import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
@@ -119,6 +120,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const who = await actor(c);
             if (!who) throw new Problem(401);
             const list = orProblem(await roles.list(who));
+            event.set({ "app.role.name": c.req.valid("param").name });
             const role = list.find((r) => r.name === c.req.valid("param").name);
             if (!role) throw new Problem(404);
             return c.json(wire(role), 200);

@@ -13,6 +13,7 @@ import {
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
+import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
@@ -115,6 +116,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
+            event.set({ "app.trading_account.id": id });
             const owner = await accountOwner(db, id);
             if (owner === undefined) throw new Problem(404);
             const role = roleOf(session.user);
@@ -131,6 +133,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 { tradingAccountId: id },
                 c.req.valid("query"),
             );
+            event.set({ "app.payout.count": page.data.length });
             return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
         },
     );
@@ -168,6 +171,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                     : { userId: session.user.id },
                 c.req.valid("query"),
             );
+            event.set({ "app.payout.count": page.data.length });
             return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
         },
     );
@@ -198,8 +202,13 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
+            event.set({ "app.payout.id": id });
             const payout = await getPayout(db, id);
             if (!payout) throw new Problem(404);
+            event.set({
+                "app.payout.status": payout.status,
+                "app.trading_account.id": payout.tradingAccountId,
+            });
             const role = roleOf(session.user);
             const own = payout.userId === session.user.id;
             if (!own && !roleHasPermission(role, "payout", "read")) {

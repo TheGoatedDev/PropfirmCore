@@ -1,4 +1,5 @@
 import { firmFromWire, firmToWire } from "@propfirmcore/contracts/firm";
+import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import type { replaceFirm } from "./firm.repo.ts";
@@ -18,6 +19,11 @@ export function makeFirm({
         },
         /** Replace the live config; this process picks it up at once. */
         replace(body: Parameters<typeof replaceFirm>[1]) {
+            event.set({
+                "app.firm.id": body.id,
+                "app.firm.product_count": body.products.length,
+                "app.firm.broker_count": body.brokers.length,
+            });
             return replaceFirmConfig(
                 db,
                 firmHolder.current,

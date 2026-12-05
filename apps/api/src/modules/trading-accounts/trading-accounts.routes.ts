@@ -15,6 +15,7 @@ import {
     tradingAccountToWire,
     tradingAccountWireSchema,
 } from "@propfirmcore/contracts/trading-accounts";
+import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
@@ -117,6 +118,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 who,
                 ...query,
             });
+            event.set({ "app.trading_account.count": listed.data.length });
             const wire = (a: (typeof listed.data)[number]) =>
                 tradingAccountToWire(a, firm.checkout.currency);
             if (!canSeeKyc(who.role)) {
@@ -165,6 +167,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const account = await getById(db, c.req.valid("param").id);
+            event.set({ "app.trading_account.id": c.req.valid("param").id });
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
@@ -207,12 +210,14 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
+            event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(404);
             }
             const page = await listFills(db, id, c.req.valid("query"));
+            event.set({ "app.fill.count": page.data.length });
             return c.json(page, 200);
         },
     );
@@ -245,12 +250,14 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
+            event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(404);
             }
             const page = await listSnapshots(db, id, c.req.valid("query"));
+            event.set({ "app.snapshot.count": page.data.length });
             return c.json(page, 200);
         },
     );
@@ -428,6 +435,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const account = await getById(db, c.req.valid("param").id);
+            event.set({ "app.trading_account.id": c.req.valid("param").id });
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
@@ -440,6 +448,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 staff,
                 c.req.valid("query"),
             );
+            event.set({ "app.trading_account.breach_count": page.data.length });
             return c.json(
                 {
                     nextCursor: page.nextCursor,

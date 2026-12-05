@@ -64,4 +64,17 @@ export interface EventFields {
     "app.broker.bridge_key_set": boolean;
     "app.checkout.provider": string;
     "app.payment.count": number;
+    "app.payout.count": number;
+    "app.fill.count": number;
+    "app.snapshot.count": number;
+    "app.trading_account.count": number;
+    "app.user.count": number;
+    "app.user.banned": boolean;
+    "app.target_user.id": string;
+    "app.kyc.verified": boolean;
+    "app.role.name": string;
+    "app.role.count": number;
+    "app.firm.id": string;
+    "app.firm.product_count": number;
+    "app.firm.broker_count": number;
 }

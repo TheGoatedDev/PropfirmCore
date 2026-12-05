@@ -49,6 +49,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { db, secrets, firm } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
+            event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (
                 !account ||

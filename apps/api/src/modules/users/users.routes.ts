@@ -8,6 +8,7 @@ import {
     userListSchema,
     userOutSchema,
 } from "@propfirmcore/contracts/users";
+import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
@@ -63,6 +64,7 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
                           ? false
                           : undefined,
             });
+            event.set({ "app.user.count": listed.data.length });
             return c.json(listed, 200);
         },
     );
@@ -141,6 +143,7 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             if (listScope(actorOf(session.user)) === "none") {
                 throw new Problem(403);
             }
+            event.set({ "app.target_user.id": c.req.valid("param").id });
             const found = await getUser(db, c.req.valid("param").id);
             if (!found) throw new Problem(404);
             return c.json(found, 200);
