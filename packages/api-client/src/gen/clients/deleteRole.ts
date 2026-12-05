@@ -17,18 +17,18 @@ type DeleteRoleResponses = {
 }
 
 /**
- * `DELETE /roles/{name}`
+ * `DELETE /roles/{id}`
  * @summary Delete a Role
  */
 export function deleteRole<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<DeleteRoleResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<DeleteRoleResponses, ThrowOnError>({ method: 'DELETE', url: '/roles/{name}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<DeleteRoleResponses, ThrowOnError>({ method: 'DELETE', url: '/roles/{id}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

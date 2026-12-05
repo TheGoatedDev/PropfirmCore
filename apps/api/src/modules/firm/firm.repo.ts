@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { isAbsolute } from "node:path";
+import { createId } from "@paralleldrive/cuid2";
 import {
     type BrokerWrite,
     type FirmConfig,
@@ -398,15 +399,18 @@ export async function ensureFirm(
         }
     }
     const { brokers: seedBrokers, ...rest } = seed;
+    // A seed without an id gets a CUID2; an existing firm keeps its id.
+    const id = rows[0]?.id ?? seed.id ?? createId();
     await replaceFirm(
         db,
         {
             ...rest,
+            id,
             brokers: seedBrokers.map(
                 ({ ingestKey: _i, bridgeKey: _b, ...br }) => br,
             ),
         },
         seedKeys(seed),
     );
-    return loadFirm(db, seed.id);
+    return loadFirm(db, id);
 }

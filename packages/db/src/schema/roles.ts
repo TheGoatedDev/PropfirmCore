@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // Looser than `Permissions` (@propfirmcore/contracts/roles): stored Roles may
@@ -5,7 +6,11 @@ import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 type StoredPermissions = { readonly [resource: string]: readonly string[] };
 
 export const firmRoles = pgTable("firm_role", {
-    name: text("name").primaryKey(),
+    // Roles made before CUID2 keep their name as id (migration 0019).
+    id: text("id")
+        .primaryKey()
+        .$defaultFn(() => createId()),
+    name: text("name").notNull().unique(),
     permissions: jsonb("permissions").$type<StoredPermissions>().notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

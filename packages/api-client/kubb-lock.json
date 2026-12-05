@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "07002afa08217e41c7ac928d0642ed00d50de9aeab1deff8bc60e08626dd653c",
+      "hash": "81b8021a45041b81aec2a45dcff09d96b3265a496f19edb0e61880a45a4fd235",
       "sources": [
         "openapi.json"
       ]
@@ -90,16 +90,16 @@
       "output": "e2f8c3f229295638fe3bdabbc4e3cf4bc10dd66d02ac0d28986143f7867616b5"
     },
     "src/gen/clients/createRole.ts": {
-      "source": "01013fa97b66143e1f316d4f899ea8402a0d6755cc1d3e3b7ce649b693d57d79",
-      "output": "e75794dc293f1a992030955e3c15c8fc2463f8f65c9605899d812ca041d2dab6"
+      "source": "f087dcd9048340283bf144af7fdd6c581d94f176d97487a34f355bdff14a18f8",
+      "output": "a7e6269ce7bd6fc027ae630614fa939cbca2dbc310058c69211aa53cf5b38685"
     },
     "src/gen/clients/createUser.ts": {
       "source": "531db3b5b6c9254134cddcad1ddce2e5bfd125fc2196689a4068c77ff2b1b833",
       "output": "c17760204f1703d42842c57bdc1fdb962cdaca0f929ac5a14c55ba54a2186230"
     },
     "src/gen/clients/deleteRole.ts": {
-      "source": "4d5f7203f23fff126de166804e7c3a438e93d7686450c9965709ff445de724c2",
-      "output": "35f9a6090a9d850530f0de49153784b1f51427df07366637f8254a18ea8c97a8"
+      "source": "8d5179b52f44b88d4e979cad78b94988657ae8b059bc877e8b144bda06f328fc",
+      "output": "0e1cca8af47d1349ae37df7a1acefe4002c39603d17ea1ff53df05e6c3e201f3"
     },
     "src/gen/clients/deleteUser.ts": {
       "source": "5f51fa3391d9d35c475ac8a64b275cea034e3d021bb4bd8fdbbf2a7a4cc6a444",
@@ -146,8 +146,8 @@
       "output": "dce44cef6241ae2b34989339f4c1b5c5d807be0e5189b7648734473c1fd33801"
     },
     "src/gen/clients/getRole.ts": {
-      "source": "013bc3eb65016e085e7d27221dea5a42121b2aeae43b056ebe98fa08a5aab487",
-      "output": "946ea26689d2a8c7176473f91399b0231b35becc61cbfb8cb1aac72d17234553"
+      "source": "fffcfa2b2cb0aeadb9be449f2ec623b6b232323fa96b22e1e3fdbac9921678ab",
+      "output": "f5fe42ff076510044389fdf01f561ed9645ef9551c43d6af0a6eaa0579586b4c"
     },
     "src/gen/clients/getSession.ts": {
       "source": "9bfeae75ca252bf865553f47073a7e2aa152a5f0c80859f08197d870e4f9680a",
@@ -190,8 +190,8 @@
       "output": "6a787aaa4ade06bbfa9ba88309514b44f844d91179ed970b95932f916917421b"
     },
     "src/gen/clients/listRoles.ts": {
-      "source": "fd634d2e76270c4664ab14c5f09d7e1b2481cd24302cc5bd10d537f985a3b153",
-      "output": "65f6b2106514a8757b41f35fd007af5be6360f84ba296bf500cd23a5f0915032"
+      "source": "b459d01fbf729113c05f55f0b3b536713e6726ea02ce9df081835a10e80eb11f",
+      "output": "47199abaa23dbde0c4e2003311314dac7ed059fae0c2384f431ae26a992b55e0"
     },
     "src/gen/clients/listTradingAccountBreaches.ts": {
       "source": "ac7b60160d7d3ccc4cf6cb181c0cef994580b044f3d01d7d41ebcc2b9491cd34",
@@ -262,8 +262,8 @@
       "output": "2c7cdfb46d68a37e3a98fc6889c19e5efce2bc8987f9fee0024593c0e227ff87"
     },
     "src/gen/clients/replaceRole.ts": {
-      "source": "41ce30f8e72e134930fa28f1d086d45df055a60f4cf4d1c32f44238f9fad30f0",
-      "output": "fe9d290cf6dc718b2088674a752a0796548aff217ecd8cbdfec0e7926ae71a80"
+      "source": "e56b31a47b34f823174ec122220e998d38592c102d2219ff5914fde9067d8abb",
+      "output": "60c229952e80b5448486ed6c7bf316d9704ecd9b233bd07ef49b35bcda1c3037"
     },
     "src/gen/clients/replaceUserKyc.ts": {
       "source": "f6dfe0db6305dcdf7516cd3637c975af8954273d4c969cccd11ebd48daf97fab",
@@ -398,16 +398,16 @@
       "output": "e9cf0ead712a43b6bfa5d65b7a399b51480959062e179104a6e499bed3956426"
     },
     "src/gen/hooks/useCreateRole.ts": {
-      "source": "d0ce01a55a70a682fbe1176a86ede677d4c8402d6cdee6cd247bb983d436c8b4",
-      "output": "201964a8daa12ae9608f202eab17dffa7ebc114bb1ddfeb78598d59bfbb251fe"
+      "source": "e755c3808a6aa805a7d3068df24602a2c93fd53250c1a729de8ffd5b0d9df9eb",
+      "output": "9a0ab28a1bd1bda88fedb9f203e6fa8db952e53b785937b4a026275c7540f354"
     },
     "src/gen/hooks/useCreateUser.ts": {
       "source": "0a8cd5edd296625579f3d543013176c9c32ce343908beab5e305b76afb3926f8",
       "output": "4d3b02d1cba62e81a12322bc1c37922c94a11741c9c81fea2d1bba94fe870437"
     },
     "src/gen/hooks/useDeleteRole.ts": {
-      "source": "6d12416a1e9c4b701a04c73589ce1633483911a4b6d94bd7b5768868fb051dc0",
-      "output": "30a14c402cab734470917b4e653fc441665c01ea921c766d30b0c9cce884e9c3"
+      "source": "59e7f55e9dc533433dcb196246e7f9c33c38b18cb80d6ecafcc5a986420b5ca2",
+      "output": "87faa6f80d452da9d727d94619f410e3131ee4d462525011111b07748be6b5a0"
     },
     "src/gen/hooks/useDeleteUser.ts": {
       "source": "98e5465b16c31d1ec59e0377cfeb9cf235455e691dc63a00984be5e4bfdab943",
@@ -454,8 +454,8 @@
       "output": "d4b4c073ae3cb885e341cb5a95f6871bb0a27a3741641b47402b36756ef131d3"
     },
     "src/gen/hooks/useGetRole.ts": {
-      "source": "e750afd2ec3cf55ab68dc433e56e6f0deadbae6e649b5256c89b05098ebdbc43",
-      "output": "9b3aafec3e619606a0d965052833ab1c45915421b278b59f907261e38b361b32"
+      "source": "5ff676d3de1607d49a8014bef7dcdad704b6c71017b335f6a5734c7164906081",
+      "output": "f6fe844e033aa0588759c10ed7caa9da862e3dd48405e1dc88d6a9fe0e693e4a"
     },
     "src/gen/hooks/useGetSession.ts": {
       "source": "51ebaa2d8462b11861d6ad0167b997e026f1b90e410767dd740c1faee1a9a75a",
@@ -494,8 +494,8 @@
       "output": "12bfd223ca90656ad94e263218a9459871bac5d0106746e957d6525542bd8d09"
     },
     "src/gen/hooks/useListRoles.ts": {
-      "source": "a5bef080afebc12cec3a5023c401e9257e1a324b5647924d6a651b3237e0c01e",
-      "output": "082a3e8e70dd73ed73522e881358b87d07cc3b656605f6a169217653e7ae6a6d"
+      "source": "4fd19349b7741f7e4bfd97559a456a95f362a848b0b9d8616929ffd4d8313961",
+      "output": "f37a422ee3e992abad2e67792757b21c6df45e988781479f248abae1de6409c0"
     },
     "src/gen/hooks/useListTradingAccountBreaches.ts": {
       "source": "45eadb54a30d356ea40898ffbc17abc0b8932ad782b8e15629416b7f6317eb02",
@@ -566,8 +566,8 @@
       "output": "e84874bba9e40863a6f87fcab619890ade472624d4b23e275ab0fa65f40cebaf"
     },
     "src/gen/hooks/useReplaceRole.ts": {
-      "source": "78bc2ddfd274432628df6c28daa4352f78e3c7a39851e8eadcd8fde4c08742e7",
-      "output": "5e0bd4e17b164f8c67e7af00532df05a71a550d032b3cf97371415a43d5a2d3f"
+      "source": "e5b731a25c039def3504eb499a1ed98a2c1a3003aa458ccbced6b719af79f65d",
+      "output": "51df7d45163d364efb2ceab1e6fb43133768415b5cc6f076245ba6811bfc5bd4"
     },
     "src/gen/hooks/useReplaceUserKyc.ts": {
       "source": "3e88a298d66a34ccd40514286eb97051dfd2f4b9895f7fcd92ad8961443b7e63",

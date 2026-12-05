@@ -318,6 +318,11 @@ describe("parseFirmConfig", () => {
         ).toBeUndefined();
     });
 
+    it("seed schema leaves the firm id to the server", () => {
+        const { id: _, ...noId } = valid;
+        expect(firmSeedSchema.parse(noId).id).toBeUndefined();
+    });
+
     it("write schema allows omitted broker and product ids", () => {
         const { id: _b, ...broker } = valid.brokers[0];
         const { id: _p, ...product } = valid.products[0];

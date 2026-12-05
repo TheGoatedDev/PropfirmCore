@@ -22,6 +22,7 @@ type ListRolesOptions = {
 
 type ListRolesStatus200 = {
   data: {
+    id: string;
     name: string;
     builtin: boolean;
     permissions: {

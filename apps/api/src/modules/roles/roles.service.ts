@@ -25,15 +25,15 @@ export function makeRoles({ db, auth }: Pick<Infra, "db" | "auth">) {
         },
         update: (
             who: Actor,
-            name: string,
+            id: string,
             input: { permissions: Permissions },
         ) => {
-            event.set({ "app.role.name": name });
-            return updateRole(db, auth, who, name, input);
+            event.set({ "app.role.id": id });
+            return updateRole(db, auth, who, id, input);
         },
-        remove: (who: Actor, name: string) => {
-            event.set({ "app.role.name": name });
-            return deleteRole(db, auth, who, name);
+        remove: (who: Actor, id: string) => {
+            event.set({ "app.role.id": id });
+            return deleteRole(db, auth, who, id);
         },
     };
 }

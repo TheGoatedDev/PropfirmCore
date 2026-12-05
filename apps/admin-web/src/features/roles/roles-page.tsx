@@ -50,7 +50,12 @@ import { fetchRoles } from "@/lib/api.ts";
 
 type Role = Awaited<ReturnType<typeof fetchRoles>>[number];
 type RoleBody = z.infer<typeof createRoleBodySchema>;
-type Draft = { name: string; permissions: Permissions; editing: boolean };
+type Draft = {
+    id?: string;
+    name: string;
+    permissions: Permissions;
+    editing: boolean;
+};
 
 const col = createDataTableColumnHelper<Role>();
 
@@ -96,9 +101,9 @@ export function RolesPage() {
     const save = useMutation({
         mutationFn: async (d: Draft) => {
             const permissions = d.permissions as Role["permissions"];
-            if (d.editing) {
+            if (d.editing && d.id) {
                 await replaceRole({
-                    path: { name: d.name },
+                    path: { id: d.id },
                     body: { permissions },
                 });
             } else {
@@ -113,8 +118,8 @@ export function RolesPage() {
     });
 
     const remove = useMutation({
-        mutationFn: async (name: string) => {
-            await deleteRole({ path: { name } });
+        mutationFn: async (id: string) => {
+            await deleteRole({ path: { id } });
         },
         onSuccess: async () => {
             await qc.invalidateQueries({ predicate: byUrl("/roles") });
@@ -137,7 +142,7 @@ export function RolesPage() {
     function submit(input: RoleBody) {
         if (!draft) return;
         setError(null);
-        save.mutate({ ...input, editing: draft.editing });
+        save.mutate({ ...input, id: draft.id, editing: draft.editing });
     }
 
     const rows = roles.data ?? [];
@@ -348,6 +353,7 @@ export function RolesPage() {
                         hidden: !editable(row),
                         onSelect: () =>
                             setDraft({
+                                id: row.id,
                                 name: row.name,
                                 permissions: row.permissions,
                                 editing: true,
@@ -370,7 +376,7 @@ export function RolesPage() {
                             });
                             if (!ok) return;
                             setError(null);
-                            remove.mutate(row.name);
+                            remove.mutate(row.id);
                         },
                     },
                 ]}

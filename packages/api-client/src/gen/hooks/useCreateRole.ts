@@ -10,6 +10,7 @@ import { createRole } from '../clients/createRole'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type CreateRoleStatus201 = {
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {

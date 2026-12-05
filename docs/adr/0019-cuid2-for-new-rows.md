@@ -7,3 +7,5 @@ New rows get a CUID2 from `@paralleldrive/cuid2`, set as the column default in `
 Ordering never uses the id alone. Lists that page by time sort by `(createdAt, id)`, so mixed id formats only break ties.
 
 Rejected: rewriting existing ids (breaks links held by brokers and bookmarks, and every foreign key would move), and a type prefix on ids.
+
+Custom Roles have an `id` primary key too, and the API addresses them as `/v1/roles/{id}`; `name` stays unique because `user.role` stores it. Roles from before keep their name as id (migration 0019), and builtin Roles use their name. A firm seeded without an `id` gets a CUID2; existing firms keep their slug.

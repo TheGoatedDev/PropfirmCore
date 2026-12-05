@@ -13,13 +13,14 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetRoleOptions = {
   body?: never;
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }
 
 type GetRoleStatus200 = {
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {
@@ -35,7 +36,7 @@ type GetRoleStatus200 = {
   userCount: number;
 }
 
-export const getRoleQueryKey = ({ path }: Omit<GetRoleOptions, 'headers'>) => [{ url: '/roles/:name', params: path }] as const
+export const getRoleQueryKey = ({ path }: Omit<GetRoleOptions, 'headers'>) => [{ url: '/roles/:id', params: path }] as const
 
 type GetRoleQueryKey = ReturnType<typeof getRoleQueryKey>
 
@@ -50,7 +51,7 @@ export function getRoleQueryOptions({ path }: GetRoleOptions, config: Partial<Om
 }
 
 /**
- * `GET /roles/{name}`
+ * `GET /roles/{id}`
  * @summary Get a Role
  */
 export function useGetRole<TData = GetRoleStatus200, TQueryData = GetRoleStatus200, TQueryKey extends QueryKey = GetRoleQueryKey>({ path }: { path: GetRoleOptions['path'] | (() => GetRoleOptions['path']) }, options: {

@@ -133,8 +133,11 @@ it("Role CRUD keeps Staff within their own Role", async () => {
         permissions: leadPerms,
     });
     expect(created.status).toBe(201);
-    expect(created.headers.get("location")).toBe("/v1/roles/support-lead");
-    expect(((await created.json()) as RoleOut).permissions).toEqual({
+    const lead1 = (await created.json()) as RoleOut & { id: string };
+    // New Roles get a CUID2 id; the URL uses it, not the name.
+    expect(lead1.id).toMatch(/^[a-z0-9]{24,}$/);
+    expect(created.headers.get("location")).toBe(`/v1/roles/${lead1.id}`);
+    expect(lead1.permissions).toEqual({
         user: ["list"],
         role: ["write"],
         payout: ["read", "list", "approve"],
@@ -169,6 +172,12 @@ it("Role CRUD keeps Staff within their own Role", async () => {
     ).toBe(201);
 
     await setRole(lead.id, "support-lead");
+    const idOf = async (name: string): Promise<string> => {
+        const { data } = (await (
+            await call("GET", "/roles?limit=200", admin)
+        ).json()) as { data: (RoleOut & { id: string })[] };
+        return data.find((r) => r.name === name)?.id ?? name;
+    };
 
     const { data: listed } = (await (
         await call("GET", "/roles", lead.session)
@@ -198,58 +207,92 @@ it("Role CRUD keeps Staff within their own Role", async () => {
 
     expect(
         (
-            await call("PUT", "/roles/finance", lead.session, {
+            await call("PUT", `/roles/${await idOf("finance")}`, lead.session, {
                 permissions: { payout: ["read"] },
             })
         ).status,
     ).toBe(403);
-    expect((await call("DELETE", "/roles/finance", lead.session)).status).toBe(
-        403,
-    );
+    expect(
+        (await call("DELETE", `/roles/${await idOf("finance")}`, lead.session))
+            .status,
+    ).toBe(403);
     expect(
         (
-            await call("PUT", "/roles/support-lead", lead.session, {
-                permissions: leadPerms,
-            })
+            await call(
+                "PUT",
+                `/roles/${await idOf("support-lead")}`,
+                lead.session,
+                {
+                    permissions: leadPerms,
+                },
+            )
         ).status,
     ).toBe(403);
     expect(
-        (await call("DELETE", "/roles/support-lead", lead.session)).status,
+        (
+            await call(
+                "DELETE",
+                `/roles/${await idOf("support-lead")}`,
+                lead.session,
+            )
+        ).status,
     ).toBe(403);
     expect(
         (
-            await call("PUT", "/roles/admin", admin, {
+            await call("PUT", `/roles/${await idOf("admin")}`, admin, {
                 permissions: {},
             })
         ).status,
     ).toBe(403);
     expect((await call("DELETE", "/roles/ghost", admin)).status).toBe(404);
 
-    const edited = await call("PUT", "/roles/support-junior", lead.session, {
-        permissions: { payout: ["read", "list"] },
-    });
+    const edited = await call(
+        "PUT",
+        `/roles/${await idOf("support-junior")}`,
+        lead.session,
+        {
+            permissions: { payout: ["read", "list"] },
+        },
+    );
     expect(edited.status).toBe(200);
     expect(
         (
-            await call("PUT", "/roles/support-junior", lead.session, {
-                permissions: { payout: ["pay"] },
-            })
+            await call(
+                "PUT",
+                `/roles/${await idOf("support-junior")}`,
+                lead.session,
+                {
+                    permissions: { payout: ["pay"] },
+                },
+            )
         ).status,
     ).toBe(403);
 
     await setRole(junior.id, "support-junior");
     expect(
-        (await call("DELETE", "/roles/support-junior", lead.session)).status,
+        (
+            await call(
+                "DELETE",
+                `/roles/${await idOf("support-junior")}`,
+                lead.session,
+            )
+        ).status,
     ).toBe(409);
     await setRole(junior.id, "trader");
     expect(
-        (await call("DELETE", "/roles/support-junior", lead.session)).status,
+        (
+            await call(
+                "DELETE",
+                `/roles/${await idOf("support-junior")}`,
+                lead.session,
+            )
+        ).status,
     ).toBe(204);
 
     await setRole(lead.id, "trader");
     for (const name of ["support-lead", "finance"]) {
-        expect((await call("DELETE", `/roles/${name}`, admin)).status).toBe(
-            204,
-        );
+        expect(
+            (await call("DELETE", `/roles/${await idOf(name)}`, admin)).status,
+        ).toBe(204);
     }
 });

@@ -10,6 +10,7 @@ import { replaceRole } from '../clients/replaceRole'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type ReplaceRoleStatus200 = {
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {
@@ -39,13 +40,13 @@ type ReplaceRoleOptions = {
   };
 });
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const replaceRoleMutationKey = () => [{ url: '/roles/:name' }] as const
+export const replaceRoleMutationKey = () => [{ url: '/roles/:id' }] as const
 
 export function replaceRoleMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceRoleMutationKey()
@@ -58,7 +59,7 @@ export function replaceRoleMutationOptions<TContext = unknown>(config: Partial<O
 }
 
 /**
- * `PUT /roles/{name}`
+ * `PUT /roles/{id}`
  * @summary Replace a Role's Permissions
  */
 export function useReplaceRole<TContext>(options: {

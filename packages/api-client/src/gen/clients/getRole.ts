@@ -9,6 +9,7 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 
 type GetRoleResponses = {
   '200': ({
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {
@@ -30,18 +31,18 @@ type GetRoleResponses = {
 }
 
 /**
- * `GET /roles/{name}`
+ * `GET /roles/{id}`
  * @summary Get a Role
  */
 export function getRole<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<GetRoleResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetRoleResponses, ThrowOnError>({ method: 'GET', url: '/roles/{name}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetRoleResponses, ThrowOnError>({ method: 'GET', url: '/roles/{id}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

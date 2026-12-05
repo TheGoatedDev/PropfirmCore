@@ -8693,6 +8693,9 @@
                                             "items": {
                                                 "type": "object",
                                                 "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
                                                     "name": {
                                                         "type": "string"
                                                     },
@@ -8797,6 +8800,7 @@
                                                     }
                                                 },
                                                 "required": [
+                                                    "id",
                                                     "name",
                                                     "builtin",
                                                     "permissions",
@@ -8994,6 +8998,9 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
                                         "name": {
                                             "type": "string"
                                         },
@@ -9098,6 +9105,7 @@
                                         }
                                     },
                                     "required": [
+                                        "id",
                                         "name",
                                         "builtin",
                                         "permissions",
@@ -9180,7 +9188,7 @@
                 }
             }
         },
-        "/roles/{name}": {
+        "/roles/{id}": {
             "get": {
                 "operationId": "getRole",
                 "summary": "Get a Role",
@@ -9194,7 +9202,7 @@
                             "minLength": 1
                         },
                         "required": true,
-                        "name": "name",
+                        "name": "id",
                         "in": "path"
                     }
                 ],
@@ -9206,6 +9214,9 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
                                         "name": {
                                             "type": "string"
                                         },
@@ -9310,6 +9321,7 @@
                                         }
                                     },
                                     "required": [
+                                        "id",
                                         "name",
                                         "builtin",
                                         "permissions",
@@ -9374,7 +9386,7 @@
                             "minLength": 1
                         },
                         "required": true,
-                        "name": "name",
+                        "name": "id",
                         "in": "path"
                     }
                 ],
@@ -9494,6 +9506,9 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
                                         "name": {
                                             "type": "string"
                                         },
@@ -9598,6 +9613,7 @@
                                         }
                                     },
                                     "required": [
+                                        "id",
                                         "name",
                                         "builtin",
                                         "permissions",
@@ -9692,7 +9708,7 @@
                             "minLength": 1
                         },
                         "required": true,
-                        "name": "name",
+                        "name": "id",
                         "in": "path"
                     }
                 ],

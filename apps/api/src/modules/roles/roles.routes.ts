@@ -4,11 +4,13 @@ import {
     createRoleBodySchema,
     type Role,
     roleListSchema,
-    roleNameParamSchema,
     roleSchema,
     updateRoleBodySchema,
 } from "@propfirmcore/contracts/roles";
-import { cursorQuerySchema } from "@propfirmcore/contracts/shared";
+import {
+    cursorQuerySchema,
+    idParamSchema,
+} from "@propfirmcore/contracts/shared";
 import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
@@ -59,7 +61,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             if (!who) throw new Problem(401);
             const list = orProblem(await roles.list(who)).map(wire);
             return c.json(
-                pageOf(list, c.req.valid("query"), (r) => r.name),
+                pageOf(list, c.req.valid("query"), (r) => r.id),
                 200,
             );
         },
@@ -95,7 +97,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const role = orProblem(
                 await roles.create(who, c.req.valid("json")),
             );
-            c.header("Location", v1Path(`/roles/${role.name}`));
+            c.header("Location", v1Path(`/roles/${role.id}`));
             return c.json(wire(role), 201);
         },
     );
@@ -103,11 +105,11 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/roles/{name}",
+            path: "/roles/{id}",
             operationId: "getRole",
             summary: "Get a Role",
             tags: [tags.roles],
-            request: { params: roleNameParamSchema },
+            request: { params: idParamSchema },
             responses: {
                 200: { description: "The Role.", ...json(roleSchema) },
                 401: err(httpDesc.unauthorized),
@@ -120,8 +122,8 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const who = await actor(c);
             if (!who) throw new Problem(401);
             const list = orProblem(await roles.list(who));
-            event.set({ "app.role.name": c.req.valid("param").name });
-            const role = list.find((r) => r.name === c.req.valid("param").name);
+            event.set({ "app.role.id": c.req.valid("param").id });
+            const role = list.find((r) => r.id === c.req.valid("param").id);
             if (!role) throw new Problem(404);
             return c.json(wire(role), 200);
         },
@@ -130,12 +132,12 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "put",
-            path: "/roles/{name}",
+            path: "/roles/{id}",
             operationId: "replaceRole",
             summary: "Replace a Role's Permissions",
             tags: [tags.roles],
             request: {
-                params: roleNameParamSchema,
+                params: idParamSchema,
                 body: { ...json(updateRoleBodySchema), required: true },
             },
             responses: {
@@ -154,7 +156,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const role = orProblem(
                 await roles.update(
                     who,
-                    c.req.valid("param").name,
+                    c.req.valid("param").id,
                     c.req.valid("json"),
                 ),
             );
@@ -165,11 +167,11 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "delete",
-            path: "/roles/{name}",
+            path: "/roles/{id}",
             operationId: "deleteRole",
             summary: "Delete a Role",
             tags: [tags.roles],
-            request: { params: roleNameParamSchema },
+            request: { params: idParamSchema },
             responses: {
                 204: { description: "Deleted." },
                 401: err(httpDesc.unauthorized),
@@ -182,7 +184,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            orProblem(await roles.remove(who, c.req.valid("param").name));
+            orProblem(await roles.remove(who, c.req.valid("param").id));
             return c.body(null, 204);
         },
     );

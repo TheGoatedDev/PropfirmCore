@@ -9,6 +9,7 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 
 type CreateRoleResponses = {
   '201': ({
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {

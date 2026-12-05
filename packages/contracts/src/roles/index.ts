@@ -36,9 +36,9 @@ export const roleNameSchema = z
     .string()
     .regex(/^[a-z][a-z0-9-]{1,31}$/, "lowercase letters, digits, dashes");
 
-export const roleNameParamSchema = z.object({ name: z.string().min(1) });
-
 export const roleSchema = z.object({
+    /** CUID2; builtin Roles and Roles from before ids use their name. */
+    id: z.string(),
     name: z.string(),
     builtin: z.boolean(),
     permissions: permissionsSchema,

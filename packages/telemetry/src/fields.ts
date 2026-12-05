@@ -74,6 +74,7 @@ export interface EventFields {
     "app.target_user.id": string;
     "app.kyc.verified": boolean;
     "app.role.name": string;
+    "app.role.id": string;
     "app.role.count": number;
     "app.firm.id": string;
     "app.firm.product_count": number;

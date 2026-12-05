@@ -216,6 +216,7 @@ export const brokerSeedSchema = brokerSchema.extend({
     bridgeKey: z.string().min(1).optional(),
 });
 
+/** A CUID2 for a new firm; older firms keep their slug. Fixed once made. */
 export const firmIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
 
 function refineBrokerRefs(
@@ -334,9 +335,11 @@ export const firmViewWireSchema = z.object({
     products: z.array(productWireSchema).min(1),
 });
 
+/** Seed file. Without `id`, the server makes a CUID2 for a new firm. */
 export const firmSeedSchema = z
     .object({
         ...firmFields,
+        id: firmIdSchema.optional(),
         brokers: z.array(brokerSeedSchema).min(1),
         products: z.array(productSchema).min(1),
     })

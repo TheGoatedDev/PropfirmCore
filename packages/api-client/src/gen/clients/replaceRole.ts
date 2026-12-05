@@ -9,6 +9,7 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 
 type ReplaceRoleResponses = {
   '200': ({
+  id: string;
   name: string;
   builtin: boolean;
   permissions: {
@@ -33,7 +34,7 @@ type ReplaceRoleResponses = {
 }
 
 /**
- * `PUT /roles/{name}`
+ * `PUT /roles/{id}`
  * @summary Replace a Role's Permissions
  */
 export function replaceRole<ThrowOnError extends boolean = true>(options: Options<({
@@ -50,12 +51,12 @@ export function replaceRole<ThrowOnError extends boolean = true>(options: Option
   };
 });
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<ReplaceRoleResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<ReplaceRoleResponses, ThrowOnError>({ method: 'PUT', url: '/roles/{name}', contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<ReplaceRoleResponses, ThrowOnError>({ method: 'PUT', url: '/roles/{id}', contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

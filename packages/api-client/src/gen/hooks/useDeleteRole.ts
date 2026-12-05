@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteRoleOptions = {
   body?: never;
   path: ({
-  name: string;
+  id: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteRoleMutationKey = () => [{ url: '/roles/:name' }] as const
+export const deleteRoleMutationKey = () => [{ url: '/roles/:id' }] as const
 
 export function deleteRoleMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteRoleMutationKey()
@@ -31,7 +31,7 @@ export function deleteRoleMutationOptions<TContext = unknown>(config: Partial<Om
 }
 
 /**
- * `DELETE /roles/{name}`
+ * `DELETE /roles/{id}`
  * @summary Delete a Role
  */
 export function useDeleteRole<TContext>(options: {

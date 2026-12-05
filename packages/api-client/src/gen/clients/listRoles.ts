@@ -10,6 +10,7 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 type ListRolesResponses = {
   '200': ({
   data: {
+    id: string;
     name: string;
     builtin: boolean;
     permissions: {
