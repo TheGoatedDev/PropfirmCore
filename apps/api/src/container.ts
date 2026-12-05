@@ -48,6 +48,8 @@ export type Infra = {
     corsOrigins: string[];
     /** Problem `type` URIs are <problemBaseUrl>/problems/<code>. */
     problemBaseUrl: string;
+    /** A response that does not match its schema becomes a 500 (not in production). */
+    strictResponses: boolean;
 };
 
 const modules = {
@@ -86,6 +88,7 @@ export function createAppContainer(): AppContainer {
         publish: asValue(noopIngestPublish),
         corsOrigins: asValue<string[]>([]),
         problemBaseUrl: asValue(defaultProblemBase),
+        strictResponses: asValue(true),
         ...modules,
     });
     return container;

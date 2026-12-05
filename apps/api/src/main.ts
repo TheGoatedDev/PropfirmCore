@@ -31,6 +31,7 @@ const container = createAppContainer().register({
     publish: asValue(natsPublish(nc)),
     corsOrigins: asValue(env.CORS_ORIGINS),
     problemBaseUrl: asValue(env.PROBLEM_BASE_URL ?? env.BETTER_AUTH_URL),
+    strictResponses: asValue(env.NODE_ENV !== "production"),
 });
 const { auth, firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);

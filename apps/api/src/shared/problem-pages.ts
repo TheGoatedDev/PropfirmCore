@@ -33,6 +33,10 @@ const httpCodes: Record<string, { status: number; detail: string }> = {
         status: 500,
         detail: "Our fault. Report the instance (request id).",
     },
+    response_invalid: {
+        status: 500,
+        detail: "The server built a response its own spec does not allow. Report the instance.",
+    },
     not_ready: { status: 503, detail: "A dependency is down. Retry later." },
 };
 

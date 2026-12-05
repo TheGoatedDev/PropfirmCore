@@ -25,6 +25,7 @@ import {
     notFoundOrMethodNotAllowed,
     requireAcceptableJson,
     requireDeclaredMediaType,
+    validateResponses,
 } from "@/shared/route-guards.ts";
 import { operationIds, traceIdOrUuid, wideEvent } from "@/shared/wide-event.ts";
 
@@ -120,6 +121,11 @@ export function createApp(container: AppContainer) {
         return c.json({ ok: true });
     });
 
+    // Innermost on the way out: check what the handler returned.
+    v1.use(
+        "*",
+        validateResponses(v1 as never, "/v1", container.cradle.strictResponses),
+    );
     v1.use("*", requireAcceptableJson());
     v1.use("*", requireDeclaredMediaType(v1 as never, "/v1"));
     v1.use("*", idempotency());

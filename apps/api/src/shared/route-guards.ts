@@ -1,4 +1,5 @@
 import type { OpenAPIHono } from "@hono/zod-openapi";
+import { event } from "@propfirmcore/telemetry";
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { matchedRoutes } from "hono/route";
 import { notFound, problemResponse } from "./problem.ts";
@@ -120,5 +121,78 @@ export function requireAcceptableJson(): MiddlewareHandler {
             "not_acceptable",
             "This API answers in application/json or application/problem+json.",
         );
+    };
+}
+
+type Schema = {
+    safeParse: (v: unknown) => {
+        success: boolean;
+        data?: unknown;
+        error?: { issues: { path: PropertyKey[]; message: string }[] };
+    };
+};
+
+/**
+ * Parses each JSON response with its route's documented schema, so what goes
+ * out matches the spec: unknown keys are stripped. A response that does not
+ * parse is a bug: outside production it becomes a 500 so tests catch it; in
+ * production it is recorded on the wide event and sent as is.
+ */
+export function validateResponses(
+    api: OpenAPIHono<Env>,
+    prefix: string,
+    strict: boolean,
+): MiddlewareHandler {
+    let schemas: Map<string, Schema> | undefined;
+    return async (c, next) => {
+        await next();
+        schemas ??= new Map(
+            api.openAPIRegistry.definitions.flatMap((d) => {
+                if (d.type !== "route") return [];
+                const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/g, ":$1")}`;
+                return Object.entries(d.route.responses).flatMap(
+                    ([status, r]) => {
+                        const schema = (
+                            r as {
+                                content?: Record<string, { schema?: unknown }>;
+                            }
+                        ).content?.["application/json"]?.schema;
+                        return schema &&
+                            typeof schema === "object" &&
+                            "safeParse" in schema
+                            ? [[`${key} ${status}`, schema as Schema] as const]
+                            : [];
+                    },
+                );
+            }),
+        );
+        if (
+            !c.res.headers.get("content-type")?.startsWith("application/json")
+        ) {
+            return;
+        }
+        const route = matchedRoutes(c)
+            .filter((r) => r.method !== "ALL")
+            .at(-1);
+        const schema =
+            route &&
+            schemas.get(`${c.req.method} ${route.path} ${c.res.status}`);
+        if (!schema) return;
+        const parsed = schema.safeParse(await c.res.clone().json());
+        if (parsed.success) {
+            const headers = new Headers(c.res.headers);
+            headers.delete("content-length");
+            c.res = new Response(JSON.stringify(parsed.data), {
+                status: c.res.status,
+                headers,
+            });
+            return;
+        }
+        const issues = (parsed.error?.issues ?? [])
+            .map((i) => `${i.path.join(".")}: ${i.message}`)
+            .join("; ");
+        event.exception(new Error(`response does not match spec: ${issues}`));
+        if (!strict) return;
+        c.res = problemResponse(c, 500, "response_invalid", issues);
     };
 }
