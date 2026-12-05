@@ -30,6 +30,11 @@ export function sortSchema<const F extends string>(fields: readonly F[]) {
     return z.enum(fields.flatMap((f) => [f, `-${f}`]) as [F | `-${F}`]);
 }
 
+/** `?limit&cursor&sort` for lists ordered by creation time. */
+export const createdAtListQuerySchema = cursorQuerySchema.extend({
+    sort: sortSchema(["createdAt"]).default("createdAt"),
+});
+
 export type CursorPage<T> = { data: T[]; nextCursor: string | null };
 
 /** ISO 4217 code on the wire, upper case: `USD`. */

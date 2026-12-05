@@ -94,3 +94,39 @@ it("lists payments: admin sees all, a trader sees only their own", async () => {
     expect(allIds).toContain(bPayment);
     expect(allRows.find((p) => p.id === aPayment)?.status).toBe("pending");
 });
+
+it("pages payments by createdAt, newest first with sort=-createdAt", async () => {
+    const trader = await signUp("ps");
+    const first = await buyPaid(trader);
+    const second = await buyPaid(trader);
+
+    type Page = {
+        data: (Payment & { createdAt: string })[];
+        nextCursor: string | null;
+    };
+    const list = async (query: string): Promise<Page> => {
+        const res = await fetch(`${base}/payments?${query}`, {
+            headers: { cookie: trader },
+        });
+        expect(res.status).toBe(200);
+        return (await res.json()) as Page;
+    };
+
+    const oldest = await list("limit=1");
+    expect(oldest.data.map((p) => p.id)).toEqual([first]);
+    expect(oldest.data[0]?.createdAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
+
+    const newest = await list("limit=1&sort=-createdAt");
+    expect(newest.data.map((p) => p.id)).toEqual([second]);
+    expect(newest.nextCursor).not.toBeNull();
+    const next = await list(
+        `limit=1&sort=-createdAt&cursor=${newest.nextCursor}`,
+    );
+    expect(next.data.map((p) => p.id)).toEqual([first]);
+    expect(next.nextCursor).toBeNull();
+
+    const bad = await fetch(`${base}/payments?sort=amount`, {
+        headers: { cookie: trader },
+    });
+    expect(bad.status).toBe(422);
+});

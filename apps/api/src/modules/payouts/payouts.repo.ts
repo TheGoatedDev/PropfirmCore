@@ -5,8 +5,12 @@ import {
     tradingAccountFromRow,
     tradingAccounts,
 } from "@propfirmcore/db";
-import { and, asc, eq } from "drizzle-orm";
-import { afterCursor, type CursorQuery, toPage } from "@/shared/pagination.ts";
+import { and, eq } from "drizzle-orm";
+import {
+    byCreatedAt,
+    type CreatedAtQuery,
+    toPage,
+} from "@/shared/pagination.ts";
 
 export async function loadAccount(db: Exec, id: string, lock = false) {
     const rows = lock
@@ -54,8 +58,9 @@ export async function getPayout(db: Db, id: string) {
 export async function listPayouts(
     db: Db,
     filter: { userId?: string; tradingAccountId?: string },
-    page: CursorQuery,
+    page: CreatedAtQuery,
 ) {
+    const order = byCreatedAt(payouts, page);
     const rows = await db
         .select()
         .from(payouts)
@@ -65,12 +70,12 @@ export async function listPayouts(
                 filter.tradingAccountId
                     ? eq(payouts.tradingAccountId, filter.tradingAccountId)
                     : undefined,
-                afterCursor([payouts.id], page.cursor),
+                order.where,
             ),
         )
-        .orderBy(asc(payouts.id))
+        .orderBy(...order.orderBy)
         .limit(page.limit + 1);
-    return toPage(rows, page.limit, (r) => [r.id]);
+    return toPage(rows, page.limit, order.keyOf);
 }
 
 export async function accountOwner(

@@ -1,6 +1,10 @@
 import { type Db, payments } from "@propfirmcore/db";
-import { and, asc, eq } from "drizzle-orm";
-import { afterCursor, type CursorQuery, toPage } from "@/shared/pagination.ts";
+import { and, eq } from "drizzle-orm";
+import {
+    byCreatedAt,
+    type CreatedAtQuery,
+    toPage,
+} from "@/shared/pagination.ts";
 
 export async function getPayment(db: Db, id: string) {
     const rows = await db
@@ -11,22 +15,20 @@ export async function getPayment(db: Db, id: string) {
     return rows[0];
 }
 
-/** Every payment, or only `userId`'s when given. Ordered by id. */
+/** Every payment, or only `userId`'s when given. Ordered by createdAt. */
 export async function listPayments(
     db: Db,
     userId: string | undefined,
-    page: CursorQuery,
+    page: CreatedAtQuery,
 ) {
+    const order = byCreatedAt(payments, page);
     const rows = await db
         .select()
         .from(payments)
         .where(
-            and(
-                userId ? eq(payments.userId, userId) : undefined,
-                afterCursor([payments.id], page.cursor),
-            ),
+            and(userId ? eq(payments.userId, userId) : undefined, order.where),
         )
-        .orderBy(asc(payments.id))
+        .orderBy(...order.orderBy)
         .limit(page.limit + 1);
-    return toPage(rows, page.limit, (r) => [r.id]);
+    return toPage(rows, page.limit, order.keyOf);
 }

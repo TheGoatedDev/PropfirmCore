@@ -8,7 +8,7 @@ import {
     requestPayoutBodySchema,
 } from "@propfirmcore/contracts/payouts";
 import {
-    cursorQuerySchema,
+    createdAtListQuerySchema,
     fromMinor,
     idParamSchema,
     toMinor,
@@ -29,6 +29,7 @@ function payoutOut(p: Payout): PayoutOut {
         ...p,
         amount: toMinor(p.amount, p.currency),
         currency: p.currency.toUpperCase(),
+        createdAt: p.createdAt.toISOString(),
     };
 }
 
@@ -94,7 +95,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             operationId: "listTradingAccountPayouts",
             summary: "List a trading account's payouts",
             tags: [tags.payouts],
-            request: { params: idParamSchema, query: cursorQuerySchema },
+            request: { params: idParamSchema, query: createdAtListQuerySchema },
             responses: {
                 200: {
                     description: "Payouts on this trading account, by id.",
@@ -142,7 +143,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             operationId: "listPayouts",
             summary: "List payouts",
             tags: [tags.payouts],
-            request: { query: cursorQuerySchema },
+            request: { query: createdAtListQuerySchema },
             responses: {
                 200: {
                     description: "Payouts you can see, by id.",

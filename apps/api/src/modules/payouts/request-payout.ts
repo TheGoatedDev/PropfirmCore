@@ -63,6 +63,7 @@ export function requestPayout(
                 currency: firm.checkout.currency,
                 status: "pending",
                 reason: null,
+                createdAt: new Date(),
             };
             await tx.insert(payouts).values(payout);
             event.set({

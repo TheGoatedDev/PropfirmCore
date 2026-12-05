@@ -3265,6 +3265,8 @@ export interface operations {
                             status: "pending" | "paid" | "failed" | "canceled";
                             brokerId: string;
                             tradingAccountId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         } | null;
                         tradingAccount: {
                             id: string;
@@ -3412,6 +3414,8 @@ export interface operations {
                             status: "pending" | "paid" | "failed" | "canceled";
                             brokerId: string;
                             tradingAccountId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         };
                         tradingAccount: {
                             id: string;
@@ -3537,6 +3541,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                sort?: "createdAt" | "-createdAt";
             };
             header?: never;
             path?: never;
@@ -3565,6 +3570,8 @@ export interface operations {
                             status: "pending" | "paid" | "failed" | "canceled";
                             brokerId: string;
                             tradingAccountId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                         nextCursor: string | null;
                     };
@@ -3621,6 +3628,8 @@ export interface operations {
                         status: "pending" | "paid" | "failed" | "canceled";
                         brokerId: string;
                         tradingAccountId: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };
@@ -4606,6 +4615,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                sort?: "createdAt" | "-createdAt";
             };
             header?: never;
             path: {
@@ -4634,6 +4644,8 @@ export interface operations {
                             status: "pending" | "approved" | "rejected" | "paid";
                             /** @enum {string|null} */
                             reason: "uncoverable" | "admin" | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                         nextCursor: string | null;
                     };
@@ -4718,6 +4730,8 @@ export interface operations {
                         status: "pending" | "approved" | "rejected" | "paid";
                         /** @enum {string|null} */
                         reason: "uncoverable" | "admin" | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };
@@ -4791,6 +4805,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                sort?: "createdAt" | "-createdAt";
             };
             header?: never;
             path?: never;
@@ -4817,6 +4832,8 @@ export interface operations {
                             status: "pending" | "approved" | "rejected" | "paid";
                             /** @enum {string|null} */
                             reason: "uncoverable" | "admin" | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                         nextCursor: string | null;
                     };
@@ -4871,6 +4888,8 @@ export interface operations {
                         status: "pending" | "approved" | "rejected" | "paid";
                         /** @enum {string|null} */
                         reason: "uncoverable" | "admin" | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };
@@ -4935,6 +4954,8 @@ export interface operations {
                         status: "pending" | "approved" | "rejected" | "paid";
                         /** @enum {string|null} */
                         reason: "uncoverable" | "admin" | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };
@@ -5026,6 +5047,8 @@ export interface operations {
                         status: "pending" | "approved" | "rejected" | "paid";
                         /** @enum {string|null} */
                         reason: "uncoverable" | "admin" | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };
@@ -5117,6 +5140,8 @@ export interface operations {
                         status: "pending" | "approved" | "rejected" | "paid";
                         /** @enum {string|null} */
                         reason: "uncoverable" | "admin" | null;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };

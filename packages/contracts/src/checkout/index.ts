@@ -24,12 +24,14 @@ export const paymentSchema = z.object({
     status: z.enum(paymentStatuses),
     brokerId: z.string(),
     tradingAccountId: z.string().nullable(),
+    createdAt: z.date(),
 });
 
 /** A payment on the wire: money in integer minor units. */
 export const paymentOutSchema = paymentSchema.extend({
     amount: minorUnitsSchema,
     currency: currencyCodeSchema,
+    createdAt: z.iso.datetime(),
 });
 
 export const paymentListSchema = cursorPageSchema(paymentOutSchema);

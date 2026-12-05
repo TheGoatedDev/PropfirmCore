@@ -3,11 +3,13 @@ import { type AnyColumn, asc, desc, type SQL, sql } from "drizzle-orm";
 import { Problem } from "./problem.ts";
 
 export type CursorQuery = { limit: number; cursor?: string };
+export type CreatedAtQuery = CursorQuery & { sort: "createdAt" | "-createdAt" };
 
-/** Rows strictly after the cursor, for a list ordered by `cols` ascending. */
+/** Rows strictly after the cursor, for a list ordered by `cols` in `dir`. */
 export function afterCursor(
     cols: AnyColumn[],
     cursor: string | undefined,
+    dir: "asc" | "desc" = "asc",
 ): SQL | undefined {
     if (!cursor) return undefined;
     let values: unknown;
@@ -23,7 +25,8 @@ export function afterCursor(
             "The cursor is not one this list issued.",
         );
     }
-    return sql`(${sql.join(cols, sql`, `)}) > (${sql.join(
+    const op = dir === "asc" ? sql`>` : sql`<`;
+    return sql`(${sql.join(cols, sql`, `)}) ${op} (${sql.join(
         values.map((v) => sql`${v}`),
         sql`, `,
     )})`;
@@ -43,6 +46,23 @@ export function toPage<R>(
             rows.length > limit && last
                 ? Buffer.from(JSON.stringify(keyOf(last))).toString("base64url")
                 : null,
+    };
+}
+
+/** Keyset page over (createdAt, id), oldest first or, with `-createdAt`, newest. */
+export function byCreatedAt(
+    cols: { createdAt: AnyColumn; id: AnyColumn },
+    page: CreatedAtQuery,
+) {
+    const dir = page.sort === "-createdAt" ? "desc" : "asc";
+    const key = [cols.createdAt, cols.id];
+    return {
+        where: afterCursor(key, page.cursor, dir),
+        orderBy: key.map(dir === "desc" ? desc : asc),
+        keyOf: (r: { createdAt: Date; id: string }) => [
+            r.createdAt.toISOString(),
+            r.id,
+        ],
     };
 }
 

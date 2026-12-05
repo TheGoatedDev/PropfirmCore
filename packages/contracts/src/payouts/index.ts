@@ -24,12 +24,14 @@ export const payoutSchema = z.object({
     currency: z.string().min(1),
     status: payoutStatusSchema,
     reason: payoutReasonSchema.nullable(),
+    createdAt: z.date(),
 });
 
 /** A payout on the wire: money in integer minor units. */
 export const payoutOutSchema = payoutSchema.extend({
     amount: minorUnitsSchema.positive(),
     currency: currencyCodeSchema,
+    createdAt: z.iso.datetime(),
 });
 
 export const payoutListSchema = cursorPageSchema(payoutOutSchema);

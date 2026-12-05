@@ -2054,6 +2054,10 @@
                                                 "tradingAccountId": {
                                                     "type": "string",
                                                     "nullable": true
+                                                },
+                                                "createdAt": {
+                                                    "type": "string",
+                                                    "format": "date-time"
                                                 }
                                             },
                                             "required": [
@@ -2066,7 +2070,8 @@
                                                 "providerRef",
                                                 "status",
                                                 "brokerId",
-                                                "tradingAccountId"
+                                                "tradingAccountId",
+                                                "createdAt"
                                             ]
                                         },
                                         "tradingAccount": {
@@ -2444,6 +2449,10 @@
                                                 "tradingAccountId": {
                                                     "type": "string",
                                                     "nullable": true
+                                                },
+                                                "createdAt": {
+                                                    "type": "string",
+                                                    "format": "date-time"
                                                 }
                                             },
                                             "required": [
@@ -2456,7 +2465,8 @@
                                                 "providerRef",
                                                 "status",
                                                 "brokerId",
-                                                "tradingAccountId"
+                                                "tradingAccountId",
+                                                "createdAt"
                                             ]
                                         },
                                         "tradingAccount": {
@@ -2784,6 +2794,19 @@
                         "required": false,
                         "name": "cursor",
                         "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -2839,6 +2862,10 @@
                                                     "tradingAccountId": {
                                                         "type": "string",
                                                         "nullable": true
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "required": [
@@ -2851,7 +2878,8 @@
                                                     "providerRef",
                                                     "status",
                                                     "brokerId",
-                                                    "tradingAccountId"
+                                                    "tradingAccountId",
+                                                    "createdAt"
                                                 ]
                                             }
                                         },
@@ -2957,6 +2985,10 @@
                                         "tradingAccountId": {
                                             "type": "string",
                                             "nullable": true
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -2969,7 +3001,8 @@
                                         "providerRef",
                                         "status",
                                         "brokerId",
-                                        "tradingAccountId"
+                                        "tradingAccountId",
+                                        "createdAt"
                                     ]
                                 }
                             }
@@ -5616,6 +5649,10 @@
                                                 "admin",
                                                 null
                                             ]
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -5625,7 +5662,8 @@
                                         "amount",
                                         "currency",
                                         "status",
-                                        "reason"
+                                        "reason",
+                                        "createdAt"
                                     ]
                                 }
                             }
@@ -5738,6 +5776,19 @@
                         "required": false,
                         "name": "cursor",
                         "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -5793,6 +5844,10 @@
                                                             "admin",
                                                             null
                                                         ]
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "required": [
@@ -5802,7 +5857,8 @@
                                                     "amount",
                                                     "currency",
                                                     "status",
-                                                    "reason"
+                                                    "reason",
+                                                    "createdAt"
                                                 ]
                                             }
                                         },
@@ -5889,6 +5945,19 @@
                         "required": false,
                         "name": "cursor",
                         "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -5944,6 +6013,10 @@
                                                             "admin",
                                                             null
                                                         ]
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "required": [
@@ -5953,7 +6026,8 @@
                                                     "amount",
                                                     "currency",
                                                     "status",
-                                                    "reason"
+                                                    "reason",
+                                                    "createdAt"
                                                 ]
                                             }
                                         },
@@ -6059,6 +6133,10 @@
                                                 "admin",
                                                 null
                                             ]
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -6068,7 +6146,8 @@
                                         "amount",
                                         "currency",
                                         "status",
-                                        "reason"
+                                        "reason",
+                                        "createdAt"
                                     ]
                                 }
                             }
@@ -6186,6 +6265,10 @@
                                                 "admin",
                                                 null
                                             ]
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -6195,7 +6278,8 @@
                                         "amount",
                                         "currency",
                                         "status",
-                                        "reason"
+                                        "reason",
+                                        "createdAt"
                                     ]
                                 }
                             }
@@ -6343,6 +6427,10 @@
                                                 "admin",
                                                 null
                                             ]
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -6352,7 +6440,8 @@
                                         "amount",
                                         "currency",
                                         "status",
-                                        "reason"
+                                        "reason",
+                                        "createdAt"
                                     ]
                                 }
                             }
@@ -6500,6 +6589,10 @@
                                                 "admin",
                                                 null
                                             ]
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         }
                                     },
                                     "required": [
@@ -6509,7 +6602,8 @@
                                         "amount",
                                         "currency",
                                         "status",
-                                        "reason"
+                                        "reason",
+                                        "createdAt"
                                     ]
                                 }
                             }

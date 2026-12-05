@@ -10,7 +10,7 @@ import {
     paymentOutSchema,
 } from "@propfirmcore/contracts/checkout";
 import {
-    cursorQuerySchema,
+    createdAtListQuerySchema,
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
@@ -32,6 +32,7 @@ function paymentOut(p: Payment): PaymentOut {
         ...p,
         amount: toMinor(p.amount, p.currency),
         currency: p.currency.toUpperCase(),
+        createdAt: p.createdAt.toISOString(),
     };
 }
 
@@ -167,7 +168,7 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             operationId: "listPayments",
             summary: "List payments",
             tags: [tags.payments],
-            request: { query: cursorQuerySchema },
+            request: { query: createdAtListQuerySchema },
             responses: {
                 200: {
                     description:
