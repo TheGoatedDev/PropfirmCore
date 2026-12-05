@@ -13,6 +13,7 @@ import { brokerOf } from "@propfirmcore/domain";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { firmView } from "@/modules/firm/index.ts";
+import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
@@ -83,8 +84,7 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            const key = await rotateIngestKey(db, id);
-            if (!key) throw new Problem(404);
+            const key = orProblem(await rotateIngestKey(db, id));
             await loadBrokerSecrets(db, secrets);
             return c.json({ ingestKey: key }, 200);
         },
@@ -107,9 +107,7 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            if (!(await revokeIngestKey(db, id))) {
-                throw new Problem(404);
-            }
+            orProblem(await revokeIngestKey(db, id));
             await loadBrokerSecrets(db, secrets);
             return c.body(null, 204);
         },
@@ -149,15 +147,9 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             const broker = brokerOf(firm, id);
             if (!broker) throw new Problem(404);
             if (broker.bridge.provider !== "webhook" && key !== null) {
-                throw new Problem(
-                    409,
-                    "bridge_not_webhook",
-                    "A Bridge key needs a webhook bridge.",
-                );
+                throw toProblem("bridge_not_webhook");
             }
-            if (!(await setBridgeKey(db, id, key))) {
-                throw new Problem(404);
-            }
+            orProblem(await setBridgeKey(db, id, key));
             const view = await viewOf(c, id);
             if (!view) throw new Problem(404);
             return c.json(view, 200);

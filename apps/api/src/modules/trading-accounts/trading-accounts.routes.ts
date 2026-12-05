@@ -15,9 +15,10 @@ import {
     tradingAccountSchema,
 } from "@propfirmcore/contracts/trading-accounts";
 import type { AppEnv } from "@/container.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
-import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 import {
     getById,
@@ -290,16 +291,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(403);
             }
-            const result = await tradingAccounts.fail(c.req.valid("param").id);
-            if (!result.ok) {
-                throw serviceProblem(
-                    result.error,
-                    result.error === "not found"
-                        ? undefined
-                        : "Only an active trading account can be failed.",
-                );
-            }
-            return c.json(result.account, 200);
+            const account = orProblem(
+                await tradingAccounts.fail(c.req.valid("param").id),
+            );
+            return c.json(account, 200);
         },
     );
 
@@ -341,18 +336,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(403);
             }
-            const result = await tradingAccounts.reactivate(
-                c.req.valid("param").id,
+            const account = orProblem(
+                await tradingAccounts.reactivate(c.req.valid("param").id),
             );
-            if (!result.ok) {
-                throw serviceProblem(
-                    result.error,
-                    result.error === "not found"
-                        ? undefined
-                        : "Only a failed trading account can be reactivated.",
-                );
-            }
-            return c.json(result.account, 200);
+            return c.json(account, 200);
         },
     );
 
@@ -391,8 +378,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(403);
             }
-            const account = await tradingAccounts.pass(c.req.valid("param").id);
-            if (!account) throw new Problem(404);
+            const account = orProblem(
+                await tradingAccounts.pass(c.req.valid("param").id),
+            );
             return c.json(account, 200);
         },
     );
@@ -491,10 +479,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(403);
             }
-            const next = await tradingAccounts.resyncRuleset(
-                c.req.valid("param").id,
+            const next = orProblem(
+                await tradingAccounts.resyncRuleset(c.req.valid("param").id),
             );
-            if (!next) throw new Problem(404);
             return c.json(next, 200);
         },
     );

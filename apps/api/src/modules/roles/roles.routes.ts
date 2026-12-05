@@ -10,9 +10,10 @@ import {
 } from "@propfirmcore/contracts/roles";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
-import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 
 // Permissions arrays are readonly in @propfirmcore/access; the wire shape is not.
@@ -52,15 +53,9 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await roles.list(who);
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
+            const list = orProblem(await roles.list(who));
             // shortcut: Roles are few, so one page; add limit and cursor if not.
-            return c.json(
-                { data: result.roles.map(wire), nextCursor: null },
-                200,
-            );
+            return c.json({ data: list.map(wire), nextCursor: null }, 200);
         },
     );
 
@@ -91,15 +86,11 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await roles.create(who, c.req.valid("json"));
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
-            if (result.status === "exists") {
-                throw serviceProblem("exists");
-            }
-            c.header("Location", v1Path(`/roles/${result.role.name}`));
-            return c.json(wire(result.role), 201);
+            const role = orProblem(
+                await roles.create(who, c.req.valid("json")),
+            );
+            c.header("Location", v1Path(`/roles/${role.name}`));
+            return c.json(wire(role), 201);
         },
     );
 
@@ -122,11 +113,8 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await roles.list(who);
-            if (result.status === "forbidden") throw new Problem(403);
-            const role = result.roles.find(
-                (r) => r.name === c.req.valid("param").name,
-            );
+            const list = orProblem(await roles.list(who));
+            const role = list.find((r) => r.name === c.req.valid("param").name);
             if (!role) throw new Problem(404);
             return c.json(wire(role), 200);
         },
@@ -156,18 +144,14 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await roles.update(
-                who,
-                c.req.valid("param").name,
-                c.req.valid("json"),
+            const role = orProblem(
+                await roles.update(
+                    who,
+                    c.req.valid("param").name,
+                    c.req.valid("json"),
+                ),
             );
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
-            if (result.status === "notFound") {
-                throw new Problem(404);
-            }
-            return c.json(wire(result.role), 200);
+            return c.json(wire(role), 200);
         },
     );
 
@@ -191,16 +175,7 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const result = await roles.remove(who, c.req.valid("param").name);
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
-            if (result.status === "notFound") {
-                throw new Problem(404);
-            }
-            if (result.status === "inUse") {
-                throw new Problem(409, "role_in_use", httpDesc.roleInUse);
-            }
+            orProblem(await roles.remove(who, c.req.valid("param").name));
             return c.body(null, 204);
         },
     );

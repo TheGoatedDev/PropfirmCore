@@ -3,6 +3,7 @@ import { roleHasPermission } from "@propfirmcore/access/server";
 import { kycStatusSchema, setKycBodySchema } from "@propfirmcore/contracts/kyc";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { AppEnv } from "@/container.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
@@ -52,8 +53,7 @@ export function mountKyc(app: OpenAPIHono<AppEnv>) {
             }
             const { id } = c.req.valid("param");
             const { verified } = c.req.valid("json");
-            const ok = await kyc.setVerified(id, verified);
-            if (!ok) throw new Problem(404);
+            orProblem(await kyc.setVerified(id, verified));
             return c.json({ id, kycVerified: verified }, 200);
         },
     );

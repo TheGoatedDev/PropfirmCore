@@ -4,6 +4,7 @@ import {
     type BetterAuthPlugin,
     createLocalAccountIssuer,
 } from "better-auth";
+import { err, ok, type Result, ResultAsync } from "neverthrow";
 
 export const BANNED_USER = "BANNED_USER";
 
@@ -83,15 +84,22 @@ type HasContext = {
 /**
  * Create a User with a credential login and a Role. Skips sign-up hooks and
  * Better Auth's password length check: callers validate input first.
- * Returns null when the email is taken.
+ * Errs with `exists` when the email is taken.
  */
-export async function createStaffUser(
+export function createStaffUser(
     auth: HasContext,
     input: { email: string; name: string; password: string; role: string },
-): Promise<{ id: string } | null> {
+): ResultAsync<{ id: string }, "exists"> {
+    return new ResultAsync(insertStaffUser(auth, input));
+}
+
+async function insertStaffUser(
+    auth: HasContext,
+    input: { email: string; name: string; password: string; role: string },
+): Promise<Result<{ id: string }, "exists">> {
     const ctx = await auth.$context;
     const email = input.email.toLowerCase();
-    if (await ctx.internalAdapter.findUserByEmail(email)) return null;
+    if (await ctx.internalAdapter.findUserByEmail(email)) return err("exists");
     const password = await ctx.password.hash(input.password);
     let user: { id: string };
     try {
@@ -99,10 +107,11 @@ export async function createStaffUser(
             { email, name: input.name, role: input.role },
             { method: "admin" },
         );
-    } catch (err) {
+    } catch (cause) {
         // Lost a race to a concurrent create: the unique email index fired.
-        if (await ctx.internalAdapter.findUserByEmail(email)) return null;
-        throw err;
+        if (await ctx.internalAdapter.findUserByEmail(email))
+            return err("exists");
+        throw cause;
     }
     try {
         await ctx.internalAdapter.linkAccount({
@@ -112,10 +121,10 @@ export async function createStaffUser(
             userId: user.id,
             password,
         });
-    } catch (err) {
+    } catch (cause) {
         // No login without the credential row; don't leave the email stuck.
         await ctx.internalAdapter.deleteUser(user.id);
-        throw err;
+        throw cause;
     }
-    return { id: user.id };
+    return ok({ id: user.id });
 }

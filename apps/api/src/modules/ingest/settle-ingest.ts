@@ -22,6 +22,7 @@ import {
     type TradingAccount,
 } from "@propfirmcore/domain";
 import { and, eq, inArray } from "drizzle-orm";
+import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import { log } from "@/shared/logger.ts";
@@ -107,157 +108,171 @@ function logSettle(account: TradingAccount, next: TradingAccount) {
     });
 }
 
-export async function ingestSnapshot(
+type Settled = { account: TradingAccount; closes: SettleClose[] };
+
+export function ingestSnapshot(
     db: Db,
     firm: FirmConfig,
     id: string,
     body: Snapshot,
-): Promise<
-    | { ok: true; account: TradingAccount }
-    | { ok: false; error: "not found" | "unknown product" }
-> {
-    const out = await db.transaction(async (tx) => {
-        const rows = await tx
-            .select()
-            .from(tradingAccounts)
-            .where(eq(tradingAccounts.id, id))
-            .for("update")
-            .limit(1);
-        const row = rows[0];
-        if (!row) return { ok: false as const, error: "not found" as const };
-        const account = tradingAccountFromRow(row);
-        const seen = await tx
-            .select({ id: snapshots.externalId })
-            .from(snapshots)
-            .where(eq(snapshots.externalId, body.externalId))
-            .limit(1);
-        if (seen[0]) return { ok: true as const, account, closes: [] };
-        const product = productOrNull(firm, account.productId);
-        if (!product) {
-            return { ok: false as const, error: "unknown product" as const };
-        }
-        const existing = await loadExisting(tx, id, account.phaseIndex);
-        const mayAdvance = !kycBlocksFundedEntry(
-            firm,
-            await kycVerifiedOf(tx, account.userId),
-        );
-        const settled = applySnapshot(
-            account,
-            body,
-            product,
-            firm.dailyClose,
-            existing,
-            mayAdvance,
-        );
-        await tx.insert(snapshots).values({
-            externalId: body.externalId,
-            tradingAccountId: id,
-            equity: body.equity,
-            balance: body.balance,
-            ts: body.ts,
-            positions: body.positions,
-        });
-        await tx
-            .update(tradingAccounts)
-            .set(tradingAccountToRow(settled.account))
-            .where(eq(tradingAccounts.id, id));
-        await persistBreaches(
-            tx,
-            id,
-            account.phaseIndex,
-            body.ts,
-            settled.breaches,
-        );
-        logSettle(account, settled.account);
-        return {
-            ok: true as const,
-            account: settled.account,
-            closes: settled.closes,
-        };
-    });
-    if (out.ok) {
-        await runCloses(firm, out.account, out.closes);
-        return { ok: true as const, account: out.account };
-    }
-    return out;
+): ResultAsync<TradingAccount, "not_found" | "unknown_product"> {
+    return new ResultAsync(settleSnapshot(db, firm, id, body));
 }
 
-export async function ingestFills(
+async function settleSnapshot(
+    db: Db,
+    firm: FirmConfig,
+    id: string,
+    body: Snapshot,
+): Promise<Result<TradingAccount, "not_found" | "unknown_product">> {
+    const out = await db.transaction(
+        async (
+            tx,
+        ): Promise<Result<Settled, "not_found" | "unknown_product">> => {
+            const rows = await tx
+                .select()
+                .from(tradingAccounts)
+                .where(eq(tradingAccounts.id, id))
+                .for("update")
+                .limit(1);
+            const row = rows[0];
+            if (!row) return err("not_found" as const);
+            const account = tradingAccountFromRow(row);
+            const seen = await tx
+                .select({ id: snapshots.externalId })
+                .from(snapshots)
+                .where(eq(snapshots.externalId, body.externalId))
+                .limit(1);
+            if (seen[0]) return ok({ account, closes: [] });
+            const product = productOrNull(firm, account.productId);
+            if (!product) {
+                return err("unknown_product" as const);
+            }
+            const existing = await loadExisting(tx, id, account.phaseIndex);
+            const mayAdvance = !kycBlocksFundedEntry(
+                firm,
+                await kycVerifiedOf(tx, account.userId),
+            );
+            const settled = applySnapshot(
+                account,
+                body,
+                product,
+                firm.dailyClose,
+                existing,
+                mayAdvance,
+            );
+            await tx.insert(snapshots).values({
+                externalId: body.externalId,
+                tradingAccountId: id,
+                equity: body.equity,
+                balance: body.balance,
+                ts: body.ts,
+                positions: body.positions,
+            });
+            await tx
+                .update(tradingAccounts)
+                .set(tradingAccountToRow(settled.account))
+                .where(eq(tradingAccounts.id, id));
+            await persistBreaches(
+                tx,
+                id,
+                account.phaseIndex,
+                body.ts,
+                settled.breaches,
+            );
+            logSettle(account, settled.account);
+            return ok({ account: settled.account, closes: settled.closes });
+        },
+    );
+    if (out.isErr()) return err(out.error);
+    await runCloses(firm, out.value.account, out.value.closes);
+    return ok(out.value.account);
+}
+
+export function ingestFills(
     db: Db,
     firm: FirmConfig,
     id: string,
     incoming: Fill[],
-): Promise<
-    | { ok: true; account: TradingAccount }
-    | { ok: false; error: "not found" | "unknown product" | "frozen" }
-> {
-    const out = await db.transaction(async (tx) => {
-        const rows = await tx
-            .select()
-            .from(tradingAccounts)
-            .where(eq(tradingAccounts.id, id))
-            .for("update")
-            .limit(1);
-        const row = rows[0];
-        if (!row) return { ok: false as const, error: "not found" as const };
-        const account = tradingAccountFromRow(row);
-        const ids = incoming.map((f) => f.externalId);
-        const seenRows = await tx
-            .select({ id: fills.externalId })
-            .from(fills)
-            .where(inArray(fills.externalId, ids));
-        const seen = new Set(seenRows.map((r) => r.id));
-        const newFills = incoming.filter((f) => !seen.has(f.externalId));
-        if (newFills.length === 0) {
-            return { ok: true as const, account, closes: [] };
-        }
-        const product = productOrNull(firm, account.productId);
-        if (!product) {
-            return { ok: false as const, error: "unknown product" as const };
-        }
-        const open = await tx
-            .select()
-            .from(payouts)
-            .where(eq(payouts.tradingAccountId, id));
-        if (fillsFrozen(product.payout?.mode, open)) {
-            return { ok: false as const, error: "frozen" as const };
-        }
-        const prior = await loadExisting(tx, id, account.phaseIndex);
-        const mayAdvance = !kycBlocksFundedEntry(
-            firm,
-            await kycVerifiedOf(tx, account.userId),
-        );
-        const settled = applyFills(
-            account,
-            newFills,
-            product,
-            firm.dailyClose,
-            newFills[newFills.length - 1].ts,
-            prior,
-            mayAdvance,
-        );
-        await tx.insert(fills).values(newFills.map((f) => fillToRow(id, f)));
-        await tx
-            .update(tradingAccounts)
-            .set(tradingAccountToRow(settled.account))
-            .where(eq(tradingAccounts.id, id));
-        await persistBreaches(
+): ResultAsync<TradingAccount, "not_found" | "unknown_product" | "frozen"> {
+    return new ResultAsync(settleFills(db, firm, id, incoming));
+}
+
+async function settleFills(
+    db: Db,
+    firm: FirmConfig,
+    id: string,
+    incoming: Fill[],
+): Promise<Result<TradingAccount, "not_found" | "unknown_product" | "frozen">> {
+    const out = await db.transaction(
+        async (
             tx,
-            id,
-            account.phaseIndex,
-            newFills[newFills.length - 1].ts,
-            settled.breaches,
-        );
-        logSettle(account, settled.account);
-        return {
-            ok: true as const,
-            account: settled.account,
-            closes: settled.closes,
-        };
-    });
-    if (out.ok) {
-        await runCloses(firm, out.account, out.closes);
-        return { ok: true as const, account: out.account };
-    }
-    return out;
+        ): Promise<
+            Result<Settled, "not_found" | "unknown_product" | "frozen">
+        > => {
+            const rows = await tx
+                .select()
+                .from(tradingAccounts)
+                .where(eq(tradingAccounts.id, id))
+                .for("update")
+                .limit(1);
+            const row = rows[0];
+            if (!row) return err("not_found" as const);
+            const account = tradingAccountFromRow(row);
+            const ids = incoming.map((f) => f.externalId);
+            const seenRows = await tx
+                .select({ id: fills.externalId })
+                .from(fills)
+                .where(inArray(fills.externalId, ids));
+            const seen = new Set(seenRows.map((r) => r.id));
+            const newFills = incoming.filter((f) => !seen.has(f.externalId));
+            if (newFills.length === 0) {
+                return ok({ account, closes: [] });
+            }
+            const product = productOrNull(firm, account.productId);
+            if (!product) {
+                return err("unknown_product" as const);
+            }
+            const open = await tx
+                .select()
+                .from(payouts)
+                .where(eq(payouts.tradingAccountId, id));
+            if (fillsFrozen(product.payout?.mode, open)) {
+                return err("frozen" as const);
+            }
+            const prior = await loadExisting(tx, id, account.phaseIndex);
+            const mayAdvance = !kycBlocksFundedEntry(
+                firm,
+                await kycVerifiedOf(tx, account.userId),
+            );
+            const settled = applyFills(
+                account,
+                newFills,
+                product,
+                firm.dailyClose,
+                newFills[newFills.length - 1].ts,
+                prior,
+                mayAdvance,
+            );
+            await tx
+                .insert(fills)
+                .values(newFills.map((f) => fillToRow(id, f)));
+            await tx
+                .update(tradingAccounts)
+                .set(tradingAccountToRow(settled.account))
+                .where(eq(tradingAccounts.id, id));
+            await persistBreaches(
+                tx,
+                id,
+                account.phaseIndex,
+                newFills[newFills.length - 1].ts,
+                settled.breaches,
+            );
+            logSettle(account, settled.account);
+            return ok({ account: settled.account, closes: settled.closes });
+        },
+    );
+    if (out.isErr()) return err(out.error);
+    await runCloses(firm, out.value.account, out.value.closes);
+    return ok(out.value.account);
 }

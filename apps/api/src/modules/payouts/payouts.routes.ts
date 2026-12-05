@@ -14,10 +14,11 @@ import {
     toMinor,
 } from "@propfirmcore/contracts/shared";
 import type { AppEnv } from "@/container.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
-import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { accountOwner, getPayout, listPayouts } from "./payouts.repo.ts";
 import type { Payouts } from "./payouts.service.ts";
@@ -74,14 +75,15 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { amount } = c.req.valid("json");
-            const result = await payouts.request({
-                userId: session.user.id,
-                tradingAccountId: id,
-                amount: fromMinor(amount, firm.checkout.currency),
-            });
-            if (!result.ok) throw serviceProblem(result.error);
-            c.header("Location", v1Path(`/payouts/${result.payout.id}`));
-            return c.json(payoutOut(result.payout), 201);
+            const { payout } = orProblem(
+                await payouts.request({
+                    userId: session.user.id,
+                    tradingAccountId: id,
+                    amount: fromMinor(amount, firm.checkout.currency),
+                }),
+            );
+            c.header("Location", v1Path(`/payouts/${payout.id}`));
+            return c.json(payoutOut(payout), 201);
         },
     );
 
@@ -257,9 +259,8 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                     throw new Problem(403);
                 }
                 const { id } = c.req.valid("param");
-                const result = await run(payouts)(id);
-                if (!result.ok) throw serviceProblem(result.error);
-                return c.json(payoutOut(result.payout), 200);
+                const { payout } = orProblem(await run(payouts)(id));
+                return c.json(payoutOut(payout), 200);
             },
         );
     }

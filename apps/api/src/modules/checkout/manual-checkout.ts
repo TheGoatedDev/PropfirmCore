@@ -1,17 +1,20 @@
-import type { CheckoutAdapter, VerifyResult } from "./checkout.port.ts";
+import { errAsync, okAsync } from "neverthrow";
+import type { CheckoutAdapter } from "./checkout.port.ts";
 
 export const manualAdapter: CheckoutAdapter = {
     async create(req) {
         return { paymentId: req.paymentId, redirectUrl: null };
     },
-    async verify(input): Promise<VerifyResult> {
+    verify(input) {
         if (input.kind === "id") {
-            return {
-                ok: true,
+            return okAsync({
                 paymentId: input.paymentId,
                 providerRef: "manual",
-            };
+            });
         }
-        return { ok: false, reason: "manual has no webhook" };
+        return errAsync({
+            code: "payment_not_verified",
+            detail: "manual has no webhook",
+        });
     },
 };

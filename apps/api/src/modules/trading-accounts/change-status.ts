@@ -14,12 +14,9 @@ import {
     type TradingAccount,
 } from "@propfirmcore/domain";
 import { eq } from "drizzle-orm";
+import { err, ok, ResultAsync } from "neverthrow";
 import { log } from "@/shared/logger.ts";
 import { getById } from "./trading-accounts.queries.ts";
-
-export type StatusChange =
-    | { ok: true; account: TradingAccount }
-    | { ok: false; error: "not found" | "not active" | "not failed" };
 
 async function saveStatus(db: Db, id: string, next: TradingAccount) {
     await db
@@ -29,59 +26,73 @@ async function saveStatus(db: Db, id: string, next: TradingAccount) {
     log.info({ accountId: id, status: next.status });
 }
 
-export async function forceFailAccount(
+export function forceFailAccount(
     db: Db,
     id: string,
-): Promise<StatusChange> {
-    const account = await getById(db, id);
-    if (!account) return { ok: false, error: "not found" };
-    if (!canForceFail(account)) return { ok: false, error: "not active" };
-    const next = forceFail(account);
-    await saveStatus(db, id, next);
-    return { ok: true, account: next };
+): ResultAsync<TradingAccount, "not_found" | "not_active"> {
+    return new ResultAsync(
+        (async () => {
+            const account = await getById(db, id);
+            if (!account) return err("not_found" as const);
+            if (!canForceFail(account)) return err("not_active" as const);
+            const next = forceFail(account);
+            await saveStatus(db, id, next);
+            return ok(next);
+        })(),
+    );
 }
 
-export async function reactivateAccount(
+export function reactivateAccount(
     db: Db,
     id: string,
-): Promise<StatusChange> {
-    const account = await getById(db, id);
-    if (!account) return { ok: false, error: "not found" };
-    if (!canReactivate(account)) return { ok: false, error: "not failed" };
-    const next = reactivate(account);
-    await saveStatus(db, id, next);
-    return { ok: true, account: next };
+): ResultAsync<TradingAccount, "not_found" | "not_failed"> {
+    return new ResultAsync(
+        (async () => {
+            const account = await getById(db, id);
+            if (!account) return err("not_found" as const);
+            if (!canReactivate(account)) return err("not_failed" as const);
+            const next = reactivate(account);
+            await saveStatus(db, id, next);
+            return ok(next);
+        })(),
+    );
 }
 
-export async function forcePassAccount(
+export function forcePassAccount(
     db: Db,
     id: string,
-): Promise<TradingAccount | null> {
-    const account = await getById(db, id);
-    if (!account) return null;
-    const next = forcePass(account);
-    await db
-        .update(tradingAccounts)
-        .set(tradingAccountToRow(next))
-        .where(eq(tradingAccounts.id, id));
-    log.info({ accountId: id, status: next.status });
-    return next;
+): ResultAsync<TradingAccount, "not_found"> {
+    return new ResultAsync(
+        (async () => {
+            const account = await getById(db, id);
+            if (!account) return err("not_found" as const);
+            const next = forcePass(account);
+            await saveStatus(db, id, next);
+            return ok(next);
+        })(),
+    );
 }
 
-export async function resyncAccountRuleset(
+export function resyncAccountRuleset(
     db: Db,
     firm: FirmConfig,
     id: string,
-): Promise<TradingAccount | null> {
-    const account = await getById(db, id);
-    if (!account) return null;
-    const product = firm.products.find((p) => p.id === account.productId);
-    if (!product) return null;
-    const next = resyncRuleset(account, product);
-    await db
-        .update(tradingAccounts)
-        .set(tradingAccountToRow(next))
-        .where(eq(tradingAccounts.id, id));
-    log.info({ accountId: id, resync: true });
-    return next;
+): ResultAsync<TradingAccount, "not_found"> {
+    return new ResultAsync(
+        (async () => {
+            const account = await getById(db, id);
+            if (!account) return err("not_found" as const);
+            const product = firm.products.find(
+                (p) => p.id === account.productId,
+            );
+            if (!product) return err("not_found" as const);
+            const next = resyncRuleset(account, product);
+            await db
+                .update(tradingAccounts)
+                .set(tradingAccountToRow(next))
+                .where(eq(tradingAccounts.id, id));
+            log.info({ accountId: id, resync: true });
+            return ok(next);
+        })(),
+    );
 }

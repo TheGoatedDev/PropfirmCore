@@ -4,7 +4,7 @@ import { type Db, idempotencyKeys } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import type { Auth } from "./auth.ts";
-import { problemResponse } from "./problem.ts";
+import { failureResponse } from "./errors.ts";
 
 /** Request headers for a POST that moves money or calls a bridge. */
 export const idempotencyHeaderSchema = z.object({
@@ -75,20 +75,10 @@ export function idempotency(): MiddlewareHandler<{
                 .limit(1);
             if (!row) return next();
             if (row.requestHash !== requestHash) {
-                return problemResponse(
-                    c,
-                    422,
-                    "idempotency_key_reused",
-                    "This Idempotency-Key was used for a different request.",
-                );
+                return failureResponse(c, "idempotency_key_reused");
             }
             if (row.status === null) {
-                return problemResponse(
-                    c,
-                    409,
-                    "idempotency_key_in_use",
-                    "A request with this Idempotency-Key is still running.",
-                );
+                return failureResponse(c, "idempotency_key_in_use");
             }
             return new Response(row.body, {
                 status: row.status,

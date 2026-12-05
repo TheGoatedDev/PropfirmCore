@@ -15,10 +15,11 @@ import {
     toMinor,
 } from "@propfirmcore/contracts/shared";
 import type { AppEnv } from "@/container.ts";
+import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
-import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 import { getPayment, listPayments } from "./checkout.repo.ts";
 import { getAdapter } from "./checkout-adapters.ts";
@@ -80,12 +81,13 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             if (!session) throw new Problem(401);
             const { id } = c.req.valid("param");
             const { brokerId } = c.req.valid("json");
-            const result = await startCheckout(db, firm, {
-                userId: session.user.id,
-                productId: id,
-                brokerId,
-            });
-            if (!result.ok) throw serviceProblem(result.error);
+            const result = orProblem(
+                await startCheckout(db, firm, {
+                    userId: session.user.id,
+                    productId: id,
+                    brokerId,
+                }),
+            );
             return c.json(
                 {
                     payment: result.payment ? paymentOut(result.payment) : null,
@@ -140,13 +142,14 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             }
             const { id } = c.req.valid("param");
             const adapter = getAdapter(firm.checkout.provider);
-            if (!adapter) throw serviceProblem("unknown provider");
-            const proof = await adapter.verify({ kind: "id", paymentId: id });
-            if (!proof.ok) {
-                throw new Problem(400, "payment_not_verified", proof.reason);
-            }
-            const result = await completePayment(db, firm, proof.paymentId);
-            if (!result.ok) throw serviceProblem(result.error);
+            if (!adapter) throw toProblem("unknown_provider");
+            const result = orProblem(
+                await adapter
+                    .verify({ kind: "id", paymentId: id })
+                    .andThen((proof) =>
+                        completePayment(db, firm, proof.paymentId),
+                    ),
+            );
             return c.json(
                 {
                     payment: paymentOut(result.payment),
@@ -238,16 +241,11 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
         const adapter = getAdapter(provider);
         if (!adapter) throw new Problem(404);
         const body = await c.req.text();
-        const proof = await adapter.verify({
-            kind: "webhook",
-            headers: c.req.raw.headers,
-            body,
-        });
-        if (!proof.ok) {
-            throw new Problem(400, "payment_not_verified", proof.reason);
-        }
-        const result = await completePayment(db, firm, proof.paymentId);
-        if (!result.ok) throw serviceProblem(result.error);
-        return c.json({ ok: true, paymentId: proof.paymentId });
+        const { payment } = orProblem(
+            await adapter
+                .verify({ kind: "webhook", headers: c.req.raw.headers, body })
+                .andThen((proof) => completePayment(db, firm, proof.paymentId)),
+        );
+        return c.json({ ok: true, paymentId: payment.id });
     });
 }

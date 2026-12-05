@@ -7,9 +7,11 @@ import {
 } from "@propfirmcore/contracts/ingest";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
+import { ResultAsync } from "neverthrow";
 import type { AppEnv } from "@/container.ts";
 import { matchIngestKey } from "@/modules/brokers/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
+import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -101,12 +103,15 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(404);
             }
-            try {
-                await publish.snapshot({ accountId: id, ...body });
-            } catch (err) {
-                log.error({ err, accountId: id, kind: "snapshot" });
-                throw new Problem(503, "ingest_unavailable");
-            }
+            orProblem(
+                await ResultAsync.fromThrowable(
+                    () => publish.snapshot({ accountId: id, ...body }),
+                    (err) => {
+                        log.error({ err, accountId: id, kind: "snapshot" });
+                        return "ingest_unavailable" as const;
+                    },
+                )(),
+            );
             return c.json({ accountId: id, externalId: body.externalId }, 202);
         },
     );
@@ -159,18 +164,17 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(404);
             }
             if (await payouts.fillsFrozen(account)) {
-                throw new Problem(
-                    409,
-                    "frozen",
-                    "Trading is frozen until the pending payout is decided.",
-                );
+                throw toProblem("frozen");
             }
-            try {
-                await publish.fills({ accountId: id, fills: body.fills });
-            } catch (err) {
-                log.error({ err, accountId: id, kind: "fills" });
-                throw new Problem(503, "ingest_unavailable");
-            }
+            orProblem(
+                await ResultAsync.fromThrowable(
+                    () => publish.fills({ accountId: id, fills: body.fills }),
+                    (err) => {
+                        log.error({ err, accountId: id, kind: "fills" });
+                        return "ingest_unavailable" as const;
+                    },
+                )(),
+            );
             return c.json(
                 {
                     accountId: id,

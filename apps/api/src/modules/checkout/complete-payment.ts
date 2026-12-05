@@ -7,42 +7,63 @@ import {
     tradingAccounts,
     tradingAccountToRow,
 } from "@propfirmcore/db";
-import { openTradingAccount } from "@propfirmcore/domain";
+import { openTradingAccount, type TradingAccount } from "@propfirmcore/domain";
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
+import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import { log } from "@/shared/logger.ts";
 
-export async function completePayment(
+export type CompletePaymentError =
+    | "not_found"
+    | "not_pending"
+    | "unknown_product"
+    | "kyc_required"
+    | "unknown_bridge"
+    | "bridge_failed";
+
+export type PaymentDone = {
+    payment: typeof payments.$inferSelect;
+    tradingAccount: TradingAccount | null;
+};
+
+export function completePayment(
     db: Db,
     firm: FirmConfig,
     paymentId: string,
-) {
+): ResultAsync<PaymentDone, CompletePaymentError> {
+    return new ResultAsync(complete(db, firm, paymentId));
+}
+
+async function complete(
+    db: Db,
+    firm: FirmConfig,
+    paymentId: string,
+): Promise<Result<PaymentDone, CompletePaymentError>> {
     const rows = await db
         .select()
         .from(payments)
         .where(eq(payments.id, paymentId))
         .limit(1);
     const payment = rows[0];
-    if (!payment) return { ok: false as const, error: "not found" };
+    if (!payment) return err("not_found" as const);
     if (payment.status === "paid" && payment.tradingAccountId) {
         const acc = await db
             .select()
             .from(tradingAccounts)
             .where(eq(tradingAccounts.id, payment.tradingAccountId))
             .limit(1);
-        return {
-            ok: true as const,
+        return ok({
             payment,
             tradingAccount: acc[0] ? tradingAccountFromRow(acc[0]) : null,
-        };
+        });
     }
     if (payment.status !== "pending") {
-        return { ok: false as const, error: "not pending" };
+        return err("not_pending" as const);
     }
     const product = firm.products.find((p) => p.id === payment.productId);
-    if (!product) return { ok: false as const, error: "unknown product" };
+    if (!product) return err("unknown_product" as const);
     if (
         kycBlocksInstantFunded(
             firm,
@@ -50,12 +71,12 @@ export async function completePayment(
             product,
         )
     ) {
-        return { ok: false as const, error: "kyc required" };
+        return err("kyc_required" as const);
     }
     const now = DateTime.utc().toISO();
     if (!now) throw new Error("bad now");
     const bridge = getBridge(firm, payment.brokerId);
-    if (!bridge) return { ok: false as const, error: "unknown bridge" };
+    if (!bridge) return err("unknown_bridge" as const);
     const account = openTradingAccount(
         createId(),
         product,
@@ -67,9 +88,9 @@ export async function completePayment(
     let creds: { login: string; password: string };
     try {
         creds = await bridge.provision(account, account.startBalance);
-    } catch (err) {
-        log.error({ err, paymentId, brokerId: payment.brokerId });
-        return { ok: false as const, error: "bridge failed" };
+    } catch (cause) {
+        log.error({ err: cause, paymentId, brokerId: payment.brokerId });
+        return err("bridge_failed" as const);
     }
     const opened = {
         ...account,
@@ -89,13 +110,12 @@ export async function completePayment(
         userId: payment.userId,
         productId: payment.productId,
     });
-    return {
-        ok: true as const,
+    return ok({
         payment: {
             ...payment,
             status: "paid" as const,
             tradingAccountId: opened.id,
         },
         tradingAccount: opened,
-    };
+    });
 }

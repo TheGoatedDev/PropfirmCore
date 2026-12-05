@@ -42,5 +42,5 @@ export async function bootstrapAdmin(
         role: "admin",
     });
     // Another process won the race to create it; its row now answers the checks.
-    if (!created) await bootstrapAdmin(db, auth, creds);
+    if (created.isErr()) await bootstrapAdmin(db, auth, creds);
 }

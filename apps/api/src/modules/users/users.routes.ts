@@ -9,9 +9,10 @@ import {
     userOutSchema,
 } from "@propfirmcore/contracts/users";
 import type { AppEnv } from "@/container.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
-import { Problem, problem, serviceProblem } from "@/shared/problem.ts";
+import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 import { listScope } from "./scope.ts";
 import { getUser, listUsers } from "./users.queries.ts";
@@ -103,18 +104,11 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             });
             if (!session) throw new Problem(401);
             const body = c.req.valid("json");
-            const result = await users.create(actorOf(session.user), body);
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
-            if (result.status === "badRequest") {
-                throw serviceProblem("badRequest");
-            }
-            if (result.status === "exists") {
-                throw serviceProblem("exists");
-            }
-            c.header("Location", v1Path(`/users/${result.user.id}`));
-            return c.json(result.user, 201);
+            const user = orProblem(
+                await users.create(actorOf(session.user), body),
+            );
+            c.header("Location", v1Path(`/users/${user.id}`));
+            return c.json(user, 201);
         },
     );
 
@@ -184,21 +178,14 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
                     headers: c.req.raw.headers,
                 });
                 if (!session) throw new Problem(401);
-                const result = await users.setBanned(
-                    actorOf(session.user),
-                    c.req.valid("param").id,
-                    banned,
+                const user = orProblem(
+                    await users.setBanned(
+                        actorOf(session.user),
+                        c.req.valid("param").id,
+                        banned,
+                    ),
                 );
-                if (result.status === "forbidden") {
-                    throw new Problem(403);
-                }
-                if (result.status === "notFound") {
-                    throw new Problem(404);
-                }
-                if (result.status === "lastAdmin") {
-                    throw new Problem(409, "last_admin", httpDesc.lastAdmin);
-                }
-                return c.json(result.user, 200);
+                return c.json(user, 200);
             },
         );
     }
@@ -240,24 +227,14 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            const result = await users.setRole(
-                actorOf(session.user),
-                c.req.valid("param").id,
-                c.req.valid("json").role,
+            const user = orProblem(
+                await users.setRole(
+                    actorOf(session.user),
+                    c.req.valid("param").id,
+                    c.req.valid("json").role,
+                ),
             );
-            if (result.status === "forbidden") {
-                throw new Problem(403);
-            }
-            if (result.status === "notFound") {
-                throw new Problem(404);
-            }
-            if (result.status === "lastAdmin") {
-                throw new Problem(409, "last_admin", httpDesc.lastAdmin);
-            }
-            if (result.status === "badRequest") {
-                throw serviceProblem("badRequest");
-            }
-            return c.json(result.user, 200);
+            return c.json(user, 200);
         },
     );
 }

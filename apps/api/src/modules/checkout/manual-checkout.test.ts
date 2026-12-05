@@ -18,8 +18,7 @@ describe("manualAdapter", () => {
             kind: "id",
             paymentId: "p1",
         });
-        expect(result).toEqual({
-            ok: true,
+        expect(result._unsafeUnwrap()).toEqual({
             paymentId: "p1",
             providerRef: "manual",
         });
@@ -31,6 +30,6 @@ describe("manualAdapter", () => {
             headers: new Headers(),
             body: "{}",
         });
-        expect(result.ok).toBe(false);
+        expect(result._unsafeUnwrapErr().code).toBe("payment_not_verified");
     });
 });

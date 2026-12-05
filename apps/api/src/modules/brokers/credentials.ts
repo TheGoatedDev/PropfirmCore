@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { brokers, type Db } from "@propfirmcore/db";
 import { eq, sql } from "drizzle-orm";
+import { err, ok, ResultAsync } from "neverthrow";
 
 export const ingestKeyPrefix = "pfc_ik_";
 
@@ -62,34 +63,40 @@ export async function loadBrokerSecrets(
     return into;
 }
 
-async function setColumns(
+function setColumns(
     db: Db,
     brokerId: string,
     set: Partial<{ ingestKeyHash: string | null; bridgeKey: string | null }>,
-): Promise<boolean> {
-    return db.transaction(async (tx) => {
-        const rows = await tx
-            .update(brokers)
-            .set(set)
-            .where(eq(brokers.id, brokerId))
-            .returning({ id: brokers.id });
-        if (!rows.length) return false;
-        await tx.execute(sql`notify firm_config`);
-        return true;
-    });
+): ResultAsync<void, "not_found"> {
+    return new ResultAsync(
+        db.transaction(async (tx) => {
+            const rows = await tx
+                .update(brokers)
+                .set(set)
+                .where(eq(brokers.id, brokerId))
+                .returning({ id: brokers.id });
+            if (!rows.length) return err("not_found" as const);
+            await tx.execute(sql`notify firm_config`);
+            return ok();
+        }),
+    );
 }
 
-/** Returns the new plaintext key, or undefined if the broker is unknown. */
-export async function rotateIngestKey(
+/** Returns the new plaintext key once. */
+export function rotateIngestKey(
     db: Db,
     brokerId: string,
-): Promise<string | undefined> {
+): ResultAsync<string, "not_found"> {
     const key = newIngestKey();
-    const ok = await setColumns(db, brokerId, { ingestKeyHash: hashKey(key) });
-    return ok ? key : undefined;
+    return setColumns(db, brokerId, { ingestKeyHash: hashKey(key) }).map(
+        () => key,
+    );
 }
 
-export function revokeIngestKey(db: Db, brokerId: string): Promise<boolean> {
+export function revokeIngestKey(
+    db: Db,
+    brokerId: string,
+): ResultAsync<void, "not_found"> {
     return setColumns(db, brokerId, { ingestKeyHash: null });
 }
 
@@ -97,6 +104,6 @@ export function setBridgeKey(
     db: Db,
     brokerId: string,
     key: string | null,
-): Promise<boolean> {
+): ResultAsync<void, "not_found"> {
     return setColumns(db, brokerId, { bridgeKey: key });
 }

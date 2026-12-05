@@ -1,0 +1,44 @@
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Db } from "@propfirmcore/db";
+import { err, ok, type Result, ResultAsync } from "neverthrow";
+import {
+    loadFirm,
+    missingInUse,
+    replaceFirm,
+    unknownIds,
+    usedIds,
+} from "./firm.repo.ts";
+
+export type ReplaceFirmError =
+    | "firm_id_immutable"
+    | { code: "unknown_id" | "in_use"; detail: string };
+
+/** Replace the live Firm config. Ids are fixed; in-use ids must stay. */
+export function replaceFirmConfig(
+    db: Db,
+    current: FirmConfig,
+    body: Parameters<typeof replaceFirm>[1],
+): ResultAsync<FirmConfig, ReplaceFirmError> {
+    return new ResultAsync(replace(db, current, body));
+}
+
+async function replace(
+    db: Db,
+    current: FirmConfig,
+    body: Parameters<typeof replaceFirm>[1],
+): Promise<Result<FirmConfig, ReplaceFirmError>> {
+    if (body.id !== current.id) return err("firm_id_immutable");
+    const unknown = unknownIds(body, current);
+    if (unknown.length) {
+        return err({
+            code: "unknown_id",
+            detail: `unknown id: ${unknown.join(", ")}`,
+        });
+    }
+    const stuck = missingInUse(body, await usedIds(db));
+    if (stuck.length) {
+        return err({ code: "in_use", detail: `in use: ${stuck.join(", ")}` });
+    }
+    await replaceFirm(db, body);
+    return ok(await loadFirm(db, body.id));
+}

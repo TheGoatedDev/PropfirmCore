@@ -12,17 +12,12 @@ import {
     brokerSecrets,
     loadBrokerSecrets,
 } from "@/modules/brokers/index.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import {
-    loadFirm,
-    missingInUse,
-    replaceFirm,
-    unknownIds,
-    usedIds,
-} from "./firm.repo.ts";
+import { replaceFirmConfig } from "./replace-firm-config.ts";
 
 export function firmView(
     firm: FirmConfig,
@@ -118,25 +113,13 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
                 throw new Problem(403);
             }
-            const body = c.req.valid("json");
-            if (body.id !== holder.current.id) {
-                throw new Problem(409, "firm_id_immutable", "id is immutable");
-            }
-            const unknown = unknownIds(body, holder.current);
-            if (unknown.length) {
-                throw new Problem(
-                    422,
-                    "unknown_id",
-                    `unknown id: ${unknown.join(", ")}`,
-                );
-            }
-            const used = await usedIds(db);
-            const stuck = missingInUse(body, used);
-            if (stuck.length) {
-                throw new Problem(409, "in_use", `in use: ${stuck.join(", ")}`);
-            }
-            await replaceFirm(db, body);
-            const live = await loadFirm(db, body.id);
+            const live = orProblem(
+                await replaceFirmConfig(
+                    db,
+                    holder.current,
+                    c.req.valid("json"),
+                ),
+            );
             holder.current = live;
             await loadBrokerSecrets(db, secrets);
             return c.json(firmView(live, secrets), 200);

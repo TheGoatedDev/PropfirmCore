@@ -2,6 +2,7 @@ import type { FirmConfig, Product } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
+import { err, ok, ResultAsync } from "neverthrow";
 
 type Exec = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -50,15 +51,16 @@ export async function kycVerifiedOf(
     return rows[0]?.kycVerified ?? false;
 }
 
-export async function setKycVerified(
+export function setKycVerified(
     db: Exec,
     userId: string,
     verified: boolean,
-): Promise<boolean> {
-    const rows = await db
-        .update(user)
-        .set({ kycVerified: verified })
-        .where(eq(user.id, userId))
-        .returning({ id: user.id });
-    return rows.length > 0;
+): ResultAsync<void, "not_found"> {
+    return ResultAsync.fromSafePromise(
+        db
+            .update(user)
+            .set({ kycVerified: verified })
+            .where(eq(user.id, userId))
+            .returning({ id: user.id }),
+    ).andThen((rows) => (rows.length > 0 ? ok() : err("not_found")));
 }

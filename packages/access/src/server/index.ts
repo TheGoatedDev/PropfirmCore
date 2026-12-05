@@ -55,6 +55,7 @@ export {
     createRole,
     deleteRole,
     listRoles,
+    type RoleError,
     type RoleOut,
     updateRole,
 } from "./roles.ts";

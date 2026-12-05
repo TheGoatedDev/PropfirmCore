@@ -12,9 +12,24 @@ export function productPayout(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId)?.payout;
 }
 
-export type PayoutResult =
-    | { ok: true; payout: Payout; tradingAccount: TradingAccount | null }
-    | { ok: false; error: string };
+export type PayoutDone = {
+    payout: Payout;
+    tradingAccount: TradingAccount | null;
+};
+
+export type PayoutError =
+    | "not_found"
+    | "forbidden"
+    | "kyc_required"
+    | "not_pending"
+    | "not_approved"
+    | "already_paid"
+    | "not_funded"
+    | "amount_too_high"
+    | "uncoverable"
+    | "unknown_product"
+    | "unknown_bridge"
+    | "bridge_failed";
 
 export function availableFor(
     account: TradingAccount,

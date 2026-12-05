@@ -1,4 +1,5 @@
 import { type Actor, setRoles } from "@propfirmcore/access/server";
+import { err, ok } from "neverthrow";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
     banPlan,
@@ -48,68 +49,47 @@ describe("listScope", () => {
 
 describe("createPlan", () => {
     it("Role must exist and be within the actor", () => {
-        expect(createPlan(admin, { role: "ghost" })).toEqual({
-            ok: false,
-            error: "badRequest",
-        });
-        expect(createPlan(admin, { role: "finance" })).toEqual({ ok: true });
-        expect(createPlan(ops, { role: "user-ops" })).toEqual({ ok: true });
-        expect(createPlan(ops, { role: "finance" })).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
-        expect(createPlan(ops, { role: "admin" })).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
+        expect(createPlan(admin, { role: "ghost" })).toEqual(
+            err("bad_request"),
+        );
+        expect(createPlan(admin, { role: "finance" })).toEqual(ok());
+        expect(createPlan(ops, { role: "user-ops" })).toEqual(ok());
+        expect(createPlan(ops, { role: "finance" })).toEqual(err("forbidden"));
+        expect(createPlan(ops, { role: "admin" })).toEqual(err("forbidden"));
     });
 
     it("trader cannot create", () => {
-        expect(createPlan(trader, { role: "trader" })).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
+        expect(createPlan(trader, { role: "trader" })).toEqual(
+            err("forbidden"),
+        );
     });
 });
 
 describe("banPlan", () => {
     it("blocks self, stronger targets, missing targets", () => {
-        expect(banPlan(admin, row(admin.id, "admin"))).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
-        expect(banPlan(ops, row("a2", "admin"))).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
-        expect(banPlan(ops, row("o2", "user-ops"))).toEqual({ ok: true });
-        expect(banPlan(admin, undefined)).toEqual({
-            ok: false,
-            error: "notFound",
-        });
+        expect(banPlan(admin, row(admin.id, "admin"))).toEqual(
+            err("forbidden"),
+        );
+        expect(banPlan(ops, row("a2", "admin"))).toEqual(err("forbidden"));
+        expect(banPlan(ops, row("o2", "user-ops"))).toEqual(ok());
+        expect(banPlan(admin, undefined)).toEqual(err("not_found"));
     });
 });
 
 describe("setRolePlan", () => {
     it("current and new Role must both be within the actor", () => {
-        expect(setRolePlan(ops, row("a2", "admin"), "trader")).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
-        expect(setRolePlan(ops, row("t2", "trader"), "finance")).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
-        expect(setRolePlan(ops, row("t2", "trader"), "user-ops")).toEqual({
-            ok: true,
-        });
-        expect(setRolePlan(admin, row("t2", "trader"), "ghost")).toEqual({
-            ok: false,
-            error: "badRequest",
-        });
-        expect(setRolePlan(admin, row(admin.id, "admin"), "trader")).toEqual({
-            ok: false,
-            error: "forbidden",
-        });
+        expect(setRolePlan(ops, row("a2", "admin"), "trader")).toEqual(
+            err("forbidden"),
+        );
+        expect(setRolePlan(ops, row("t2", "trader"), "finance")).toEqual(
+            err("forbidden"),
+        );
+        expect(setRolePlan(ops, row("t2", "trader"), "user-ops")).toEqual(ok());
+        expect(setRolePlan(admin, row("t2", "trader"), "ghost")).toEqual(
+            err("bad_request"),
+        );
+        expect(setRolePlan(admin, row(admin.id, "admin"), "trader")).toEqual(
+            err("forbidden"),
+        );
     });
 });

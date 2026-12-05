@@ -13,6 +13,7 @@
     "dependencies": {
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/db": "workspace:*",
+        "neverthrow": "8.2.0",
         "zod": "4.5.4"
     },
     "devDependencies": {

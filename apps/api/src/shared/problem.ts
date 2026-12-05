@@ -66,40 +66,6 @@ export class Problem extends Error {
     }
 }
 
-/** Service errors ("not pending", "kyc required") as problems. */
-const serviceStatus: Record<string, ContentfulStatusCode> = {
-    "not found": 404,
-    notFound: 404,
-    forbidden: 403,
-    badRequest: 422,
-    "kyc required": 403,
-    "not pending": 409,
-    "not approved": 409,
-    "already paid": 409,
-    "not funded": 409,
-    "not active": 409,
-    "not failed": 409,
-    frozen: 409,
-    uncoverable: 409,
-    exists: 409,
-    lastAdmin: 409,
-    inUse: 409,
-    "amount too high": 422,
-    "unknown product": 422,
-    "unknown broker": 422,
-    "unknown provider": 422,
-    "bridge failed": 502,
-    "unknown bridge": 500,
-};
-
-export function serviceProblem(error: string, detail?: string): Problem {
-    const code = error
-        .replace(/([a-z])([A-Z])/g, "$1_$2")
-        .replaceAll(" ", "_")
-        .toLowerCase();
-    return new Problem(serviceStatus[error] ?? 400, code, detail ?? error);
-}
-
 export function problemBody(
     c: Context,
     status: number,
