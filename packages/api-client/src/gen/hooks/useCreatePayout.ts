@@ -37,7 +37,7 @@ export const createPayoutMutationKey = () => [{ url: '/trading-accounts/:id/payo
 
 export function createPayoutMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = createPayoutMutationKey()
-  return mutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>({
+  return mutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body, headers }) => {
       return createPayout({ ...config, path, body, headers, throwOnError: true })
@@ -50,18 +50,18 @@ export function createPayoutMutationOptions<TContext = unknown>(config: Partial<
  * @summary Request a payout
  */
 export function useCreatePayout<TContext>(options: {
-  mutation?: UseMutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? createPayoutMutationKey()
 
-  const baseOptions = createPayoutMutationOptions(config) as UseMutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>
+  const baseOptions = createPayoutMutationOptions(config) as UseMutationOptions<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>
 
-  return useMutation<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>({
+  return useMutation<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>
+  }, queryClient) as UseMutationResult<CreatePayoutStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreatePayoutOptions, TContext>
 }

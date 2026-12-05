@@ -88,7 +88,7 @@ type GetFirmQueryKey = ReturnType<typeof getFirmQueryKey>
 
 export function getFirmQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getFirmQueryKey()
-  return queryOptions<GetFirmStatus200, ResponseErrorConfig<Problem | Problem>, GetFirmStatus200, typeof queryKey>({
+  return queryOptions<GetFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem>, GetFirmStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getFirm({ ...config, signal: config.signal ?? signal, throwOnError: true })
@@ -101,7 +101,7 @@ export function getFirmQueryOptions(config: Partial<Omit<RequestConfig, 'path' |
  * @summary Get the live Firm config
  */
 export function useGetFirm<TData = GetFirmStatus200, TQueryData = GetFirmStatus200, TQueryKey extends QueryKey = GetFirmQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<GetFirmStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -112,7 +112,7 @@ export function useGetFirm<TData = GetFirmStatus200, TQueryData = GetFirmStatus2
    ...getFirmQueryOptions(config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { Session } from '../types/Session'
 import type { User } from '../types/User'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
@@ -14,30 +15,6 @@ type GetSessionPostStatus200 = {
   session: Session;
   user: User;
 } | null
-
-type GetSessionPostStatus400 = {
-  message: string;
-}
-
-type GetSessionPostStatus401 = {
-  message: string;
-}
-
-type GetSessionPostStatus403 = {
-  message?: string;
-}
-
-type GetSessionPostStatus404 = {
-  message?: string;
-}
-
-type GetSessionPostStatus429 = {
-  message?: string;
-}
-
-type GetSessionPostStatus500 = {
-  message?: string;
-}
 
 type GetSessionPostOptions = {
   body?: object;
@@ -50,7 +27,7 @@ export const getSessionPostMutationKey = () => [{ url: '/auth/get-session' }] as
 
 export function getSessionPostMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = getSessionPostMutationKey()
-  return mutationOptions<GetSessionPostStatus200, ResponseErrorConfig<GetSessionPostStatus400 | GetSessionPostStatus401 | GetSessionPostStatus403 | GetSessionPostStatus404 | GetSessionPostStatus429 | GetSessionPostStatus500>, GetSessionPostOptions, TContext>({
+  return mutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return getSessionPost({ ...config, body, throwOnError: true })
@@ -61,20 +38,21 @@ export function getSessionPostMutationOptions<TContext = unknown>(config: Partia
 /**
  * `POST /auth/get-session`
  * @description Get the current session
+ * @summary Get the current session
  */
 export function useGetSessionPost<TContext>(options: {
-  mutation?: UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<GetSessionPostStatus400 | GetSessionPostStatus401 | GetSessionPostStatus403 | GetSessionPostStatus404 | GetSessionPostStatus429 | GetSessionPostStatus500>, GetSessionPostOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? getSessionPostMutationKey()
 
-  const baseOptions = getSessionPostMutationOptions(config) as UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<GetSessionPostStatus400 | GetSessionPostStatus401 | GetSessionPostStatus403 | GetSessionPostStatus404 | GetSessionPostStatus429 | GetSessionPostStatus500>, GetSessionPostOptions, TContext>
+  const baseOptions = getSessionPostMutationOptions(config) as UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
 
-  return useMutation<GetSessionPostStatus200, ResponseErrorConfig<GetSessionPostStatus400 | GetSessionPostStatus401 | GetSessionPostStatus403 | GetSessionPostStatus404 | GetSessionPostStatus429 | GetSessionPostStatus500>, GetSessionPostOptions, TContext>({
+  return useMutation<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<GetSessionPostStatus200, ResponseErrorConfig<GetSessionPostStatus400 | GetSessionPostStatus401 | GetSessionPostStatus403 | GetSessionPostStatus404 | GetSessionPostStatus429 | GetSessionPostStatus500>, GetSessionPostOptions, TContext>
+  }, queryClient) as UseMutationResult<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
 }

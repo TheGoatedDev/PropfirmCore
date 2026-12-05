@@ -4,9 +4,10 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
 
-type GetAuthAccountInfoResponses = {
+type GetAccountInfoResponses = {
   '200': ({
   user: {
     name?: string;
@@ -24,37 +25,27 @@ type GetAuthAccountInfoResponses = {
     [key: string]: unknown;
   };
 });
-  '400': ({
-  message: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `GET /auth/account-info`
  * @description Get the account info provided by the provider
+ * @summary Get the account info provided by the provider
  */
-export function getAuthAccountInfo<ThrowOnError extends boolean = true>(options: Options<({
+export function getAccountInfo<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path?: never;
   query?: never;
   headers?: never;
-}), ThrowOnError> = {}): Promise<UnwrappedResult<GetAuthAccountInfoResponses, ThrowOnError>> {
+}), ThrowOnError> = {}): Promise<UnwrappedResult<GetAccountInfoResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetAuthAccountInfoResponses, ThrowOnError>({ method: 'GET', url: '/auth/account-info', security: [securitySchemes.bearerAuth], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetAccountInfoResponses, ThrowOnError>({ method: 'GET', url: '/auth/account-info', security: [securitySchemes.bearerAuth], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

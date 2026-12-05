@@ -4,6 +4,7 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { Session } from '../types/Session'
 import type { User } from '../types/User'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
@@ -13,29 +14,19 @@ type GetSessionResponses = {
   session: Session;
   user: User;
 } | null);
-  '400': ({
-  message: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `GET /auth/get-session`
  * @description Get the current session
+ * @summary Get the current session
  */
 export function getSession<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;

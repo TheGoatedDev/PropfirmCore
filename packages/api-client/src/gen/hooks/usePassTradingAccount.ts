@@ -67,7 +67,7 @@ export const passTradingAccountMutationKey = () => [{ url: '/trading-accounts/:i
 
 export function passTradingAccountMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = passTradingAccountMutationKey()
-  return mutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem>, PassTradingAccountOptions, TContext>({
+  return mutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, PassTradingAccountOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return passTradingAccount({ ...config, path, throwOnError: true })
@@ -80,18 +80,18 @@ export function passTradingAccountMutationOptions<TContext = unknown>(config: Pa
  * @summary Force-pass a trading account
  */
 export function usePassTradingAccount<TContext>(options: {
-  mutation?: UseMutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem>, PassTradingAccountOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, PassTradingAccountOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? passTradingAccountMutationKey()
 
-  const baseOptions = passTradingAccountMutationOptions(config) as UseMutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem>, PassTradingAccountOptions, TContext>
+  const baseOptions = passTradingAccountMutationOptions(config) as UseMutationOptions<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, PassTradingAccountOptions, TContext>
 
-  return useMutation<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem>, PassTradingAccountOptions, TContext>({
+  return useMutation<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, PassTradingAccountOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem>, PassTradingAccountOptions, TContext>
+  }, queryClient) as UseMutationResult<PassTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, PassTradingAccountOptions, TContext>
 }

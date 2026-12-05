@@ -4,35 +4,28 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
 
 type SendVerificationEmailResponses = {
   '200': ({
   status?: boolean;
 });
-  '400': ({
-  message?: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '415': Problem;
+  '422': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `POST /auth/send-verification-email`
  * @description Send a verification email to the user
+ * @summary Send a verification email to the user
  */
 export function sendVerificationEmail<ThrowOnError extends boolean = true>(options: Options<({
   body?: ({

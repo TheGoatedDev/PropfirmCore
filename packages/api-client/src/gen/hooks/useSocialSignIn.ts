@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { User } from '../types/User'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { socialSignIn } from '../clients/socialSignIn'
@@ -14,30 +15,6 @@ type SocialSignInStatus200 = {
   user?: User;
   url?: string;
   redirect: boolean;
-}
-
-type SocialSignInStatus400 = {
-  message: string;
-}
-
-type SocialSignInStatus401 = {
-  message: string;
-}
-
-type SocialSignInStatus403 = {
-  message?: string;
-}
-
-type SocialSignInStatus404 = {
-  message?: string;
-}
-
-type SocialSignInStatus429 = {
-  message?: string;
-}
-
-type SocialSignInStatus500 = {
-  message?: string;
 }
 
 type SocialSignInOptions = {
@@ -80,7 +57,7 @@ export const socialSignInMutationKey = () => [{ url: '/auth/sign-in/social' }] a
 
 export function socialSignInMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = socialSignInMutationKey()
-  return mutationOptions<SocialSignInStatus200, ResponseErrorConfig<SocialSignInStatus400 | SocialSignInStatus401 | SocialSignInStatus403 | SocialSignInStatus404 | SocialSignInStatus429 | SocialSignInStatus500>, SocialSignInOptions, TContext>({
+  return mutationOptions<SocialSignInStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SocialSignInOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return socialSignIn({ ...config, body, throwOnError: true })
@@ -91,20 +68,21 @@ export function socialSignInMutationOptions<TContext = unknown>(config: Partial<
 /**
  * `POST /auth/sign-in/social`
  * @description Sign in with a social provider
+ * @summary Sign in with a social provider
  */
 export function useSocialSignIn<TContext>(options: {
-  mutation?: UseMutationOptions<SocialSignInStatus200, ResponseErrorConfig<SocialSignInStatus400 | SocialSignInStatus401 | SocialSignInStatus403 | SocialSignInStatus404 | SocialSignInStatus429 | SocialSignInStatus500>, SocialSignInOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SocialSignInStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SocialSignInOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? socialSignInMutationKey()
 
-  const baseOptions = socialSignInMutationOptions(config) as UseMutationOptions<SocialSignInStatus200, ResponseErrorConfig<SocialSignInStatus400 | SocialSignInStatus401 | SocialSignInStatus403 | SocialSignInStatus404 | SocialSignInStatus429 | SocialSignInStatus500>, SocialSignInOptions, TContext>
+  const baseOptions = socialSignInMutationOptions(config) as UseMutationOptions<SocialSignInStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SocialSignInOptions, TContext>
 
-  return useMutation<SocialSignInStatus200, ResponseErrorConfig<SocialSignInStatus400 | SocialSignInStatus401 | SocialSignInStatus403 | SocialSignInStatus404 | SocialSignInStatus429 | SocialSignInStatus500>, SocialSignInOptions, TContext>({
+  return useMutation<SocialSignInStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SocialSignInOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SocialSignInStatus200, ResponseErrorConfig<SocialSignInStatus400 | SocialSignInStatus401 | SocialSignInStatus403 | SocialSignInStatus404 | SocialSignInStatus429 | SocialSignInStatus500>, SocialSignInOptions, TContext>
+  }, queryClient) as UseMutationResult<SocialSignInStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SocialSignInOptions, TContext>
 }

@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { signOut } from '../clients/signOut'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
@@ -12,30 +13,6 @@ type SignOutStatus200 = {
   success?: boolean;
   url?: string;
   redirect?: boolean;
-}
-
-type SignOutStatus400 = {
-  message: string;
-}
-
-type SignOutStatus401 = {
-  message: string;
-}
-
-type SignOutStatus403 = {
-  message?: string;
-}
-
-type SignOutStatus404 = {
-  message?: string;
-}
-
-type SignOutStatus429 = {
-  message?: string;
-}
-
-type SignOutStatus500 = {
-  message?: string;
 }
 
 type SignOutOptions = {
@@ -53,7 +30,7 @@ export const signOutMutationKey = () => [{ url: '/auth/sign-out' }] as const
 
 export function signOutMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = signOutMutationKey()
-  return mutationOptions<SignOutStatus200, ResponseErrorConfig<SignOutStatus400 | SignOutStatus401 | SignOutStatus403 | SignOutStatus404 | SignOutStatus429 | SignOutStatus500>, SignOutOptions, TContext>({
+  return mutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return signOut({ ...config, body, throwOnError: true })
@@ -64,20 +41,21 @@ export function signOutMutationOptions<TContext = unknown>(config: Partial<Omit<
 /**
  * `POST /auth/sign-out`
  * @description Sign out the current user
+ * @summary Sign out the current user
  */
 export function useSignOut<TContext>(options: {
-  mutation?: UseMutationOptions<SignOutStatus200, ResponseErrorConfig<SignOutStatus400 | SignOutStatus401 | SignOutStatus403 | SignOutStatus404 | SignOutStatus429 | SignOutStatus500>, SignOutOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? signOutMutationKey()
 
-  const baseOptions = signOutMutationOptions(config) as UseMutationOptions<SignOutStatus200, ResponseErrorConfig<SignOutStatus400 | SignOutStatus401 | SignOutStatus403 | SignOutStatus404 | SignOutStatus429 | SignOutStatus500>, SignOutOptions, TContext>
+  const baseOptions = signOutMutationOptions(config) as UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
 
-  return useMutation<SignOutStatus200, ResponseErrorConfig<SignOutStatus400 | SignOutStatus401 | SignOutStatus403 | SignOutStatus404 | SignOutStatus429 | SignOutStatus500>, SignOutOptions, TContext>({
+  return useMutation<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SignOutStatus200, ResponseErrorConfig<SignOutStatus400 | SignOutStatus401 | SignOutStatus403 | SignOutStatus404 | SignOutStatus429 | SignOutStatus500>, SignOutOptions, TContext>
+  }, queryClient) as UseMutationResult<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
 }

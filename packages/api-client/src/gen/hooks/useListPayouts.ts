@@ -41,7 +41,7 @@ type ListPayoutsQueryKey = ReturnType<typeof listPayoutsQueryKey>
 
 export function listPayoutsQueryOptions({ query }: ListPayoutsOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listPayoutsQueryKey({ query })
-  return queryOptions<ListPayoutsStatus200, ResponseErrorConfig<Problem | Problem>, ListPayoutsStatus200, typeof queryKey>({
+  return queryOptions<ListPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListPayoutsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listPayouts({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
@@ -54,7 +54,7 @@ export function listPayoutsQueryOptions({ query }: ListPayoutsOptions = {}, conf
  * @summary List payouts
  */
 export function useListPayouts<TData = ListPayoutsStatus200, TQueryData = ListPayoutsStatus200, TQueryKey extends QueryKey = ListPayoutsQueryKey>({ query }: { query?: ListPayoutsOptions['query'] | (() => ListPayoutsOptions['query']) } = {}, options: {
-  query?: Partial<QueryObserverOptions<ListPayoutsStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -66,7 +66,7 @@ export function useListPayouts<TData = ListPayoutsStatus200, TQueryData = ListPa
    ...listPayoutsQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -87,7 +87,7 @@ export const buyProductMutationKey = () => [{ url: '/products/:id/buy' }] as con
 
 export function buyProductMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = buyProductMutationKey()
-  return mutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>({
+  return mutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body, headers }) => {
       return buyProduct({ ...config, path, body, headers, throwOnError: true })
@@ -100,18 +100,18 @@ export function buyProductMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Buy a product
  */
 export function useBuyProduct<TContext>(options: {
-  mutation?: UseMutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? buyProductMutationKey()
 
-  const baseOptions = buyProductMutationOptions(config) as UseMutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>
+  const baseOptions = buyProductMutationOptions(config) as UseMutationOptions<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>
 
-  return useMutation<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>({
+  return useMutation<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>
+  }, queryClient) as UseMutationResult<BuyProductStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, BuyProductOptions, TContext>
 }

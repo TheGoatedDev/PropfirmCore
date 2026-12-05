@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { deleteUser } from '../clients/deleteUser'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
@@ -11,30 +12,6 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteUserStatus200 = {
   success: boolean;
   message: 'User deleted' | 'Verification email sent';
-}
-
-type DeleteUserStatus400 = {
-  message: string;
-}
-
-type DeleteUserStatus401 = {
-  message: string;
-}
-
-type DeleteUserStatus403 = {
-  message?: string;
-}
-
-type DeleteUserStatus404 = {
-  message?: string;
-}
-
-type DeleteUserStatus429 = {
-  message?: string;
-}
-
-type DeleteUserStatus500 = {
-  message?: string;
 }
 
 type DeleteUserOptions = {
@@ -52,7 +29,7 @@ export const deleteUserMutationKey = () => [{ url: '/auth/delete-user' }] as con
 
 export function deleteUserMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteUserMutationKey()
-  return mutationOptions<DeleteUserStatus200, ResponseErrorConfig<DeleteUserStatus400 | DeleteUserStatus401 | DeleteUserStatus403 | DeleteUserStatus404 | DeleteUserStatus429 | DeleteUserStatus500>, DeleteUserOptions, TContext>({
+  return mutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return deleteUser({ ...config, body, throwOnError: true })
@@ -63,20 +40,21 @@ export function deleteUserMutationOptions<TContext = unknown>(config: Partial<Om
 /**
  * `POST /auth/delete-user`
  * @description Delete the user
+ * @summary Delete the user
  */
 export function useDeleteUser<TContext>(options: {
-  mutation?: UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<DeleteUserStatus400 | DeleteUserStatus401 | DeleteUserStatus403 | DeleteUserStatus404 | DeleteUserStatus429 | DeleteUserStatus500>, DeleteUserOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? deleteUserMutationKey()
 
-  const baseOptions = deleteUserMutationOptions(config) as UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<DeleteUserStatus400 | DeleteUserStatus401 | DeleteUserStatus403 | DeleteUserStatus404 | DeleteUserStatus429 | DeleteUserStatus500>, DeleteUserOptions, TContext>
+  const baseOptions = deleteUserMutationOptions(config) as UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
 
-  return useMutation<DeleteUserStatus200, ResponseErrorConfig<DeleteUserStatus400 | DeleteUserStatus401 | DeleteUserStatus403 | DeleteUserStatus404 | DeleteUserStatus429 | DeleteUserStatus500>, DeleteUserOptions, TContext>({
+  return useMutation<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<DeleteUserStatus200, ResponseErrorConfig<DeleteUserStatus400 | DeleteUserStatus401 | DeleteUserStatus403 | DeleteUserStatus404 | DeleteUserStatus429 | DeleteUserStatus500>, DeleteUserOptions, TContext>
+  }, queryClient) as UseMutationResult<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
 }

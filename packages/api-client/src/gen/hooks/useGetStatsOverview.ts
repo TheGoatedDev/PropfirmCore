@@ -74,7 +74,7 @@ type GetStatsOverviewQueryKey = ReturnType<typeof getStatsOverviewQueryKey>
 
 export function getStatsOverviewQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getStatsOverviewQueryKey()
-  return queryOptions<GetStatsOverviewStatus200, ResponseErrorConfig<Problem | Problem>, GetStatsOverviewStatus200, typeof queryKey>({
+  return queryOptions<GetStatsOverviewStatus200, ResponseErrorConfig<Problem | Problem | Problem>, GetStatsOverviewStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getStatsOverview({ ...config, signal: config.signal ?? signal, throwOnError: true })
@@ -87,7 +87,7 @@ export function getStatsOverviewQueryOptions(config: Partial<Omit<RequestConfig,
  * @summary Get the admin home figures
  */
 export function useGetStatsOverview<TData = GetStatsOverviewStatus200, TQueryData = GetStatsOverviewStatus200, TQueryKey extends QueryKey = GetStatsOverviewQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<GetStatsOverviewStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetStatsOverviewStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -98,7 +98,7 @@ export function useGetStatsOverview<TData = GetStatsOverviewStatus200, TQueryDat
    ...getStatsOverviewQueryOptions(config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

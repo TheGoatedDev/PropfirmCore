@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { Session } from '../types/Session'
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from '@tanstack/react-query'
 import { withQueryKey } from '../.kubb/withQueryKey'
@@ -12,37 +13,13 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 
 type ListUserSessionsStatus200 = Session[]
 
-type ListUserSessionsStatus400 = {
-  message: string;
-}
-
-type ListUserSessionsStatus401 = {
-  message: string;
-}
-
-type ListUserSessionsStatus403 = {
-  message?: string;
-}
-
-type ListUserSessionsStatus404 = {
-  message?: string;
-}
-
-type ListUserSessionsStatus429 = {
-  message?: string;
-}
-
-type ListUserSessionsStatus500 = {
-  message?: string;
-}
-
 export const listUserSessionsQueryKey = () => [{ url: '/auth/list-sessions' }] as const
 
 type ListUserSessionsQueryKey = ReturnType<typeof listUserSessionsQueryKey>
 
 export function listUserSessionsQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listUserSessionsQueryKey()
-  return queryOptions<ListUserSessionsStatus200, ResponseErrorConfig<ListUserSessionsStatus400 | ListUserSessionsStatus401 | ListUserSessionsStatus403 | ListUserSessionsStatus404 | ListUserSessionsStatus429 | ListUserSessionsStatus500>, ListUserSessionsStatus200, typeof queryKey>({
+  return queryOptions<ListUserSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ListUserSessionsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listUserSessions({ ...config, signal: config.signal ?? signal, throwOnError: true })
@@ -53,9 +30,10 @@ export function listUserSessionsQueryOptions(config: Partial<Omit<RequestConfig,
 /**
  * `GET /auth/list-sessions`
  * @description List all active sessions for the user
+ * @summary List all active sessions for the user
  */
 export function useListUserSessions<TData = ListUserSessionsStatus200, TQueryData = ListUserSessionsStatus200, TQueryKey extends QueryKey = ListUserSessionsQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<ListUserSessionsStatus200, ResponseErrorConfig<ListUserSessionsStatus400 | ListUserSessionsStatus401 | ListUserSessionsStatus403 | ListUserSessionsStatus404 | ListUserSessionsStatus429 | ListUserSessionsStatus500>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListUserSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -66,7 +44,7 @@ export function useListUserSessions<TData = ListUserSessionsStatus200, TQueryDat
    ...listUserSessionsQueryOptions(config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<ListUserSessionsStatus400 | ListUserSessionsStatus401 | ListUserSessionsStatus403 | ListUserSessionsStatus404 | ListUserSessionsStatus429 | ListUserSessionsStatus500>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

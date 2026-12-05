@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { signUpWithEmailAndPassword } from '../clients/signUpWithEmailAndPassword'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
@@ -19,34 +20,6 @@ type SignUpWithEmailAndPasswordStatus200 = {
     createdAt: string;
     updatedAt: string;
   };
-}
-
-type SignUpWithEmailAndPasswordStatus400 = {
-  message: string;
-}
-
-type SignUpWithEmailAndPasswordStatus401 = {
-  message: string;
-}
-
-type SignUpWithEmailAndPasswordStatus403 = {
-  message?: string;
-}
-
-type SignUpWithEmailAndPasswordStatus404 = {
-  message?: string;
-}
-
-type SignUpWithEmailAndPasswordStatus422 = {
-  message?: string;
-}
-
-type SignUpWithEmailAndPasswordStatus429 = {
-  message?: string;
-}
-
-type SignUpWithEmailAndPasswordStatus500 = {
-  message?: string;
 }
 
 type SignUpWithEmailAndPasswordOptions = {
@@ -67,7 +40,7 @@ export const signUpWithEmailAndPasswordMutationKey = () => [{ url: '/auth/sign-u
 
 export function signUpWithEmailAndPasswordMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = signUpWithEmailAndPasswordMutationKey()
-  return mutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<SignUpWithEmailAndPasswordStatus400 | SignUpWithEmailAndPasswordStatus401 | SignUpWithEmailAndPasswordStatus403 | SignUpWithEmailAndPasswordStatus404 | SignUpWithEmailAndPasswordStatus422 | SignUpWithEmailAndPasswordStatus429 | SignUpWithEmailAndPasswordStatus500>, SignUpWithEmailAndPasswordOptions, TContext>({
+  return mutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return signUpWithEmailAndPassword({ ...config, body, throwOnError: true })
@@ -78,20 +51,21 @@ export function signUpWithEmailAndPasswordMutationOptions<TContext = unknown>(co
 /**
  * `POST /auth/sign-up/email`
  * @description Sign up a user using email and password
+ * @summary Sign up a user using email and password
  */
 export function useSignUpWithEmailAndPassword<TContext>(options: {
-  mutation?: UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<SignUpWithEmailAndPasswordStatus400 | SignUpWithEmailAndPasswordStatus401 | SignUpWithEmailAndPasswordStatus403 | SignUpWithEmailAndPasswordStatus404 | SignUpWithEmailAndPasswordStatus422 | SignUpWithEmailAndPasswordStatus429 | SignUpWithEmailAndPasswordStatus500>, SignUpWithEmailAndPasswordOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? signUpWithEmailAndPasswordMutationKey()
 
-  const baseOptions = signUpWithEmailAndPasswordMutationOptions(config) as UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<SignUpWithEmailAndPasswordStatus400 | SignUpWithEmailAndPasswordStatus401 | SignUpWithEmailAndPasswordStatus403 | SignUpWithEmailAndPasswordStatus404 | SignUpWithEmailAndPasswordStatus422 | SignUpWithEmailAndPasswordStatus429 | SignUpWithEmailAndPasswordStatus500>, SignUpWithEmailAndPasswordOptions, TContext>
+  const baseOptions = signUpWithEmailAndPasswordMutationOptions(config) as UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
 
-  return useMutation<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<SignUpWithEmailAndPasswordStatus400 | SignUpWithEmailAndPasswordStatus401 | SignUpWithEmailAndPasswordStatus403 | SignUpWithEmailAndPasswordStatus404 | SignUpWithEmailAndPasswordStatus422 | SignUpWithEmailAndPasswordStatus429 | SignUpWithEmailAndPasswordStatus500>, SignUpWithEmailAndPasswordOptions, TContext>({
+  return useMutation<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<SignUpWithEmailAndPasswordStatus400 | SignUpWithEmailAndPasswordStatus401 | SignUpWithEmailAndPasswordStatus403 | SignUpWithEmailAndPasswordStatus404 | SignUpWithEmailAndPasswordStatus422 | SignUpWithEmailAndPasswordStatus429 | SignUpWithEmailAndPasswordStatus500>, SignUpWithEmailAndPasswordOptions, TContext>
+  }, queryClient) as UseMutationResult<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
 }

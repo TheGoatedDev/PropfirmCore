@@ -78,7 +78,7 @@ type ListTradingAccountsQueryKey = ReturnType<typeof listTradingAccountsQueryKey
 
 export function listTradingAccountsQueryOptions({ query }: ListTradingAccountsOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listTradingAccountsQueryKey({ query })
-  return queryOptions<ListTradingAccountsStatus200, ResponseErrorConfig<Problem | Problem>, ListTradingAccountsStatus200, typeof queryKey>({
+  return queryOptions<ListTradingAccountsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListTradingAccountsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listTradingAccounts({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
@@ -91,7 +91,7 @@ export function listTradingAccountsQueryOptions({ query }: ListTradingAccountsOp
  * @summary List trading accounts
  */
 export function useListTradingAccounts<TData = ListTradingAccountsStatus200, TQueryData = ListTradingAccountsStatus200, TQueryKey extends QueryKey = ListTradingAccountsQueryKey>({ query }: { query?: ListTradingAccountsOptions['query'] | (() => ListTradingAccountsOptions['query']) } = {}, options: {
-  query?: Partial<QueryObserverOptions<ListTradingAccountsStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListTradingAccountsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -103,7 +103,7 @@ export function useListTradingAccounts<TData = ListTradingAccountsStatus200, TQu
    ...listTradingAccountsQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

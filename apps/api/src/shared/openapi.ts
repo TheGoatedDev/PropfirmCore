@@ -1,4 +1,11 @@
-type Operation = { tags?: string[] };
+type Operation = {
+    tags?: string[];
+    operationId?: string;
+    summary?: string;
+    description?: string;
+    requestBody?: unknown;
+    responses?: Record<string, unknown>;
+};
 type PathItem = Record<string, unknown>;
 
 type Spec = {
@@ -62,15 +69,122 @@ const tagMeta: Record<string, string> = {
     [tags.stats]: "Admin home figures: counts, money totals, daily activity.",
 };
 
-function retagAuthPath(item: PathItem, tag: string): PathItem {
+const problemContent = {
+    "application/problem+json": {
+        schema: { $ref: "#/components/schemas/Problem" },
+    },
+};
+const problemRef = (description: string) => ({
+    description,
+    content: problemContent,
+});
+
+// Better Auth endpoints we mount but no client calls.
+const hiddenAuthPaths = new Set(["/auth/ok", "/auth/error"]);
+const pathVerbs = new Set([
+    "sign",
+    "revoke",
+    "verify",
+    "delete",
+    "unlink",
+    "refresh",
+    "get",
+    "list",
+    "update",
+    "change",
+    "reset",
+    "request",
+    "send",
+    "link",
+]);
+
+/** camelCase verbNoun from method + path: POST /revoke-session → revokeSession. */
+export function deriveOperationId(method: string, path: string): string {
+    const words = path
+        .replace(/^\/auth/, "")
+        .split("/")
+        .filter((s) => s && !s.startsWith("{"))
+        .flatMap((s) => s.split("-"));
+    if (!pathVerbs.has(words[0] ?? "")) {
+        words.unshift(method === "get" ? "get" : "submit");
+    }
+    return words
+        .map((w, i) => (i ? w[0]?.toUpperCase() + w.slice(1) : w))
+        .join("");
+}
+
+/** Better Auth's operations, made to follow api-standards. */
+function retagAuthPath(path: string, item: PathItem, tag: string): PathItem {
     const next: PathItem = { ...item };
     for (const [key, value] of Object.entries(item)) {
         if (!httpMethods.has(key) || !value || typeof value !== "object") {
             continue;
         }
-        next[key] = { ...(value as Operation), tags: [tag] };
+        const op = value as Operation;
+        const operationId = op.operationId ?? deriveOperationId(key, path);
+        // betterAuthProblem answers every error as problem+json.
+        const responses = Object.fromEntries(
+            Object.entries(op.responses ?? {}).map(([code, r]) => [
+                code,
+                Number(code) >= 400
+                    ? problemRef(
+                          (r as { description?: string }).description ??
+                              "Error.",
+                      )
+                    : r,
+            ]),
+        );
+        next[key] = {
+            ...op,
+            operationId,
+            summary: op.summary ?? op.description ?? operationId,
+            tags: [tag],
+            responses,
+        };
     }
     return next;
+}
+
+/**
+ * Errors middleware can return on any route, documented once here: 406
+ * (Accept), 415 (body media type), 422 (validation), and 409/422 from
+ * Idempotency-Key on a POST.
+ */
+export function withCrossCuttingErrors(
+    paths: Record<string, PathItem>,
+): Record<string, PathItem> {
+    const out: Record<string, PathItem> = {};
+    for (const [path, item] of Object.entries(paths)) {
+        const next: PathItem = { ...item };
+        for (const [key, value] of Object.entries(item)) {
+            if (!httpMethods.has(key) || !value || typeof value !== "object") {
+                continue;
+            }
+            const op = value as Operation;
+            const add: Record<string, unknown> = {
+                406: problemRef("Accept rules out JSON."),
+            };
+            if (op.requestBody) {
+                add[415] = problemRef(
+                    "The body's Content-Type is not one this route takes.",
+                );
+                add[422] = problemRef(
+                    "The request failed validation. See errors[] for each field.",
+                );
+            }
+            if (key === "post" && !path.startsWith("/auth/")) {
+                add[409] = problemRef(
+                    "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                );
+                add[422] = problemRef(
+                    "The request failed validation, or this Idempotency-Key was used for a different request.",
+                );
+            }
+            next[key] = { ...op, responses: { ...add, ...op.responses } };
+        }
+        out[path] = next;
+    }
+    return out;
 }
 
 function tagsUsed(paths: Record<string, PathItem>): string[] {
@@ -101,14 +215,17 @@ export async function withAuthOpenAPI(
 ): Promise<Spec> {
     const generate = auth.api.generateOpenAPISchema;
     if (!generate) {
-        return { ...spec, tags: describeTags(spec.paths ?? {}) };
+        const paths = withCrossCuttingErrors(spec.paths ?? {});
+        return { ...spec, paths, tags: describeTags(paths) };
     }
     const authSpec = await generate({});
-    const paths = { ...spec.paths };
+    const merged = { ...spec.paths };
     for (const [path, item] of Object.entries(authSpec.paths ?? {})) {
         const prefixed = path.startsWith("/auth") ? path : `/auth${path}`;
-        paths[prefixed] = retagAuthPath(item, tags.authentication);
+        if (hiddenAuthPaths.has(prefixed)) continue;
+        merged[prefixed] = retagAuthPath(prefixed, item, tags.authentication);
     }
+    const paths = withCrossCuttingErrors(merged);
     return {
         ...spec,
         paths,

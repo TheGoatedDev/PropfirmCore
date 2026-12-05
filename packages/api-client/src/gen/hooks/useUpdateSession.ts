@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { Session } from '../types/Session'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { updateSession } from '../clients/updateSession'
@@ -11,30 +12,6 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type UpdateSessionStatus200 = {
   session?: Session;
-}
-
-type UpdateSessionStatus400 = {
-  message: string;
-}
-
-type UpdateSessionStatus401 = {
-  message: string;
-}
-
-type UpdateSessionStatus403 = {
-  message?: string;
-}
-
-type UpdateSessionStatus404 = {
-  message?: string;
-}
-
-type UpdateSessionStatus429 = {
-  message?: string;
-}
-
-type UpdateSessionStatus500 = {
-  message?: string;
 }
 
 type UpdateSessionOptions = {
@@ -50,7 +27,7 @@ export const updateSessionMutationKey = () => [{ url: '/auth/update-session' }] 
 
 export function updateSessionMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateSessionMutationKey()
-  return mutationOptions<UpdateSessionStatus200, ResponseErrorConfig<UpdateSessionStatus400 | UpdateSessionStatus401 | UpdateSessionStatus403 | UpdateSessionStatus404 | UpdateSessionStatus429 | UpdateSessionStatus500>, UpdateSessionOptions, TContext>({
+  return mutationOptions<UpdateSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateSessionOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return updateSession({ ...config, body, throwOnError: true })
@@ -61,20 +38,21 @@ export function updateSessionMutationOptions<TContext = unknown>(config: Partial
 /**
  * `POST /auth/update-session`
  * @description Update the current session
+ * @summary Update the current session
  */
 export function useUpdateSession<TContext>(options: {
-  mutation?: UseMutationOptions<UpdateSessionStatus200, ResponseErrorConfig<UpdateSessionStatus400 | UpdateSessionStatus401 | UpdateSessionStatus403 | UpdateSessionStatus404 | UpdateSessionStatus429 | UpdateSessionStatus500>, UpdateSessionOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<UpdateSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateSessionOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? updateSessionMutationKey()
 
-  const baseOptions = updateSessionMutationOptions(config) as UseMutationOptions<UpdateSessionStatus200, ResponseErrorConfig<UpdateSessionStatus400 | UpdateSessionStatus401 | UpdateSessionStatus403 | UpdateSessionStatus404 | UpdateSessionStatus429 | UpdateSessionStatus500>, UpdateSessionOptions, TContext>
+  const baseOptions = updateSessionMutationOptions(config) as UseMutationOptions<UpdateSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateSessionOptions, TContext>
 
-  return useMutation<UpdateSessionStatus200, ResponseErrorConfig<UpdateSessionStatus400 | UpdateSessionStatus401 | UpdateSessionStatus403 | UpdateSessionStatus404 | UpdateSessionStatus429 | UpdateSessionStatus500>, UpdateSessionOptions, TContext>({
+  return useMutation<UpdateSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateSessionOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<UpdateSessionStatus200, ResponseErrorConfig<UpdateSessionStatus400 | UpdateSessionStatus401 | UpdateSessionStatus403 | UpdateSessionStatus404 | UpdateSessionStatus429 | UpdateSessionStatus500>, UpdateSessionOptions, TContext>
+  }, queryClient) as UseMutationResult<UpdateSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateSessionOptions, TContext>
 }

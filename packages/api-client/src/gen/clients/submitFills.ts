@@ -15,7 +15,9 @@ type SubmitFillsResponses = {
   '400': Problem;
   '401': Problem;
   '404': Problem;
+  '406': Problem;
   '409': Problem;
+  '415': Problem;
   '422': Problem;
   '503': Problem;
 }

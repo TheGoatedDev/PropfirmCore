@@ -35,7 +35,7 @@ type ListRolesQueryKey = ReturnType<typeof listRolesQueryKey>
 
 export function listRolesQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listRolesQueryKey()
-  return queryOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem>, ListRolesStatus200, typeof queryKey>({
+  return queryOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListRolesStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listRoles({ ...config, signal: config.signal ?? signal, throwOnError: true })
@@ -48,7 +48,7 @@ export function listRolesQueryOptions(config: Partial<Omit<RequestConfig, 'path'
  * @summary List Roles
  */
 export function useListRoles<TData = ListRolesStatus200, TQueryData = ListRolesStatus200, TQueryKey extends QueryKey = ListRolesQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -59,7 +59,7 @@ export function useListRoles<TData = ListRolesStatus200, TQueryData = ListRolesS
    ...listRolesQueryOptions(config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

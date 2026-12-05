@@ -22,7 +22,7 @@ export const revokeIngestKeyMutationKey = () => [{ url: '/brokers/:id/ingest-key
 
 export function revokeIngestKeyMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = revokeIngestKeyMutationKey()
-  return mutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>({
+  return mutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return revokeIngestKey({ ...config, path, throwOnError: true })
@@ -36,18 +36,18 @@ export function revokeIngestKeyMutationOptions<TContext = unknown>(config: Parti
  * @summary Revoke a Broker's Ingest key
  */
 export function useRevokeIngestKey<TContext>(options: {
-  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? revokeIngestKeyMutationKey()
 
-  const baseOptions = revokeIngestKeyMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>
+  const baseOptions = revokeIngestKeyMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>
 
-  return useMutation<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>({
+  return useMutation<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>
+  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, RevokeIngestKeyOptions, TContext>
 }

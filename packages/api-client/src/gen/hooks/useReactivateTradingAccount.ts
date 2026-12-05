@@ -67,7 +67,7 @@ export const reactivateTradingAccountMutationKey = () => [{ url: '/trading-accou
 
 export function reactivateTradingAccountMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = reactivateTradingAccountMutationKey()
-  return mutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>({
+  return mutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return reactivateTradingAccount({ ...config, path, throwOnError: true })
@@ -81,18 +81,18 @@ export function reactivateTradingAccountMutationOptions<TContext = unknown>(conf
  * @summary Reactivate a failed trading account
  */
 export function useReactivateTradingAccount<TContext>(options: {
-  mutation?: UseMutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? reactivateTradingAccountMutationKey()
 
-  const baseOptions = reactivateTradingAccountMutationOptions(config) as UseMutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>
+  const baseOptions = reactivateTradingAccountMutationOptions(config) as UseMutationOptions<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>
 
-  return useMutation<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>({
+  return useMutation<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>
+  }, queryClient) as UseMutationResult<ReactivateTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ReactivateTradingAccountOptions, TContext>
 }

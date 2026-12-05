@@ -4,35 +4,26 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
 
 type ResetPasswordCallbackResponses = {
   '200': ({
   token?: string;
 });
-  '400': ({
-  message: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `GET /auth/reset-password/{token}`
  * @description Redirects the user to the callback URL with the token
+ * @summary Redirects the user to the callback URL with the token
  */
 export function resetPasswordCallback<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;

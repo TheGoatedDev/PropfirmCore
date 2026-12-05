@@ -21,6 +21,7 @@ type ListUsersResponses = {
 });
   '401': Problem;
   '403': Problem;
+  '406': Problem;
   '422': Problem;
 }
 

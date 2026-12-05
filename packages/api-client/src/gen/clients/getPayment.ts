@@ -23,6 +23,7 @@ type GetPaymentResponses = {
 });
   '401': Problem;
   '404': Problem;
+  '406': Problem;
 }
 
 /**

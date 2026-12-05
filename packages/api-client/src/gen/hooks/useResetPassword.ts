@@ -4,36 +4,13 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { resetPassword } from '../clients/resetPassword'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type ResetPasswordStatus200 = {
   status?: boolean;
-}
-
-type ResetPasswordStatus400 = {
-  message: string;
-}
-
-type ResetPasswordStatus401 = {
-  message: string;
-}
-
-type ResetPasswordStatus403 = {
-  message?: string;
-}
-
-type ResetPasswordStatus404 = {
-  message?: string;
-}
-
-type ResetPasswordStatus429 = {
-  message?: string;
-}
-
-type ResetPasswordStatus500 = {
-  message?: string;
 }
 
 type ResetPasswordOptions = {
@@ -50,7 +27,7 @@ export const resetPasswordMutationKey = () => [{ url: '/auth/reset-password' }] 
 
 export function resetPasswordMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = resetPasswordMutationKey()
-  return mutationOptions<ResetPasswordStatus200, ResponseErrorConfig<ResetPasswordStatus400 | ResetPasswordStatus401 | ResetPasswordStatus403 | ResetPasswordStatus404 | ResetPasswordStatus429 | ResetPasswordStatus500>, ResetPasswordOptions, TContext>({
+  return mutationOptions<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return resetPassword({ ...config, body, throwOnError: true })
@@ -61,20 +38,21 @@ export function resetPasswordMutationOptions<TContext = unknown>(config: Partial
 /**
  * `POST /auth/reset-password`
  * @description Reset the password for a user
+ * @summary Reset the password for a user
  */
 export function useResetPassword<TContext>(options: {
-  mutation?: UseMutationOptions<ResetPasswordStatus200, ResponseErrorConfig<ResetPasswordStatus400 | ResetPasswordStatus401 | ResetPasswordStatus403 | ResetPasswordStatus404 | ResetPasswordStatus429 | ResetPasswordStatus500>, ResetPasswordOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? resetPasswordMutationKey()
 
-  const baseOptions = resetPasswordMutationOptions(config) as UseMutationOptions<ResetPasswordStatus200, ResponseErrorConfig<ResetPasswordStatus400 | ResetPasswordStatus401 | ResetPasswordStatus403 | ResetPasswordStatus404 | ResetPasswordStatus429 | ResetPasswordStatus500>, ResetPasswordOptions, TContext>
+  const baseOptions = resetPasswordMutationOptions(config) as UseMutationOptions<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext>
 
-  return useMutation<ResetPasswordStatus200, ResponseErrorConfig<ResetPasswordStatus400 | ResetPasswordStatus401 | ResetPasswordStatus403 | ResetPasswordStatus404 | ResetPasswordStatus429 | ResetPasswordStatus500>, ResetPasswordOptions, TContext>({
+  return useMutation<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ResetPasswordStatus200, ResponseErrorConfig<ResetPasswordStatus400 | ResetPasswordStatus401 | ResetPasswordStatus403 | ResetPasswordStatus404 | ResetPasswordStatus429 | ResetPasswordStatus500>, ResetPasswordOptions, TContext>
+  }, queryClient) as UseMutationResult<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext>
 }

@@ -4,6 +4,7 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { User } from '../types/User'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
 
@@ -13,28 +14,20 @@ type ChangeEmailResponses = {
   status: boolean;
   message?: ('Email updated' | 'Verification email sent') | null;
 });
-  '400': ({
-  message: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '415': Problem;
+  '422': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `POST /auth/change-email`
+ * @summary changeEmail
  */
 export function changeEmail<ThrowOnError extends boolean = true>(options: Options<({
   body: ({

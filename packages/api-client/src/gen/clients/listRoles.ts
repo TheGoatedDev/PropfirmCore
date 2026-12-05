@@ -28,6 +28,7 @@ type ListRolesResponses = {
 });
   '401': Problem;
   '403': Problem;
+  '406': Problem;
 }
 
 /**

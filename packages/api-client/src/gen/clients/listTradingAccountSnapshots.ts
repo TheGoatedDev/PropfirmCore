@@ -30,6 +30,7 @@ type ListTradingAccountSnapshotsResponses = {
 });
   '401': Problem;
   '404': Problem;
+  '406': Problem;
   '422': Problem;
 }
 

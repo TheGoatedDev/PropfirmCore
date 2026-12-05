@@ -4,36 +4,13 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { verifyPassword } from '../clients/verifyPassword'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type VerifyPasswordStatus200 = {
   status?: boolean;
-}
-
-type VerifyPasswordStatus400 = {
-  message: string;
-}
-
-type VerifyPasswordStatus401 = {
-  message: string;
-}
-
-type VerifyPasswordStatus403 = {
-  message?: string;
-}
-
-type VerifyPasswordStatus404 = {
-  message?: string;
-}
-
-type VerifyPasswordStatus429 = {
-  message?: string;
-}
-
-type VerifyPasswordStatus500 = {
-  message?: string;
 }
 
 type VerifyPasswordOptions = {
@@ -49,7 +26,7 @@ export const verifyPasswordMutationKey = () => [{ url: '/auth/verify-password' }
 
 export function verifyPasswordMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = verifyPasswordMutationKey()
-  return mutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<VerifyPasswordStatus400 | VerifyPasswordStatus401 | VerifyPasswordStatus403 | VerifyPasswordStatus404 | VerifyPasswordStatus429 | VerifyPasswordStatus500>, VerifyPasswordOptions, TContext>({
+  return mutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyPasswordOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return verifyPassword({ ...config, body, throwOnError: true })
@@ -60,20 +37,21 @@ export function verifyPasswordMutationOptions<TContext = unknown>(config: Partia
 /**
  * `POST /auth/verify-password`
  * @description Verify the current user's password
+ * @summary Verify the current user's password
  */
 export function useVerifyPassword<TContext>(options: {
-  mutation?: UseMutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<VerifyPasswordStatus400 | VerifyPasswordStatus401 | VerifyPasswordStatus403 | VerifyPasswordStatus404 | VerifyPasswordStatus429 | VerifyPasswordStatus500>, VerifyPasswordOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyPasswordOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? verifyPasswordMutationKey()
 
-  const baseOptions = verifyPasswordMutationOptions(config) as UseMutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<VerifyPasswordStatus400 | VerifyPasswordStatus401 | VerifyPasswordStatus403 | VerifyPasswordStatus404 | VerifyPasswordStatus429 | VerifyPasswordStatus500>, VerifyPasswordOptions, TContext>
+  const baseOptions = verifyPasswordMutationOptions(config) as UseMutationOptions<VerifyPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyPasswordOptions, TContext>
 
-  return useMutation<VerifyPasswordStatus200, ResponseErrorConfig<VerifyPasswordStatus400 | VerifyPasswordStatus401 | VerifyPasswordStatus403 | VerifyPasswordStatus404 | VerifyPasswordStatus429 | VerifyPasswordStatus500>, VerifyPasswordOptions, TContext>({
+  return useMutation<VerifyPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyPasswordOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<VerifyPasswordStatus200, ResponseErrorConfig<VerifyPasswordStatus400 | VerifyPasswordStatus401 | VerifyPasswordStatus403 | VerifyPasswordStatus404 | VerifyPasswordStatus429 | VerifyPasswordStatus500>, VerifyPasswordOptions, TContext>
+  }, queryClient) as UseMutationResult<VerifyPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyPasswordOptions, TContext>
 }

@@ -27,7 +27,7 @@ export const receivePaymentWebhookMutationKey = () => [{ url: '/payment-webhooks
 
 export function receivePaymentWebhookMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = receivePaymentWebhookMutationKey()
-  return mutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>({
+  return mutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return receivePaymentWebhook({ ...config, path, throwOnError: true })
@@ -41,18 +41,18 @@ export function receivePaymentWebhookMutationOptions<TContext = unknown>(config:
  * @summary Receive a checkout provider webhook
  */
 export function useReceivePaymentWebhook<TContext>(options: {
-  mutation?: UseMutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? receivePaymentWebhookMutationKey()
 
-  const baseOptions = receivePaymentWebhookMutationOptions(config) as UseMutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>
+  const baseOptions = receivePaymentWebhookMutationOptions(config) as UseMutationOptions<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>
 
-  return useMutation<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>({
+  return useMutation<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>
+  }, queryClient) as UseMutationResult<ReceivePaymentWebhookStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReceivePaymentWebhookOptions, TContext>
 }

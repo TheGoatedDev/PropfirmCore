@@ -31,7 +31,7 @@ export const banUserMutationKey = () => [{ url: '/users/:id/ban' }] as const
 
 export function banUserMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = banUserMutationKey()
-  return mutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, BanUserOptions, TContext>({
+  return mutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BanUserOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return banUser({ ...config, path, throwOnError: true })
@@ -44,18 +44,18 @@ export function banUserMutationOptions<TContext = unknown>(config: Partial<Omit<
  * @summary Ban a user
  */
 export function useBanUser<TContext>(options: {
-  mutation?: UseMutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, BanUserOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BanUserOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? banUserMutationKey()
 
-  const baseOptions = banUserMutationOptions(config) as UseMutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, BanUserOptions, TContext>
+  const baseOptions = banUserMutationOptions(config) as UseMutationOptions<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BanUserOptions, TContext>
 
-  return useMutation<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, BanUserOptions, TContext>({
+  return useMutation<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BanUserOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, BanUserOptions, TContext>
+  }, queryClient) as UseMutationResult<BanUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, BanUserOptions, TContext>
 }

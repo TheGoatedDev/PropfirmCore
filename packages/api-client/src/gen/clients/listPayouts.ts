@@ -22,6 +22,7 @@ type ListPayoutsResponses = {
   nextCursor: string | null;
 });
   '401': Problem;
+  '406': Problem;
   '422': Problem;
 }
 

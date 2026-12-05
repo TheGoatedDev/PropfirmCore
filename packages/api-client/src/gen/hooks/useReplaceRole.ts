@@ -49,7 +49,7 @@ export const replaceRoleMutationKey = () => [{ url: '/roles/:name' }] as const
 
 export function replaceRoleMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceRoleMutationKey()
-  return mutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>({
+  return mutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body }) => {
       return replaceRole({ ...config, path, body, throwOnError: true })
@@ -62,18 +62,18 @@ export function replaceRoleMutationOptions<TContext = unknown>(config: Partial<O
  * @summary Replace a Role's Permissions
  */
 export function useReplaceRole<TContext>(options: {
-  mutation?: UseMutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? replaceRoleMutationKey()
 
-  const baseOptions = replaceRoleMutationOptions(config) as UseMutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>
+  const baseOptions = replaceRoleMutationOptions(config) as UseMutationOptions<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>
 
-  return useMutation<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>({
+  return useMutation<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>
+  }, queryClient) as UseMutationResult<ReplaceRoleStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceRoleOptions, TContext>
 }

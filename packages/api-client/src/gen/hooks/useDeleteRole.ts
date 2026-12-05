@@ -22,7 +22,7 @@ export const deleteRoleMutationKey = () => [{ url: '/roles/:name' }] as const
 
 export function deleteRoleMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteRoleMutationKey()
-  return mutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>({
+  return mutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return deleteRole({ ...config, path, throwOnError: true })
@@ -35,18 +35,18 @@ export function deleteRoleMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Delete a Role
  */
 export function useDeleteRole<TContext>(options: {
-  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? deleteRoleMutationKey()
 
-  const baseOptions = deleteRoleMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>
+  const baseOptions = deleteRoleMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>
 
-  return useMutation<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>({
+  return useMutation<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>
+  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, DeleteRoleOptions, TContext>
 }

@@ -39,7 +39,7 @@ type GetPaymentQueryKey = ReturnType<typeof getPaymentQueryKey>
 
 export function getPaymentQueryOptions({ path }: GetPaymentOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getPaymentQueryKey({ path })
-  return queryOptions<GetPaymentStatus200, ResponseErrorConfig<Problem | Problem>, GetPaymentStatus200, typeof queryKey>({
+  return queryOptions<GetPaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem>, GetPaymentStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getPayment({ ...config, path, signal: config.signal ?? signal, throwOnError: true })
@@ -52,7 +52,7 @@ export function getPaymentQueryOptions({ path }: GetPaymentOptions, config: Part
  * @summary Get a payment
  */
 export function useGetPayment<TData = GetPaymentStatus200, TQueryData = GetPaymentStatus200, TQueryKey extends QueryKey = GetPaymentQueryKey>({ path }: { path: GetPaymentOptions['path'] | (() => GetPaymentOptions['path']) }, options: {
-  query?: Partial<QueryObserverOptions<GetPaymentStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetPaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -64,7 +64,7 @@ export function useGetPayment<TData = GetPaymentStatus200, TQueryData = GetPayme
    ...getPaymentQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

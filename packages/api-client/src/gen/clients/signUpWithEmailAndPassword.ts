@@ -4,6 +4,7 @@
 */
 
 import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError, securitySchemes } from '../.kubb/client'
 
 type SignUpWithEmailAndPasswordResponses = {
@@ -19,32 +20,21 @@ type SignUpWithEmailAndPasswordResponses = {
     updatedAt: string;
   };
 });
-  '400': ({
-  message: string;
-});
-  '401': ({
-  message: string;
-});
-  '403': ({
-  message?: string;
-});
-  '404': ({
-  message?: string;
-});
-  '422': ({
-  message?: string;
-});
-  '429': ({
-  message?: string;
-});
-  '500': ({
-  message?: string;
-});
+  '400': Problem;
+  '401': Problem;
+  '403': Problem;
+  '404': Problem;
+  '406': Problem;
+  '415': Problem;
+  '422': Problem;
+  '429': Problem;
+  '500': Problem;
 }
 
 /**
  * `POST /auth/sign-up/email`
  * @description Sign up a user using email and password
+ * @summary Sign up a user using email and password
  */
 export function signUpWithEmailAndPassword<ThrowOnError extends boolean = true>(options: Options<({
   body?: ({

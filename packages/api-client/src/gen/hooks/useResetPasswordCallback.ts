@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from '@tanstack/react-query'
 import { withQueryKey } from '../.kubb/withQueryKey'
 import { resetPasswordCallback } from '../clients/resetPasswordCallback'
@@ -24,37 +25,13 @@ type ResetPasswordCallbackStatus200 = {
   token?: string;
 }
 
-type ResetPasswordCallbackStatus400 = {
-  message: string;
-}
-
-type ResetPasswordCallbackStatus401 = {
-  message: string;
-}
-
-type ResetPasswordCallbackStatus403 = {
-  message?: string;
-}
-
-type ResetPasswordCallbackStatus404 = {
-  message?: string;
-}
-
-type ResetPasswordCallbackStatus429 = {
-  message?: string;
-}
-
-type ResetPasswordCallbackStatus500 = {
-  message?: string;
-}
-
 export const resetPasswordCallbackQueryKey = ({ path, query }: Omit<ResetPasswordCallbackOptions, 'headers'>) => [{ url: '/auth/reset-password/:token', params: path }, ...(query ? [query] : [])] as const
 
 type ResetPasswordCallbackQueryKey = ReturnType<typeof resetPasswordCallbackQueryKey>
 
 export function resetPasswordCallbackQueryOptions({ path, query }: ResetPasswordCallbackOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = resetPasswordCallbackQueryKey({ path, query })
-  return queryOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<ResetPasswordCallbackStatus400 | ResetPasswordCallbackStatus401 | ResetPasswordCallbackStatus403 | ResetPasswordCallbackStatus404 | ResetPasswordCallbackStatus429 | ResetPasswordCallbackStatus500>, ResetPasswordCallbackStatus200, typeof queryKey>({
+  return queryOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordCallbackStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return resetPasswordCallback({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
@@ -65,9 +42,10 @@ export function resetPasswordCallbackQueryOptions({ path, query }: ResetPassword
 /**
  * `GET /auth/reset-password/{token}`
  * @description Redirects the user to the callback URL with the token
+ * @summary Redirects the user to the callback URL with the token
  */
 export function useResetPasswordCallback<TData = ResetPasswordCallbackStatus200, TQueryData = ResetPasswordCallbackStatus200, TQueryKey extends QueryKey = ResetPasswordCallbackQueryKey>({ path, query }: { path: ResetPasswordCallbackOptions['path'] | (() => ResetPasswordCallbackOptions['path']); query: ResetPasswordCallbackOptions['query'] | (() => ResetPasswordCallbackOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<ResetPasswordCallbackStatus400 | ResetPasswordCallbackStatus401 | ResetPasswordCallbackStatus403 | ResetPasswordCallbackStatus404 | ResetPasswordCallbackStatus429 | ResetPasswordCallbackStatus500>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -79,7 +57,7 @@ export function useResetPasswordCallback<TData = ResetPasswordCallbackStatus200,
    ...resetPasswordCallbackQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<ResetPasswordCallbackStatus400 | ResetPasswordCallbackStatus401 | ResetPasswordCallbackStatus403 | ResetPasswordCallbackStatus404 | ResetPasswordCallbackStatus429 | ResetPasswordCallbackStatus500>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -57,6 +57,7 @@ type ListTradingAccountsResponses = {
   total: number;
 });
   '401': Problem;
+  '406': Problem;
   '422': Problem;
 }
 

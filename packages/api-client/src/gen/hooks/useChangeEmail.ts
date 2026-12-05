@@ -4,6 +4,7 @@
 */
 
 import type { RequestConfig, ResponseErrorConfig } from '../.kubb/client'
+import type { Problem } from '../types/Problem'
 import type { User } from '../types/User'
 import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tanstack/react-query'
 import { changeEmail } from '../clients/changeEmail'
@@ -13,30 +14,6 @@ type ChangeEmailStatus200 = {
   user?: User;
   status: boolean;
   message?: ('Email updated' | 'Verification email sent') | null;
-}
-
-type ChangeEmailStatus400 = {
-  message: string;
-}
-
-type ChangeEmailStatus401 = {
-  message: string;
-}
-
-type ChangeEmailStatus403 = {
-  message?: string;
-}
-
-type ChangeEmailStatus404 = {
-  message?: string;
-}
-
-type ChangeEmailStatus429 = {
-  message?: string;
-}
-
-type ChangeEmailStatus500 = {
-  message?: string;
 }
 
 type ChangeEmailOptions = {
@@ -53,7 +30,7 @@ export const changeEmailMutationKey = () => [{ url: '/auth/change-email' }] as c
 
 export function changeEmailMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = changeEmailMutationKey()
-  return mutationOptions<ChangeEmailStatus200, ResponseErrorConfig<ChangeEmailStatus400 | ChangeEmailStatus401 | ChangeEmailStatus403 | ChangeEmailStatus404 | ChangeEmailStatus429 | ChangeEmailStatus500>, ChangeEmailOptions, TContext>({
+  return mutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return changeEmail({ ...config, body, throwOnError: true })
@@ -63,20 +40,21 @@ export function changeEmailMutationOptions<TContext = unknown>(config: Partial<O
 
 /**
  * `POST /auth/change-email`
+ * @summary changeEmail
  */
 export function useChangeEmail<TContext>(options: {
-  mutation?: UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<ChangeEmailStatus400 | ChangeEmailStatus401 | ChangeEmailStatus403 | ChangeEmailStatus404 | ChangeEmailStatus429 | ChangeEmailStatus500>, ChangeEmailOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? changeEmailMutationKey()
 
-  const baseOptions = changeEmailMutationOptions(config) as UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<ChangeEmailStatus400 | ChangeEmailStatus401 | ChangeEmailStatus403 | ChangeEmailStatus404 | ChangeEmailStatus429 | ChangeEmailStatus500>, ChangeEmailOptions, TContext>
+  const baseOptions = changeEmailMutationOptions(config) as UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
 
-  return useMutation<ChangeEmailStatus200, ResponseErrorConfig<ChangeEmailStatus400 | ChangeEmailStatus401 | ChangeEmailStatus403 | ChangeEmailStatus404 | ChangeEmailStatus429 | ChangeEmailStatus500>, ChangeEmailOptions, TContext>({
+  return useMutation<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ChangeEmailStatus200, ResponseErrorConfig<ChangeEmailStatus400 | ChangeEmailStatus401 | ChangeEmailStatus403 | ChangeEmailStatus404 | ChangeEmailStatus429 | ChangeEmailStatus500>, ChangeEmailOptions, TContext>
+  }, queryClient) as UseMutationResult<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
 }
