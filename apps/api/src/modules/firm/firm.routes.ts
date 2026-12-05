@@ -30,7 +30,7 @@ export function firmView(
             const s = secrets.get(b.id);
             return {
                 ...b,
-                hasIngestKey: Boolean(s?.ingestKeyHash),
+                hasIngestKey: s?.hasIngestKey ?? false,
                 hasBridgeKey: Boolean(s?.bridgeKey),
             };
         }),

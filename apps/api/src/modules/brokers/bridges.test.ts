@@ -30,7 +30,7 @@ describe("getBridge", () => {
         const bridge = getBridge(
             firm,
             "w",
-            new Map([["w", { ingestKeyHash: null, bridgeKey: "bk" }]]),
+            new Map([["w", { hasIngestKey: false, bridgeKey: "bk" }]]),
         );
         await bridge?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;

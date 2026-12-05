@@ -14,9 +14,10 @@ import {
 /** Broker credentials; every write reloads this process's key cache. */
 export function makeBrokers({
     db,
+    auth,
     firm,
     secrets,
-}: Pick<Infra, "db" | "firm" | "secrets">) {
+}: Pick<Infra, "db" | "auth" | "firm" | "secrets">) {
     const reload = async <T>(value: T) => {
         await loadBrokerSecrets(db, secrets);
         return value;
@@ -28,7 +29,7 @@ export function makeBrokers({
         },
         rotateIngestKey(id: string): ResultAsync<string, "not_found"> {
             event.set({ "app.broker.id": id });
-            return rotateIngestKey(db, id).map(reload);
+            return rotateIngestKey(db, auth, id).map(reload);
         },
         revokeIngestKey(id: string): ResultAsync<void, "not_found"> {
             event.set({ "app.broker.id": id });

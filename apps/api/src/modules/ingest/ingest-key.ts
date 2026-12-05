@@ -1,7 +1,6 @@
 import { event } from "@propfirmcore/telemetry";
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@/container.ts";
-import { hashKey, matchIngestKey } from "@/modules/brokers/index.ts";
 import { Problem } from "@/shared/problem.ts";
 
 /** The key from `Authorization: Bearer <key>`. */
@@ -10,16 +9,25 @@ export function bearerKey(header: string | undefined): string | undefined {
     return m?.[1];
 }
 
+/** A Broker's Ingest key, checked by the Better Auth apiKey plugin. */
 export function requireIngestKey(): MiddlewareHandler<AppEnv> {
     return async (c, next) => {
         const key = bearerKey(c.req.header("authorization"));
-        const id = matchIngestKey(c.var.scope.cradle.secrets, key);
-        if (!id || !key) throw new Problem(401);
+        if (!key) throw new Problem(401);
+        const verified = await c.var.scope.cradle.auth.api.verifyApiKey({
+            body: { key },
+        });
+        const found = verified.valid ? verified.key : null;
+        // Only a Broker's key counts, whatever else the plugin holds.
+        if (!found || !c.var.scope.cradle.secrets.has(found.referenceId)) {
+            throw new Problem(401);
+        }
+        c.set("brokerId", found.referenceId);
         event.set({
             "app.auth.method": "api_key",
-            "app.broker.id": id,
-            // Stable and not secret: the first 12 hex of the stored SHA-256.
-            "app.api_key.id": hashKey(key).slice(0, 12),
+            "app.broker.id": found.referenceId,
+            // The key's row id: stable and not secret.
+            "app.api_key.id": found.id,
         });
         await next();
     };

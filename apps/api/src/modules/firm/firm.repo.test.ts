@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { hashKey } from "@/modules/brokers/index.ts";
 import {
     assembleFirm,
     defaultFirmPath,
@@ -42,7 +41,7 @@ describe("seedKeys", () => {
             ],
         });
         expect(keys.get("loopback")).toEqual({
-            ingestKeyHash: hashKey("dev"),
+            ingestKey: "dev",
             bridgeKey: "b",
         });
         expect(keys.has("bare")).toBe(false);
@@ -53,19 +52,13 @@ describe("firmView", () => {
     it("flags which broker keys are set, never the keys", () => {
         const view = firmView(
             cfg,
-            new Map([
-                [
-                    "loopback",
-                    { ingestKeyHash: hashKey("dev"), bridgeKey: null },
-                ],
-            ]),
+            new Map([["loopback", { hasIngestKey: true, bridgeKey: null }]]),
         );
         expect(view.brokers[0]).toEqual({
             ...cfg.brokers[0],
             hasIngestKey: true,
             hasBridgeKey: false,
         });
-        expect(JSON.stringify(view)).not.toContain(hashKey("dev"));
         expect(firmView(cfg, new Map()).brokers[0]?.hasIngestKey).toBe(false);
     });
 });
@@ -123,7 +116,6 @@ describe("assembleFirm", () => {
                 name: b.name,
                 bridgeProvider: b.bridge.provider,
                 bridgeUrl: b.bridge.url ?? null,
-                ingestKeyHash: null,
                 bridgeKey: null,
             })),
             products: cfg.products.map((p) => ({

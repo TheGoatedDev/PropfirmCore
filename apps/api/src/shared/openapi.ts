@@ -222,7 +222,12 @@ export async function withAuthOpenAPI(
     const merged = { ...spec.paths };
     for (const [path, item] of Object.entries(authSpec.paths ?? {})) {
         const prefixed = path.startsWith("/auth") ? path : `/auth${path}`;
-        if (hiddenAuthPaths.has(prefixed)) continue;
+        if (
+            hiddenAuthPaths.has(prefixed) ||
+            prefixed.startsWith("/auth/api-key/")
+        ) {
+            continue;
+        }
         merged[prefixed] = retagAuthPath(prefixed, item, tags.authentication);
     }
     const paths = withCrossCuttingErrors(merged);
@@ -233,7 +238,12 @@ export async function withAuthOpenAPI(
             ...authSpec.components,
             ...spec.components,
             schemas: {
-                ...authSpec.components?.schemas,
+                // The apiKey plugin's table is internal: its routes are not mounted.
+                ...Object.fromEntries(
+                    Object.entries(authSpec.components?.schemas ?? {}).filter(
+                        ([name]) => name !== "Apikey",
+                    ),
+                ),
                 ...spec.components?.schemas,
             },
             securitySchemes: {

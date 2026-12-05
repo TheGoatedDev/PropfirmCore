@@ -69,7 +69,13 @@ export type Cradle = Infra & InferCradleFromResolvers<typeof modules>;
 export type AppContainer = AwilixContainer<Cradle>;
 
 /** Hono env: every request runs in its own scope (`c.var.scope`). */
-export type AppEnv = { Variables: { scope: AppContainer } };
+export type AppEnv = {
+    Variables: {
+        scope: AppContainer;
+        /** Set by requireIngestKey: the Broker the Ingest key belongs to. */
+        brokerId?: string;
+    };
+};
 
 /**
  * Module services plus defaults. Callers register `db`, `auth` and

@@ -3,7 +3,7 @@ import { asValue } from "awilix";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "@/app.ts";
 import { createAppContainer } from "@/container.ts";
-import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
+import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import type { Payouts } from "@/modules/payouts/index.ts";
 import type { Auth } from "@/shared/auth.ts";
@@ -23,6 +23,16 @@ const auth = {
     handler: () => new Response("not found", { status: 404 }),
     api: {
         getSession: async () => null,
+        // The apiKey plugin: "secret" is loopback's Ingest key, "other" mock's.
+        verifyApiKey: async ({ body }: { body: { key: string } }) => {
+            const broker = { secret: "loopback", other: "mock" }[body.key];
+            return broker
+                ? {
+                      valid: true,
+                      key: { id: `key_${broker}`, referenceId: broker },
+                  }
+                : { valid: false, key: null };
+        },
         generateOpenAPISchema: async () => ({
             paths: { "/sign-in/email": { post: {} } },
         }),
@@ -33,7 +43,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
     return new Map(
         Object.entries(keys).map(([id, k]) => [
             id,
-            { ingestKeyHash: hashKey(k), bridgeKey: null },
+            { hasIngestKey: Boolean(k), bridgeKey: null },
         ]),
     );
 }

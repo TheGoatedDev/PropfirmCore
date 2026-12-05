@@ -13,6 +13,7 @@ import {
     parseFirmConfig,
 } from "@propfirmcore/contracts/firm";
 import {
+    apikey,
     brokers,
     type Db,
     firms,
@@ -23,7 +24,7 @@ import {
     tradingAccounts,
 } from "@propfirmcore/db";
 import { eq, notInArray, sql } from "drizzle-orm";
-import { hashKey, ingestKeyPrefix } from "@/modules/brokers/index.ts";
+import { ingestKeyPrefix, putIngestKey } from "@/modules/brokers/index.ts";
 import { log } from "@/shared/logger.ts";
 
 const require = createRequire(import.meta.url);
@@ -237,7 +238,7 @@ function productValues(p: ProductWrite) {
 
 type SeedKeys = Map<
     string,
-    { ingestKeyHash: string | null; bridgeKey: string | null }
+    { ingestKey: string | null; bridgeKey: string | null }
 >;
 
 export function seedKeys(seed: FirmSeed): SeedKeys {
@@ -251,7 +252,7 @@ export function seedKeys(seed: FirmSeed): SeedKeys {
             );
         }
         out.set(br.id, {
-            ingestKeyHash: br.ingestKey ? hashKey(br.ingestKey) : null,
+            ingestKey: br.ingestKey ?? null,
             bridgeKey: br.bridgeKey ?? null,
         });
     }
@@ -323,7 +324,11 @@ export async function replaceFirm(
             }
         }
         for (const [id, k] of keys) {
-            await tx.update(brokers).set(k).where(eq(brokers.id, id));
+            await tx
+                .update(brokers)
+                .set({ bridgeKey: k.bridgeKey })
+                .where(eq(brokers.id, id));
+            if (k.ingestKey) await putIngestKey(tx, id, k.ingestKey);
         }
         const keepProductIds: string[] = [];
         for (const p of cfg.products) {
@@ -349,6 +354,10 @@ export async function replaceFirm(
             .delete(products)
             .where(notInArray(products.id, keepProductIds));
         await tx.delete(brokers).where(notInArray(brokers.id, keepBrokerIds));
+        // A removed Broker's Ingest key stops working with it.
+        await tx
+            .delete(apikey)
+            .where(notInArray(apikey.referenceId, keepBrokerIds));
         const pb = cfg.products.flatMap((p, i) =>
             p.brokers.map((brokerId) => ({
                 productId: keepProductIds[i] ?? "",

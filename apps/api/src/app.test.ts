@@ -16,7 +16,7 @@ import type { Db } from "@propfirmcore/db";
 import { injectLink } from "@propfirmcore/telemetry";
 import { asValue, type Resolver } from "awilix";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
+import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import { createApp } from "./app.ts";
@@ -26,6 +26,11 @@ const auth = {
     handler: () => new Response("not found", { status: 404 }),
     api: {
         getSession: async () => null,
+        // The apiKey plugin: Bearer "secret" is the loopback Broker's Ingest key.
+        verifyApiKey: async ({ body }: { body: { key: string } }) =>
+            body.key === "secret"
+                ? { valid: true, key: { id: "key_1", referenceId: "loopback" } }
+                : { valid: false, key: null },
         generateOpenAPISchema: async () => ({
             paths: { "/sign-in/email": { post: {} } },
         }),
@@ -36,7 +41,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
     return new Map(
         Object.entries(keys).map(([id, k]) => [
             id,
-            { ingestKeyHash: hashKey(k), bridgeKey: null },
+            { hasIngestKey: Boolean(k), bridgeKey: null },
         ]),
     );
 }
@@ -325,6 +330,15 @@ describe("api", () => {
         expect(res.status).toBe(404);
     });
 
+    it("the apiKey plugin's own routes are not mounted", async () => {
+        const open = { ...auth, handler: async () => Response.json({}) };
+        const res = await app({ auth: asValue(open as Auth) }).request(
+            "/v1/auth/api-key/create",
+            { method: "POST" },
+        );
+        expect(res.status).toBe(404);
+    });
+
     it("406 when Accept rules out JSON", async () => {
         const html = await app().request("/v1/auth/me", {
             headers: { accept: "text/html" },
@@ -516,7 +530,7 @@ describe("wide event", () => {
         expect(root.attributes["app.error.code"]).toBe("internal_error");
         expect(root.attributes["app.auth.method"]).toBe("api_key");
         expect(root.attributes["app.broker.id"]).toBe("loopback");
-        expect(root.attributes["app.api_key.id"]).toMatch(/^[0-9a-f]{12}$/);
+        expect(root.attributes["app.api_key.id"]).toBe("key_1");
         expect(JSON.stringify(root.attributes)).not.toContain("secret");
         expect(root.events.map((e) => e.name)).toContain("exception");
     });

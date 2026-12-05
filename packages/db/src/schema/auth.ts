@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import {
     boolean,
     index,
+    integer,
     pgTable,
     text,
     timestamp,
@@ -98,4 +99,46 @@ export const verification = pgTable(
             .notNull(),
     },
     (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+/**
+ * Better Auth apiKey plugin table. One Ingest key per Broker:
+ * `referenceId` is the Broker id. `key` is the SHA-256 (base64url) of the key.
+ */
+export const apikey = pgTable(
+    "apikey",
+    {
+        id: text("id")
+            .primaryKey()
+            .$defaultFn(() => createId()),
+        configId: text("config_id").default("default").notNull(),
+        name: text("name"),
+        start: text("start"),
+        referenceId: text("reference_id").notNull(),
+        prefix: text("prefix"),
+        key: text("key").notNull(),
+        refillInterval: integer("refill_interval"),
+        refillAmount: integer("refill_amount"),
+        lastRefillAt: timestamp("last_refill_at"),
+        enabled: boolean("enabled").default(true),
+        rateLimitEnabled: boolean("rate_limit_enabled").default(false),
+        rateLimitTimeWindow: integer("rate_limit_time_window"),
+        rateLimitMax: integer("rate_limit_max"),
+        requestCount: integer("request_count").default(0),
+        remaining: integer("remaining"),
+        lastRequest: timestamp("last_request"),
+        expiresAt: timestamp("expires_at"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at")
+            .defaultNow()
+            .$onUpdate(() => new Date())
+            .notNull(),
+        permissions: text("permissions"),
+        metadata: text("metadata"),
+    },
+    (t) => [
+        index("apikey_config_id_idx").on(t.configId),
+        index("apikey_reference_id_idx").on(t.referenceId),
+        uniqueIndex("apikey_key_idx").on(t.key),
+    ],
 );

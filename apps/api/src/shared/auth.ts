@@ -1,8 +1,9 @@
+import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { createId } from "@paralleldrive/cuid2";
 import { firmAccess } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
-import { account, session, user, verification } from "@propfirmcore/db";
+import { account, apikey, session, user, verification } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import { betterAuth } from "better-auth";
 import { bearer, openAPI } from "better-auth/plugins";
@@ -18,7 +19,7 @@ export function createAuth(
         basePath: "/v1/auth",
         database: drizzleAdapter(db, {
             provider: "pg",
-            schema: { user, session, account, verification },
+            schema: { user, session, account, verification, apikey },
         }),
         advanced: { database: { generateId: () => createId() } },
         emailAndPassword: { enabled: true },
@@ -37,6 +38,13 @@ export function createAuth(
             firmAccess(),
             bearer(),
             openAPI({ disableDefaultReference: true }),
+            // Broker Ingest keys: one per Broker, referenceId = Broker id.
+            // Ingest is high volume, so no per-key rate limit here.
+            apiKey({
+                defaultPrefix: "pfc_ik_",
+                rateLimit: { enabled: false },
+                enableMetadata: false,
+            }),
         ],
     });
     // Every route resolves its session here: put the actor on the wide event.

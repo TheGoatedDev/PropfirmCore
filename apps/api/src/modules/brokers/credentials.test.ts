@@ -1,39 +1,24 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import {
-    type BrokerSecrets,
-    bridgeKeyOf,
-    hashKey,
-    ingestKeyPrefix,
-    matchIngestKey,
-    newIngestKey,
-} from "./credentials.ts";
+import { type BrokerSecrets, bridgeKeyOf, hashKey } from "./credentials.ts";
 
-describe("newIngestKey", () => {
-    it("is prefixed and unique", () => {
-        const a = newIngestKey();
-        const b = newIngestKey();
-        expect(a.startsWith(ingestKeyPrefix)).toBe(true);
-        expect(a.length).toBe(ingestKeyPrefix.length + 43);
-        expect(a).not.toBe(b);
+describe("hashKey", () => {
+    it("matches the Better Auth apiKey plugin: SHA-256, base64url, no padding", () => {
+        const hex = createHash("sha256").update("dev").digest("hex");
+        expect(hashKey("dev")).toBe(
+            Buffer.from(hex, "hex").toString("base64url"),
+        );
+        expect(hashKey("dev")).toMatch(/^[\w-]{43}$/);
     });
 });
 
-describe("matchIngestKey", () => {
+describe("bridgeKeyOf", () => {
     const secrets: BrokerSecrets = new Map([
-        ["loopback", { ingestKeyHash: hashKey("dev"), bridgeKey: null }],
-        ["mock", { ingestKeyHash: hashKey("other"), bridgeKey: "b" }],
-        ["revoked", { ingestKeyHash: null, bridgeKey: null }],
+        ["loopback", { hasIngestKey: true, bridgeKey: null }],
+        ["mock", { hasIngestKey: true, bridgeKey: "b" }],
     ]);
 
-    it("returns broker id by hash", () => {
-        expect(matchIngestKey(secrets, "dev")).toBe("loopback");
-        expect(matchIngestKey(secrets, "other")).toBe("mock");
-        expect(matchIngestKey(secrets, "nope")).toBeUndefined();
-        expect(matchIngestKey(secrets, undefined)).toBeUndefined();
-        expect(matchIngestKey(secrets, "")).toBeUndefined();
-    });
-
-    it("bridgeKeyOf", () => {
+    it("returns the Bridge key, if set", () => {
         expect(bridgeKeyOf(secrets, "mock")).toBe("b");
         expect(bridgeKeyOf(secrets, "loopback")).toBeUndefined();
         expect(bridgeKeyOf(secrets, "missing")).toBeUndefined();

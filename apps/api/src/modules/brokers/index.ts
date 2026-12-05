@@ -12,7 +12,7 @@ export {
     hashKey,
     ingestKeyPrefix,
     loadBrokerSecrets,
-    matchIngestKey,
+    putIngestKey,
 } from "./credentials.ts";
 
 export const brokersModule = {

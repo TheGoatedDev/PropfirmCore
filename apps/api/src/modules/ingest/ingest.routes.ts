@@ -14,13 +14,12 @@ import {
 import { event } from "@propfirmcore/telemetry";
 import { ResultAsync } from "neverthrow";
 import type { AppEnv } from "@/container.ts";
-import { matchIngestKey } from "@/modules/brokers/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
-import { bearerKey, requireIngestKey } from "./ingest-key.ts";
+import { requireIngestKey } from "./ingest-key.ts";
 
 export function mountIngest(app: OpenAPIHono<AppEnv>) {
     app.use("/ingest/*", requireIngestKey());
@@ -48,18 +47,11 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets, firm } = c.var.scope.cradle;
+            const { db, firm } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
-            if (
-                !account ||
-                account.brokerId !==
-                    matchIngestKey(
-                        secrets,
-                        bearerKey(c.req.header("authorization")),
-                    )
-            ) {
+            if (!account || account.brokerId !== c.var.brokerId) {
                 throw new Problem(404);
             }
             return c.json(
@@ -101,7 +93,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets, publish, firm } = c.var.scope.cradle;
+            const { db, publish, firm } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const wire = c.req.valid("json");
             const currency = firm.checkout.currency.toUpperCase();
@@ -116,14 +108,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             const body = snapshotFromWire(wire);
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
-            if (
-                !account ||
-                account.brokerId !==
-                    matchIngestKey(
-                        secrets,
-                        bearerKey(c.req.header("authorization")),
-                    )
-            ) {
+            if (!account || account.brokerId !== c.var.brokerId) {
                 throw new Problem(404);
             }
             event.set({ "app.ingest.kind": "snapshot" });
@@ -173,19 +158,12 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets, payouts, publish } = c.var.scope.cradle;
+            const { db, payouts, publish } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const body = c.req.valid("json");
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
-            if (
-                !account ||
-                account.brokerId !==
-                    matchIngestKey(
-                        secrets,
-                        bearerKey(c.req.header("authorization")),
-                    )
-            ) {
+            if (!account || account.brokerId !== c.var.brokerId) {
                 throw new Problem(404);
             }
             event.set({

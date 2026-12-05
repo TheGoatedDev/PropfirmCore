@@ -92,6 +92,10 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
         },
     );
     app.on(["POST", "GET"], "/auth/*", async (c) => {
+        // Ingest keys are made by admins through /brokers, never by users.
+        if (c.req.path.startsWith("/v1/auth/api-key/")) {
+            throw new Problem(404);
+        }
         const { auth } = c.var.scope.cradle;
         const res = await auth.handler(c.req.raw);
         if (res.status < 400) return res;
