@@ -1,14 +1,12 @@
 import {
     type Db,
+    type Exec,
     payouts,
     tradingAccountFromRow,
     tradingAccounts,
 } from "@propfirmcore/db";
 import { and, asc, eq } from "drizzle-orm";
 import { afterCursor, type CursorQuery, toPage } from "@/shared/pagination.ts";
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-export type Exec = Db | Tx;
 
 export async function loadAccount(db: Exec, id: string, lock = false) {
     const rows = lock

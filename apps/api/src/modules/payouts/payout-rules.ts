@@ -1,4 +1,5 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Exec } from "@propfirmcore/db";
 import {
     availablePayout,
     fillsFrozen,
@@ -6,7 +7,7 @@ import {
     reservedAmount,
     type TradingAccount,
 } from "@propfirmcore/domain";
-import { type Exec, loadOpen } from "./payouts.repo.ts";
+import { loadOpen } from "./payouts.repo.ts";
 
 export function productPayout(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId)?.payout;

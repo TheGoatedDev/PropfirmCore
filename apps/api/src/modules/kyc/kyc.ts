@@ -1,10 +1,8 @@
 import type { FirmConfig, Product } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
+import type { Exec } from "@propfirmcore/db";
 import { user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
-
-type Exec = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export function kycBlocksCash(firm: FirmConfig, verified: boolean): boolean {
     return firm.modules.kyc.enabled && !verified;

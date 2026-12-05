@@ -6,6 +6,7 @@ import {
     payouts,
     ruleBreaches,
     snapshots,
+    type Tx,
     tradingAccountFromRow,
     tradingAccounts,
     tradingAccountToRow,
@@ -26,8 +27,6 @@ import { and, eq, inArray } from "drizzle-orm";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 async function loadExisting(
     tx: Tx,

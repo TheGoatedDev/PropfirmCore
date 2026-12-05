@@ -1,9 +1,7 @@
-import { type Db, user } from "@propfirmcore/db";
+import { type Exec, type Tx, user } from "@propfirmcore/db";
 import { and, eq, ne, sql } from "drizzle-orm";
 
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-
-export async function byId(db: Db | Tx, id: string) {
+export async function byId(db: Exec, id: string) {
     const rows = await db.select().from(user).where(eq(user.id, id)).limit(1);
     return rows[0];
 }
