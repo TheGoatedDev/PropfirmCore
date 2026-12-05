@@ -50,13 +50,14 @@ export function createApp(container: AppContainer) {
             },
         }),
     );
+    // Before wideEvent, so the id is on the event (and on jobs it enqueues).
+    app.use("*", requestId({ generator: traceIdOrUuid }));
     app.use("*", wideEvent(operationIds(v1 as never, "/v1")));
     // Raw responses (Better Auth) skip c.header, so stamp the final one too.
     app.use("*", async (c, next) => {
         await next();
         c.res.headers.set("X-Request-Id", c.get("requestId"));
     });
-    app.use("*", requestId({ generator: traceIdOrUuid }));
 
     // One scope per request: services see one Firm config throughout.
     app.use("*", async (c, next) => {

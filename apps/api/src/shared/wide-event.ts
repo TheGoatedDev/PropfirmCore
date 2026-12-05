@@ -45,6 +45,7 @@ export function wideEvent(
         if (!root) return next();
         return withRoot(root, async () => {
             event.set({
+                "app.request.id": c.get("requestId"),
                 "app.slo.class": "standard",
                 "app.posthog.session_id": c.req.header("x-posthog-session-id"),
                 "app.posthog.distinct_id": c.req.header(
@@ -59,7 +60,6 @@ export function wideEvent(
                 // Outcome fields go on before @hono/otel ends the span.
                 const status = c.res.status;
                 event.set({
-                    "app.request.id": c.get("requestId"),
                     "app.api.operation_id": operationIdOf(c),
                     ...(status >= 400 && status < 500
                         ? { "error.type": String(status) }

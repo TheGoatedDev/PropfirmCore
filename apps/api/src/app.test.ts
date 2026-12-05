@@ -15,6 +15,7 @@ import {
 } from "@opentelemetry/sdk-trace";
 import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
+import { injectLink } from "@propfirmcore/telemetry";
 import { asValue, type Resolver } from "awilix";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
@@ -407,6 +408,19 @@ describe("wide event", () => {
         });
         // Privacy: no cookies, no non-allowlisted headers.
         expect(JSON.stringify(root.attributes)).not.toContain("secret=1");
+    });
+
+    it("a job enqueued by a request carries its request id", async () => {
+        const a = app();
+        // What natsPublish puts in the message headers (linkHeaders).
+        a.get("/probe", (c) => c.json(injectLink()));
+        const res = await a.request("/probe", {
+            headers: { "x-request-id": "req-9" },
+        });
+        expect(await res.json()).toMatchObject({
+            "x-request-id": "req-9",
+            traceparent: expect.any(String),
+        });
     });
 
     it("falls back to the trace id for X-Request-Id", async () => {
