@@ -20,6 +20,12 @@ import {
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import {
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@propfirmcore/ui/lib/table-search";
+import {
     keepPreviousData,
     useMutation,
     useQuery,
@@ -37,12 +43,6 @@ import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
-import {
-    applySearch,
-    type SearchPatch,
-    tableSearchDefaults,
-    tableSearchSchema,
-} from "@/lib/table-search.ts";
 
 type Account = {
     id: string;

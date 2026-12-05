@@ -7,6 +7,12 @@ import {
     DataTable,
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
+import {
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { SquareMousePointer, Trash2 } from "lucide-react";
@@ -14,12 +20,6 @@ import { type ReactNode, useCallback, useMemo } from "react";
 import { z } from "zod";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { useUi } from "@/hooks/use-ui.ts";
-import {
-    applySearch,
-    type SearchPatch,
-    tableSearchDefaults,
-    tableSearchSchema,
-} from "@/lib/table-search.ts";
 
 type Row = {
     id: string;

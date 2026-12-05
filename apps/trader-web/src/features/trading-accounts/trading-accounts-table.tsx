@@ -17,17 +17,17 @@ import {
 } from "@propfirmcore/ui/components/data-table";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { SquareMousePointer } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { z } from "zod";
 import {
     applySearch,
     type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
-} from "@/lib/table-search.ts";
+} from "@propfirmcore/ui/lib/table-search";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { SquareMousePointer } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { z } from "zod";
 
 const sortIds = ["id", "status", "equity", "productId", "userId"] as const;
 const accountStatuses = ["active", "passed", "failed"] as const;

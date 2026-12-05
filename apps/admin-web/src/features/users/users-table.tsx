@@ -20,6 +20,12 @@ import {
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import {
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@propfirmcore/ui/lib/table-search";
+import {
     keepPreviousData,
     useMutation,
     useQuery,
@@ -33,12 +39,6 @@ import { nextUserSort } from "@/features/users/users-sort.ts";
 import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchRoles } from "@/lib/api.ts";
-import {
-    applySearch,
-    type SearchPatch,
-    tableSearchDefaults,
-    tableSearchSchema,
-} from "@/lib/table-search.ts";
 
 type User = {
     id: string;

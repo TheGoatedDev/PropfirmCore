@@ -17,6 +17,12 @@ import {
 } from "@propfirmcore/ui/components/data-table";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import {
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { CircleCheck, SquareMousePointer } from "lucide-react";
@@ -26,12 +32,6 @@ import { fetchFirm } from "@/features/firm/firm-api.ts";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
-import {
-    applySearch,
-    type SearchPatch,
-    tableSearchDefaults,
-    tableSearchSchema,
-} from "@/lib/table-search.ts";
 
 const paymentStatuses = ["pending", "paid", "failed", "canceled"] as const;
 
