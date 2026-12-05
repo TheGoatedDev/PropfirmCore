@@ -105,4 +105,23 @@ it("lists trading accounts with page and q", async () => {
         data: { id: string }[];
     };
     expect(failedList.data.some((a) => a.id === tradingAccount.id)).toBe(false);
+
+    // Another trader may not see it: 404, not 403, so the id does not leak.
+    const other = await post("/auth/sign-up/email", {
+        name: "Other",
+        email: `o${Date.now()}@example.com`,
+        password: "password12",
+    });
+    expect(other.ok).toBe(true);
+    for (const path of ["", "/fills", "/snapshots", "/breaches", "/payouts"]) {
+        const res = await fetch(
+            `${base}/trading-accounts/${tradingAccount.id}${path}`,
+            { headers: { cookie: cookie(other) } },
+        );
+        expect(res.status, path).toBe(404);
+    }
+    const payment = await fetch(`${base}/payments/${bought.payment.id}`, {
+        headers: { cookie: cookie(other) },
+    });
+    expect(payment.status).toBe(404);
 });

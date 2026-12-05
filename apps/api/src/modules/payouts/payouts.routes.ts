@@ -104,7 +104,6 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                     },
                 },
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
                 422: problem(httpDesc.invalid),
             },
@@ -125,7 +124,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 !roleHasPermission(role, "tradingAccount", "read") &&
                 !roleHasPermission(role, "payout", "read")
             ) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             const page = await listPayouts(
                 db,
@@ -189,7 +188,6 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                     },
                 },
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -205,7 +203,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             const role = roleOf(session.user);
             const own = payout.userId === session.user.id;
             if (!own && !roleHasPermission(role, "payout", "read")) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             return c.json(payoutOut(payout), 200);
         },

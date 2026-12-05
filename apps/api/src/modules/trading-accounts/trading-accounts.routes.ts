@@ -158,7 +158,6 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                     },
                 },
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -172,7 +171,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             const wire = tradingAccountToWire(account, firm.checkout.currency);
             if (!canSeeKyc(who.role)) return c.json(wire, 200);
@@ -201,7 +200,6 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 },
                 422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -215,7 +213,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             const page = await listFills(db, id, c.req.valid("query"));
             return c.json(page, 200);
@@ -240,7 +238,6 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 },
                 422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -254,7 +251,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const account = await getById(db, id);
             if (!account) throw new Problem(404);
             if (!canRead(actorOf(session.user), account)) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             const page = await listSnapshots(db, id, c.req.valid("query"));
             return c.json(page, 200);
@@ -424,7 +421,6 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 },
                 422: problem(httpDesc.invalid),
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -438,7 +434,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             if (!account) throw new Problem(404);
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             const staff = roleHasPermission(who.role, "tradingAccount", "read");
             const page = await listBreaches(
