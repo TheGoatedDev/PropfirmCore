@@ -1,9 +1,12 @@
 import { configureApiClient, getMe } from "@propfirmcore/api-client";
+import { appVersion, postHogLink } from "./posthog.ts";
 
 configureApiClient({
     baseURL: "/api/v1",
     platform: "trader-web",
+    version: appVersion,
     credentials: "include",
+    link: postHogLink,
 });
 
 export async function fetchMe() {

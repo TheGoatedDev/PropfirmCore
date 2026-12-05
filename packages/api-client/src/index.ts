@@ -3,12 +3,24 @@ import type { Problem } from "./gen/types/Problem.ts";
 
 export * from "./gen/index.ts";
 
+/**
+ * Links a call to the client's analytics session (PostHog), so the server's
+ * wide event can be found from a session replay and back.
+ */
+export type ClientLink = {
+    sessionId: () => string | undefined;
+    distinctId: () => string | undefined;
+    /** A failed call, with the X-Request-Id of its response (the trace). */
+    captureError: (error: unknown, requestId: string | undefined) => void;
+};
+
 /** Points the shared client at the API and tags every call with the app. */
 export function configureApiClient(options: {
     baseURL: string;
     platform: string;
     version?: string;
     credentials?: RequestCredentials;
+    link?: ClientLink;
 }) {
     client.setConfig({
         baseURL: options.baseURL,
@@ -17,6 +29,28 @@ export function configureApiClient(options: {
             "X-Client-Platform": options.platform,
             ...(options.version ? { "X-Client-Version": options.version } : {}),
         },
+    });
+    const link = options.link;
+    if (!link) return;
+    client.interceptors.request.use((request) => {
+        const sessionId = link.sessionId();
+        const distinctId = link.distinctId();
+        return {
+            ...request,
+            headers: {
+                ...request.headers,
+                ...(sessionId ? { "X-PostHog-Session-ID": sessionId } : {}),
+                ...(distinctId ? { "X-PostHog-Distinct-ID": distinctId } : {}),
+            },
+        };
+    });
+    client.interceptors.error.use((error) => {
+        link.captureError(
+            error,
+            ResponseError.is(error)
+                ? (error.headers.get("x-request-id") ?? undefined)
+                : undefined,
+        );
     });
 }
 

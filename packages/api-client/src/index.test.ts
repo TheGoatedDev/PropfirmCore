@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { client } from "./gen/.kubb/client.ts";
 import {
     byUrl,
+    configureApiClient,
     createClient,
     errorMessage,
     fetchAll,
@@ -76,5 +78,42 @@ describe("fetchAll", () => {
         });
         expect(rows).toEqual([1, 2, 3]);
         expect(seen).toEqual([undefined, "b"]);
+    });
+});
+
+describe("configureApiClient link", () => {
+    it("sends the PostHog ids and reports a failed call with its request id", async () => {
+        const seen: Record<string, string>[] = [];
+        const captured: (string | undefined)[] = [];
+        configureApiClient({
+            baseURL: "http://api.test/v1",
+            platform: "test",
+            version: "abc123",
+            link: {
+                sessionId: () => "s-1",
+                distinctId: () => "d-1",
+                captureError: (_err, requestId) => captured.push(requestId),
+            },
+        });
+        client.setConfig({
+            transport: async (request) => {
+                seen.push(request.headers);
+                return Response.json(problem, {
+                    status: 404,
+                    headers: {
+                        "content-type": "application/problem+json",
+                        "x-request-id": "req-1",
+                    },
+                });
+            },
+        });
+        await getFirm().catch(() => undefined);
+        expect(seen[0]).toMatchObject({
+            "X-PostHog-Session-ID": "s-1",
+            "X-PostHog-Distinct-ID": "d-1",
+            "X-Client-Version": "abc123",
+            "X-Client-Platform": "test",
+        });
+        expect(captured).toEqual(["req-1"]);
     });
 });

@@ -18,6 +18,7 @@
         "@tanstack/react-query-devtools": "catalog:",
         "@tanstack/react-router": "catalog:",
         "lucide-react": "catalog:",
+        "posthog-js": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
         "zod": "catalog:",
