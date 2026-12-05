@@ -4,6 +4,7 @@ import { fillSchema, snapshotSchema } from "#/ingest/index.ts";
 import {
     currencyCodeSchema,
     cursorPageSchema,
+    cursorQuerySchema,
     fromMinor,
     minorUnitsSchema,
     offsetPageSchema,
@@ -71,6 +72,14 @@ export const listTradingAccountsQuerySchema = z.object({
     ),
     status: tradingAccountStatusSchema.optional(),
 });
+
+/** GET /users/{id}/trading-accounts: a cursor list, for the trader's own table. */
+export const listUserTradingAccountsQuerySchema = cursorQuerySchema.extend({
+    status: tradingAccountStatusSchema.optional(),
+});
+export const userTradingAccountListSchema = cursorPageSchema(
+    tradingAccountWireSchema,
+);
 
 export const tradingAccountOutSchema = tradingAccountWireSchema.extend({
     kycVerified: z.boolean().optional(),

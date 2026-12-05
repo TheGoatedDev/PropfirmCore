@@ -92,7 +92,9 @@ export function ProductCatalog() {
                 setPaymentId(data.payment.id);
             }
             await qc.invalidateQueries({
-                predicate: byUrl("/trading-accounts"),
+                predicate: (q) =>
+                    byUrl("/trading-accounts")(q) ||
+                    byUrl("/users/:id/trading-accounts")(q),
             });
         },
         onError: (error) => setError(errorMessage(error, "Buy failed")),

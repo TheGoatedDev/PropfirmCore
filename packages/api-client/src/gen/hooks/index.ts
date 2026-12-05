@@ -37,6 +37,7 @@ export { listTradingAccountSnapshotsQueryKey, listTradingAccountSnapshotsQueryOp
 export { listTradingAccountsQueryKey, listTradingAccountsQueryOptions, useListTradingAccounts } from './useListTradingAccounts'
 export { listUserAccountsQueryKey, listUserAccountsQueryOptions, useListUserAccounts } from './useListUserAccounts'
 export { listUserSessionsQueryKey, listUserSessionsQueryOptions, useListUserSessions } from './useListUserSessions'
+export { listUserTradingAccountsQueryKey, listUserTradingAccountsQueryOptions, useListUserTradingAccounts } from './useListUserTradingAccounts'
 export { listUsersQueryKey, listUsersQueryOptions, useListUsers } from './useListUsers'
 export { passTradingAccountMutationKey, passTradingAccountMutationOptions, usePassTradingAccount } from './usePassTradingAccount'
 export { payPayoutMutationKey, payPayoutMutationOptions, usePayPayout } from './usePayPayout'

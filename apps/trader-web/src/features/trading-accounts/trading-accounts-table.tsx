@@ -1,7 +1,8 @@
 import {
+    fetchAll,
     listProductsQueryOptions,
-    listTradingAccounts,
-    listTradingAccountsQueryKey,
+    listUserTradingAccounts,
+    listUserTradingAccountsQueryKey,
 } from "@propfirmcore/api-client";
 import {
     type TradingAccountWire,
@@ -91,6 +92,31 @@ const columns = col.columns([
     }),
 ]);
 
+/** The table's q, status and sort, applied to every row the trader has. */
+export function tableRows<
+    T extends { id: string; status: string; [k: string]: unknown },
+>(
+    rows: T[],
+    s: { q: string; status?: string; sort?: string; order?: "asc" | "desc" },
+): T[] {
+    const q = s.q.trim().toLowerCase();
+    const kept = rows.filter(
+        (r) =>
+            (!s.status || r.status === s.status) &&
+            (!q ||
+                r.id.toLowerCase().includes(q) ||
+                r.status.toLowerCase().includes(q)),
+    );
+    const key = s.sort ?? "id";
+    const dir = s.order === "desc" ? -1 : 1;
+    return [...kept].sort((a, b) => {
+        const x = a[key];
+        const y = b[key];
+        if (x === y) return a.id < b.id ? -1 : 1;
+        return (x ?? "") < (y ?? "") ? -dir : dir;
+    });
+}
+
 export function TradingAccountsTable() {
     const _navigate = useNavigate();
     const search = route.useSearch();
@@ -127,44 +153,38 @@ export function TradingAccountsTable() {
     const columnFilters: ColumnFiltersState = status
         ? [{ id: "status", value: status }]
         : [];
-    const query = {
-        page: page + 1,
-        pageSize,
-        q: q || undefined,
-        sort: sort
-            ? order === "desc"
-                ? (`-${sort}` as const)
-                : sort
-            : undefined,
-        status: status ?? undefined,
-    };
-
+    const { me } = route.useRouteContext();
+    // A trader has few accounts: follow the cursor list, then filter, sort
+    // and page here. Only the admin table pages on the server.
     const accounts = useQuery({
-        queryKey: listTradingAccountsQueryKey({ query }),
+        queryKey: listUserTradingAccountsQueryKey({ path: { id: me.id } }),
         queryFn: async () => {
-            const data = await listTradingAccounts({ query });
+            const all = await fetchAll((cursor) =>
+                listUserTradingAccounts({
+                    path: { id: me.id },
+                    query: { cursor },
+                }),
+            );
             // The server fills schema defaults the generated type leaves optional.
-            const wire = data.data as (typeof data.data)[number][] &
-                TradingAccountWire[];
-            return { ...data, data: wire.map(tradingAccountFromWire) };
+            return (all as TradingAccountWire[]).map(tradingAccountFromWire);
         },
         placeholderData: keepPreviousData,
     });
+    const visible = tableRows(accounts.data ?? [], { q, status, sort, order });
     const products = useQuery({
         ...listProductsQueryOptions(),
         select: (data) => data.data,
     });
     const names = new Map((products.data ?? []).map((p) => [p.id, p.name]));
-    const rows = (accounts.data?.data ?? []).map((a) => ({
-        ...a,
-        productName: names.get(a.productId),
-    }));
+    const rows = visible
+        .slice(page * pageSize, (page + 1) * pageSize)
+        .map((a) => ({ ...a, productName: names.get(a.productId) }));
 
     return (
         <DataTable
             columns={columns}
             data={rows}
-            total={accounts.data?.total ?? 0}
+            total={visible.length}
             pagination={pagination}
             onPaginationChange={(updater) => {
                 const next =

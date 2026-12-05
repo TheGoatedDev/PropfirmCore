@@ -124,4 +124,24 @@ it("lists trading accounts with page and q", async () => {
         headers: { cookie: cookie(other) },
     });
     expect(payment.status).toBe(404);
+
+    // The trader's own cursor list; another trader gets 404.
+    const me = (await (
+        await fetch(`${base}/auth/me`, { headers: { cookie: trader.cookie } })
+    ).json()) as { id: string };
+    const own = await fetch(`${base}/users/${me.id}/trading-accounts?limit=1`, {
+        headers: { cookie: trader.cookie },
+    });
+    expect(own.status).toBe(200);
+    const ownPage = (await own.json()) as {
+        data: { id: string; currency: string }[];
+        nextCursor: string | null;
+    };
+    expect(ownPage.data.map((a) => a.id)).toEqual([tradingAccount.id]);
+    expect(ownPage.data[0]?.currency).toMatch(/^[A-Z]{3}$/);
+    expect(ownPage.nextCursor).toBeNull();
+    const theirs = await fetch(`${base}/users/${me.id}/trading-accounts`, {
+        headers: { cookie: cookie(other) },
+    });
+    expect(theirs.status).toBe(404);
 });

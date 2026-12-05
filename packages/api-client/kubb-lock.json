@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "efdb23eb86531330b43392759b119a5ed47e427a857ba5f30c04298cfbde1b7c",
+      "hash": "a5bdf019f5ae82d17ddf09e026a8d5e6dccc7018ecebcbefe885cc26ee062574",
       "sources": [
         "openapi.json"
       ]
@@ -170,8 +170,8 @@
       "output": "e898b383d0d4f70082e401fe31c9ac536289658fd60fd794afacc54b1b7ead93"
     },
     "src/gen/clients/index.ts": {
-      "source": "b9c80ad3b9bd12c53705da5f975d66b1661ae1978d7b0310fc71fd2fc6879457",
-      "output": "1613c8fcc9f2c5ded38a6ca7b3831522c7afb91f7e7f155105ebce55b200adc1"
+      "source": "e96b8c8a20054f1af1984e11f2e5d15aac7537ef47fd4454cc9637f8215413f8",
+      "output": "81449f279f8dd4e930271119ee598c272bf1d334cb4597f9813cf4596f2d2621"
     },
     "src/gen/clients/linkSocialAccount.ts": {
       "source": "8a946262852f632b5a037bca2c37cd1ecab71ac865056ce120adc815b9bfa3d4",
@@ -220,6 +220,10 @@
     "src/gen/clients/listUserSessions.ts": {
       "source": "fd647fde165566566d479da16e8613d9b5d56d30a93db0af24779b885cf349c3",
       "output": "117b9a4888b753adf5bd50d6689f7221919d5e5eb10d89c081630f52ea6538b2"
+    },
+    "src/gen/clients/listUserTradingAccounts.ts": {
+      "source": "2b6c8f54b6b111fe3256ad1402cad8c3ed73a0f13fffa268bbcca248d7b61818",
+      "output": "7574f4b4f569eb8d7615f9f735c1f9eade9784dbb502c6281a137a8c6bea35a1"
     },
     "src/gen/clients/listUsers.ts": {
       "source": "162d8135ae9336a83b437ef47f3db71b7f57bfb7b2649422414ae0fbd2a72cd7",
@@ -362,8 +366,8 @@
       "output": "3687d3b67b0c3221f10587e28fe1df09bb4d040e85d358b473ff1a3acd2ac1ee"
     },
     "src/gen/hooks/index.ts": {
-      "source": "ac8056b3eb28018b016e2d57e7c6b0c2bf6476cc5197d9ed19d62a1e14648f41",
-      "output": "c855fb5201703ba03a902528bc7a73e9ca08f5d281fe0df0b5a7583265e8bf75"
+      "source": "4dc11523840b85d9979763ccd9a6bf029882ff9dbcdaf17d0e27fa837e6bf09c",
+      "output": "d84ffbcc3c61309bed3c8716bd8b5760e733c95c9e31829ca67d4f9672674dfc"
     },
     "src/gen/hooks/useApprovePayout.ts": {
       "source": "7943ba208b3a677730618feaee36931999ecc2cccdce71dfb65f8aa26d1003a8",
@@ -521,6 +525,10 @@
       "source": "3bc70c88f5893f72c554a4783d49a6e65d6a1401ec4daa6fdb84e6ba0a6b207d",
       "output": "9848f8bd9f15159099fabe1318036d8a8b536c1e63dd4e3d6e78a987ef7aa89f"
     },
+    "src/gen/hooks/useListUserTradingAccounts.ts": {
+      "source": "6bb3fa339bd701b6817cd542a793f720657b64ef5b2c504c57e7aa135b4cc437",
+      "output": "353d0ee0e35948680452281e950675871b2b32d6cc9afc1e404c5a00c62a5a78"
+    },
     "src/gen/hooks/useListUsers.ts": {
       "source": "e824733e2ffb5ca5fe60c3cd5e31fe84fbccf3227b5549f089014ce705763403",
       "output": "a381075e2af0ea01d9ea1769cb78b1887ee4ba1fd490c0e92cad82c140ec3973"
@@ -662,8 +670,8 @@
       "output": "2591764e363f95301bc6c2a68e9bb37c1a747aa1794516251f15bafbc49b19ed"
     },
     "src/gen/index.ts": {
-      "source": "fadf00c1871148f6e876062ef88e91c2146ef0fd7df97a6a7721ac826acd16be",
-      "output": "9e349a3074efbd72b5912223962989e46c805f67b881fa32da06fa71ae7045d9"
+      "source": "5f9b179dcf2e745f6356a20409c3d42a4b8fe3a52b3b02bfffd1ec0c35283194",
+      "output": "f479b2b8c1cf0ece793c43255b54785db57e0c5593077b55dcb6414391f27403"
     },
     "src/gen/types/Account.ts": {
       "source": "d9071f246320d68fdd27a0da1bc2d34492afa94fb43dd5b3c6a63b48e91b65ac",

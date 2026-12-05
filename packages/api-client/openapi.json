@@ -4057,6 +4057,355 @@
                 }
             }
         },
+        "/users/{id}/trading-accounts": {
+            "get": {
+                "operationId": "listUserTradingAccounts",
+                "summary": "List a user's trading accounts",
+                "description": "Cursor list for one user: traders list their own. GET /trading-accounts is the admin table.",
+                "tags": [
+                    "Trading Accounts"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "passed",
+                                "failed"
+                            ]
+                        },
+                        "required": false,
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The user's trading accounts, by id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "userId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "productId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "phaseIndex": {
+                                                        "type": "integer"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "active",
+                                                            "passed",
+                                                            "failed"
+                                                        ]
+                                                    },
+                                                    "startBalance": {
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
+                                                    },
+                                                    "equity": {
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
+                                                    },
+                                                    "balance": {
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
+                                                    },
+                                                    "peakEquity": {
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
+                                                    },
+                                                    "dailyStartEquity": {
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
+                                                    },
+                                                    "tradingDayKey": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date"
+                                                    },
+                                                    "tradingDays": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "format": "date"
+                                                        }
+                                                    },
+                                                    "dailyPnls": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "day": {
+                                                                    "type": "string",
+                                                                    "format": "date"
+                                                                },
+                                                                "pnl": {
+                                                                    "type": "integer",
+                                                                    "description": "Integer minor units of the currency, such as cents."
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "day",
+                                                                "pnl"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "ruleset": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "profitTarget": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            },
+                                                            "maxDrawdown": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            },
+                                                            "dailyDrawdown": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            },
+                                                            "minTradingDays": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "maxWarnings": {
+                                                                "type": "integer",
+                                                                "minimum": 0,
+                                                                "exclusiveMinimum": true
+                                                            },
+                                                            "consistency": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "mode": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "bestDay",
+                                                                            "bestTrade"
+                                                                        ]
+                                                                    },
+                                                                    "threshold": {
+                                                                        "type": "number",
+                                                                        "minimum": 0,
+                                                                        "maximum": 1
+                                                                    },
+                                                                    "onBreach": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "fail",
+                                                                            "warn",
+                                                                            "flag"
+                                                                        ]
+                                                                    },
+                                                                    "closeTrade": {
+                                                                        "type": "boolean",
+                                                                        "default": false
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "mode",
+                                                                    "threshold",
+                                                                    "onBreach"
+                                                                ]
+                                                            },
+                                                            "weekend": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "onBreach": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "fail",
+                                                                            "warn",
+                                                                            "flag"
+                                                                        ]
+                                                                    },
+                                                                    "closeTrade": {
+                                                                        "type": "boolean",
+                                                                        "default": false
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "onBreach"
+                                                                ]
+                                                            },
+                                                            "maxLot": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "qty": {
+                                                                        "type": "number",
+                                                                        "minimum": 0,
+                                                                        "exclusiveMinimum": true
+                                                                    },
+                                                                    "onBreach": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "fail",
+                                                                            "warn",
+                                                                            "flag"
+                                                                        ]
+                                                                    },
+                                                                    "closeTrade": {
+                                                                        "type": "boolean",
+                                                                        "default": false
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "qty",
+                                                                    "onBreach"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "profitTarget",
+                                                            "maxDrawdown",
+                                                            "dailyDrawdown",
+                                                            "minTradingDays"
+                                                        ]
+                                                    },
+                                                    "brokerId": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "brokerLogin": {
+                                                        "type": "string"
+                                                    },
+                                                    "brokerPassword": {
+                                                        "type": "string"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "userId",
+                                                    "productId",
+                                                    "phaseIndex",
+                                                    "status",
+                                                    "startBalance",
+                                                    "equity",
+                                                    "balance",
+                                                    "peakEquity",
+                                                    "dailyStartEquity",
+                                                    "tradingDayKey",
+                                                    "tradingDays",
+                                                    "dailyPnls",
+                                                    "ruleset",
+                                                    "brokerId",
+                                                    "brokerLogin",
+                                                    "brokerPassword",
+                                                    "currency"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/trading-accounts/{id}": {
             "get": {
                 "operationId": "getTradingAccount",

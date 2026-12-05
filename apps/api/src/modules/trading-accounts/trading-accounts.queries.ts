@@ -76,6 +76,29 @@ export async function listAccounts(
     };
 }
 
+/** One user's trading accounts, by id, a cursor page at a time. */
+export async function listUserAccounts(
+    db: Db,
+    userId: string,
+    page: CursorQuery & { status?: TradingAccountStatus },
+) {
+    const rows = await db
+        .select()
+        .from(tradingAccounts)
+        .where(
+            and(
+                eq(tradingAccounts.userId, userId),
+                page.status
+                    ? eq(tradingAccounts.status, page.status)
+                    : undefined,
+                afterCursor([tradingAccounts.id], page.cursor),
+            ),
+        )
+        .orderBy(asc(tradingAccounts.id))
+        .limit(page.limit + 1);
+    return toPage(rows.map(tradingAccountFromRow), page.limit, (a) => [a.id]);
+}
+
 export async function getById(
     db: Db,
     id: string,

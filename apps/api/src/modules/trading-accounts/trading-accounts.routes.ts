@@ -8,12 +8,14 @@ import {
 import {
     fillListSchema,
     listTradingAccountsQuerySchema,
+    listUserTradingAccountsQuerySchema,
     ruleBreachListSchema,
     snapshotListSchema,
     tradingAccountListSchema,
     tradingAccountOutSchema,
     tradingAccountToWire,
     tradingAccountWireSchema,
+    userTradingAccountListSchema,
 } from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
@@ -30,6 +32,7 @@ import {
     listBreaches,
     listFills,
     listSnapshots,
+    listUserAccounts,
 } from "./trading-accounts.queries.ts";
 
 function canRead(
@@ -135,6 +138,58 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                         kycVerified: kyc.get(a.userId) ?? false,
                     })),
                     total: listed.total,
+                },
+                200,
+            );
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/users/{id}/trading-accounts",
+            operationId: "listUserTradingAccounts",
+            summary: "List a user's trading accounts",
+            description:
+                "Cursor list for one user: traders list their own. GET /trading-accounts is the admin table.",
+            tags: [tags.tradingAccounts],
+            request: {
+                params: idParamSchema,
+                query: listUserTradingAccountsQuerySchema,
+            },
+            responses: {
+                200: {
+                    description: "The user's trading accounts, by id.",
+                    content: {
+                        "application/json": {
+                            schema: userTradingAccountListSchema,
+                        },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+                422: problem(httpDesc.invalid),
+            },
+        }),
+        async (c) => {
+            const { auth, db, firm } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            const { id } = c.req.valid("param");
+            event.set({ "app.target_user.id": id });
+            if (!canRead(actorOf(session.user), { userId: id })) {
+                throw new Problem(404);
+            }
+            const page = await listUserAccounts(db, id, c.req.valid("query"));
+            event.set({ "app.trading_account.count": page.data.length });
+            return c.json(
+                {
+                    nextCursor: page.nextCursor,
+                    data: page.data.map((a) =>
+                        tradingAccountToWire(a, firm.checkout.currency),
+                    ),
                 },
                 200,
             );
