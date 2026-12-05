@@ -12,6 +12,20 @@ function headers(cookie: string): Record<string, string> {
 }
 
 /**
+ * `fetch` for PUT /firm: reads the current ETag with the same headers first
+ * and sends it as If-Match.
+ */
+export async function putFirm(
+    url: string,
+    init: RequestInit,
+): Promise<Response> {
+    const headers = new Headers(init.headers);
+    const got = await fetch(url, { headers });
+    headers.set("if-match", got.headers.get("etag") ?? '""');
+    return fetch(url, { ...init, headers });
+}
+
+/**
  * Int test files share one Firm config and run in any order. Other files add
  * products and buy them, so a PUT built from the seed file can drop a product
  * in use (409). This puts that state in place: an extra product with a paid
@@ -25,7 +39,7 @@ export async function addProductInUse(
         await fetch(`${base}/firm`, { headers: headers(admin) })
     ).json()) as { products: { id?: string; name: string }[] };
     const name = `in-use-${crypto.randomUUID()}`;
-    const put = await fetch(`${base}/firm`, {
+    const put = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: headers(admin),
         body: JSON.stringify({

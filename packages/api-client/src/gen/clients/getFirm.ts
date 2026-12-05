@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Options, UnwrappedResultWithHeaders } from '../.kubb/client'
 import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 
@@ -84,6 +84,10 @@ type GetFirmResponses = {
   '406': Problem;
 }
 
+type GetFirmResponseHeaders = { '200': ({
+  ETag?: string;
+}) }
+
 /**
  * `GET /firm`
  * @summary Get the live Firm config
@@ -93,8 +97,8 @@ export function getFirm<ThrowOnError extends boolean = true>(options: Options<({
   path?: never;
   query?: never;
   headers?: never;
-}), ThrowOnError> = {}): Promise<UnwrappedResult<GetFirmResponses, ThrowOnError>> {
+}), ThrowOnError> = {}): Promise<UnwrappedResultWithHeaders<GetFirmResponses, GetFirmResponseHeaders, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetFirmResponses, ThrowOnError>({ method: 'GET', url: '/firm', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetFirmResponses, ThrowOnError, GetFirmResponseHeaders>({ method: 'GET', url: '/firm', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

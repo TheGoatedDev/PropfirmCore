@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "93330e442d7ca6fc8b891d299d633000ae46e45226aa06ba1d1d903ed4bedb68",
+      "hash": "efdb23eb86531330b43392759b119a5ed47e427a857ba5f30c04298cfbde1b7c",
       "sources": [
         "openapi.json"
       ]
@@ -126,8 +126,8 @@
       "output": "84136689f36e3e0a9b27a93aed94c346c6e695d46815b808f25b529a9ea9ff81"
     },
     "src/gen/clients/getFirm.ts": {
-      "source": "e4092f3489ef7efec35cab08b926fc34d79fa4f148717af47095cba726318f55",
-      "output": "9444274017cb3409e91ab03996fbd751e1b8df59c6f0814717f1b350bbbb16e9"
+      "source": "33d898aabcdf7f90b1a30e85d4760761e0a34c1dd79ef7dda42c4aa017e863a5",
+      "output": "6d27df8f6b5ae5cdb3a26360760798ebc1af84ffe839b7b828fb9da9e6c99cb3"
     },
     "src/gen/clients/getIngestTradingAccount.ts": {
       "source": "e63372570f4161fa4821a942c588fca29fa496881abd55ce1a1545c608c7fd3e",
@@ -254,8 +254,8 @@
       "output": "3dadd64a1b2121652df8a55b979fbd925b47302fcaa1acfba560baa09f5c982d"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "8a9a71ed7f4565c1d08143e9f08bf10d6d0646ea689e9c26b1e7ee8c599e1d54",
-      "output": "3f470b588ad94a78e88d516fbaa6f65bb5ef4124fc6791369ff92bcbf9796855"
+      "source": "3937a52d2aa08f2a7e3c04205d75d8f0910fbad8f537fd2a7ae90ea4bfe8cf93",
+      "output": "2c7cdfb46d68a37e3a98fc6889c19e5efce2bc8987f9fee0024593c0e227ff87"
     },
     "src/gen/clients/replaceRole.ts": {
       "source": "41ce30f8e72e134930fa28f1d086d45df055a60f4cf4d1c32f44238f9fad30f0",
@@ -554,8 +554,8 @@
       "output": "8d72dca970bd4a77ab13d7627dc9958bec5c8a468eebda6b25435196db5fe073"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "a68e48ea13624da3a839306bc311aae5fa24ccb29c23589687d7c97dd8ccd2ee",
-      "output": "aa15524d769d1d747a79023ec68903af546ac560648dcf4b713d85838894fd27"
+      "source": "fa7e07f96090827fb7a77a76f4d0611ee43059c5e85632ac268f0c4fb6dcd139",
+      "output": "e84874bba9e40863a6f87fcab619890ade472624d4b23e275ab0fa65f40cebaf"
     },
     "src/gen/hooks/useReplaceRole.ts": {
       "source": "78bc2ddfd274432628df6c28daa4352f78e3c7a39851e8eadcd8fde4c08742e7",

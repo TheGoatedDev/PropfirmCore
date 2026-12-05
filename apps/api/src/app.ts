@@ -80,6 +80,7 @@ export function createApp(container: AppContainer) {
                 "Content-Type",
                 "Authorization",
                 "Idempotency-Key",
+                "If-Match",
                 "X-Request-Id",
                 "X-PostHog-Session-ID",
                 "X-PostHog-Distinct-ID",

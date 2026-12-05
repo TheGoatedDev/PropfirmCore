@@ -25,23 +25,35 @@ export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
     };
 }
 
-export async function fetchFirm(): Promise<FirmView> {
-    const data = await getFirm();
+async function fetchFirmVersion(): Promise<{ firm: FirmView; etag: string }> {
+    const res = await getFirm({ throwOnError: false });
+    if (res.error) throw res.error;
     // Phase money is minor units on the wire; the editor works in major units.
-    return firmFromWire(firmViewWireSchema.parse(data));
+    return {
+        firm: firmFromWire(firmViewWireSchema.parse(res.data)),
+        etag: res.response.headers.get("etag") ?? "",
+    };
+}
+
+export async function fetchFirm(): Promise<FirmView> {
+    return (await fetchFirmVersion()).firm;
 }
 
 export async function saveFirmSlice(
     patch: (firm: FirmView) => FirmConfigWrite,
 ): Promise<FirmView> {
-    const current = await fetchFirm();
+    // The slice applies to the live config; If-Match refuses a write in between.
+    const { firm: current, etag } = await fetchFirmVersion();
     let next: FirmConfigWrite;
     try {
         next = parseFirmConfigWrite(cleanFirm(patch(current)));
     } catch (err) {
         throw new Error(err instanceof Error ? err.message : "Invalid firm");
     }
-    const data = await replaceFirm({ body: firmToWire(next) });
+    const data = await replaceFirm({
+        body: firmToWire(next),
+        headers: { "if-match": etag },
+    });
     return firmFromWire(firmViewWireSchema.parse(data));
 }
 

@@ -1,5 +1,8 @@
 import { isCuid } from "@paralleldrive/cuid2";
-import { addProductInUse } from "@propfirmcore/test-utils/firm-fixture";
+import {
+    addProductInUse,
+    putFirm,
+} from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
@@ -83,7 +86,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     // Other files leave products in use; this test must not drop them.
     await addProductInUse(op.cookie, trader.cookie);
 
-    const forbidden = await fetch(`${base}/firm`, {
+    const forbidden = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -100,7 +103,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         await fetch(`${base}/firm`, { headers: op })
     ).json()) as typeof seed;
     const renamed = { ...current, name: "Renamed" };
-    const put = await fetch(`${base}/firm`, {
+    const put = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -124,7 +127,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         ...renamed,
         products: renamed.products.filter((p) => p.id !== "load"),
     };
-    const blocked = await fetch(`${base}/firm`, {
+    const blocked = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -137,7 +140,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     expect(blocked.status).toBe(409);
 
     // Leave the shared config as other files expect it.
-    const restored = await fetch(`${base}/firm`, {
+    const restored = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -188,7 +191,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
         ],
     };
 
-    const created = await fetch(`${base}/firm`, {
+    const created = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -206,7 +209,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     const minted = after.products.find((p) => p.name === "minted");
     expect(isCuid(minted?.id ?? "")).toBe(true);
 
-    const unknown = await fetch(`${base}/firm`, {
+    const unknown = await putFirm(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,
@@ -223,4 +226,44 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
         }),
     });
     expect(unknown.status).toBe(422);
+});
+
+it("PUT /firm needs the current ETag as If-Match", async () => {
+    const signin = await post("/auth/sign-in/email", {
+        email: "admin@example.com",
+        password: "changeme",
+    });
+    const headers = {
+        origin: new URL(base).origin,
+        "content-type": "application/json",
+        cookie: cookie(signin),
+    };
+    const got = await fetch(`${base}/firm`, { headers });
+    const etag = got.headers.get("etag");
+    expect(etag).toMatch(/^"[0-9a-f]+"$/);
+    const live = await got.json();
+
+    const missing = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(live),
+    });
+    expect(missing.status).toBe(428);
+    expect((await missing.json()).code).toBe("precondition_required");
+
+    const stale = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": '"stale"' },
+        body: JSON.stringify(live),
+    });
+    expect(stale.status).toBe(412);
+    expect((await stale.json()).code).toBe("precondition_failed");
+
+    const ok = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": etag ?? "" },
+        body: JSON.stringify(live),
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("etag")).toBe(etag);
 });

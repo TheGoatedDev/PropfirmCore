@@ -9,6 +9,12 @@ import {
 import type { AppEnv } from "@/container.ts";
 import { type BrokerSecrets, brokerSecrets } from "@/modules/brokers/index.ts";
 import { orProblem } from "@/shared/errors.ts";
+import {
+    etagHeader,
+    etagOf,
+    ifMatchHeaderSchema,
+    requireIfMatch,
+} from "@/shared/etag.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
@@ -42,6 +48,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             responses: {
                 200: {
                     description: "The live Firm config.",
+                    headers: etagHeader,
                     content: {
                         "application/json": { schema: firmViewWireSchema },
                     },
@@ -59,7 +66,9 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
                 throw new Problem(403);
             }
-            return c.json(firmService.view(), 200);
+            const view = firmService.view();
+            c.header("ETag", etagOf(view));
+            return c.json(view, 200);
         },
     );
 
@@ -70,7 +79,10 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             operationId: "replaceFirm",
             summary: "Replace the Firm config",
             tags: [tags.firm],
+            description:
+                "Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.",
             request: {
+                headers: ifMatchHeaderSchema,
                 body: {
                     content: {
                         "application/json": {
@@ -83,6 +95,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             responses: {
                 200: {
                     description: "The live Firm config after replace.",
+                    headers: etagHeader,
                     content: {
                         "application/json": { schema: firmViewWireSchema },
                     },
@@ -93,7 +106,9 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 409: problem(
                     "The id changed, or a product or broker still in use is missing.",
                 ),
+                412: problem(httpDesc.preconditionFailed),
                 422: problem(httpDesc.invalid),
+                428: problem(httpDesc.preconditionRequired),
             },
         }),
         async (c) => {
@@ -105,10 +120,15 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
                 throw new Problem(403);
             }
-            return c.json(
-                orProblem(await firmService.replace(c.req.valid("json"))),
-                200,
+            requireIfMatch(
+                c.req.valid("header")["if-match"],
+                etagOf(firmService.liveView()),
             );
+            const view = orProblem(
+                await firmService.replace(c.req.valid("json")),
+            );
+            c.header("ETag", etagOf(view));
+            return c.json(view, 200);
         },
     );
 }

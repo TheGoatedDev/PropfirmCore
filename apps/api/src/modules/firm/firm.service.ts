@@ -17,6 +17,10 @@ export function makeFirm({
         view() {
             return firmToWire(firmView(firm, secrets));
         },
+        /** The live config now, which If-Match is checked against. */
+        liveView() {
+            return firmToWire(firmView(firmHolder.current, secrets));
+        },
         /** Replace the live config; this process picks it up at once. */
         replace(body: Parameters<typeof replaceFirm>[1]) {
             event.set({

@@ -14,6 +14,9 @@ export const httpDesc = {
         "Trading is frozen until the pending payout is approved or rejected.",
     roleForbidden:
         "You do not have permission, or the Role is builtin, your own, or holds Permissions you do not.",
+    preconditionFailed:
+        "If-Match does not match the current ETag: someone changed it. GET it again.",
+    preconditionRequired: "Send If-Match with the ETag from the last GET.",
     lastAdmin: "This would leave no unbanned Admin.",
     roleInUse: "Users still hold this Role. Move them to another Role first.",
     statusConflict:

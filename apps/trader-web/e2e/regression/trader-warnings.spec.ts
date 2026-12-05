@@ -13,11 +13,13 @@ test("trader sees warnings but not flags on their account", async ({
     });
     expect(signin.ok()).toBe(true);
 
-    const live = (await (await admin.get("/v1/firm")).json()) as {
+    const got = await admin.get("/v1/firm");
+    const live = (await got.json()) as {
         products: { id?: string; name: string }[];
     };
     const name = `warnings-${crypto.randomUUID()}`;
     const put = await admin.put("/v1/firm", {
+        headers: { "if-match": got.headers().etag ?? "" },
         data: {
             ...live,
             products: [

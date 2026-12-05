@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { Options, UnwrappedResult } from '../.kubb/client'
+import type { Options, UnwrappedResultWithHeaders } from '../.kubb/client'
 import type { Problem } from '../types/Problem'
 import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 
@@ -84,12 +84,19 @@ type ReplaceFirmResponses = {
   '403': Problem;
   '406': Problem;
   '409': Problem;
+  '412': Problem;
   '415': Problem;
   '422': Problem;
+  '428': Problem;
 }
+
+type ReplaceFirmResponseHeaders = { '200': ({
+  ETag?: string;
+}) }
 
 /**
  * `PUT /firm`
+ * @description Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.
  * @summary Replace the Firm config
  */
 export function replaceFirm<ThrowOnError extends boolean = true>(options: Options<({
@@ -166,9 +173,11 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
 });
   path?: never;
   query?: never;
-  headers?: never;
-}), ThrowOnError>): Promise<UnwrappedResult<ReplaceFirmResponses, ThrowOnError>> {
+  headers?: ({
+  'if-match'?: string;
+});
+}), ThrowOnError>): Promise<UnwrappedResultWithHeaders<ReplaceFirmResponses, ReplaceFirmResponseHeaders, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<ReplaceFirmResponses, ThrowOnError>({ method: 'PUT', url: '/firm', contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<ReplaceFirmResponses, ThrowOnError, ReplaceFirmResponseHeaders>({ method: 'PUT', url: '/firm', contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

@@ -39,9 +39,10 @@ it("traders see warnings on their account; admins also see flags", async () => {
     expect(signin.ok).toBe(true);
     const admin = { cookie: cookie(signin) };
 
-    const live = (await (
-        await send("GET", "/firm", undefined, admin)
-    ).json()) as { products: { id?: string; name: string }[] };
+    const got = await send("GET", "/firm", undefined, admin);
+    const live = (await got.json()) as {
+        products: { id?: string; name: string }[];
+    };
     const name = `breaches-${crypto.randomUUID()}`;
     const put = await send(
         "PUT",
@@ -72,7 +73,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
                 },
             ],
         },
-        admin,
+        { ...admin, "if-match": got.headers.get("etag") ?? "" },
     );
     expect(put.status).toBe(200);
     const after = (await put.json()) as typeof live;

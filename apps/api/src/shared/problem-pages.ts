@@ -20,6 +20,14 @@ const httpCodes: Record<string, { status: number; detail: string }> = {
         status: 415,
         detail: "Send the body as the route's documented media type.",
     },
+    precondition_failed: {
+        status: 412,
+        detail: "Someone changed this since your GET. GET it again, then retry with its ETag.",
+    },
+    precondition_required: {
+        status: 428,
+        detail: "Send If-Match with the ETag from your last GET.",
+    },
     validation_failed: {
         status: 422,
         detail: "The request failed validation. errors[] lists each field.",

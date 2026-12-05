@@ -466,6 +466,14 @@
                 "responses": {
                     "200": {
                         "description": "The live Firm config.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Version of this resource; send it back as If-Match.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -879,6 +887,20 @@
                 "tags": [
                     "Firm"
                 ],
+                "description": "Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.",
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "description": "The ETag from the last GET. Required.",
+                            "example": "\"3f2a9c0e5b7d41a8\""
+                        },
+                        "required": false,
+                        "description": "The ETag from the last GET. Required.",
+                        "name": "if-match",
+                        "in": "header"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1255,6 +1277,14 @@
                 "responses": {
                     "200": {
                         "description": "The live Firm config after replace.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Version of this resource; send it back as If-Match.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1680,6 +1710,16 @@
                             }
                         }
                     },
+                    "412": {
+                        "description": "If-Match does not match the current ETag: someone changed it. GET it again.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body's Content-Type is not one this route takes.",
                         "content": {
@@ -1692,6 +1732,16 @@
                     },
                     "422": {
                         "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "428": {
+                        "description": "Send If-Match with the ETag from the last GET.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

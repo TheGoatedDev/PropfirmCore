@@ -1,5 +1,8 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import { addProductInUse } from "@propfirmcore/test-utils/firm-fixture";
+import {
+    addProductInUse,
+    putFirm as putFirmWithEtag,
+} from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
@@ -32,7 +35,7 @@ async function post(
 }
 
 async function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
-    return fetch(`${base}/firm`, {
+    return putFirmWithEtag(`${base}/firm`, {
         method: "PUT",
         headers: {
             origin: new URL(base).origin,

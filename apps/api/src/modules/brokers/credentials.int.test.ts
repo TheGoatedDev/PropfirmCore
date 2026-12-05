@@ -1,3 +1,4 @@
+import { putFirm } from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
@@ -24,7 +25,9 @@ async function call(
     headers: Record<string, string>,
     body?: unknown,
 ): Promise<Response> {
-    return fetch(`${base}${path}`, {
+    // PUT /firm needs If-Match: putFirm reads the ETag first.
+    const send = method === "PUT" && path === "/firm" ? putFirm : fetch;
+    return send(`${base}${path}`, {
         method,
         headers: {
             origin: new URL(base).origin,
