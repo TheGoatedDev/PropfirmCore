@@ -193,7 +193,7 @@ export const checkoutSchema = z.object({
     currency: z
         .string()
         .refine(isCurrency, "Use a 3-letter ISO 4217 code")
-        .default("usd"),
+        .default("USD"),
 });
 
 export const brokerSchema = z.object({
@@ -261,7 +261,7 @@ const firmFields = {
     }),
     checkout: checkoutSchema.default({
         provider: "manual",
-        currency: "usd",
+        currency: "USD",
     }),
     payout: firmPayoutSchema.default({ onUncoverable: "failApprove" }),
 };
@@ -326,6 +326,10 @@ export const firmViewSchema = z.object({
 /** GET /firm on the wire: phase money in minor units of `checkout.currency`. */
 export const firmViewWireSchema = z.object({
     ...firmFields,
+    checkout: z.object({
+        provider: z.enum(checkoutProviders),
+        currency: currencyCodeSchema,
+    }),
     brokers: z.array(brokerViewSchema).min(1),
     products: z.array(productWireSchema).min(1),
 });
@@ -419,9 +423,10 @@ export function productFromWire<P extends WithPhases>(
 export function firmToWire<
     F extends { checkout: { currency: string }; products: WithPhases[] },
 >(firm: F): F {
-    const cur = firm.checkout.currency;
+    const cur = firm.checkout.currency.toUpperCase();
     return {
         ...firm,
+        checkout: { ...firm.checkout, currency: cur },
         products: firm.products.map((p) => productToWire(p, cur)),
     };
 }
@@ -430,9 +435,11 @@ export function firmToWire<
 export function firmFromWire<
     F extends { checkout: { currency: string }; products: WithPhases[] },
 >(firm: F): F {
-    const cur = firm.checkout.currency;
+    // Either case on write; stored and sent upper case.
+    const cur = firm.checkout.currency.toUpperCase();
     return {
         ...firm,
+        checkout: { ...firm.checkout, currency: cur },
         products: firm.products.map((p) => productFromWire(p, cur)),
     };
 }

@@ -63,4 +63,19 @@ describe("trading account money on the wire", () => {
         });
         expect(firmFromWire(wire)).toEqual(usd);
     });
+
+    it("sends a trading day key not yet set as null", () => {
+        const wire = tradingAccountToWire(
+            { ...account, tradingDayKey: "" },
+            "USD",
+        );
+        expect(wire.tradingDayKey).toBeNull();
+        expect(tradingAccountFromWire(wire).tradingDayKey).toBe("");
+    });
+
+    it("sends and stores the firm currency upper case", () => {
+        const firm = { checkout: { currency: "usd" }, products: [] };
+        expect(firmToWire(firm).checkout.currency).toBe("USD");
+        expect(firmFromWire(firm).checkout.currency).toBe("USD");
+    });
 });

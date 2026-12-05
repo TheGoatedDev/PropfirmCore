@@ -544,18 +544,18 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "manual"
-                                                    ],
-                                                    "default": "manual"
+                                                    ]
                                                 },
                                                 "currency": {
                                                     "type": "string",
-                                                    "default": "usd"
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 }
                                             },
-                                            "default": {
-                                                "provider": "manual",
-                                                "currency": "usd"
-                                            }
+                                            "required": [
+                                                "provider",
+                                                "currency"
+                                            ]
                                         },
                                         "payout": {
                                             "type": "object",
@@ -831,6 +831,7 @@
                                         "id",
                                         "name",
                                         "dailyClose",
+                                        "checkout",
                                         "brokers",
                                         "products"
                                     ]
@@ -963,12 +964,12 @@
                                             },
                                             "currency": {
                                                 "type": "string",
-                                                "default": "usd"
+                                                "default": "USD"
                                             }
                                         },
                                         "default": {
                                             "provider": "manual",
-                                            "currency": "usd"
+                                            "currency": "USD"
                                         }
                                     },
                                     "payout": {
@@ -1332,18 +1333,18 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "manual"
-                                                    ],
-                                                    "default": "manual"
+                                                    ]
                                                 },
                                                 "currency": {
                                                     "type": "string",
-                                                    "default": "usd"
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 }
                                             },
-                                            "default": {
-                                                "provider": "manual",
-                                                "currency": "usd"
-                                            }
+                                            "required": [
+                                                "provider",
+                                                "currency"
+                                            ]
                                         },
                                         "payout": {
                                             "type": "object",
@@ -1619,6 +1620,7 @@
                                         "id",
                                         "name",
                                         "dailyClose",
+                                        "checkout",
                                         "brokers",
                                         "products"
                                     ]
@@ -2218,12 +2220,15 @@
                                                     "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "tradingDayKey": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "format": "date"
                                                 },
                                                 "tradingDays": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "format": "date"
                                                     }
                                                 },
                                                 "dailyPnls": {
@@ -2233,7 +2238,7 @@
                                                         "properties": {
                                                             "day": {
                                                                 "type": "string",
-                                                                "minLength": 1
+                                                                "format": "date"
                                                             },
                                                             "pnl": {
                                                                 "type": "integer",
@@ -2645,12 +2650,15 @@
                                                     "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "tradingDayKey": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "format": "date"
                                                 },
                                                 "tradingDays": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "format": "date"
                                                     }
                                                 },
                                                 "dailyPnls": {
@@ -2660,7 +2668,7 @@
                                                         "properties": {
                                                             "day": {
                                                                 "type": "string",
-                                                                "minLength": 1
+                                                                "format": "date"
                                                             },
                                                             "pnl": {
                                                                 "type": "integer",
@@ -3733,12 +3741,15 @@
                                                         "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "tradingDayKey": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date"
                                                     },
                                                     "tradingDays": {
                                                         "type": "array",
                                                         "items": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "format": "date"
                                                         }
                                                     },
                                                     "dailyPnls": {
@@ -3748,7 +3759,7 @@
                                                             "properties": {
                                                                 "day": {
                                                                     "type": "string",
-                                                                    "minLength": 1
+                                                                    "format": "date"
                                                                 },
                                                                 "pnl": {
                                                                     "type": "integer",
@@ -4032,12 +4043,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -4047,7 +4061,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",
@@ -4687,12 +4701,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -4702,7 +4719,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",
@@ -5004,12 +5021,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -5019,7 +5039,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",
@@ -5320,12 +5340,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -5335,7 +5358,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",
@@ -5638,7 +5661,8 @@
                                                         "nullable": true
                                                     },
                                                     "ts": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "format": "date-time"
                                                     }
                                                 },
                                                 "required": [
@@ -5777,12 +5801,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -5792,7 +5819,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",
@@ -9630,12 +9657,15 @@
                                             "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date"
                                         },
                                         "tradingDays": {
                                             "type": "array",
                                             "items": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "format": "date"
                                             }
                                         },
                                         "dailyPnls": {
@@ -9645,7 +9675,7 @@
                                                 "properties": {
                                                     "day": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date"
                                                     },
                                                     "pnl": {
                                                         "type": "integer",

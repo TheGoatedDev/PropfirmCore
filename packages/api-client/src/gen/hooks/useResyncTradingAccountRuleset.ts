@@ -20,7 +20,7 @@ type ResyncTradingAccountRulesetStatus200 = {
   balance: number;
   peakEquity: number;
   dailyStartEquity: number;
-  tradingDayKey: string;
+  tradingDayKey: string | null;
   tradingDays: string[];
   dailyPnls: {
     day: string;

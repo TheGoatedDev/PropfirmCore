@@ -50,9 +50,12 @@ export const tradingAccountWireSchema = tradingAccountSchema.extend({
     balance: minorUnitsSchema,
     peakEquity: minorUnitsSchema,
     dailyStartEquity: minorUnitsSchema,
+    /** The current trading day; null before the first snapshot. */
+    tradingDayKey: z.iso.date().nullable(),
+    tradingDays: z.array(z.iso.date()),
     dailyPnls: z.array(
         z.object({
-            day: z.string().min(1),
+            day: z.iso.date(),
             pnl: minorUnitsSchema,
         }),
     ),
@@ -83,7 +86,7 @@ export const ruleBreachSchema = z.object({
     severity: z.enum(["warn", "flag"]),
     subjectId: z.string(),
     positionId: z.string().nullable(),
-    ts: z.string(),
+    ts: z.iso.datetime(),
 });
 
 export const ruleBreachListSchema = cursorPageSchema(ruleBreachSchema);
@@ -108,7 +111,10 @@ export type TradingAccountWire = z.infer<typeof tradingAccountWireSchema>;
 export function tradingAccountToWire<T extends TradingAccount>(
     account: T,
     currency: string,
-): T & { currency: string } {
+): Omit<T, "tradingDayKey"> & {
+    tradingDayKey: string | null;
+    currency: string;
+} {
     const cur = currency.toUpperCase();
     const minor = (n: number) => toMinor(n, cur);
     return {
@@ -118,6 +124,7 @@ export function tradingAccountToWire<T extends TradingAccount>(
         balance: minor(account.balance),
         peakEquity: minor(account.peakEquity),
         dailyStartEquity: minor(account.dailyStartEquity),
+        tradingDayKey: account.tradingDayKey || null,
         dailyPnls: account.dailyPnls.map((d) => ({
             day: d.day,
             pnl: minor(d.pnl),
@@ -129,7 +136,7 @@ export function tradingAccountToWire<T extends TradingAccount>(
 /** Wire account (minor units) back to major units for display or a book. */
 export function tradingAccountFromWire<T extends TradingAccountWire>(
     wire: T,
-): T {
+): Omit<T, "tradingDayKey"> & { tradingDayKey: string } {
     const major = (n: number) => fromMinor(n, wire.currency);
     return {
         ...wire,
@@ -138,6 +145,7 @@ export function tradingAccountFromWire<T extends TradingAccountWire>(
         balance: major(wire.balance),
         peakEquity: major(wire.peakEquity),
         dailyStartEquity: major(wire.dailyStartEquity),
+        tradingDayKey: wire.tradingDayKey ?? "",
         dailyPnls: wire.dailyPnls.map((d) => ({
             day: d.day,
             pnl: major(d.pnl),

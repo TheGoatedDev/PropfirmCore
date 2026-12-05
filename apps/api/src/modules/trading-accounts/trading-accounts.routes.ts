@@ -452,7 +452,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                         severity: r.severity,
                         subjectId: r.subjectId,
                         positionId: r.positionId,
-                        ts: r.ts,
+                        ts: new Date(r.ts).toISOString(),
                     })),
                 },
                 200,

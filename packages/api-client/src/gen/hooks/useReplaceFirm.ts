@@ -24,9 +24,9 @@ type ReplaceFirmStatus200 = {
     };
     multiBrand?: boolean;
   };
-  checkout?: {
-    provider?: 'manual';
-    currency?: string;
+  checkout: {
+    provider: 'manual';
+    currency: string;
   };
   payout?: {
     onUncoverable?: 'failApprove' | 'autoReject';

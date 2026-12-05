@@ -79,7 +79,7 @@ describe("parseFirmConfig", () => {
         });
         expect(cfg.checkout).toEqual({
             provider: "manual",
-            currency: "usd",
+            currency: "USD",
         });
         expect(cfg.payout).toEqual({ onUncoverable: "failApprove" });
         expect(cfg.brokers).toEqual([
