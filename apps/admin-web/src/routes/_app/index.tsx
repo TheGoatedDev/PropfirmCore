@@ -77,7 +77,7 @@ function useOverview() {
     return useQuery({
         queryKey: ["stats", "overview"],
         queryFn: async () => {
-            const { data, error } = await api.GET("/stats/overview");
+            const { data, error } = await api.GET("/stats");
             if (error) throw error;
             return data;
         },

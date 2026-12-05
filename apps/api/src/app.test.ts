@@ -256,7 +256,7 @@ describe("api", () => {
     });
 
     it("webhook unknown provider is 404", async () => {
-        const res = await app().request("/v1/checkout/webhook/nope", {
+        const res = await app().request("/v1/payment-webhooks/nope", {
             method: "POST",
             body: "{}",
         });
@@ -264,11 +264,19 @@ describe("api", () => {
     });
 
     it("manual webhook is 400", async () => {
-        const res = await app().request("/v1/checkout/webhook/manual", {
+        const res = await app().request("/v1/payment-webhooks/manual", {
             method: "POST",
             body: "{}",
         });
         expect(res.status).toBe(400);
+    });
+
+    it("old webhook path is gone", async () => {
+        const res = await app().request("/v1/checkout/webhook/manual", {
+            method: "POST",
+            body: "{}",
+        });
+        expect(res.status).toBe(404);
     });
 
     it("me without session is 401", async () => {
@@ -302,6 +310,9 @@ describe("api", () => {
         expect(spec.paths["/auth/me"]).toBeTruthy();
         expect(spec.paths["/users/{id}/kyc"]).toBeTruthy();
         expect(spec.paths["/me"]).toBeUndefined();
+        expect(spec.paths["/payment-webhooks/{provider}"]).toBeTruthy();
+        expect(spec.paths["/stats"]).toBeTruthy();
+        expect(spec.paths["/stats/overview"]).toBeUndefined();
         expect(spec.paths["/auth/sign-in/email"]).toBeTruthy();
     });
 });

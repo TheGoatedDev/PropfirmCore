@@ -12,7 +12,7 @@ export function mountStats(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/stats/overview",
+            path: "/stats",
             operationId: "getStatsOverview",
             summary: "Get the admin home figures",
             tags: [tags.stats],

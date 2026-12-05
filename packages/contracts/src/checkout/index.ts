@@ -51,5 +51,14 @@ export const paymentCompletedSchema = z.object({
     tradingAccount: tradingAccountSchema.nullable(),
 });
 
+export const paymentWebhookParamSchema = z.object({
+    provider: z.string().min(1),
+});
+
+export const paymentWebhookReceivedSchema = z.object({
+    ok: z.literal(true),
+    paymentId: z.string(),
+});
+
 export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentOut = z.infer<typeof paymentOutSchema>;

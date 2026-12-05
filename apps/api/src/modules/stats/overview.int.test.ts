@@ -51,7 +51,7 @@ type Overview = {
 };
 
 it("admin overview counts accounts, money and recent activity", async () => {
-    expect((await fetch(`${base}/stats/overview`)).status).toBe(401);
+    expect((await fetch(`${base}/stats`)).status).toBe(401);
 
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -60,7 +60,7 @@ it("admin overview counts accounts, money and recent activity", async () => {
     });
     expect(signup.ok).toBe(true);
     const trader = cookie(signup);
-    const asTrader = await fetch(`${base}/stats/overview`, {
+    const asTrader = await fetch(`${base}/stats`, {
         headers: { cookie: trader },
     });
     expect(asTrader.status).toBe(403);
@@ -87,7 +87,7 @@ it("admin overview counts accounts, money and recent activity", async () => {
         email: "admin@example.com",
         password: "changeme",
     });
-    const res = await fetch(`${base}/stats/overview`, {
+    const res = await fetch(`${base}/stats`, {
         headers: { cookie: cookie(signin) },
     });
     expect(res.status).toBe(200);

@@ -8,6 +8,8 @@ import {
     paymentCompletedSchema,
     paymentListSchema,
     paymentOutSchema,
+    paymentWebhookParamSchema,
+    paymentWebhookReceivedSchema,
 } from "@propfirmcore/contracts/checkout";
 import {
     createdAtListQuerySchema,
@@ -236,17 +238,51 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
         },
     );
 
-    app.post("/checkout/webhook/:provider", async (c) => {
-        const { db, firm } = c.var.scope.cradle;
-        const provider = c.req.param("provider");
-        const adapter = getAdapter(provider);
-        if (!adapter) throw new Problem(404);
-        const body = await c.req.text();
-        const { payment } = orProblem(
-            await adapter
-                .verify({ kind: "webhook", headers: c.req.raw.headers, body })
-                .andThen((proof) => completePayment(db, firm, proof.paymentId)),
-        );
-        return c.json({ ok: true, paymentId: payment.id });
-    });
+    app.openapi(
+        createRoute({
+            method: "post",
+            path: "/payment-webhooks/{provider}",
+            operationId: "receivePaymentWebhook",
+            summary: "Receive a checkout provider webhook",
+            description:
+                "Called by the checkout provider, not by clients. The body is the provider's own payload; its adapter verifies it before the payment completes.",
+            tags: [tags.payments],
+            request: { params: paymentWebhookParamSchema },
+            responses: {
+                200: {
+                    description: "Payment marked paid.",
+                    content: {
+                        "application/json": {
+                            schema: paymentWebhookReceivedSchema,
+                        },
+                    },
+                },
+                400: problem(httpDesc.badRequest),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem(httpDesc.bridgeFailed),
+            },
+        }),
+        async (c) => {
+            const { db, firm } = c.var.scope.cradle;
+            const { provider } = c.req.valid("param");
+            const adapter = getAdapter(provider);
+            if (!adapter) throw new Problem(404);
+            const body = await c.req.text();
+            const { payment } = orProblem(
+                await adapter
+                    .verify({
+                        kind: "webhook",
+                        headers: c.req.raw.headers,
+                        body,
+                    })
+                    .andThen((proof) =>
+                        completePayment(db, firm, proof.paymentId),
+                    ),
+            );
+            return c.json({ ok: true as const, paymentId: payment.id }, 200);
+        },
+    );
 }
