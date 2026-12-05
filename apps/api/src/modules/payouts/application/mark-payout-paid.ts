@@ -5,8 +5,11 @@ import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import type { PayoutDone, PayoutError } from "./payout-rules.ts";
-import { loadAccount } from "./payouts.repo.ts";
+import type {
+    PayoutDone,
+    PayoutError,
+} from "@/modules/payouts/domain/payout-rules.ts";
+import { loadAccount } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
 export function markPayoutPaid(
     db: Db,

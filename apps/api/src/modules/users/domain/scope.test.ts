@@ -7,7 +7,7 @@ import {
     listScope,
     setRolePlan,
     userOut,
-} from "./scope.ts";
+} from "@/modules/users/domain/scope.ts";
 
 const admin: Actor = { id: "a1", role: "admin" };
 const trader: Actor = { id: "t1", role: "trader" };

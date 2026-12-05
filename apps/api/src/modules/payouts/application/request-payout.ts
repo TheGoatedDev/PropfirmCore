@@ -12,8 +12,11 @@ import {
     type PayoutDone,
     type PayoutError,
     productPayout,
-} from "./payout-rules.ts";
-import { loadAccount, loadOpen } from "./payouts.repo.ts";
+} from "@/modules/payouts/domain/payout-rules.ts";
+import {
+    loadAccount,
+    loadOpen,
+} from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
 export function requestPayout(
     db: Db,

@@ -17,8 +17,12 @@ import {
     availableFor,
     type PayoutDone,
     type PayoutError,
-} from "./payout-rules.ts";
-import { loadAccount, loadOpen, lockPayout } from "./payouts.repo.ts";
+} from "@/modules/payouts/domain/payout-rules.ts";
+import {
+    loadAccount,
+    loadOpen,
+    lockPayout,
+} from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
 export function approvePayout(
     db: Db,

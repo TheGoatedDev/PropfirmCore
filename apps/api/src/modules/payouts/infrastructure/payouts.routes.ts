@@ -15,14 +15,18 @@ import {
 } from "@propfirmcore/contracts/shared";
 import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
+import type { Payouts } from "@/modules/payouts/application/payouts.service.ts";
+import {
+    accountOwner,
+    getPayout,
+    listPayouts,
+} from "@/modules/payouts/infrastructure/payouts.repo.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import { accountOwner, getPayout, listPayouts } from "./payouts.repo.ts";
-import type { Payouts } from "./payouts.service.ts";
 
 /** Money on the wire is integer minor units with an upper-case ISO code. */
 function payoutOut(p: Payout): PayoutOut {

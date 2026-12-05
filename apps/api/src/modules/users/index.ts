@@ -1,7 +1,7 @@
 import { asFunction } from "awilix";
-import { makeUsers } from "./users.service.ts";
+import { makeUsers } from "./application/users.service.ts";
 
-export { mountUsers } from "./users.routes.ts";
+export { mountUsers } from "./infrastructure/users.routes.ts";
 
 export const usersModule = {
     users: asFunction(makeUsers).scoped(),

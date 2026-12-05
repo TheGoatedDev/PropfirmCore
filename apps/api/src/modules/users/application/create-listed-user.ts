@@ -1,9 +1,9 @@
 import { type Actor, createStaffUser } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
 import { ok, type ResultAsync, safeTry } from "neverthrow";
+import { createPlan, userOut } from "@/modules/users/domain/scope.ts";
+import { byId } from "@/modules/users/infrastructure/users.repo.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { createPlan, userOut } from "./scope.ts";
-import { byId } from "./users.repo.ts";
 
 export type CreateListedUserError = "forbidden" | "unknown_role" | "exists";
 

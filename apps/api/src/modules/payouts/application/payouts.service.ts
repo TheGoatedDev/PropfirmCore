@@ -1,11 +1,11 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
-import { approvePayout } from "./approve-payout.ts";
-import { markPayoutPaid } from "./mark-payout-paid.ts";
-import { fillsFrozenForAccount } from "./payout-rules.ts";
-import { rejectPayout } from "./reject-payout.ts";
-import { requestPayout } from "./request-payout.ts";
+import { approvePayout } from "@/modules/payouts/application/approve-payout.ts";
+import { fillsFrozenForAccount } from "@/modules/payouts/application/fills-frozen.ts";
+import { markPayoutPaid } from "@/modules/payouts/application/mark-payout-paid.ts";
+import { rejectPayout } from "@/modules/payouts/application/reject-payout.ts";
+import { requestPayout } from "@/modules/payouts/application/request-payout.ts";
 
 export function makePayouts({
     db,

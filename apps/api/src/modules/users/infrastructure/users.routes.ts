@@ -10,13 +10,16 @@ import {
 } from "@propfirmcore/contracts/users";
 import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
+import { listScope } from "@/modules/users/domain/scope.ts";
+import {
+    getUser,
+    listUsers,
+} from "@/modules/users/infrastructure/users.queries.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
-import { listScope } from "./scope.ts";
-import { getUser, listUsers } from "./users.queries.ts";
 
 export function mountUsers(app: OpenAPIHono<AppEnv>) {
     app.openapi(

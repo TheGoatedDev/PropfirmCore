@@ -1,9 +1,9 @@
 import type { Actor } from "@propfirmcore/access/server";
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
-import { createListedUser } from "./create-listed-user.ts";
-import { setUserBanned } from "./set-user-banned.ts";
-import { setUserRole } from "./set-user-role.ts";
+import { createListedUser } from "@/modules/users/application/create-listed-user.ts";
+import { setUserBanned } from "@/modules/users/application/set-user-banned.ts";
+import { setUserRole } from "@/modules/users/application/set-user-role.ts";
 
 export function makeUsers({ db, auth }: Pick<Infra, "db" | "auth">) {
     return {

@@ -1,8 +1,8 @@
 import type { Actor } from "@propfirmcore/access/server";
 import { type Db, user } from "@propfirmcore/db";
 import { and, asc, count, eq, ilike, or } from "drizzle-orm";
+import { listScope, userOut } from "@/modules/users/domain/scope.ts";
 import { orderOf } from "@/shared/pagination.ts";
-import { listScope, userOut } from "./scope.ts";
 
 const sortColumns = {
     email: user.email,
