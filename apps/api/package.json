@@ -47,6 +47,7 @@
         "pg": "catalog:",
         "pino": "catalog:",
         "pino-pretty": "catalog:",
+        "standardwebhooks": "catalog:",
         "tsx": "catalog:",
         "zod": "catalog:"
     },

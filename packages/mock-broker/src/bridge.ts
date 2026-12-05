@@ -1,4 +1,6 @@
-import { z } from "zod";
+import { bridgePayloadSchema } from "@propfirmcore/contracts/brokers";
+import { fromMinor } from "@propfirmcore/contracts/shared";
+import { Webhook } from "standardwebhooks";
 import {
     applyAction,
     type BridgeAction,
@@ -6,51 +8,66 @@ import {
     provisionBook,
 } from "./book.ts";
 
-export const bridgeActionSchema: z.ZodType<BridgeAction> = z.union([
-    z.object({
-        action: z.literal("withdraw"),
-        accountId: z.string().min(1),
-        amount: z.number(),
-    }),
-    z.object({
-        action: z.literal("deposit"),
-        accountId: z.string().min(1),
-        amount: z.number(),
-    }),
-    z.object({
-        action: z.literal("freeze"),
-        accountId: z.string().min(1),
-    }),
-    z.object({
-        action: z.literal("unfreeze"),
-        accountId: z.string().min(1),
-    }),
-    z.object({
-        action: z.literal("provision"),
-        accountId: z.string().min(1),
-        balance: z.number(),
-    }),
-    z.object({
-        action: z.literal("closePosition"),
-        accountId: z.string().min(1),
-        positionId: z.string().min(1),
-    }),
-]);
+/** A verified Standard Webhooks payload as the book's action (major units). */
+function actionOf(
+    raw: string,
+    secret: string | undefined,
+    headers: Record<string, string>,
+): BridgeAction | "unsigned" | "invalid" {
+    let body: unknown;
+    try {
+        body = secret
+            ? new Webhook(secret, { format: "raw" }).verify(raw, headers)
+            : JSON.parse(raw);
+    } catch {
+        return secret ? "unsigned" : "invalid";
+    }
+    const parsed = bridgePayloadSchema.safeParse(body);
+    if (!parsed.success) return "invalid";
+    const e = parsed.data;
+    switch (e.type) {
+        case "account.withdraw":
+        case "account.deposit":
+            return {
+                action: e.type === "account.withdraw" ? "withdraw" : "deposit",
+                accountId: e.data.accountId,
+                amount: fromMinor(e.data.amount, e.data.currency),
+            };
+        case "account.freeze":
+            return { action: "freeze", accountId: e.data.accountId };
+        case "account.unfreeze":
+            return { action: "unfreeze", accountId: e.data.accountId };
+        case "account.provision":
+            return {
+                action: "provision",
+                accountId: e.data.accountId,
+                balance: fromMinor(e.data.balance, e.data.currency),
+            };
+        case "position.close":
+            return {
+                action: "closePosition",
+                accountId: e.data.accountId,
+                positionId: e.data.positionId,
+            };
+    }
+}
 
 export type BridgeResult = {
     status: number;
     body?: { login: string; password: string };
 };
 
+/** `secret` is the Bridge key: the API signs with it (Standard Webhooks). */
 export function handleBridge(
     books: Map<string, MockBook>,
-    expectedKey: string | undefined,
-    apiKey: string | undefined,
-    body: unknown,
+    secret: string | undefined,
+    headers: Record<string, string>,
+    raw: string,
 ): BridgeResult {
-    if (expectedKey && apiKey !== expectedKey) return { status: 401 };
-    const parsed = bridgeActionSchema.safeParse(body);
-    if (!parsed.success) return { status: 400 };
+    const action = actionOf(raw, secret, headers);
+    if (action === "unsigned") return { status: 401 };
+    if (action === "invalid") return { status: 400 };
+    const parsed = { data: action };
     if (parsed.data.action === "provision") {
         const existing = books.get(parsed.data.accountId);
         const book =

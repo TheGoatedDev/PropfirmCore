@@ -8,7 +8,6 @@ export {
 } from "./book.ts";
 export {
     type BridgeResult,
-    bridgeActionSchema,
     handleBridge,
 } from "./bridge.ts";
 export {

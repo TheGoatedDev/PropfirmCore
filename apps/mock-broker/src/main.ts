@@ -25,19 +25,21 @@ async function waitHealth(baseUrl: string) {
     }
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readText(req: IncomingMessage): Promise<string> {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    if (chunks.length === 0) return {};
-    return JSON.parse(Buffer.concat(chunks).toString()) as unknown;
+    return Buffer.concat(chunks).toString();
 }
 
-function accountIdOf(body: unknown): string | undefined {
-    if (!body || typeof body !== "object" || !("accountId" in body)) {
+/** `data.accountId` of a bridge payload, to seed its book first. */
+function accountIdOf(raw: string): string | undefined {
+    try {
+        const id = (JSON.parse(raw) as { data?: { accountId?: unknown } }).data
+            ?.accountId;
+        return typeof id === "string" && id.length > 0 ? id : undefined;
+    } catch {
         return undefined;
     }
-    const id = body.accountId;
-    return typeof id === "string" && id.length > 0 ? id : undefined;
 }
 
 const baseUrl = env.BASE_URL;
@@ -62,13 +64,14 @@ const server = createServer((req, res) => {
         res.writeHead(404).end();
         return;
     }
-    const headerKey =
-        req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
-    void readJson(req)
-        .then(async (body) => {
-            const id = accountIdOf(body);
+    const headers = Object.fromEntries(
+        Object.entries(req.headers).map(([k, v]) => [k, String(v ?? "")]),
+    );
+    void readText(req)
+        .then(async (raw) => {
+            const id = accountIdOf(raw);
             if (id) await ensure(id);
-            const result = handleBridge(books, expectedKey, headerKey, body);
+            const result = handleBridge(books, expectedKey, headers, raw);
             if (result.body) {
                 res.writeHead(result.status, {
                     "content-type": "application/json",

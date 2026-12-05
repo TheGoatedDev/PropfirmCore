@@ -15,6 +15,7 @@
         "@propfirmcore/api-client": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/domain": "workspace:*",
+        "standardwebhooks": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {

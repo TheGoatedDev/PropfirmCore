@@ -1,4 +1,5 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import { Webhook } from "standardwebhooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebhookBridge } from "./webhook-bridge.ts";
 
@@ -27,144 +28,149 @@ const account: TradingAccount = {
     brokerPassword: "loopback",
 };
 
+type Call = [string, RequestInit];
+const sent = (fetchMock: ReturnType<typeof vi.fn>, i = 0) => {
+    const [url, init] = fetchMock.mock.calls[i] as Call;
+    return {
+        url,
+        headers: init.headers as Record<string, string>,
+        raw: init.body as string,
+        body: JSON.parse(init.body as string),
+    };
+};
+const ok = () => vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+
 describe("webhookBridge", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.useRealTimers();
     });
 
-    it("withdraw posts then applyPayout", async () => {
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValue(new Response(null, { status: 204 }));
+    it("withdraw sends a signed Standard Webhook in minor units, then debits", async () => {
+        const fetchMock = ok();
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge(
             "https://bridge.example/hook",
             "secret",
+            "usd",
         );
         const down = await bridge.withdraw(account, 2400);
         expect(down.equity).toBe(50_600);
-        expect(down.status).toBe("active");
-        expect(fetchMock).toHaveBeenCalledOnce();
-        const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-        expect(url).toBe("https://bridge.example/hook");
-        expect(init.method).toBe("POST");
-        expect(init.headers).toEqual({
-            "content-type": "application/json",
-            Authorization: "Bearer secret",
+        const call = sent(fetchMock);
+        expect(call.url).toBe("https://bridge.example/hook");
+        expect(call.body).toMatchObject({
+            type: "account.withdraw",
+            timestamp: expect.any(String),
+            data: { accountId: "a1", amount: 240_000, currency: "USD" },
         });
-        expect(JSON.parse(init.body as string)).toEqual({
-            action: "withdraw",
-            accountId: "a1",
-            amount: 2400,
-        });
+        expect(call.headers.Authorization).toBeUndefined();
+        // The bridge verifies with the same key.
+        expect(
+            new Webhook("secret", { format: "raw" }).verify(
+                call.raw,
+                call.headers,
+            ),
+        ).toMatchObject({ type: "account.withdraw" });
     });
 
-    it("deposit posts then restores equity", async () => {
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValue(new Response(null, { status: 204 }));
+    it("deposit restores equity; no key means no signature", async () => {
+        const fetchMock = ok();
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge("https://bridge.example/hook");
         const down = await bridge.withdraw(account, 2400);
         const up = await bridge.deposit(down, 2400);
         expect(up.equity).toBe(53_000);
         expect(up.dailyStartEquity).toBe(53_000);
-        expect(
-            JSON.parse(
-                (fetchMock.mock.calls[1] as [string, RequestInit])[1]
-                    .body as string,
-            ),
-        ).toEqual({
-            action: "deposit",
-            accountId: "a1",
-            amount: 2400,
+        const call = sent(fetchMock, 1);
+        expect(call.body).toMatchObject({
+            type: "account.deposit",
+            data: { accountId: "a1", amount: 240_000, currency: "USD" },
         });
-        expect(
-            (fetchMock.mock.calls[1] as [string, RequestInit])[1].headers,
-        ).toEqual({ "content-type": "application/json" });
+        expect(call.headers["webhook-id"]).toMatch(/^msg_/);
+        expect(call.headers["webhook-signature"]).toBeUndefined();
     });
 
-    it("freeze posts without applyPayout", async () => {
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValue(new Response(null, { status: 204 }));
+    it("freeze, unfreeze and close send their events", async () => {
+        const fetchMock = ok();
         vi.stubGlobal("fetch", fetchMock);
-        const bridge = createWebhookBridge(
-            "https://bridge.example/hook",
-            "secret",
-        );
+        const bridge = createWebhookBridge("https://bridge.example/hook", "k");
         await bridge.freeze(account);
-        expect(account.equity).toBe(53_000);
-        expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
-            action: "freeze",
-            accountId: "a1",
-        });
-    });
-
-    it("unfreeze posts without applyPayout", async () => {
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValue(new Response(null, { status: 204 }));
-        vi.stubGlobal("fetch", fetchMock);
-        const bridge = createWebhookBridge("https://bridge.example/hook");
         await bridge.unfreeze(account);
-        expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
-            action: "unfreeze",
-            accountId: "a1",
-        });
+        await bridge.closePosition(account, "p1");
+        expect(account.equity).toBe(53_000);
+        expect([0, 1, 2].map((i) => sent(fetchMock, i).body)).toMatchObject([
+            { type: "account.freeze", data: { accountId: "a1" } },
+            { type: "account.unfreeze", data: { accountId: "a1" } },
+            {
+                type: "position.close",
+                data: { accountId: "a1", positionId: "p1" },
+            },
+        ]);
     });
 
-    it("closePosition posts position id", async () => {
+    it("retries a 5xx with the same webhook-id, then fails without debiting", async () => {
+        vi.useFakeTimers();
         const fetchMock = vi
             .fn()
-            .mockResolvedValue(new Response(null, { status: 204 }));
+            .mockImplementation(
+                async () => new Response(null, { status: 500 }),
+            );
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge("https://bridge.example/hook");
-        await bridge.closePosition(account, "p1");
-        expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
-            action: "closePosition",
-            accountId: "a1",
-            positionId: "p1",
-        });
+        const out = bridge.withdraw(account, 2400);
+        const failed = expect(out).rejects.toThrow("bridge 500");
+        await vi.runAllTimersAsync();
+        await failed;
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        const ids = [0, 1, 2].map(
+            (i) => sent(fetchMock, i).headers["webhook-id"],
+        );
+        expect(new Set(ids).size).toBe(1);
     });
 
-    it("does not applyPayout on non-2xx", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-        );
+    it("does not retry a 4xx", async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValue(new Response(null, { status: 400 }));
+        vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge("https://bridge.example/hook");
         await expect(bridge.withdraw(account, 2400)).rejects.toThrow(
-            "bridge 500",
+            "bridge 400",
         );
+        expect(fetchMock).toHaveBeenCalledOnce();
     });
 
-    it("does not applyPayout on network fail", async () => {
-        vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    it("a network failure that recovers succeeds", async () => {
+        vi.useFakeTimers();
+        const fetchMock = vi
+            .fn()
+            .mockRejectedValueOnce(new Error("offline"))
+            .mockResolvedValue(new Response(null, { status: 204 }));
+        vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge("https://bridge.example/hook");
-        await expect(bridge.withdraw(account, 2400)).rejects.toThrow("offline");
+        const out = bridge.freeze(account);
+        await vi.runAllTimersAsync();
+        await expect(out).resolves.toBeUndefined();
+        expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
-    it("provision returns login", async () => {
-        const fetchMock = vi.fn().mockResolvedValue(
-            new Response(JSON.stringify({ login: "mt5", password: "pw" }), {
-                status: 200,
-            }),
-        );
+    it("provision sends minor units and returns the login", async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValue(Response.json({ login: "mt5", password: "pw" }));
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge("https://bridge.example/hook");
         await expect(bridge.provision(account, 50_000)).resolves.toEqual({
             login: "mt5",
             password: "pw",
         });
-        expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
-            action: "provision",
-            accountId: "a1",
-            balance: 50_000,
+        expect(sent(fetchMock).body).toMatchObject({
+            type: "account.provision",
+            data: { accountId: "a1", balance: 5_000_000, currency: "USD" },
         });
     });
 
-    it("provision rejects bad body", async () => {
+    it("provision rejects a bad body", async () => {
         vi.stubGlobal(
             "fetch",
             vi.fn().mockResolvedValue(new Response("{}", { status: 200 })),

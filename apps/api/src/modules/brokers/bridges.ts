@@ -38,6 +38,7 @@ export function getBridge(
             ? createWebhookBridge(
                   broker.bridge.url,
                   bridgeKeyOf(secrets, broker.id),
+                  firm.checkout.currency,
               )
             : undefined;
     }

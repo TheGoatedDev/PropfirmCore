@@ -1,4 +1,5 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
 import type { MockBook } from "./book.ts";
 import { handleBridge } from "./bridge.ts";
@@ -34,49 +35,68 @@ function books(): Map<string, MockBook> {
     ]);
 }
 
+/** A payload signed as the API signs it. */
+function signed(event: object, key = "secret") {
+    const now = new Date();
+    const raw = JSON.stringify({ ...event, timestamp: now.toISOString() });
+    return {
+        raw,
+        headers: {
+            "webhook-id": "msg_1",
+            "webhook-timestamp": String(Math.floor(now.getTime() / 1000)),
+            "webhook-signature": new Webhook(key, { format: "raw" }).sign(
+                "msg_1",
+                now,
+                raw,
+            ),
+        },
+    };
+}
+
+const freeze = (accountId: string) => ({
+    type: "account.freeze",
+    data: { accountId },
+});
+
 describe("handleBridge", () => {
     it("404 unknown account", () => {
-        expect(
-            handleBridge(books(), undefined, undefined, {
-                action: "freeze",
-                accountId: "missing",
-            }).status,
-        ).toBe(404);
+        const { raw, headers } = signed(freeze("missing"));
+        expect(handleBridge(books(), "secret", headers, raw).status).toBe(404);
     });
 
-    it("401 wrong key", () => {
-        expect(
-            handleBridge(books(), "secret", "nope", {
-                action: "freeze",
-                accountId: "a1",
-            }).status,
-        ).toBe(401);
+    it("401 when the signature is not the Bridge key's", () => {
+        const { raw, headers } = signed(freeze("a1"), "nope");
+        expect(handleBridge(books(), "secret", headers, raw).status).toBe(401);
     });
 
-    it("204 freeze when key matches", () => {
+    it("204 freeze when the signature checks out", () => {
         const m = books();
-        expect(
-            handleBridge(m, "secret", "secret", {
-                action: "freeze",
-                accountId: "a1",
-            }).status,
-        ).toBe(204);
+        const { raw, headers } = signed(freeze("a1"));
+        expect(handleBridge(m, "secret", headers, raw).status).toBe(204);
         expect(m.get("a1")?.frozen).toBe(true);
     });
 
     it("400 bad body", () => {
-        expect(handleBridge(books(), undefined, undefined, {}).status).toBe(
-            400,
-        );
+        expect(handleBridge(books(), undefined, {}, "{}").status).toBe(400);
+    });
+
+    it("withdraw takes minor units", () => {
+        const m = books();
+        const { raw, headers } = signed({
+            type: "account.withdraw",
+            data: { accountId: "a1", amount: 240_000, currency: "USD" },
+        });
+        expect(handleBridge(m, "secret", headers, raw).status).toBe(204);
+        expect(m.get("a1")?.account.equity).toBe(50_600);
     });
 
     it("200 provision creates book", () => {
         const m = new Map();
-        const res = handleBridge(m, undefined, undefined, {
-            action: "provision",
-            accountId: "new",
-            balance: 50_000,
+        const { raw, headers } = signed({
+            type: "account.provision",
+            data: { accountId: "new", balance: 5_000_000, currency: "USD" },
         });
+        const res = handleBridge(m, "secret", headers, raw);
         expect(res.status).toBe(200);
         expect(res.body).toEqual({ login: "new", password: "mock" });
         expect(m.get("new")?.account.balance).toBe(50_000);

@@ -1,5 +1,6 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import { Webhook } from "standardwebhooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getBridge } from "./bridges.ts";
 
@@ -11,6 +12,7 @@ const firm = {
             bridge: { provider: "webhook", url: "https://bridge.example/hook" },
         },
     ],
+    checkout: { provider: "manual", currency: "USD" },
 } as FirmConfig;
 
 const account = { id: "a1" } as TradingAccount;
@@ -20,7 +22,7 @@ describe("getBridge", () => {
         vi.unstubAllGlobals();
     });
 
-    it("webhook sends the Broker's Bridge key", async () => {
+    it("webhook signs with the Broker's Bridge key", async () => {
         const fetchMock = vi
             .fn()
             .mockResolvedValue(new Response(null, { status: 204 }));
@@ -32,18 +34,24 @@ describe("getBridge", () => {
         );
         await bridge?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-        expect((init.headers as Record<string, string>).Authorization).toBe(
-            "Bearer bk",
-        );
+        const headers = init.headers as Record<string, string>;
+        expect(
+            new Webhook("bk", { format: "raw" }).verify(
+                init.body as string,
+                headers,
+            ),
+        ).toMatchObject({ type: "account.freeze" });
+        // The key signs; it never travels.
+        expect(headers).not.toHaveProperty("Authorization");
     });
 
-    it("webhook without a Bridge key sends no Authorization", async () => {
+    it("webhook without a Bridge key sends no signature", async () => {
         const fetchMock = vi
             .fn()
             .mockResolvedValue(new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
         await getBridge(firm, "w", new Map())?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-        expect(init.headers).not.toHaveProperty("Authorization");
+        expect(init.headers).not.toHaveProperty("webhook-signature");
     });
 });
