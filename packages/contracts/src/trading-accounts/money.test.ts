@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firmFromWire, firmToWire } from "../firm/index.ts";
+import { firmFromWire, firmToWire } from "#/firm/index.ts";
 import {
     type TradingAccount,
     tradingAccountFromWire,

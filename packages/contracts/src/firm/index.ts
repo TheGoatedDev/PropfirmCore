@@ -4,7 +4,7 @@ import {
     fromMinor,
     minorUnitsSchema,
     toMinor,
-} from "../shared/index.ts";
+} from "#/shared/index.ts";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 

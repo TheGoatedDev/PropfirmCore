@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { offsetPageSchema, sortSchema } from "../shared/index.ts";
+import { offsetPageSchema, sortSchema } from "#/shared/index.ts";
 
 export const listUsersQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { rulesetSchema } from "../firm/index.ts";
-import { fillSchema, snapshotSchema } from "../ingest/index.ts";
+import { rulesetSchema } from "#/firm/index.ts";
+import { fillSchema, snapshotSchema } from "#/ingest/index.ts";
 import {
     currencyCodeSchema,
     cursorPageSchema,
@@ -9,7 +9,7 @@ import {
     offsetPageSchema,
     sortSchema,
     toMinor,
-} from "../shared/index.ts";
+} from "#/shared/index.ts";
 
 export const tradingAccountStatuses = ["active", "passed", "failed"] as const;
 export const tradingAccountStatusSchema = z.enum(tradingAccountStatuses);

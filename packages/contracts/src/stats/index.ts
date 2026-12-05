@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { currencyCodeSchema, minorUnitsSchema } from "../shared/index.ts";
+import { currencyCodeSchema, minorUnitsSchema } from "#/shared/index.ts";
 
 const bucket = z.object({
     count: z.number().int(),

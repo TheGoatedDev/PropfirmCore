@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cursorPageSchema } from "../shared/index.ts";
+import { cursorPageSchema } from "#/shared/index.ts";
 
 export const catalog = {
     user: ["list", "create", "ban", "set-role"],

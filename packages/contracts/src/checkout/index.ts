@@ -3,8 +3,8 @@ import {
     currencyCodeSchema,
     cursorPageSchema,
     minorUnitsSchema,
-} from "../shared/index.ts";
-import { tradingAccountWireSchema } from "../trading-accounts/index.ts";
+} from "#/shared/index.ts";
+import { tradingAccountWireSchema } from "#/trading-accounts/index.ts";
 
 export const paymentStatuses = [
     "pending",

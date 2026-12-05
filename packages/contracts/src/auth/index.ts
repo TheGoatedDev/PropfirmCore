@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { kycGates } from "../firm/index.ts";
-import { permissionsSchema } from "../roles/index.ts";
+import { kycGates } from "#/firm/index.ts";
+import { permissionsSchema } from "#/roles/index.ts";
 
 export const meSchema = z.object({
     id: z.string(),

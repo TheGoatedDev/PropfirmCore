@@ -16,7 +16,7 @@ import {
     isBuiltinRole,
     isStaff,
     within,
-} from "../index.ts";
+} from "#/index.ts";
 import {
     type AccessDb,
     loadRoles,

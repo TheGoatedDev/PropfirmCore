@@ -3,7 +3,7 @@ import {
     currencyCodeSchema,
     cursorPageSchema,
     minorUnitsSchema,
-} from "../shared/index.ts";
+} from "#/shared/index.ts";
 
 export const payoutStatuses = [
     "pending",
