@@ -3,6 +3,7 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { type Db, payments } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { err, ok, type ResultAsync, safeTry } from "neverthrow";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import { getAdapter } from "./checkout-adapters.ts";
 import {
@@ -25,6 +26,7 @@ export type StartCheckoutError =
 export function startCheckout(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     input: { userId: string; productId: string; brokerId: string },
 ): ResultAsync<
     PaymentDone & { redirectUrl: string | null },
@@ -61,7 +63,7 @@ export function startCheckout(
             brokerId: input.brokerId,
         });
         if (fee === 0) {
-            const done = yield* completePayment(db, firm, paymentId);
+            const done = yield* completePayment(db, firm, bridgeOf, paymentId);
             return ok({ ...done, redirectUrl: null });
         }
         const session = await adapter.create({

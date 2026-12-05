@@ -11,7 +11,7 @@ import { onUncoverableFor } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
-import { getBridge } from "@/modules/brokers/index.ts";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import {
     availableFor,
@@ -23,6 +23,7 @@ import { loadAccount, loadOpen, lockPayout } from "./payouts.repo.ts";
 export function approvePayout(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     payoutId: string,
 ): ResultAsync<PayoutDone, PayoutError> {
     // ponytail: row lock held during bridge HTTP, outbox/NAK if payout volume hurts
@@ -44,7 +45,7 @@ export function approvePayout(
                     true,
                 );
                 if (!account) return err("not_found" as const);
-                const bridge = getBridge(firm, account.brokerId);
+                const bridge = bridgeOf(account.brokerId);
                 if (!bridge) return err("unknown_bridge" as const);
                 const product = firm.products.find(
                     (p) => p.id === account.productId,

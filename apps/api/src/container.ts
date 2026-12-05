@@ -9,6 +9,7 @@ import {
     InjectionMode,
 } from "awilix";
 import {
+    type BridgeOf,
     type BrokerSecrets,
     brokerSecrets,
     brokersModule,
@@ -23,6 +24,7 @@ import {
 import { kycModule } from "@/modules/kyc/index.ts";
 import { payoutsModule } from "@/modules/payouts/index.ts";
 import { rolesModule } from "@/modules/roles/index.ts";
+import { statsModule } from "@/modules/stats/index.ts";
 import { tradingAccountsModule } from "@/modules/trading-accounts/index.ts";
 import { usersModule } from "@/modules/users/index.ts";
 import type { Auth } from "@/shared/auth.ts";
@@ -38,6 +40,8 @@ export type Infra = {
     /** The Firm config as one request or job saw it when it started. */
     firm: FirmConfig;
     secrets: BrokerSecrets;
+    /** Registered by the brokers module: the Bridge per Broker. */
+    bridgeOf: BridgeOf;
     publish: IngestPublish;
     /** Our own web origins: the only ones allowed, with credentials. */
     corsOrigins: string[];
@@ -51,6 +55,7 @@ const modules = {
     ...kycModule,
     ...payoutsModule,
     ...rolesModule,
+    ...statsModule,
     ...tradingAccountsModule,
     ...usersModule,
 };

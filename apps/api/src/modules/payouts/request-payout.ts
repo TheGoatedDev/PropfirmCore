@@ -5,7 +5,7 @@ import { type Db, payouts } from "@propfirmcore/db";
 import { onFundedPhase } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { err, ok, ResultAsync } from "neverthrow";
-import { getBridge } from "@/modules/brokers/index.ts";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
 import {
     availableFor,
@@ -18,6 +18,7 @@ import { loadAccount, loadOpen } from "./payouts.repo.ts";
 export function requestPayout(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     input: { userId: string; tradingAccountId: string; amount: number },
 ): ResultAsync<PayoutDone, PayoutError> {
     return new ResultAsync(
@@ -46,7 +47,7 @@ export function requestPayout(
             if (input.amount > available)
                 return err("amount_too_high" as const);
             if (spec.mode === "freezeUntilApproved") {
-                const bridge = getBridge(firm, account.brokerId);
+                const bridge = bridgeOf(account.brokerId);
                 if (!bridge) return err("unknown_bridge" as const);
                 try {
                     await bridge.freeze(account);

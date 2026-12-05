@@ -1,0 +1,34 @@
+import { firmFromWire, firmToWire } from "@propfirmcore/contracts/firm";
+import type { Infra } from "@/container.ts";
+import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
+import type { replaceFirm } from "./firm.repo.ts";
+import { firmView } from "./firm.routes.ts";
+import { replaceFirmConfig } from "./replace-firm-config.ts";
+
+export function makeFirm({
+    db,
+    firm,
+    firmHolder,
+    secrets,
+}: Pick<Infra, "db" | "firm" | "firmHolder" | "secrets">) {
+    return {
+        /** The Firm config this request saw, on the wire. */
+        view() {
+            return firmToWire(firmView(firm, secrets));
+        },
+        /** Replace the live config; this process picks it up at once. */
+        replace(body: Parameters<typeof replaceFirm>[1]) {
+            return replaceFirmConfig(
+                db,
+                firmHolder.current,
+                firmFromWire(body),
+            ).map(async (live) => {
+                firmHolder.current = live;
+                await loadBrokerSecrets(db, secrets);
+                return firmToWire(firmView(live, secrets));
+            });
+        },
+    };
+}
+
+export type Firm = ReturnType<typeof makeFirm>;

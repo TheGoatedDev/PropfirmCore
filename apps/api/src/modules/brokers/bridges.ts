@@ -13,6 +13,19 @@ export const bridges: Record<string, Bridge> = {
     loopback: loopbackBridge,
 };
 
+/** The Bridge for a Broker in this request's Firm config. */
+export type BridgeOf = (brokerId: string) => Bridge | undefined;
+
+export function makeBridgeOf({
+    firm,
+    secrets,
+}: {
+    firm: FirmConfig;
+    secrets: BrokerSecrets;
+}): BridgeOf {
+    return (brokerId) => getBridge(firm, brokerId, secrets);
+}
+
 export function getBridge(
     firm: FirmConfig,
     brokerId: string,

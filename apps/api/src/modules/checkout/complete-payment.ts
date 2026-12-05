@@ -12,7 +12,7 @@ import { openTradingAccount } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
-import { getBridge } from "@/modules/brokers/index.ts";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
 export type CompletePaymentError =
@@ -31,17 +31,21 @@ export type PaymentDone = {
 export function completePayment(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     paymentId: string,
 ): ResultAsync<PaymentDone, CompletePaymentError> {
     event.set({ "app.payment.id": paymentId });
     return new ResultAsync(
-        businessSpan("checkout complete", () => complete(db, firm, paymentId)),
+        businessSpan("checkout complete", () =>
+            complete(db, firm, bridgeOf, paymentId),
+        ),
     );
 }
 
 async function complete(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     paymentId: string,
 ): Promise<Result<PaymentDone, CompletePaymentError>> {
     const rows = await db
@@ -82,7 +86,7 @@ async function complete(
         return err("kyc_required" as const);
     }
     const now = new Date().toISOString();
-    const bridge = getBridge(firm, payment.brokerId);
+    const bridge = bridgeOf(payment.brokerId);
     if (!bridge) return err("unknown_bridge" as const);
     const account = openTradingAccount(
         createId(),

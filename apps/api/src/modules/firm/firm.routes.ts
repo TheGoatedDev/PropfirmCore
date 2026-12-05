@@ -4,22 +4,15 @@ import {
     type FirmConfig,
     type FirmView,
     firmConfigWriteWireSchema,
-    firmFromWire,
-    firmToWire,
     firmViewWireSchema,
 } from "@propfirmcore/contracts/firm";
 import type { AppEnv } from "@/container.ts";
-import {
-    type BrokerSecrets,
-    brokerSecrets,
-    loadBrokerSecrets,
-} from "@/modules/brokers/index.ts";
+import { type BrokerSecrets, brokerSecrets } from "@/modules/brokers/index.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import { replaceFirmConfig } from "./replace-firm-config.ts";
 
 export function firmView(
     firm: FirmConfig,
@@ -58,7 +51,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, firm, secrets } = c.var.scope.cradle;
+            const { auth, firmService } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -66,7 +59,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
                 throw new Problem(403);
             }
-            return c.json(firmToWire(firmView(firm, secrets)), 200);
+            return c.json(firmService.view(), 200);
         },
     );
 
@@ -104,12 +97,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const {
-                auth,
-                firmHolder: holder,
-                db,
-                secrets,
-            } = c.var.scope.cradle;
+            const { auth, firmService } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -117,16 +105,10 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
                 throw new Problem(403);
             }
-            const live = orProblem(
-                await replaceFirmConfig(
-                    db,
-                    holder.current,
-                    firmFromWire(c.req.valid("json")),
-                ),
+            return c.json(
+                orProblem(await firmService.replace(c.req.valid("json"))),
+                200,
             );
-            holder.current = live;
-            await loadBrokerSecrets(db, secrets);
-            return c.json(firmToWire(firmView(live, secrets)), 200);
         },
     );
 }

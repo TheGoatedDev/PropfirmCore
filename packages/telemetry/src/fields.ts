@@ -61,4 +61,7 @@ export interface EventFields {
     "app.ingest.duplicate": boolean;
     "app.idempotency.replayed": boolean;
     "app.bridge.failed_call": string;
+    "app.broker.bridge_key_set": boolean;
+    "app.checkout.provider": string;
+    "app.payment.count": number;
 }

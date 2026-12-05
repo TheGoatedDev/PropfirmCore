@@ -24,7 +24,7 @@ import {
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { and, eq, inArray } from "drizzle-orm";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
-import { getBridge } from "@/modules/brokers/index.ts";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
 async function loadExisting(
@@ -73,12 +73,12 @@ async function persistBreaches(
 }
 
 async function runCloses(
-    firm: FirmConfig,
+    bridgeOf: BridgeOf,
     account: TradingAccount,
     closes: SettleClose[],
 ): Promise<void> {
     if (closes.length === 0) return;
-    const bridge = getBridge(firm, account.brokerId);
+    const bridge = bridgeOf(account.brokerId);
     if (!bridge) return;
     const seen = new Set<string>();
     for (const c of closes) {
@@ -113,13 +113,14 @@ type Settled = { account: TradingAccount; closes: SettleClose[] };
 export function ingestSnapshot(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     id: string,
     body: Snapshot,
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product"> {
     event.set({ "app.trading_account.id": id });
     return new ResultAsync(
         businessSpan("settle snapshot", () =>
-            settleSnapshot(db, firm, id, body),
+            settleSnapshot(db, firm, bridgeOf, id, body),
         ),
     );
 }
@@ -127,6 +128,7 @@ export function ingestSnapshot(
 async function settleSnapshot(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     id: string,
     body: Snapshot,
 ): Promise<Result<TradingAccount, "not_found" | "unknown_product">> {
@@ -193,13 +195,14 @@ async function settleSnapshot(
         },
     );
     if (out.isErr()) return err(out.error);
-    await runCloses(firm, out.value.account, out.value.closes);
+    await runCloses(bridgeOf, out.value.account, out.value.closes);
     return ok(out.value.account);
 }
 
 export function ingestFills(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     id: string,
     incoming: Fill[],
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product" | "frozen"> {
@@ -208,13 +211,16 @@ export function ingestFills(
         "app.ingest.fill_count": incoming.length,
     });
     return new ResultAsync(
-        businessSpan("settle fills", () => settleFills(db, firm, id, incoming)),
+        businessSpan("settle fills", () =>
+            settleFills(db, firm, bridgeOf, id, incoming),
+        ),
     );
 }
 
 async function settleFills(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     id: string,
     incoming: Fill[],
 ): Promise<Result<TradingAccount, "not_found" | "unknown_product" | "frozen">> {
@@ -288,6 +294,6 @@ async function settleFills(
         },
     );
     if (out.isErr()) return err(out.error);
-    await runCloses(firm, out.value.account, out.value.closes);
+    await runCloses(bridgeOf, out.value.account, out.value.closes);
     return ok(out.value.account);
 }

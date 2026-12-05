@@ -4,26 +4,15 @@ import {
     ingestKeyCreatedSchema,
     setBridgeKeyBodySchema,
 } from "@propfirmcore/contracts/brokers";
-import {
-    type BrokerView,
-    brokerViewSchema,
-} from "@propfirmcore/contracts/firm";
+import { brokerViewSchema } from "@propfirmcore/contracts/firm";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
-import { brokerOf } from "@propfirmcore/domain";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
-import { firmView } from "@/modules/firm/index.ts";
-import { orProblem, toProblem } from "@/shared/errors.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import {
-    loadBrokerSecrets,
-    revokeIngestKey,
-    rotateIngestKey,
-    setBridgeKey,
-} from "./credentials.ts";
 
 const errors = {
     401: problem(httpDesc.unauthorized),
@@ -49,15 +38,6 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         return undefined;
     }
 
-    async function viewOf(
-        c: Context<AppEnv>,
-        id: string,
-    ): Promise<BrokerView | undefined> {
-        const { db, firm, secrets } = c.var.scope.cradle;
-        await loadBrokerSecrets(db, secrets);
-        return firmView(firm, secrets).brokers.find((b) => b.id === id);
-    }
-
     app.openapi(
         createRoute({
             method: "post",
@@ -79,13 +59,12 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets } = c.var.scope.cradle;
+            const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            const key = orProblem(await rotateIngestKey(db, id));
-            await loadBrokerSecrets(db, secrets);
+            const key = orProblem(await brokers.rotateIngestKey(id));
             return c.json({ ingestKey: key }, 200);
         },
     );
@@ -102,13 +81,12 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             responses: { 204: { description: "Revoked." }, ...errors },
         }),
         async (c) => {
-            const { db, secrets } = c.var.scope.cradle;
+            const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            orProblem(await revokeIngestKey(db, id));
-            await loadBrokerSecrets(db, secrets);
+            orProblem(await brokers.revokeIngestKey(id));
             return c.body(null, 204);
         },
     );
@@ -138,19 +116,14 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { firm, db } = c.var.scope.cradle;
+            const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            const { bridgeKey: key } = c.req.valid("json");
-            const broker = brokerOf(firm, id);
-            if (!broker) throw new Problem(404);
-            if (broker.bridge.provider !== "webhook" && key !== null) {
-                throw toProblem("bridge_not_webhook");
-            }
-            orProblem(await setBridgeKey(db, id, key));
-            const view = await viewOf(c, id);
+            const { bridgeKey } = c.req.valid("json");
+            orProblem(await brokers.setBridgeKey(id, bridgeKey));
+            const view = await brokers.view(id);
             if (!view) throw new Problem(404);
             return c.json(view, 200);
         },

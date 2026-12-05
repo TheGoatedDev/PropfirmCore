@@ -6,12 +6,16 @@ import type { Infra } from "@/container.ts";
 import { ingestFills, ingestSnapshot } from "./settle-ingest.ts";
 
 /** Worker side: settle one message from the ingest stream. */
-export function makeSettle({ db, firm }: Pick<Infra, "db" | "firm">) {
+export function makeSettle({
+    db,
+    firm,
+    bridgeOf,
+}: Pick<Infra, "db" | "firm" | "bridgeOf">) {
     return {
         snapshot: (msg: IngestSnapshotMsg) =>
-            ingestSnapshot(db, firm, msg.accountId, msg),
+            ingestSnapshot(db, firm, bridgeOf, msg.accountId, msg),
         fills: (msg: IngestFillsMsg) =>
-            ingestFills(db, firm, msg.accountId, msg.fills),
+            ingestFills(db, firm, bridgeOf, msg.accountId, msg.fills),
     };
 }
 

@@ -1,3 +1,6 @@
+import { asFunction } from "awilix";
+import { makeFirm } from "./firm.service.ts";
+
 export {
     defaultFirmPath,
     ensureFirm,
@@ -5,4 +8,8 @@ export {
     loadLiveFirm,
 } from "./firm.repo.ts";
 export { firmView, mountFirm } from "./firm.routes.ts";
-export const firmModule = {};
+export type { Firm } from "./firm.service.ts";
+
+export const firmModule = {
+    firmService: asFunction(makeFirm).scoped(),
+};

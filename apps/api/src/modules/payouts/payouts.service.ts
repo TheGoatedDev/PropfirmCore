@@ -7,7 +7,11 @@ import { fillsFrozenForAccount } from "./payout-rules.ts";
 import { rejectPayout } from "./reject-payout.ts";
 import { requestPayout } from "./request-payout.ts";
 
-export function makePayouts({ db, firm }: Pick<Infra, "db" | "firm">) {
+export function makePayouts({
+    db,
+    firm,
+    bridgeOf,
+}: Pick<Infra, "db" | "firm" | "bridgeOf">) {
     return {
         request: (input: {
             userId: string;
@@ -15,15 +19,15 @@ export function makePayouts({ db, firm }: Pick<Infra, "db" | "firm">) {
             amount: number;
         }) => {
             event.set({ "app.trading_account.id": input.tradingAccountId });
-            return requestPayout(db, firm, input);
+            return requestPayout(db, firm, bridgeOf, input);
         },
         approve: (id: string) => {
             event.set({ "app.payout.id": id });
-            return approvePayout(db, firm, id);
+            return approvePayout(db, firm, bridgeOf, id);
         },
         reject: (id: string) => {
             event.set({ "app.payout.id": id });
-            return rejectPayout(db, firm, id);
+            return rejectPayout(db, firm, bridgeOf, id);
         },
         markPaid: (id: string) => {
             event.set({ "app.payout.id": id });

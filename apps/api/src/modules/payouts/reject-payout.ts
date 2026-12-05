@@ -10,7 +10,7 @@ import {
 import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
-import { getBridge } from "@/modules/brokers/index.ts";
+import type { BridgeOf } from "@/modules/brokers/index.ts";
 import {
     type PayoutDone,
     type PayoutError,
@@ -21,6 +21,7 @@ import { loadAccount, lockPayout } from "./payouts.repo.ts";
 export function rejectPayout(
     db: Db,
     firm: FirmConfig,
+    bridgeOf: BridgeOf,
     payoutId: string,
 ): ResultAsync<PayoutDone, PayoutError> {
     // ponytail: row lock held during bridge HTTP, outbox/NAK if payout volume hurts
@@ -42,7 +43,7 @@ export function rejectPayout(
                 if (!account) return err("not_found" as const);
                 const spec = productPayout(firm, account.productId);
                 if (spec?.mode === "freezeUntilApproved") {
-                    const bridge = getBridge(firm, account.brokerId);
+                    const bridge = bridgeOf(account.brokerId);
                     if (!bridge) return err("unknown_bridge" as const);
                     try {
                         await bridge.unfreeze(account);
@@ -74,7 +75,7 @@ export function rejectPayout(
                 true,
             );
             if (!account) return err("not_found" as const);
-            const bridge = getBridge(firm, account.brokerId);
+            const bridge = bridgeOf(account.brokerId);
             if (!bridge) return err("unknown_bridge" as const);
             let nextAccount: TradingAccount;
             try {
