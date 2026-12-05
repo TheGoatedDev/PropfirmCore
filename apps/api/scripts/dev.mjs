@@ -1,8 +1,15 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const cwd = fileURLToPath(new URL("..", import.meta.url));
 const envFile = "../../.env.example";
+
+// Same order as a deploy: migrate, then start. The API never migrates itself.
+process.loadEnvFile(new URL(`../${envFile}`, import.meta.url));
+execFileSync("pnpm", ["--filter", "@propfirmcore/db", "db:migrate"], {
+    stdio: "inherit",
+});
+
 const kids = ["src/main.ts", "src/worker.ts"].map((f) =>
     spawn(
         "pnpm",
