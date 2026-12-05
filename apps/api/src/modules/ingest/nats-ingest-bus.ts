@@ -111,45 +111,59 @@ async function consume(
     for await (const m of messages) {
         // Buffered but not started: leave it unacked for redelivery.
         if (stopping()) break;
-        const { links, fields } = linkFrom(carrierOf(m.headers));
-        // One wide event per run; each redelivery is a new run.
-        await withEvent(
-            `job ${m.subject}`,
-            {
-                ...fields,
-                "app.job.name": m.subject,
-                "app.job.id": String(m.info.streamSequence),
-                "app.job.attempt": m.info.deliveryCount,
-                "app.job.age_ms": Math.max(
-                    0,
-                    Date.now() - Math.floor(m.info.timestampNanos / 1e6),
-                ),
-                "app.job.deadline_ms": settleDeadlineMs,
-                "app.ingest.kind":
-                    m.subject === ingestFillsSubject ? "fills" : "snapshot",
-            },
-            async () => {
-                try {
-                    const { settle } = container.createScope().cradle;
-                    const result =
-                        m.subject === ingestSnapshotSubject
-                            ? await settle.snapshot(decodeSnapshot(m.data))
-                            : m.subject === ingestFillsSubject
-                              ? await settle.fills(decodeFills(m.data))
-                              : undefined;
-                    // Expected failures are acked, not retried, as before.
-                    if (result?.isErr()) {
-                        event.set({ "app.error.code": result.error });
-                    }
-                    event.set({ "app.job.will_retry": false });
-                    m.ack();
-                } catch (e) {
-                    event.set({ "app.job.will_retry": true });
-                    m.nak();
-                    throw e;
-                }
-            },
-            links,
-        ).catch(() => undefined); // recorded on the event; keep consuming
+        await settleMessage(m, container);
     }
+}
+
+/** The fields of a JetStream message one settle run reads. */
+export type SettleMsg = Pick<
+    JsMsg,
+    "subject" | "data" | "headers" | "info" | "ack" | "nak"
+>;
+
+/** One settle run: one wide event, acked on success, nak'd on a throw. */
+export async function settleMessage(
+    m: SettleMsg,
+    container: AppContainer,
+): Promise<void> {
+    const { links, fields } = linkFrom(carrierOf(m.headers));
+    // One wide event per run; each redelivery is a new run.
+    await withEvent(
+        `job ${m.subject}`,
+        {
+            ...fields,
+            "app.job.name": m.subject,
+            "app.job.id": String(m.info.streamSequence),
+            "app.job.attempt": m.info.deliveryCount,
+            "app.job.age_ms": Math.max(
+                0,
+                Date.now() - Math.floor(m.info.timestampNanos / 1e6),
+            ),
+            "app.job.deadline_ms": settleDeadlineMs,
+            "app.ingest.kind":
+                m.subject === ingestFillsSubject ? "fills" : "snapshot",
+        },
+        async () => {
+            try {
+                const { settle } = container.createScope().cradle;
+                const result =
+                    m.subject === ingestSnapshotSubject
+                        ? await settle.snapshot(decodeSnapshot(m.data))
+                        : m.subject === ingestFillsSubject
+                          ? await settle.fills(decodeFills(m.data))
+                          : undefined;
+                // Expected failures are acked, not retried, as before.
+                if (result?.isErr()) {
+                    event.set({ "app.error.code": result.error });
+                }
+                event.set({ "app.job.will_retry": false });
+                m.ack();
+            } catch (e) {
+                event.set({ "app.job.will_retry": true });
+                m.nak();
+                throw e;
+            }
+        },
+        links,
+    ).catch(() => undefined); // recorded on the event; keep consuming
 }
