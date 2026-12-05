@@ -8,11 +8,13 @@ import {
     roleSchema,
     updateRoleBodySchema,
 } from "@propfirmcore/contracts/roles";
+import { cursorQuerySchema } from "@propfirmcore/contracts/shared";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { pageOf } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 
@@ -39,23 +41,26 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
             operationId: "listRoles",
             summary: "List Roles",
             tags: [tags.roles],
+            request: { query: cursorQuerySchema },
             responses: {
                 200: {
-                    description:
-                        "Builtin and custom Roles, in one page. Any Staff.",
+                    description: "Builtin and custom Roles. Any Staff.",
                     ...json(roleListSchema),
                 },
                 401: err(httpDesc.unauthorized),
                 403: err(httpDesc.forbidden),
+                422: err(httpDesc.invalid),
             },
         }),
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
             if (!who) throw new Problem(401);
-            const list = orProblem(await roles.list(who));
-            // shortcut: Roles are few, so one page; add limit and cursor if not.
-            return c.json({ data: list.map(wire), nextCursor: null }, 200);
+            const list = orProblem(await roles.list(who)).map(wire);
+            return c.json(
+                pageOf(list, c.req.valid("query"), (r) => r.name),
+                200,
+            );
         },
     );
 

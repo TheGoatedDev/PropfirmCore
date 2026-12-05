@@ -1,4 +1,9 @@
-import { configureApiClient, getMe, listRoles } from "@propfirmcore/api-client";
+import {
+    configureApiClient,
+    fetchAll,
+    getMe,
+    listRoles,
+} from "@propfirmcore/api-client";
 
 configureApiClient({
     baseURL: "/api/v1",
@@ -12,7 +17,7 @@ export async function fetchMe() {
 }
 
 export async function fetchRoles() {
-    return (await listRoles()).data;
+    return fetchAll((cursor) => listRoles({ query: { cursor } }));
 }
 
 /** A fresh Idempotency-Key per mutation, for POSTs that move money. */
