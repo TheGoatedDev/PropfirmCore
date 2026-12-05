@@ -1,4 +1,4 @@
-import type { TradingAccount } from "@propfirmcore/domain";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 
 export type Provisioned = { login: string; password: string };
 

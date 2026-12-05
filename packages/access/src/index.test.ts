@@ -1,3 +1,7 @@
+import {
+    permissionsSchema,
+    roleNameSchema,
+} from "@propfirmcore/contracts/roles";
 import { describe, expect, it } from "vitest";
 import {
     builtinRoles,
@@ -6,8 +10,6 @@ import {
     isBuiltinRole,
     isStaff,
     permissionsOf,
-    permissionsSchema,
-    roleNameSchema,
     within,
 } from "./index.ts";
 

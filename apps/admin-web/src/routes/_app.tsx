@@ -1,9 +1,5 @@
-import {
-    type Action,
-    hasPermission,
-    isStaff,
-    type Resource,
-} from "@propfirmcore/access";
+import { hasPermission, isStaff } from "@propfirmcore/access";
+import type { Action, Resource } from "@propfirmcore/contracts/roles";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
 import { useQueryClient } from "@tanstack/react-query";
 import {

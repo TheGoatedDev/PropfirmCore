@@ -1,4 +1,6 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Fill, Snapshot } from "@propfirmcore/contracts/ingest";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import {
     type Db,
     fills,
@@ -15,12 +17,9 @@ import {
     applyFills,
     applySnapshot,
     type ExistingBreach,
-    type Fill,
     fillsFrozen,
     type RuleBreach,
     type SettleClose,
-    type Snapshot,
-    type TradingAccount,
 } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { and, eq, inArray } from "drizzle-orm";

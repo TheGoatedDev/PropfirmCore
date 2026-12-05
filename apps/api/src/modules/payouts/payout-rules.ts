@@ -1,11 +1,11 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Payout } from "@propfirmcore/contracts/payouts";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import type { Exec } from "@propfirmcore/db";
 import {
     availablePayout,
     fillsFrozen,
-    type Payout,
     reservedAmount,
-    type TradingAccount,
 } from "@propfirmcore/domain";
 import { loadOpen } from "./payouts.repo.ts";
 

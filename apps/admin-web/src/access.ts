@@ -1,10 +1,9 @@
-import {
-    type Action,
-    hasPermission,
-    type Permissions,
-    type Resource,
-    within,
-} from "@propfirmcore/access";
+import { hasPermission, within } from "@propfirmcore/access";
+import type {
+    Action,
+    Permissions,
+    Resource,
+} from "@propfirmcore/contracts/roles";
 import { useQuery } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 import { fetchRoles, keys } from "./api.ts";

@@ -6,16 +6,6 @@ import {
     resources,
 } from "@propfirmcore/contracts/roles";
 
-export {
-    type Action,
-    catalog,
-    type Permissions,
-    permissionsSchema,
-    type Resource,
-    resources,
-    roleNameSchema,
-} from "@propfirmcore/contracts/roles";
-
 /**
  * Keep only catalog Permissions, deduped, in catalog order. Stored Roles may
  * name actions a later release removed.

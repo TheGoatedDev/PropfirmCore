@@ -1,4 +1,5 @@
-import { applyPayout, type TradingAccount } from "@propfirmcore/domain";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import { applyPayout } from "@propfirmcore/domain";
 
 export type MockBook = {
     account: TradingAccount;

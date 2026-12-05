@@ -1,7 +1,8 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Payout } from "@propfirmcore/contracts/payouts";
 import { type Db, payouts } from "@propfirmcore/db";
-import { onFundedPhase, type Payout } from "@propfirmcore/domain";
+import { onFundedPhase } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { err, ok, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";

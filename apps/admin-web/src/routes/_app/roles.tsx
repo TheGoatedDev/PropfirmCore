@@ -1,11 +1,10 @@
+import { hasPermission, within } from "@propfirmcore/access";
 import {
     catalog,
-    hasPermission,
     type Permissions,
     type Resource,
     resources,
-    within,
-} from "@propfirmcore/access";
+} from "@propfirmcore/contracts/roles";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import {

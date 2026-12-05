@@ -1,3 +1,4 @@
+import type { Permissions } from "@propfirmcore/contracts/roles";
 import { firmRoles } from "@propfirmcore/db/schema";
 import type { AuthContext } from "better-auth";
 import { eq, sql } from "drizzle-orm";
@@ -14,7 +15,6 @@ import {
     cleanPermissions,
     isBuiltinRole,
     isStaff,
-    type Permissions,
     within,
 } from "../index.ts";
 import {

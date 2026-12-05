@@ -1,4 +1,5 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import {
     type Db,
     tradingAccounts,
@@ -11,7 +12,6 @@ import {
     forcePass,
     reactivate,
     resyncRuleset,
-    type TradingAccount,
 } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";

@@ -1,11 +1,12 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { Payout } from "@propfirmcore/contracts/payouts";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import {
     type Db,
     payouts,
     tradingAccounts,
     tradingAccountToRow,
 } from "@propfirmcore/db";
-import type { Payout, TradingAccount } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";

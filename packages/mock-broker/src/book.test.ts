@@ -1,4 +1,4 @@
-import type { TradingAccount } from "@propfirmcore/domain";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { describe, expect, it } from "vitest";
 import { applyAction, type MockBook } from "./book.ts";
 

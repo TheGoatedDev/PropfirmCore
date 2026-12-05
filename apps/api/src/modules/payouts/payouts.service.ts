@@ -1,4 +1,4 @@
-import type { TradingAccount } from "@propfirmcore/domain";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
 import { approvePayout } from "./approve-payout.ts";

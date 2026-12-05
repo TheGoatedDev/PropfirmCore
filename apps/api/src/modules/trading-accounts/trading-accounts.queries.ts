@@ -1,4 +1,8 @@
 import { roleHasPermission } from "@propfirmcore/access/server";
+import type {
+    TradingAccount,
+    TradingAccountStatus,
+} from "@propfirmcore/contracts/trading-accounts";
 import {
     type Db,
     fills,
@@ -8,10 +12,6 @@ import {
     tradingAccounts,
     user,
 } from "@propfirmcore/db";
-import type {
-    TradingAccount,
-    TradingAccountStatus,
-} from "@propfirmcore/domain";
 import { and, asc, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
     afterCursor,

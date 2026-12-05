@@ -1,5 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import {
     type Db,
     payments,
@@ -7,7 +8,7 @@ import {
     tradingAccounts,
     tradingAccountToRow,
 } from "@propfirmcore/db";
-import { openTradingAccount, type TradingAccount } from "@propfirmcore/domain";
+import { openTradingAccount } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
