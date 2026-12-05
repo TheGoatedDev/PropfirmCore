@@ -1,9 +1,11 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
     buyProduct,
     byUrl,
     errorMessage,
     listProductsQueryOptions,
 } from "@propfirmcore/api-client";
+import { buyProductBodySchema } from "@propfirmcore/contracts/checkout";
 import {
     productFromWire,
     productViewSchema,
@@ -20,10 +22,13 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import { Form, FormField } from "@propfirmcore/ui/components/form";
 import { formatAmount, formatPercent } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
@@ -129,38 +134,14 @@ export function ProductCatalog() {
                                     {p.phases.map((ph) => ph.name).join(" → ")}
                                 </p>
                             </div>
-                            <form
-                                className="flex items-center gap-2"
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    const brokerId = String(
-                                        new FormData(e.currentTarget).get(
-                                            "brokerId",
-                                        ) ?? "",
-                                    );
+                            <BuyForm
+                                productId={p.id}
+                                brokers={p.brokers}
+                                onBuy={(brokerId) => {
                                     setError(null);
                                     buy.mutate({ id: p.id, brokerId });
                                 }}
-                            >
-                                <select
-                                    name="brokerId"
-                                    aria-label="Broker"
-                                    className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-                                    required
-                                >
-                                    {p.brokers.map((b) => (
-                                        <option key={b.id} value={b.id}>
-                                            {b.name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <Button
-                                    type="submit"
-                                    data-testid={`product-buy-${p.id}`}
-                                >
-                                    Buy
-                                </Button>
-                            </form>
+                            />
                         </CardHeader>
                         <CardContent>
                             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm tabular-nums sm:grid-cols-4 xl:grid-cols-7">
@@ -178,5 +159,51 @@ export function ProductCatalog() {
                 ))}
             </div>
         </section>
+    );
+}
+
+/** Pick a broker and buy: the API's buy body schema validates the choice. */
+function BuyForm({
+    productId,
+    brokers,
+    onBuy,
+}: {
+    productId: string;
+    brokers: { id: string; name: string }[];
+    onBuy: (brokerId: string) => void;
+}) {
+    const form = useForm<z.infer<typeof buyProductBodySchema>>({
+        resolver: zodResolver(buyProductBodySchema),
+        defaultValues: { brokerId: brokers[0]?.id ?? "" },
+    });
+    return (
+        <Form {...form}>
+            <form
+                className="flex items-center gap-2"
+                noValidate
+                onSubmit={form.handleSubmit((v) => onBuy(v.brokerId))}
+            >
+                <FormField
+                    control={form.control}
+                    name="brokerId"
+                    render={({ field }) => (
+                        <select
+                            aria-label="Broker"
+                            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+                            {...field}
+                        >
+                            {brokers.map((b) => (
+                                <option key={b.id} value={b.id}>
+                                    {b.name}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+                />
+                <Button type="submit" data-testid={`product-buy-${productId}`}>
+                    Buy
+                </Button>
+            </form>
+        </Form>
     );
 }

@@ -1,3 +1,4 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
     createPayout,
     errorMessage,
@@ -15,6 +16,7 @@ import {
     listTradingAccountSnapshotsQueryKey,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
+import { requestPayoutFormSchema } from "@propfirmcore/contracts/payouts";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
 import {
     type TradingAccountWire,
@@ -29,8 +31,14 @@ import {
     CardTitle,
 } from "@propfirmcore/ui/components/card";
 import { DescriptionList } from "@propfirmcore/ui/components/description-list";
+import {
+    Form,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
-import { Label } from "@propfirmcore/ui/components/label";
 import {
     EmptyNote,
     PageSection,
@@ -52,12 +60,10 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FormEvent } from "react";
-import { z } from "zod";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
-
-const payoutSchema = z.object({ amount: z.coerce.number().positive() });
 
 type Fill = {
     externalId: string;
@@ -137,6 +143,15 @@ export function AccountDetail({ id }: { id: string }) {
         select: (data) => data.data,
     });
 
+    const payoutForm = useForm<
+        z.input<typeof requestPayoutFormSchema>,
+        unknown,
+        z.output<typeof requestPayoutFormSchema>
+    >({
+        resolver: zodResolver(requestPayoutFormSchema),
+        defaultValues: { amount: "" },
+    });
+
     const requestPayout = useMutation({
         mutationFn: async (amount: number) => {
             const currency = account.data?.currency ?? "USD";
@@ -190,17 +205,9 @@ export function AccountDetail({ id }: { id: string }) {
     ];
     if (max !== undefined) rules.push(["Max warnings", String(max)]);
 
-    async function submitPayout(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    function submitPayout(input: z.output<typeof requestPayoutFormSchema>) {
         setError(null);
-        const parsed = payoutSchema.safeParse({
-            amount: new FormData(e.currentTarget).get("amount"),
-        });
-        if (!parsed.success) {
-            setError(parsed.error.issues[0]?.message ?? "Invalid");
-            return;
-        }
-        requestPayout.mutate(parsed.data.amount);
+        requestPayout.mutate(input.amount);
     }
 
     return (
@@ -282,28 +289,45 @@ export function AccountDetail({ id }: { id: string }) {
             </PageSection>
             <PageSection title="Payouts">
                 {funded ? (
-                    <form
-                        className="flex items-end gap-3"
-                        onSubmit={(e) => void submitPayout(e)}
-                    >
-                        <div className="space-y-1">
-                            <Label htmlFor="amount">Payout amount</Label>
-                            <Input
-                                id="amount"
-                                name="amount"
-                                type="number"
-                                min="0"
-                                step="any"
-                                required
-                            />
-                        </div>
-                        <Button
-                            type="submit"
-                            disabled={requestPayout.isPending}
+                    <Form {...payoutForm}>
+                        <form
+                            className="flex items-end gap-3"
+                            noValidate
+                            onSubmit={payoutForm.handleSubmit(submitPayout)}
                         >
-                            Request
-                        </Button>
-                    </form>
+                            <FormField
+                                control={payoutForm.control}
+                                name="amount"
+                                render={({ field, fieldState }) => (
+                                    <FormItem>
+                                        <FormLabel htmlFor="amount">
+                                            Payout amount
+                                        </FormLabel>
+                                        <Input
+                                            id="amount"
+                                            type="number"
+                                            min="0"
+                                            step="any"
+                                            aria-invalid={
+                                                fieldState.invalid || undefined
+                                            }
+                                            {...field}
+                                            value={String(field.value ?? "")}
+                                        />
+                                        <FormMessage>
+                                            {fieldState.error?.message}
+                                        </FormMessage>
+                                    </FormItem>
+                                )}
+                            />
+                            <Button
+                                type="submit"
+                                disabled={requestPayout.isPending}
+                            >
+                                Request
+                            </Button>
+                        </form>
+                    </Form>
                 ) : null}
                 {(payouts.data ?? []).length === 0 ? (
                     <EmptyNote>No payouts yet.</EmptyNote>

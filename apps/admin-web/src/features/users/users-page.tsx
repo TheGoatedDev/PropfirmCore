@@ -1,3 +1,4 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { byUrl, createUser, errorMessage } from "@propfirmcore/api-client";
 import { createUserBodySchema } from "@propfirmcore/contracts/users";
 import { Button } from "@propfirmcore/ui/components/button";
@@ -7,12 +8,19 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import {
+    Form,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
-import { Label } from "@propfirmcore/ui/components/label";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { UsersTable } from "@/features/users/users-table.tsx";
 import { useAssignableRoles, useCan, useMe } from "@/hooks/use-access.ts";
@@ -41,21 +49,14 @@ export function UsersPage() {
         onError: (error) => setError(errorMessage(error, "Create failed")),
     });
 
-    function submit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    const form = useForm<z.infer<typeof createUserBodySchema>>({
+        resolver: zodResolver(createUserBodySchema),
+        defaultValues: { email: "", name: "", password: "", role: "trader" },
+    });
+
+    function submit(input: z.infer<typeof createUserBodySchema>) {
         setError(null);
-        const fd = new FormData(e.currentTarget);
-        const parsed = createUserBodySchema.safeParse({
-            email: String(fd.get("email") ?? ""),
-            name: String(fd.get("name") ?? ""),
-            password: String(fd.get("password") ?? ""),
-            role: String(fd.get("role") ?? ""),
-        });
-        if (!parsed.success) {
-            setError(parsed.error.issues[0]?.message ?? "Invalid");
-            return;
-        }
-        create.mutate(parsed.data);
+        create.mutate(input);
     }
 
     return (
@@ -66,64 +67,119 @@ export function UsersPage() {
                         <CardTitle>Create user</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <form
-                            className="grid gap-3 sm:grid-cols-2"
-                            onSubmit={(ev) => void submit(ev)}
-                        >
-                            <div className="space-y-1">
-                                <Label htmlFor="user-email">Email</Label>
-                                <Input
-                                    id="user-email"
+                        <Form {...form}>
+                            <form
+                                className="grid gap-3 sm:grid-cols-2"
+                                noValidate
+                                onSubmit={form.handleSubmit(submit)}
+                            >
+                                <FormField
+                                    control={form.control}
                                     name="email"
-                                    type="email"
-                                    data-testid="user-create-email"
-                                    required
+                                    render={({ field, fieldState }) => (
+                                        <FormItem>
+                                            <FormLabel htmlFor="user-email">
+                                                Email
+                                            </FormLabel>
+                                            <Input
+                                                id="user-email"
+                                                type="email"
+                                                data-testid="user-create-email"
+                                                aria-invalid={
+                                                    fieldState.invalid ||
+                                                    undefined
+                                                }
+                                                {...field}
+                                            />
+                                            <FormMessage>
+                                                {fieldState.error?.message}
+                                            </FormMessage>
+                                        </FormItem>
+                                    )}
                                 />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="user-name">Name</Label>
-                                <Input
-                                    id="user-name"
+                                <FormField
+                                    control={form.control}
                                     name="name"
-                                    data-testid="user-create-name"
-                                    required
+                                    render={({ field, fieldState }) => (
+                                        <FormItem>
+                                            <FormLabel htmlFor="user-name">
+                                                Name
+                                            </FormLabel>
+                                            <Input
+                                                id="user-name"
+                                                data-testid="user-create-name"
+                                                aria-invalid={
+                                                    fieldState.invalid ||
+                                                    undefined
+                                                }
+                                                {...field}
+                                            />
+                                            <FormMessage>
+                                                {fieldState.error?.message}
+                                            </FormMessage>
+                                        </FormItem>
+                                    )}
                                 />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="user-password">Password</Label>
-                                <Input
-                                    id="user-password"
+                                <FormField
+                                    control={form.control}
                                     name="password"
-                                    type="password"
-                                    data-testid="user-create-password"
-                                    required
+                                    render={({ field, fieldState }) => (
+                                        <FormItem>
+                                            <FormLabel htmlFor="user-password">
+                                                Password
+                                            </FormLabel>
+                                            <Input
+                                                id="user-password"
+                                                type="password"
+                                                data-testid="user-create-password"
+                                                aria-invalid={
+                                                    fieldState.invalid ||
+                                                    undefined
+                                                }
+                                                {...field}
+                                            />
+                                            <FormMessage>
+                                                {fieldState.error?.message}
+                                            </FormMessage>
+                                        </FormItem>
+                                    )}
                                 />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="user-role">Role</Label>
-                                <select
-                                    id="user-role"
+                                <FormField
+                                    control={form.control}
                                     name="role"
-                                    className={selectClass}
-                                    data-testid="user-create-role"
-                                    defaultValue="trader"
-                                >
-                                    {assignable.map((name) => (
-                                        <option key={name} value={name}>
-                                            {formatEnum(name)}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="sm:col-span-2">
-                                <Button
-                                    type="submit"
-                                    data-testid="user-create-submit"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </form>
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel htmlFor="user-role">
+                                                Role
+                                            </FormLabel>
+                                            <select
+                                                id="user-role"
+                                                className={selectClass}
+                                                data-testid="user-create-role"
+                                                {...field}
+                                            >
+                                                {assignable.map((name) => (
+                                                    <option
+                                                        key={name}
+                                                        value={name}
+                                                    >
+                                                        {formatEnum(name)}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </FormItem>
+                                    )}
+                                />
+                                <div className="sm:col-span-2">
+                                    <Button
+                                        type="submit"
+                                        data-testid="user-create-submit"
+                                    >
+                                        Save
+                                    </Button>
+                                </div>
+                            </form>
+                        </Form>
                     </CardContent>
                 </Card>
             ) : null}

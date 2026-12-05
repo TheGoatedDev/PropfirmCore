@@ -1,4 +1,6 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { byUrl, errorMessage } from "@propfirmcore/api-client";
+import { setBridgeKeyBodySchema } from "@propfirmcore/contracts/brokers";
 import type { BrokerView } from "@propfirmcore/contracts/firm";
 import {
     Alert,
@@ -8,11 +10,14 @@ import {
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import { Form, FormField } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
 import { Label } from "@propfirmcore/ui/components/label";
 import { SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { create } from "zustand";
 import {
     revokeIngestKey,
@@ -181,12 +186,21 @@ function IngestKey({ broker }: { broker: BrokerView }) {
 function BridgeKey({ broker }: { broker: BrokerView }) {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
-    const [value, setValue] = useState("");
+    // The API's PUT body schema; Clear sends null without the form.
+    const form = useForm<
+        z.input<typeof setBridgeKeyBodySchema>,
+        unknown,
+        z.output<typeof setBridgeKeyBodySchema>
+    >({
+        resolver: zodResolver(setBridgeKeyBodySchema),
+        defaultValues: { bridgeKey: "" },
+    });
+    const value = form.watch("bridgeKey");
     const save = useMutation({
         mutationFn: (key: string | null) => setBridgeKey(broker.id, key),
         onSuccess: () => {
             setError(null);
-            setValue("");
+            form.reset({ bridgeKey: "" });
             void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
         onError: (err) => setError(errorMessage(err, "Save failed")),
@@ -203,55 +217,65 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
             }
             fields="space-y-3"
         >
-            <form
-                className="space-y-2"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    if (value) save.mutate(value);
-                }}
-            >
-                <div className="flex items-center gap-2 text-sm">
-                    <span className="text-muted-foreground">Status</span>
-                    <KeyStatus
-                        set={broker.hasBridgeKey}
-                        testId="broker-bridge-status"
-                    />
-                </div>
-                <Label htmlFor="broker-bridge-key" className="sr-only">
-                    Bridge key
-                </Label>
-                <div className="flex gap-2">
-                    <Input
-                        id="broker-bridge-key"
-                        data-testid="broker-bridge-key"
-                        type="password"
-                        autoComplete="off"
-                        placeholder={
-                            broker.hasBridgeKey ? "Replace key" : "Key"
-                        }
-                        value={value}
-                        onChange={(e) => setValue(e.target.value)}
-                    />
-                    <Button
-                        type="submit"
-                        data-testid="broker-bridge-key-save"
-                        disabled={!value || save.isPending}
-                    >
-                        Save
-                    </Button>
-                    {broker.hasBridgeKey ? (
+            <Form {...form}>
+                <form
+                    className="space-y-2"
+                    noValidate
+                    onSubmit={form.handleSubmit((v) =>
+                        save.mutate(v.bridgeKey),
+                    )}
+                >
+                    <div className="flex items-center gap-2 text-sm">
+                        <span className="text-muted-foreground">Status</span>
+                        <KeyStatus
+                            set={broker.hasBridgeKey}
+                            testId="broker-bridge-status"
+                        />
+                    </div>
+                    <Label htmlFor="broker-bridge-key" className="sr-only">
+                        Bridge key
+                    </Label>
+                    <div className="flex gap-2">
+                        <FormField
+                            control={form.control}
+                            name="bridgeKey"
+                            render={({ field }) => (
+                                <Input
+                                    id="broker-bridge-key"
+                                    data-testid="broker-bridge-key"
+                                    type="password"
+                                    autoComplete="off"
+                                    placeholder={
+                                        broker.hasBridgeKey
+                                            ? "Replace key"
+                                            : "Key"
+                                    }
+                                    {...field}
+                                    value={field.value ?? ""}
+                                />
+                            )}
+                        />
                         <Button
-                            type="button"
-                            variant="ghost"
-                            data-testid="broker-bridge-key-clear"
-                            disabled={save.isPending}
-                            onClick={() => save.mutate(null)}
+                            type="submit"
+                            data-testid="broker-bridge-key-save"
+                            disabled={!value || save.isPending}
                         >
-                            Clear
+                            Save
                         </Button>
-                    ) : null}
-                </div>
-            </form>
+                        {broker.hasBridgeKey ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                data-testid="broker-bridge-key-clear"
+                                disabled={save.isPending}
+                                onClick={() => save.mutate(null)}
+                            >
+                                Clear
+                            </Button>
+                        ) : null}
+                    </div>
+                </form>
+            </Form>
         </SettingsSection>
     );
 }

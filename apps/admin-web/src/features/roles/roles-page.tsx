@@ -1,3 +1,4 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { hasPermission, within } from "@propfirmcore/access";
 import {
     byUrl,
@@ -9,6 +10,7 @@ import {
 } from "@propfirmcore/api-client";
 import {
     catalog,
+    createRoleBodySchema,
     type Permissions,
     type Resource,
     resources,
@@ -28,17 +30,26 @@ import {
     DataTable,
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
+import {
+    Form,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
-import { Label } from "@propfirmcore/ui/components/label";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { useCan, useMe } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchRoles } from "@/lib/api.ts";
 
 type Role = Awaited<ReturnType<typeof fetchRoles>>[number];
+type RoleBody = z.infer<typeof createRoleBodySchema>;
 type Draft = { name: string; permissions: Permissions; editing: boolean };
 
 const col = createDataTableColumnHelper<Role>();
@@ -111,11 +122,22 @@ export function RolesPage() {
         onError: (error) => setError(errorMessage(error, "Delete failed")),
     });
 
-    function submit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    // The API's create body; an edit keeps the name it opened with.
+    const form = useForm<RoleBody>({
+        resolver: zodResolver(createRoleBodySchema),
+        values: draft
+            ? {
+                  name: draft.name,
+                  // Permissions is readonly in contracts; the form edits a copy.
+                  permissions: draft.permissions as RoleBody["permissions"],
+              }
+            : { name: "", permissions: {} },
+    });
+
+    function submit(input: RoleBody) {
         if (!draft) return;
         setError(null);
-        save.mutate(draft);
+        save.mutate({ ...input, editing: draft.editing });
     }
 
     const rows = roles.data ?? [];
@@ -139,97 +161,125 @@ export function RolesPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <form className="space-y-4" onSubmit={submit}>
-                            {draft.editing ? null : (
-                                <div className="max-w-sm space-y-1">
-                                    <Label htmlFor="role-name">Name</Label>
-                                    <Input
-                                        id="role-name"
-                                        data-testid="role-name"
-                                        value={draft.name}
-                                        placeholder="support-lead"
-                                        pattern="[a-z][a-z0-9\-]{1,31}"
-                                        title="Lowercase letters, digits, and dashes"
-                                        required
-                                        onChange={(ev) =>
-                                            setDraft({
-                                                ...draft,
-                                                name: ev.target.value,
-                                            })
-                                        }
+                        <Form {...form}>
+                            <form
+                                className="space-y-4"
+                                noValidate
+                                onSubmit={form.handleSubmit(submit)}
+                            >
+                                {draft.editing ? null : (
+                                    <FormField
+                                        control={form.control}
+                                        name="name"
+                                        render={({ field, fieldState }) => (
+                                            <FormItem className="max-w-sm">
+                                                <FormLabel htmlFor="role-name">
+                                                    Name
+                                                </FormLabel>
+                                                <Input
+                                                    id="role-name"
+                                                    data-testid="role-name"
+                                                    placeholder="support-lead"
+                                                    aria-invalid={
+                                                        fieldState.invalid ||
+                                                        undefined
+                                                    }
+                                                    {...field}
+                                                />
+                                                <FormMessage>
+                                                    {fieldState.error
+                                                        ? "Lowercase letters, digits, and dashes"
+                                                        : null}
+                                                </FormMessage>
+                                            </FormItem>
+                                        )}
                                     />
-                                </div>
-                            )}
-                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                {resources.map((r) => (
-                                    <fieldset key={r} className="space-y-2">
-                                        <legend className="text-sm font-medium">
-                                            {formatEnum(r)}
-                                        </legend>
-                                        {catalog[r].map((a) => {
-                                            const id = `perm-${r}-${a}`;
-                                            const held = hasPermission(
-                                                me.permissions,
-                                                r,
-                                                a,
-                                            );
-                                            return (
-                                                <label
-                                                    key={a}
-                                                    htmlFor={id}
-                                                    className="flex items-center gap-2 text-sm has-disabled:text-muted-foreground"
+                                )}
+                                <FormField
+                                    control={form.control}
+                                    name="permissions"
+                                    render={({ field }) => (
+                                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                            {resources.map((r) => (
+                                                <fieldset
+                                                    key={r}
+                                                    className="space-y-2"
                                                 >
-                                                    <Checkbox
-                                                        id={id}
-                                                        data-testid={id}
-                                                        disabled={!held}
-                                                        checked={hasPermission(
-                                                            draft.permissions,
-                                                            r,
-                                                            a,
-                                                        )}
-                                                        onCheckedChange={(v) =>
-                                                            setDraft({
-                                                                ...draft,
-                                                                permissions:
-                                                                    toggle(
-                                                                        draft.permissions,
+                                                    <legend className="text-sm font-medium">
+                                                        {formatEnum(r)}
+                                                    </legend>
+                                                    {catalog[r].map((a) => {
+                                                        const id = `perm-${r}-${a}`;
+                                                        const held =
+                                                            hasPermission(
+                                                                me.permissions,
+                                                                r,
+                                                                a,
+                                                            );
+                                                        return (
+                                                            <label
+                                                                key={a}
+                                                                htmlFor={id}
+                                                                className="flex items-center gap-2 text-sm has-disabled:text-muted-foreground"
+                                                            >
+                                                                <Checkbox
+                                                                    id={id}
+                                                                    data-testid={
+                                                                        id
+                                                                    }
+                                                                    disabled={
+                                                                        !held
+                                                                    }
+                                                                    checked={hasPermission(
+                                                                        field.value,
                                                                         r,
                                                                         a,
-                                                                        v ===
-                                                                            true,
-                                                                    ),
-                                                            })
-                                                        }
-                                                    />
-                                                    {formatEnum(a)}
-                                                </label>
-                                            );
-                                        })}
-                                    </fieldset>
-                                ))}
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                                You can only grant Permissions your own Role
-                                holds.
-                            </p>
-                            <div className="flex gap-2">
-                                <Button
-                                    type="submit"
-                                    data-testid="role-save"
-                                    disabled={save.isPending}
-                                >
-                                    Save
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setDraft(null)}
-                                >
-                                    Cancel
-                                </Button>
-                            </div>
-                        </form>
+                                                                    )}
+                                                                    onCheckedChange={(
+                                                                        v,
+                                                                    ) =>
+                                                                        field.onChange(
+                                                                            toggle(
+                                                                                field.value,
+                                                                                r,
+                                                                                a,
+                                                                                v ===
+                                                                                    true,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                />
+                                                                {formatEnum(a)}
+                                                            </label>
+                                                        );
+                                                    })}
+                                                </fieldset>
+                                            ))}
+                                        </div>
+                                    )}
+                                />
+                                <p className="text-sm text-muted-foreground">
+                                    You can only grant Permissions your own Role
+                                    holds.
+                                </p>
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="submit"
+                                        data-testid="role-save"
+                                        disabled={save.isPending}
+                                    >
+                                        Save
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setDraft(null)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                </div>
+                            </form>
+                        </Form>
                     </CardContent>
                 </Card>
             ) : null}

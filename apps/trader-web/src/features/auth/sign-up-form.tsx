@@ -1,3 +1,4 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
     errorMessage,
     getMeQueryKey,
@@ -11,11 +12,18 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import {
+    Form,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
-import { Label } from "@propfirmcore/ui/components/label";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import type { FormEvent } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchMe } from "@/lib/api.ts";
 
@@ -23,22 +31,16 @@ export function SignUpForm() {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const navigate = useNavigate();
+    // The same schema the API's signUpWithEmailAndPassword body uses.
+    const form = useForm<z.infer<typeof signUpBodySchema>>({
+        resolver: zodResolver(signUpBodySchema),
+        defaultValues: { name: "", email: "", password: "" },
+    });
 
-    async function submit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    async function submit(body: z.infer<typeof signUpBodySchema>) {
         setError(null);
-        const fd = new FormData(e.currentTarget);
-        const parsed = signUpBodySchema.safeParse({
-            name: String(fd.get("name") ?? ""),
-            email: String(fd.get("email") ?? ""),
-            password: String(fd.get("password") ?? ""),
-        });
-        if (!parsed.success) {
-            setError(parsed.error.issues[0]?.message ?? "Invalid");
-            return;
-        }
         const { error } = await signUpWithEmailAndPassword({
-            body: parsed.data,
+            body,
             throwOnError: false,
         });
         if (error) {
@@ -55,40 +57,82 @@ export function SignUpForm() {
                 <CardTitle>Sign up</CardTitle>
             </CardHeader>
             <CardContent>
-                <form className="space-y-3" onSubmit={(e) => void submit(e)}>
-                    <div className="space-y-1">
-                        <Label htmlFor="name">Name</Label>
-                        <Input
-                            id="name"
+                <Form {...form}>
+                    <form
+                        className="space-y-3"
+                        noValidate
+                        onSubmit={form.handleSubmit(submit)}
+                    >
+                        <FormField
+                            control={form.control}
                             name="name"
-                            data-testid="sign-up-name"
-                            required
+                            render={({ field, fieldState }) => (
+                                <FormItem>
+                                    <FormLabel htmlFor="name">Name</FormLabel>
+                                    <Input
+                                        id="name"
+                                        type="text"
+                                        data-testid="sign-up-name"
+                                        aria-invalid={
+                                            fieldState.invalid || undefined
+                                        }
+                                        {...field}
+                                    />
+                                    <FormMessage>
+                                        {fieldState.error?.message}
+                                    </FormMessage>
+                                </FormItem>
+                            )}
                         />
-                    </div>
-                    <div className="space-y-1">
-                        <Label htmlFor="email">Email</Label>
-                        <Input
-                            id="email"
+                        <FormField
+                            control={form.control}
                             name="email"
-                            type="email"
-                            data-testid="sign-up-email"
-                            required
+                            render={({ field, fieldState }) => (
+                                <FormItem>
+                                    <FormLabel htmlFor="email">Email</FormLabel>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        data-testid="sign-up-email"
+                                        aria-invalid={
+                                            fieldState.invalid || undefined
+                                        }
+                                        {...field}
+                                    />
+                                    <FormMessage>
+                                        {fieldState.error?.message}
+                                    </FormMessage>
+                                </FormItem>
+                            )}
                         />
-                    </div>
-                    <div className="space-y-1">
-                        <Label htmlFor="password">Password</Label>
-                        <Input
-                            id="password"
+                        <FormField
+                            control={form.control}
                             name="password"
-                            type="password"
-                            data-testid="sign-up-password"
-                            required
+                            render={({ field, fieldState }) => (
+                                <FormItem>
+                                    <FormLabel htmlFor="password">
+                                        Password
+                                    </FormLabel>
+                                    <Input
+                                        id="password"
+                                        type="password"
+                                        data-testid="sign-up-password"
+                                        aria-invalid={
+                                            fieldState.invalid || undefined
+                                        }
+                                        {...field}
+                                    />
+                                    <FormMessage>
+                                        {fieldState.error?.message}
+                                    </FormMessage>
+                                </FormItem>
+                            )}
                         />
-                    </div>
-                    <Button type="submit" data-testid="sign-up-submit">
-                        Sign up
-                    </Button>
-                </form>
+                        <Button type="submit" data-testid="sign-up-submit">
+                            Sign up
+                        </Button>
+                    </form>
+                </Form>
                 <p className="mt-3 text-sm">
                     <Link to="/signin" className="underline">
                         Sign in
