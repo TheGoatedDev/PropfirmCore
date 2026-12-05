@@ -16,16 +16,16 @@
     "dependencies": {
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/db": "workspace:*",
-        "neverthrow": "8.2.0",
-        "zod": "4.5.4"
+        "neverthrow": "catalog:",
+        "zod": "catalog:"
     },
     "devDependencies": {
-        "better-auth": "1.7.2",
-        "drizzle-orm": "0.45.2",
-        "typescript": "7.0.2"
+        "better-auth": "catalog:",
+        "drizzle-orm": "catalog:",
+        "typescript": "catalog:"
     },
     "peerDependencies": {
-        "better-auth": "1.7.2",
-        "drizzle-orm": "0.45.2"
+        "better-auth": "catalog:",
+        "drizzle-orm": "catalog:"
     }
 }

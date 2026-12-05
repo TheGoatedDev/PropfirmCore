@@ -2,7 +2,7 @@
 
 Prop firm engine: products with eval and funded phases, trading accounts settled from broker snapshots and fills, payments in, payouts out. Domain language is in [CONTEXT.md](CONTEXT.md); decisions are in [docs/adr](docs/adr).
 
-TypeScript monorepo on pnpm workspaces and Turborepo. Node 24, pnpm 11. Exact dependency versions only.
+TypeScript monorepo on pnpm workspaces and Turborepo. Node 24, pnpm 11. Exact dependency versions only, each set once in the `catalog:` of `pnpm-workspace.yaml`; package.json entries say `catalog:`.
 
 ## Commands
 
@@ -51,6 +51,6 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 
 ## CI
 
-`ci.yml` runs on ready pull requests: actionlint, Biome, syncpack, typecheck, unit and integration tests, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. There are no deploy workflows until hosting is chosen (ADR 0018).
+`ci.yml` runs on ready pull requests: actionlint, Biome, typecheck, unit and integration tests, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. There are no deploy workflows until hosting is chosen (ADR 0018).
 
 Install [Renovate](https://github.com/apps/renovate) on this repo so dependency PRs show up. Local workflow lint: `brew install actionlint`.

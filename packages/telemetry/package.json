@@ -10,13 +10,13 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
-        "@opentelemetry/api": "1.10.0",
-        "@opentelemetry/sdk-trace": "3.1.2"
+        "@opentelemetry/api": "catalog:",
+        "@opentelemetry/sdk-trace": "catalog:"
     },
     "devDependencies": {
-        "@opentelemetry/context-async-hooks": "3.1.2",
-        "@opentelemetry/core": "3.1.2",
-        "@types/node": "24.10.0",
-        "typescript": "7.0.2"
+        "@opentelemetry/context-async-hooks": "catalog:",
+        "@opentelemetry/core": "catalog:",
+        "@types/node": "catalog:",
+        "typescript": "catalog:"
     }
 }

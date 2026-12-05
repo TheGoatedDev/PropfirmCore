@@ -10,11 +10,11 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
-        "@date-fns/tz": "1.5.0",
+        "@date-fns/tz": "catalog:",
         "@propfirmcore/contracts": "workspace:*",
-        "date-fns": "4.4.0"
+        "date-fns": "catalog:"
     },
     "devDependencies": {
-        "typescript": "7.0.2"
+        "typescript": "catalog:"
     }
 }

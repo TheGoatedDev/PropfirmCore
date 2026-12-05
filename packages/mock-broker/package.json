@@ -13,9 +13,9 @@
         "@propfirmcore/api-client": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/domain": "workspace:*",
-        "zod": "4.5.4"
+        "zod": "catalog:"
     },
     "devDependencies": {
-        "typescript": "7.0.2"
+        "typescript": "catalog:"
     }
 }

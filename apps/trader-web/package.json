@@ -12,24 +12,24 @@
         "@propfirmcore/api-client": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/ui": "workspace:*",
-        "@tanstack/react-query": "5.102.8",
-        "@tanstack/react-query-devtools": "5.102.8",
-        "@tanstack/react-router": "1.170.32",
-        "lucide-react": "1.38.0",
-        "react": "19.2.8",
-        "react-dom": "19.2.8",
-        "zod": "4.5.4",
-        "zustand": "5.0.15"
+        "@tanstack/react-query": "catalog:",
+        "@tanstack/react-query-devtools": "catalog:",
+        "@tanstack/react-router": "catalog:",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "zod": "catalog:",
+        "zustand": "catalog:"
     },
     "devDependencies": {
         "@propfirmcore/test-utils": "workspace:*",
-        "@tailwindcss/vite": "4.3.3",
-        "@tanstack/router-plugin": "1.168.35",
-        "@types/react": "19.2.18",
-        "@types/react-dom": "19.2.5",
-        "@vitejs/plugin-react": "6.1.1",
-        "tailwindcss": "4.3.3",
-        "typescript": "7.0.2",
-        "vite": "8.2.2"
+        "@tailwindcss/vite": "catalog:",
+        "@tanstack/router-plugin": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "@vitejs/plugin-react": "catalog:",
+        "tailwindcss": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:"
     }
 }
