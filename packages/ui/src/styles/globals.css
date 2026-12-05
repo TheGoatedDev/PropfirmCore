@@ -1,8 +1,6 @@
 @import "tailwindcss";
 
 @source "../**/*.{ts,tsx}";
-@source "../../../../apps/trader-web/src/**/*.{ts,tsx}";
-@source "../../../../apps/admin-web/src/**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
 

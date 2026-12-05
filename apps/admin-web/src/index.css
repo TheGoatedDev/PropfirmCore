@@ -1,1 +1,3 @@
 @import "@propfirmcore/ui/globals.css";
+
+@source "./**/*.{ts,tsx}";
