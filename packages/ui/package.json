@@ -10,7 +10,9 @@
         "./hooks/*": "./src/hooks/*.ts"
     },
     "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json"
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "lint": "biome check .",
+        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
     },
     "dependencies": {
         "@base-ui/react": "catalog:",

@@ -7,5 +7,8 @@
     "exports": {
         "./firm.example.json": "./firm.example.json",
         "./firm.mock.json": "./firm.mock.json"
+    },
+    "scripts": {
+        "lint": "biome check ."
     }
 }

@@ -12,7 +12,9 @@
         "./start-api-worker": "./src/start-api-worker.ts"
     },
     "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json"
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "lint": "biome check .",
+        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
     },
     "devDependencies": {
         "@testcontainers/postgresql": "catalog:",

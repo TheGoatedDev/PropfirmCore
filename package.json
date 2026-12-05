@@ -21,10 +21,11 @@
         "test:e2e": "playwright test",
         "ingest-load": "pnpm --filter @propfirmcore/ingest-load start",
         "mock-broker": "pnpm --filter @propfirmcore/mock-broker-app start",
-        "lint": "biome check .",
+        "lint": "turbo run lint",
         "format": "biome check --write .",
         "actionlint": "actionlint",
-        "prepare": "husky"
+        "prepare": "husky",
+        "lint:root": "biome check --no-errors-on-unmatched *.ts *.json .github docs infra"
     },
     "devDependencies": {
         "@biomejs/biome": "catalog:",

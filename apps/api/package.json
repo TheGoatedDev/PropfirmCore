@@ -9,7 +9,10 @@
         "start": "tsx --import ./src/instrumentation.ts src/main.ts",
         "start:worker": "tsx --import ./src/instrumentation.ts src/worker.ts",
         "typecheck": "tsc --noEmit -p tsconfig.json",
-        "openapi": "tsx src/export-openapi.ts"
+        "openapi": "tsx src/export-openapi.ts",
+        "lint": "biome check .",
+        "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+        "test:int": "vitest run --config ../../vitest.config.ts --project int --dir ."
     },
     "dependencies": {
         "@better-auth/drizzle-adapter": "catalog:",

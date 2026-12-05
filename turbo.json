@@ -22,6 +22,7 @@
             "outputs": []
         },
         "lint": {
+            "dependsOn": ["//#lint:root"],
             "outputs": []
         },
         "db:generate": {
@@ -40,6 +41,22 @@
         "@propfirmcore/api-client#generate": {
             "dependsOn": ["@propfirmcore/api#openapi"],
             "cache": false
+        },
+        "//#lint:root": {
+            "inputs": ["*.ts", "*.json", ".github/**", "docs/**", "infra/**"],
+            "outputs": []
+        },
+        "test": {
+            "outputs": []
+        },
+        "test:int": {
+            "cache": false,
+            "passThroughEnv": [
+                "DOCKER_HOST",
+                "TESTCONTAINERS_*",
+                "TEST_API_PORT"
+            ]
         }
-    }
+    },
+    "globalDependencies": ["biome.json", "tsconfig.json", "vitest.config.ts"]
 }

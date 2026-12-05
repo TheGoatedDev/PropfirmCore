@@ -55,10 +55,7 @@ jobs:
                   restore-keys: turbo-${{ runner.os }}-
 
             - run: pnpm install --frozen-lockfile
-            - run: pnpm lint
-            - run: pnpm turbo run typecheck --affected
-            - run: pnpm test:unit
-            - run: pnpm test:int
+            - run: pnpm turbo run lint typecheck test test:int --affected
 
             - name: API client and spec match the code
               run: |
