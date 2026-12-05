@@ -19,6 +19,7 @@ import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { pageOf } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 import {
@@ -50,15 +51,16 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             operationId: "listProducts",
             summary: "List products",
             tags: [tags.products],
+            request: { query: cursorQuerySchema },
             responses: {
                 200: {
-                    description:
-                        "Challenge products this firm sells, in one page.",
+                    description: "Challenge products this firm sells.",
                     content: {
                         "application/json": { schema: productListSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
+                422: problem(httpDesc.invalid),
             },
         }),
         async (c) => {
@@ -67,21 +69,16 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 headers: c.req.raw.headers,
             });
             if (!session) throw new Problem(401);
-            // shortcut: products come from Firm config and are few, so one page.
+            const products = firm.products.map((p) => ({
+                ...productToWire(p, firm.checkout.currency),
+                currency: firm.checkout.currency.toUpperCase(),
+                brokers: p.brokers.map((id) => ({
+                    id,
+                    name: firm.brokers.find((b) => b.id === id)?.name ?? id,
+                })),
+            }));
             return c.json(
-                {
-                    data: firm.products.map((p) => ({
-                        ...productToWire(p, firm.checkout.currency),
-                        currency: firm.checkout.currency.toUpperCase(),
-                        brokers: p.brokers.map((id) => ({
-                            id,
-                            name:
-                                firm.brokers.find((b) => b.id === id)?.name ??
-                                id,
-                        })),
-                    })),
-                    nextCursor: null,
-                },
+                pageOf(products, c.req.valid("query"), (p) => p.id),
                 200,
             );
         },

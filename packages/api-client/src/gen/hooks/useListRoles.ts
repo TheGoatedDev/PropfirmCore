@@ -10,6 +10,16 @@ import { withQueryKey } from '../.kubb/withQueryKey'
 import { listRoles } from '../clients/listRoles'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
+type ListRolesOptions = {
+  body?: never;
+  path?: never;
+  query?: ({
+  limit?: number;
+  cursor?: string;
+});
+  headers?: never;
+}
+
 type ListRolesStatus200 = {
   data: {
     name: string;
@@ -29,16 +39,16 @@ type ListRolesStatus200 = {
   nextCursor: string | null;
 }
 
-export const listRolesQueryKey = () => [{ url: '/roles' }] as const
+export const listRolesQueryKey = ({ query }: Omit<ListRolesOptions, 'headers'> = {}) => [{ url: '/roles' }, ...(query ? [query] : [])] as const
 
 type ListRolesQueryKey = ReturnType<typeof listRolesQueryKey>
 
-export function listRolesQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
-  const queryKey = listRolesQueryKey()
-  return queryOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListRolesStatus200, typeof queryKey>({
+export function listRolesQueryOptions({ query }: ListRolesOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
+  const queryKey = listRolesQueryKey({ query })
+  return queryOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ListRolesStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
-      return listRoles({ ...config, signal: config.signal ?? signal, throwOnError: true })
+      return listRoles({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
    },
   })
 }
@@ -47,19 +57,20 @@ export function listRolesQueryOptions(config: Partial<Omit<RequestConfig, 'path'
  * `GET /roles`
  * @summary List Roles
  */
-export function useListRoles<TData = ListRolesStatus200, TQueryData = ListRolesStatus200, TQueryKey extends QueryKey = ListRolesQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+export function useListRoles<TData = ListRolesStatus200, TQueryData = ListRolesStatus200, TQueryKey extends QueryKey = ListRolesQueryKey>({ query }: { query?: ListRolesOptions['query'] | (() => ListRolesOptions['query']) } = {}, options: {
+  query?: Partial<QueryObserverOptions<ListRolesStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...resolvedOptions } = queryConfig
-  const queryKey = resolvedOptions?.queryKey ?? listRolesQueryKey()
+  const resolvedParams = { query: typeof query === 'function' ? query() : query }
+  const queryKey = resolvedOptions?.queryKey ?? listRolesQueryKey(resolvedParams)
 
   const queryResult = useQuery({
-   ...listRolesQueryOptions(config),
+   ...listRolesQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

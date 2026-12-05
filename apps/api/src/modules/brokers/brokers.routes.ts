@@ -143,7 +143,7 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             if (denied === 401) throw new Problem(401);
             if (denied === 403) throw new Problem(403);
             const { id } = c.req.valid("param");
-            const { key } = c.req.valid("json");
+            const { bridgeKey: key } = c.req.valid("json");
             const broker = brokerOf(firm, id);
             if (!broker) throw new Problem(404);
             if (broker.bridge.provider !== "webhook" && key !== null) {

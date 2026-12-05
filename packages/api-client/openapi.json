@@ -1905,7 +1905,7 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "key": {
+                                    "bridgeKey": {
                                         "type": "string",
                                         "nullable": true,
                                         "minLength": 1,
@@ -1913,7 +1913,7 @@
                                     }
                                 },
                                 "required": [
-                                    "key"
+                                    "bridgeKey"
                                 ]
                             }
                         }
@@ -3344,9 +3344,31 @@
                 "tags": [
                     "Products"
                 ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Challenge products this firm sells, in one page.",
+                        "description": "Challenge products this firm sells.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3601,6 +3623,16 @@
                     },
                     "406": {
                         "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7266,12 +7298,12 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "verified": {
+                                    "kycVerified": {
                                         "type": "boolean"
                                     }
                                 },
                                 "required": [
-                                    "verified"
+                                    "kycVerified"
                                 ]
                             }
                         }
@@ -8215,9 +8247,31 @@
                 "tags": [
                     "Roles"
                 ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Builtin and custom Roles, in one page. Any Staff.",
+                        "description": "Builtin and custom Roles. Any Staff.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8374,6 +8428,16 @@
                     },
                     "406": {
                         "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

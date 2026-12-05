@@ -16,7 +16,7 @@ type ReplaceUserKycStatus200 = {
 
 type ReplaceUserKycOptions = {
   body: ({
-  verified: boolean;
+  kycVerified: boolean;
 });
   path: ({
   id: string;

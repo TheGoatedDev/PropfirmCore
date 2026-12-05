@@ -22,7 +22,7 @@ type ReplaceBridgeKeyStatus200 = {
 
 type ReplaceBridgeKeyOptions = {
   body: ({
-  key: string | null;
+  bridgeKey: string | null;
 });
   path: ({
   id: string;

@@ -130,12 +130,12 @@ it("bridge key: webhook only; set and clear", async () => {
         url: "http://localhost:4999/",
     });
     const set = await call("PUT", `/brokers/${hook.id}/bridge-key`, admin, {
-        key: "bk",
+        bridgeKey: "bk",
     });
     expect(set.status).toBe(200);
     expect(((await set.json()) as BrokerView).hasBridgeKey).toBe(true);
     const cleared = await call("PUT", `/brokers/${hook.id}/bridge-key`, admin, {
-        key: null,
+        bridgeKey: null,
     });
     expect(((await cleared.json()) as BrokerView).hasBridgeKey).toBe(false);
 
@@ -143,7 +143,7 @@ it("bridge key: webhook only; set and clear", async () => {
         "PUT",
         "/brokers/loopback/bridge-key",
         admin,
-        { key: "bk" },
+        { bridgeKey: "bk" },
     );
     expect(onLoopback.status).toBe(409);
 });

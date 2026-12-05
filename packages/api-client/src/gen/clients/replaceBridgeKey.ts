@@ -35,7 +35,7 @@ type ReplaceBridgeKeyResponses = {
  */
 export function replaceBridgeKey<ThrowOnError extends boolean = true>(options: Options<({
   body: ({
-  key: string | null;
+  bridgeKey: string | null;
 });
   path: ({
   id: string;

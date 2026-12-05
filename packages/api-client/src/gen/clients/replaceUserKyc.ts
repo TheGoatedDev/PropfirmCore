@@ -27,7 +27,7 @@ type ReplaceUserKycResponses = {
  */
 export function replaceUserKyc<ThrowOnError extends boolean = true>(options: Options<({
   body: ({
-  verified: boolean;
+  kycVerified: boolean;
 });
   path: ({
   id: string;

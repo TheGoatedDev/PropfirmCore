@@ -7,7 +7,7 @@ export const ingestKeyCreatedSchema = z.object({
 });
 
 export const setBridgeKeyBodySchema = z.object({
-    key: z
+    bridgeKey: z
         .string()
         .min(1)
         .nullable()

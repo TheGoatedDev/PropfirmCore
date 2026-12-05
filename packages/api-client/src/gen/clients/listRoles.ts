@@ -29,6 +29,7 @@ type ListRolesResponses = {
   '401': Problem;
   '403': Problem;
   '406': Problem;
+  '422': Problem;
 }
 
 /**
@@ -38,7 +39,10 @@ type ListRolesResponses = {
 export function listRoles<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path?: never;
-  query?: never;
+  query?: ({
+  limit?: number;
+  cursor?: string;
+});
   headers?: never;
 }), ThrowOnError> = {}): Promise<UnwrappedResult<ListRolesResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

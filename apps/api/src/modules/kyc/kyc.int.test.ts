@@ -114,7 +114,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
 
         const forbidden = await post(
             `/users/${offWho.id}/kyc`,
-            { verified: true },
+            { kycVerified: true },
             { cookie: trader },
             "PUT",
         );
@@ -232,7 +232,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
 
         const verified = await post(
             `/users/${offWho.id}/kyc`,
-            { verified: true },
+            { kycVerified: true },
             { cookie: admin },
             "PUT",
         );

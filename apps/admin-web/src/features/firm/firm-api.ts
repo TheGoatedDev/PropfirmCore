@@ -59,5 +59,8 @@ export async function setBridgeKey(
     brokerId: string,
     key: string | null,
 ): Promise<void> {
-    await replaceBridgeKey({ path: { id: brokerId }, body: { key } });
+    await replaceBridgeKey({
+        path: { id: brokerId },
+        body: { bridgeKey: key },
+    });
 }

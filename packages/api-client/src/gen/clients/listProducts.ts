@@ -55,6 +55,7 @@ type ListProductsResponses = {
 });
   '401': Problem;
   '406': Problem;
+  '422': Problem;
 }
 
 /**
@@ -64,7 +65,10 @@ type ListProductsResponses = {
 export function listProducts<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path?: never;
-  query?: never;
+  query?: ({
+  limit?: number;
+  cursor?: string;
+});
   headers?: never;
 }), ThrowOnError> = {}): Promise<UnwrappedResult<ListProductsResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

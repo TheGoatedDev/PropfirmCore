@@ -10,6 +10,16 @@ import { withQueryKey } from '../.kubb/withQueryKey'
 import { listProducts } from '../clients/listProducts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
+type ListProductsOptions = {
+  body?: never;
+  path?: never;
+  query?: ({
+  limit?: number;
+  cursor?: string;
+});
+  headers?: never;
+}
+
 type ListProductsStatus200 = {
   data: {
     id: string;
@@ -56,16 +66,16 @@ type ListProductsStatus200 = {
   nextCursor: string | null;
 }
 
-export const listProductsQueryKey = () => [{ url: '/products' }] as const
+export const listProductsQueryKey = ({ query }: Omit<ListProductsOptions, 'headers'> = {}) => [{ url: '/products' }, ...(query ? [query] : [])] as const
 
 type ListProductsQueryKey = ReturnType<typeof listProductsQueryKey>
 
-export function listProductsQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
-  const queryKey = listProductsQueryKey()
-  return queryOptions<ListProductsStatus200, ResponseErrorConfig<Problem | Problem>, ListProductsStatus200, typeof queryKey>({
+export function listProductsQueryOptions({ query }: ListProductsOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
+  const queryKey = listProductsQueryKey({ query })
+  return queryOptions<ListProductsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListProductsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
-      return listProducts({ ...config, signal: config.signal ?? signal, throwOnError: true })
+      return listProducts({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
    },
   })
 }
@@ -74,19 +84,20 @@ export function listProductsQueryOptions(config: Partial<Omit<RequestConfig, 'pa
  * `GET /products`
  * @summary List products
  */
-export function useListProducts<TData = ListProductsStatus200, TQueryData = ListProductsStatus200, TQueryKey extends QueryKey = ListProductsQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<ListProductsStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+export function useListProducts<TData = ListProductsStatus200, TQueryData = ListProductsStatus200, TQueryKey extends QueryKey = ListProductsQueryKey>({ query }: { query?: ListProductsOptions['query'] | (() => ListProductsOptions['query']) } = {}, options: {
+  query?: Partial<QueryObserverOptions<ListProductsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...resolvedOptions } = queryConfig
-  const queryKey = resolvedOptions?.queryKey ?? listProductsQueryKey()
+  const resolvedParams = { query: typeof query === 'function' ? query() : query }
+  const queryKey = resolvedOptions?.queryKey ?? listProductsQueryKey(resolvedParams)
 
   const queryResult = useQuery({
-   ...listProductsQueryOptions(config),
+   ...listProductsQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -143,7 +143,7 @@ export function TradingAccountsTable() {
         mutationFn: async (input: { id: string; verified: boolean }) => {
             await replaceUserKyc({
                 path: { id: input.id },
-                body: { verified: input.verified },
+                body: { kycVerified: input.verified },
             });
         },
         onSuccess: async () => {
