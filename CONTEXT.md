@@ -187,6 +187,16 @@ _Avoid_: API key, webhook secret, token
 The platform a trading account lives on. A Firm has many. A Product lists which. The trader picks at buy. Immutable after.
 _Avoid_: platform, venue, Broker adapter
 
+### Money on the API
+
+**Minor units**:
+How the API sends money: an integer in the currency's smallest unit, beside an ISO 4217 `currency`. Storage and the rules work in major units; routes convert. Broker-reported ingest values (snapshot equity and balance) stay major units. See ADR 0020.
+_Avoid_: cents, pence, decimal amount
+
+**Idempotency key**:
+A client-chosen `Idempotency-Key` header on a POST. Required on a POST that moves money. A retry with the same key gets the first response back. Kept 24 hours.
+_Avoid_: request id, dedupe key
+
 ### Money in
 
 **Payment**:

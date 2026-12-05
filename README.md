@@ -1,15 +1,57 @@
 # PropfirmCore
 
-TypeScript monorepo. pnpm + turborepo.
+Prop firm engine: products with eval and funded phases, trading accounts settled from broker snapshots and fills, payments in, payouts out. Domain language is in [CONTEXT.md](CONTEXT.md); decisions are in [docs/adr](docs/adr).
 
-Node 24, pnpm 11. Exact versions only.
+TypeScript monorepo on pnpm workspaces and Turborepo. Node 24, pnpm 11. Exact dependency versions only.
+
+## Commands
 
 ```sh
 pnpm install
-pnpm dev
-pnpm lint
-pnpm test
+pnpm dev            # compose infra, migrate, then every app in watch mode
+pnpm lint           # biome
 pnpm typecheck
+pnpm test:unit
+pnpm test:int       # Testcontainers: Postgres and NATS in Docker
+pnpm test:e2e       # Playwright; not in CI yet, run before merging UI or flow changes
+pnpm db:generate    # write a migration after a schema change
+pnpm db:migrate
+pnpm --filter @propfirmcore/api openapi            # export the spec
+pnpm --filter @propfirmcore/api-client generate    # regenerate the client from it
 ```
+
+Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADMIN_PORT` move the test ports when 3000, 5173 or 5174 are busy.
+
+## Layout
+
+| Path | What |
+|------|------|
+| `apps/api` | Hono API and NATS worker. `src/main.ts` serves HTTP, `src/worker.ts` settles ingest, `src/app.ts` builds the app, `src/container.ts` the awilix container. |
+| `apps/api/src/modules/<name>` | One folder per resource (`checkout`, `payouts`, `trading-accounts`, ...). `index.ts` registers its services and mounts its routes. |
+| `apps/api/src/shared` | Cross-module HTTP code: auth, problem+json errors, idempotency, pagination, wide event. |
+| `apps/trader-web`, `apps/admin-web` | TanStack Router SPAs. |
+| `apps/mock-broker`, `apps/ingest-load` | Dev broker that streams snapshots and fills; ingest load generator. |
+| `packages/db` | Drizzle schema, client and migrations (`drizzle/`). |
+| `packages/contracts` | Zod wire schemas shared by the API and the apps, plus money conversion. |
+| `packages/api-client` | Spec (`openapi.json`) and the generated client. Committed. |
+| `packages/domain` | Rule engine and settle logic. No I/O. |
+| `packages/access` | Roles and permissions. |
+| `packages/telemetry` | OpenTelemetry wide-event helpers and the field registry. |
+| `packages/ui`, `packages/config` | Shared UI components; firm config examples. |
+| `infra` | `compose.yaml` for local Postgres, NATS and the app images; Dockerfiles under `docker/`. |
+| `docs` | ADRs, SLOs and runbooks. |
+
+## API conventions
+
+- Every route is under `/v1`, defined with `@hono/zod-openapi`. The spec is served at `/openapi.json`, docs at `/docs` (ADR 0016). `/health` and `/ready` sit outside `/v1`.
+- Errors are `application/problem+json` with a `code`; clients branch on `code`. Expected service failures are neverthrow Results (ADR 0021).
+- Lists return `{ data, nextCursor }`. Money is integer minor units plus `currency` (ADR 0020). New ids are CUID2 (ADR 0019).
+- Money-moving POSTs need an `Idempotency-Key`. Responses carry `X-Request-Id`.
+- One OpenTelemetry wide event per request and per job run (ADR 0023). Export is set by `OTEL_*` env.
+- Background jobs run on NATS JetStream (ADR 0002, ADR 0017).
+
+## CI
+
+`ci.yml` runs on ready pull requests: actionlint, Biome, syncpack, typecheck, unit and integration tests, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. There are no deploy workflows until hosting is chosen (ADR 0018).
 
 Install [Renovate](https://github.com/apps/renovate) on this repo so dependency PRs show up. Local workflow lint: `brew install actionlint`.
