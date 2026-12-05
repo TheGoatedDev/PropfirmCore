@@ -13,9 +13,9 @@ import {
     resyncRuleset,
     type TradingAccount,
 } from "@propfirmcore/domain";
+import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
-import { log } from "@/shared/logger.ts";
 import { getById } from "./trading-accounts.queries.ts";
 
 async function saveStatus(db: Db, id: string, next: TradingAccount) {
@@ -23,7 +23,10 @@ async function saveStatus(db: Db, id: string, next: TradingAccount) {
         .update(tradingAccounts)
         .set(tradingAccountToRow(next))
         .where(eq(tradingAccounts.id, id));
-    log.info({ accountId: id, status: next.status });
+    event.set({
+        "app.trading_account.id": id,
+        "app.trading_account.status": next.status,
+    });
 }
 
 export function forceFailAccount(
@@ -91,7 +94,10 @@ export function resyncAccountRuleset(
                 .update(tradingAccounts)
                 .set(tradingAccountToRow(next))
                 .where(eq(tradingAccounts.id, id));
-            log.info({ accountId: id, resync: true });
+            event.set({
+                "app.trading_account.id": id,
+                "app.trading_account.status": next.status,
+            });
             return ok(next);
         })(),
     );

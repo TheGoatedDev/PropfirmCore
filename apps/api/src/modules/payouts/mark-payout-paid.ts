@@ -1,10 +1,10 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { type Db, payouts } from "@propfirmcore/db";
 import type { Payout } from "@propfirmcore/domain";
+import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import { log } from "@/shared/logger.ts";
 import type { PayoutDone, PayoutError } from "./payout-rules.ts";
 import { loadAccount } from "./payouts.repo.ts";
 
@@ -37,11 +37,10 @@ export function markPayoutPaid(
                 .set({ status: "paid" })
                 .where(eq(payouts.id, payoutId));
             const account = await loadAccount(db, payout.tradingAccountId);
-            log.info({
-                payoutId,
-                tradingAccountId: payout.tradingAccountId,
-                amount: payout.amount,
-                status: "paid",
+            event.set({
+                "app.payout.id": payoutId,
+                "app.trading_account.id": payout.tradingAccountId,
+                "app.payout.status": "paid",
             });
             return ok({ payout: next, tradingAccount: account });
         })(),

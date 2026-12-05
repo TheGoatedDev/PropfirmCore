@@ -3,14 +3,16 @@ import { createId } from "@paralleldrive/cuid2";
 import { firmAccess } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
 import { account, session, user, verification } from "@propfirmcore/db";
+import { event } from "@propfirmcore/telemetry";
 import { betterAuth } from "better-auth";
 import { bearer, openAPI } from "better-auth/plugins";
+import { roleOf } from "./session.ts";
 
 export function createAuth(
     db: Db,
     opts: { secret: string; baseURL: string; trustedOrigins?: string[] },
 ) {
-    return betterAuth({
+    const auth = betterAuth({
         secret: opts.secret,
         baseURL: opts.baseURL,
         basePath: "/v1/auth",
@@ -37,6 +39,20 @@ export function createAuth(
             openAPI({ disableDefaultReference: true }),
         ],
     });
+    // Every route resolves its session here: put the actor on the wide event.
+    const getSession = auth.api.getSession;
+    auth.api.getSession = (async (...args: Parameters<typeof getSession>) => {
+        const s = await getSession(...args);
+        if (s && typeof s === "object" && "user" in s && s.user) {
+            event.set({
+                "user.id": s.user.id,
+                "app.auth.method": "session",
+                "app.user.role": roleOf(s.user),
+            });
+        }
+        return s;
+    }) as typeof getSession;
+    return auth;
 }
 
 export type Auth = ReturnType<typeof createAuth>;

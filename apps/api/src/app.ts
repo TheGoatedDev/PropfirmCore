@@ -1,4 +1,6 @@
+import { httpInstrumentationMiddleware } from "@hono/otel";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { event } from "@propfirmcore/telemetry";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sql } from "drizzle-orm";
 import { cors } from "hono/cors";
@@ -16,7 +18,6 @@ import { mountStats } from "@/modules/stats/index.ts";
 import { mountTradingAccounts } from "@/modules/trading-accounts/index.ts";
 import { mountUsers } from "@/modules/users/index.ts";
 import { idempotency } from "@/shared/idempotency.ts";
-import { log } from "@/shared/logger.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
 import {
     defaultHook,
@@ -24,14 +25,7 @@ import {
     onError,
     problemResponse,
 } from "@/shared/problem.ts";
-
-const probes = new Set(["/health", "/ready"]);
-
-/** Trace id from W3C traceparent, so an error report leads to the trace. */
-export function traceIdOf(traceparent: string | undefined): string | undefined {
-    const id = traceparent?.split("-")[1];
-    return id && /^[0-9a-f]{32}$/.test(id) && !/^0+$/.test(id) ? id : undefined;
-}
+import { operationIds, traceIdOrUuid, wideEvent } from "@/shared/wide-event.ts";
 
 export function createApp(container: AppContainer) {
     const app = new OpenAPIHono<AppEnv>({ defaultHook });
@@ -41,18 +35,28 @@ export function createApp(container: AppContainer) {
     app.notFound(notFound);
     v1.notFound(notFound);
 
+    // The server span is the wide event; allowlisted headers only, no query.
+    app.use(
+        "*",
+        httpInstrumentationMiddleware({
+            captureRequestHeaders: [
+                "user-agent",
+                "content-type",
+                "content-length",
+            ],
+            getUrlFull: (c) => {
+                const url = new URL(c.req.url);
+                return `${url.origin}${url.pathname}`;
+            },
+        }),
+    );
+    app.use("*", wideEvent(operationIds(v1 as never, "/v1")));
     // Raw responses (Better Auth) skip c.header, so stamp the final one too.
     app.use("*", async (c, next) => {
         await next();
         c.res.headers.set("X-Request-Id", c.get("requestId"));
     });
-    app.use(
-        "*",
-        requestId({
-            generator: (c) =>
-                traceIdOf(c.req.header("traceparent")) ?? crypto.randomUUID(),
-        }),
-    );
+    app.use("*", requestId({ generator: traceIdOrUuid }));
 
     // One scope per request: services see one Firm config throughout.
     app.use("*", async (c, next) => {
@@ -89,18 +93,6 @@ export function createApp(container: AppContainer) {
         }),
     );
 
-    app.use("*", async (c, next) => {
-        if (probes.has(c.req.path)) return next();
-        const t = performance.now();
-        await next();
-        log.info({
-            method: c.req.method,
-            path: c.req.path,
-            status: c.res.status,
-            ms: Math.round(performance.now() - t),
-        });
-    });
-
     v1.openAPIRegistry.registerComponent("securitySchemes", "ingestKey", {
         type: "http",
         scheme: "bearer",
@@ -114,7 +106,7 @@ export function createApp(container: AppContainer) {
         try {
             await c.var.scope.cradle.db.execute(sql`select 1`);
         } catch (err) {
-            log.error({ err }, "ready");
+            event.exception(err);
             return problemResponse(
                 c,
                 503,

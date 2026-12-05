@@ -7,13 +7,13 @@ import {
 } from "@propfirmcore/contracts/ingest";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
+import { event } from "@propfirmcore/telemetry";
 import { ResultAsync } from "neverthrow";
 import type { AppEnv } from "@/container.ts";
 import { matchIngestKey } from "@/modules/brokers/index.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
-import { log } from "@/shared/logger.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { bearerKey, requireIngestKey } from "./ingest-key.ts";
@@ -92,6 +92,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             const { db, secrets, publish } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const body = c.req.valid("json");
+            event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (
                 !account ||
@@ -103,11 +104,12 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(404);
             }
+            event.set({ "app.ingest.kind": "snapshot" });
             orProblem(
                 await ResultAsync.fromThrowable(
                     () => publish.snapshot({ accountId: id, ...body }),
                     (err) => {
-                        log.error({ err, accountId: id, kind: "snapshot" });
+                        event.exception(err);
                         return "ingest_unavailable" as const;
                     },
                 )(),
@@ -152,6 +154,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             const { db, secrets, payouts, publish } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const body = c.req.valid("json");
+            event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
             if (
                 !account ||
@@ -163,6 +166,10 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(404);
             }
+            event.set({
+                "app.ingest.kind": "fills",
+                "app.ingest.fill_count": body.fills.length,
+            });
             if (await payouts.fillsFrozen(account)) {
                 throw toProblem("frozen");
             }
@@ -170,7 +177,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                 await ResultAsync.fromThrowable(
                     () => publish.fills({ accountId: id, fills: body.fills }),
                     (err) => {
-                        log.error({ err, accountId: id, kind: "fills" });
+                        event.exception(err);
                         return "ingest_unavailable" as const;
                     },
                 )(),

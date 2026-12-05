@@ -6,10 +6,10 @@ import {
     tradingAccountToRow,
 } from "@propfirmcore/db";
 import type { Payout, TradingAccount } from "@propfirmcore/domain";
+import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
-import { log } from "@/shared/logger.ts";
 import {
     type PayoutDone,
     type PayoutError,
@@ -46,7 +46,7 @@ export function rejectPayout(
                     try {
                         await bridge.unfreeze(account);
                     } catch (cause) {
-                        log.error({ err: cause, payoutId });
+                        event.exception(cause);
                         return err("bridge_failed" as const);
                     }
                 }
@@ -59,12 +59,11 @@ export function rejectPayout(
                     .update(payouts)
                     .set({ status: "rejected", reason: "admin" })
                     .where(eq(payouts.id, payoutId));
-                log.info({
-                    payoutId,
-                    tradingAccountId: payout.tradingAccountId,
-                    amount: payout.amount,
-                    status: "rejected",
-                    reason: "admin",
+                event.set({
+                    "app.payout.id": payoutId,
+                    "app.trading_account.id": payout.tradingAccountId,
+                    "app.payout.status": "rejected",
+                    "app.payout.reason": "admin",
                 });
                 return ok({ payout: next, tradingAccount: account });
             }
@@ -80,7 +79,7 @@ export function rejectPayout(
             try {
                 nextAccount = await bridge.deposit(account, payout.amount);
             } catch (cause) {
-                log.error({ err: cause, payoutId });
+                event.exception(cause);
                 return err("bridge_failed" as const);
             }
             const next: Payout = {
@@ -96,12 +95,11 @@ export function rejectPayout(
                 .update(tradingAccounts)
                 .set(tradingAccountToRow(nextAccount))
                 .where(eq(tradingAccounts.id, account.id));
-            log.info({
-                payoutId,
-                tradingAccountId: payout.tradingAccountId,
-                amount: payout.amount,
-                status: "rejected",
-                reason: "admin",
+            event.set({
+                "app.payout.id": payoutId,
+                "app.trading_account.id": payout.tradingAccountId,
+                "app.payout.status": "rejected",
+                "app.payout.reason": "admin",
             });
             return ok({ payout: next, tradingAccount: nextAccount });
         }),

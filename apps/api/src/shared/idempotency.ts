@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "@hono/zod-openapi";
 import { type Db, idempotencyKeys } from "@propfirmcore/db";
+import { event } from "@propfirmcore/telemetry";
 import { and, eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import type { Auth } from "./auth.ts";
@@ -80,6 +81,7 @@ export function idempotency(): MiddlewareHandler<{
             if (row.status === null) {
                 return failureResponse(c, "idempotency_key_in_use");
             }
+            event.set({ "app.idempotency.replayed": true });
             return new Response(row.body, {
                 status: row.status,
                 headers: { ...row.headers, "Idempotent-Replayed": "true" },

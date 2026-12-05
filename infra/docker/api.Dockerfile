@@ -7,4 +7,4 @@ COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile
 WORKDIR /app/apps/api
 ENV ROLE=api
-CMD ["sh", "-c", "if [ \"$ROLE\" = worker ]; then exec pnpm exec tsx src/worker.ts; else exec pnpm exec tsx src/main.ts; fi"]
+CMD ["sh", "-c", "export OTEL_SERVICE_NAME=\"${OTEL_SERVICE_NAME:-propfirmcore-$ROLE}\"; if [ \"$ROLE\" = worker ]; then exec pnpm exec tsx --import ./src/instrumentation.ts src/worker.ts; else exec pnpm exec tsx --import ./src/instrumentation.ts src/main.ts; fi"]

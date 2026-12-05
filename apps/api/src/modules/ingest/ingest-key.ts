@@ -1,3 +1,4 @@
+import { event } from "@propfirmcore/telemetry";
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { matchIngestKey } from "@/modules/brokers/index.ts";
@@ -16,6 +17,7 @@ export function requireIngestKey(): MiddlewareHandler<AppEnv> {
             bearerKey(c.req.header("authorization")),
         );
         if (!id) throw new Problem(401);
+        event.set({ "app.auth.method": "api_key", "app.broker.id": id });
         await next();
     };
 }

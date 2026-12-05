@@ -1,11 +1,25 @@
 import { readFileSync } from "node:fs";
+import {
+    context,
+    propagation,
+    SpanKind,
+    SpanStatusCode,
+    trace,
+} from "@opentelemetry/api";
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import { W3CTraceContextPropagator } from "@opentelemetry/core";
+import {
+    InMemorySpanExporter,
+    SimpleSpanProcessor,
+    TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import { loadFirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { asValue, type Resolver } from "awilix";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type BrokerSecrets, hashKey } from "@/modules/brokers/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import { createApp, traceIdOf } from "./app.ts";
+import { createApp } from "./app.ts";
 import { type Cradle, createAppContainer } from "./container.ts";
 
 const auth = {
@@ -93,17 +107,6 @@ describe("api", () => {
         expect(res.headers.get("x-request-id")).toBe("req-123");
         expect(((await res.json()) as { instance: string }).instance).toBe(
             "req-123",
-        );
-    });
-
-    it("falls back to the trace id", async () => {
-        const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
-        const res = await app().request("/health", {
-            headers: { traceparent: `00-${traceId}-00f067aa0ba902b7-01` },
-        });
-        expect(res.headers.get("x-request-id")).toBe(traceId);
-        expect(traceIdOf("00-00000000000000000000000000000000-x-01")).toBe(
-            undefined,
         );
     });
 
@@ -300,5 +303,83 @@ describe("api", () => {
         expect(spec.paths["/users/{id}/kyc"]).toBeTruthy();
         expect(spec.paths["/me"]).toBeUndefined();
         expect(spec.paths["/auth/sign-in/email"]).toBeTruthy();
+    });
+});
+
+describe("wide event", () => {
+    const spans = new InMemorySpanExporter();
+    const provider = new TracerProvider({
+        spanProcessors: [new SimpleSpanProcessor({ exporter: spans })],
+    });
+    // SimpleSpanProcessor exports asynchronously; flush before reading.
+    const roots = async () => {
+        await provider.forceFlush();
+        return spans
+            .getFinishedSpans()
+            .filter((s) => s.kind === SpanKind.SERVER);
+    };
+
+    beforeAll(() => {
+        context.setGlobalContextManager(
+            new AsyncLocalStorageContextManager().enable(),
+        );
+        propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+        trace.setGlobalTracerProvider(provider);
+    });
+    afterAll(() => {
+        trace.disable();
+        propagation.disable();
+        context.disable();
+    });
+    beforeEach(() => spans.reset());
+
+    it("emits one root event with the baseline fields", async () => {
+        const res = await app().request("/v1/auth/me", {
+            headers: { "x-client-platform": "web", cookie: "secret=1" },
+        });
+        const [root, ...rest] = await roots();
+        expect(rest).toEqual([]);
+        expect(root.attributes).toMatchObject({
+            "http.request.method": "GET",
+            "http.route": "/v1/auth/me",
+            "http.response.status_code": 401,
+            "app.request.id": res.headers.get("x-request-id"),
+            "app.api.operation_id": "getMe",
+            "app.slo.class": "standard",
+            "app.client.platform": "web",
+        });
+        // Privacy: no cookies, no non-allowlisted headers.
+        expect(JSON.stringify(root.attributes)).not.toContain("secret=1");
+    });
+
+    it("falls back to the trace id for X-Request-Id", async () => {
+        const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+        const res = await app().request("/health", {
+            headers: { traceparent: `00-${traceId}-00f067aa0ba902b7-01` },
+        });
+        expect(res.headers.get("x-request-id")).toBe(traceId);
+        expect((await roots())[0].spanContext().traceId).toBe(traceId);
+    });
+
+    it("a 4xx carries the problem code, not ERROR status", async () => {
+        await app().request("/v1/auth/me");
+        const [root] = await roots();
+        expect(root.attributes["app.error.code"]).toBe("unauthorized");
+        expect(root.attributes["error.type"]).toBe("401");
+        expect(root.status.code).toBe(SpanStatusCode.UNSET);
+    });
+
+    it("a thrown error is ERROR with an exception and error.type", async () => {
+        const res = await app().request("/v1/ingest/trading-accounts/a1", {
+            headers: { authorization: "Bearer secret" },
+        });
+        expect(res.status).toBe(500);
+        const [root] = await roots();
+        expect(root.status.code).toBe(SpanStatusCode.ERROR);
+        expect(root.attributes["error.type"]).toBe("TypeError");
+        expect(root.attributes["app.error.code"]).toBe("internal_error");
+        expect(root.attributes["app.auth.method"]).toBe("api_key");
+        expect(root.attributes["app.broker.id"]).toBe("loopback");
+        expect(root.events.map((e) => e.name)).toContain("exception");
     });
 });

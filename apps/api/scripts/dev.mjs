@@ -4,10 +4,22 @@ import { fileURLToPath } from "node:url";
 const cwd = fileURLToPath(new URL("..", import.meta.url));
 const envFile = "../../.env.example";
 const kids = ["src/main.ts", "src/worker.ts"].map((f) =>
-    spawn("pnpm", ["exec", "tsx", "watch", `--env-file=${envFile}`, f], {
-        cwd,
-        stdio: "inherit",
-    }),
+    spawn(
+        "pnpm",
+        [
+            "exec",
+            "tsx",
+            "watch",
+            `--env-file=${envFile}`,
+            "--import",
+            "./src/instrumentation.ts",
+            f,
+        ],
+        {
+            cwd,
+            stdio: "inherit",
+        },
+    ),
 );
 
 function stop() {

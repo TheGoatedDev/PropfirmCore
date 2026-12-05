@@ -21,11 +21,11 @@ import {
     type Snapshot,
     type TradingAccount,
 } from "@propfirmcore/domain";
+import { businessSpan, event } from "@propfirmcore/telemetry";
 import { and, eq, inArray } from "drizzle-orm";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import { log } from "@/shared/logger.ts";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -94,17 +94,19 @@ function productOrNull(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId);
 }
 
-function logSettle(account: TradingAccount, next: TradingAccount) {
-    if (
-        next.status === account.status &&
-        next.phaseIndex === account.phaseIndex
-    ) {
-        return;
-    }
-    log.info({
-        accountId: account.id,
-        from: { status: account.status, phaseIndex: account.phaseIndex },
-        to: { status: next.status, phaseIndex: next.phaseIndex },
+function recordSettle(
+    account: TradingAccount,
+    next: TradingAccount,
+    settled: { breaches: RuleBreach[]; closes: SettleClose[] },
+) {
+    event.set({
+        "app.trading_account.status": next.status,
+        "app.trading_account.phase_index": next.phaseIndex,
+        "app.trading_account.status_changed":
+            next.status !== account.status ||
+            next.phaseIndex !== account.phaseIndex,
+        "app.trading_account.breach_count": settled.breaches.length,
+        "app.trading_account.close_count": settled.closes.length,
     });
 }
 
@@ -116,7 +118,12 @@ export function ingestSnapshot(
     id: string,
     body: Snapshot,
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product"> {
-    return new ResultAsync(settleSnapshot(db, firm, id, body));
+    event.set({ "app.trading_account.id": id });
+    return new ResultAsync(
+        businessSpan("settle snapshot", () =>
+            settleSnapshot(db, firm, id, body),
+        ),
+    );
 }
 
 async function settleSnapshot(
@@ -143,7 +150,10 @@ async function settleSnapshot(
                 .from(snapshots)
                 .where(eq(snapshots.externalId, body.externalId))
                 .limit(1);
-            if (seen[0]) return ok({ account, closes: [] });
+            if (seen[0]) {
+                event.set({ "app.ingest.duplicate": true });
+                return ok({ account, closes: [] });
+            }
             const product = productOrNull(firm, account.productId);
             if (!product) {
                 return err("unknown_product" as const);
@@ -180,7 +190,7 @@ async function settleSnapshot(
                 body.ts,
                 settled.breaches,
             );
-            logSettle(account, settled.account);
+            recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
         },
     );
@@ -195,7 +205,13 @@ export function ingestFills(
     id: string,
     incoming: Fill[],
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product" | "frozen"> {
-    return new ResultAsync(settleFills(db, firm, id, incoming));
+    event.set({
+        "app.trading_account.id": id,
+        "app.ingest.fill_count": incoming.length,
+    });
+    return new ResultAsync(
+        businessSpan("settle fills", () => settleFills(db, firm, id, incoming)),
+    );
 }
 
 async function settleFills(
@@ -227,6 +243,7 @@ async function settleFills(
             const seen = new Set(seenRows.map((r) => r.id));
             const newFills = incoming.filter((f) => !seen.has(f.externalId));
             if (newFills.length === 0) {
+                event.set({ "app.ingest.duplicate": true });
                 return ok({ account, closes: [] });
             }
             const product = productOrNull(firm, account.productId);
@@ -268,7 +285,7 @@ async function settleFills(
                 newFills[newFills.length - 1].ts,
                 settled.breaches,
             );
-            logSettle(account, settled.account);
+            recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
         },
     );

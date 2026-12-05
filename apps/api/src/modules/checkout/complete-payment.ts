@@ -8,12 +8,12 @@ import {
     tradingAccountToRow,
 } from "@propfirmcore/db";
 import { openTradingAccount, type TradingAccount } from "@propfirmcore/domain";
+import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import { log } from "@/shared/logger.ts";
 
 export type CompletePaymentError =
     | "not_found"
@@ -33,7 +33,10 @@ export function completePayment(
     firm: FirmConfig,
     paymentId: string,
 ): ResultAsync<PaymentDone, CompletePaymentError> {
-    return new ResultAsync(complete(db, firm, paymentId));
+    event.set({ "app.payment.id": paymentId });
+    return new ResultAsync(
+        businessSpan("checkout complete", () => complete(db, firm, paymentId)),
+    );
 }
 
 async function complete(
@@ -48,6 +51,11 @@ async function complete(
         .limit(1);
     const payment = rows[0];
     if (!payment) return err("not_found" as const);
+    event.set({
+        "app.payment.status": payment.status,
+        "app.product.id": payment.productId,
+        "app.broker.id": payment.brokerId,
+    });
     if (payment.status === "paid" && payment.tradingAccountId) {
         const acc = await db
             .select()
@@ -89,7 +97,8 @@ async function complete(
     try {
         creds = await bridge.provision(account, account.startBalance);
     } catch (cause) {
-        log.error({ err: cause, paymentId, brokerId: payment.brokerId });
+        event.exception(cause);
+        event.set({ "app.bridge.failed_call": "provision" });
         return err("bridge_failed" as const);
     }
     const opened = {
@@ -104,11 +113,9 @@ async function complete(
             .set({ status: "paid", tradingAccountId: opened.id })
             .where(eq(payments.id, paymentId));
     });
-    log.info({
-        paymentId,
-        tradingAccountId: opened.id,
-        userId: payment.userId,
-        productId: payment.productId,
+    event.set({
+        "app.payment.status": "paid",
+        "app.trading_account.id": opened.id,
     });
     return ok({
         payment: {

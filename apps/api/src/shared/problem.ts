@@ -1,8 +1,8 @@
 import { z } from "@hono/zod-openapi";
+import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { log } from "./logger.ts";
 
 /** RFC 9457 problem details. Clients branch on `code`. */
 export const problemSchema = z
@@ -91,6 +91,7 @@ export function problemResponse(
     detail?: string,
     errors?: ProblemBody["errors"],
 ): Response {
+    event.set({ "app.error.code": code });
     return c.body(
         JSON.stringify(problemBody(c, status, code, detail, errors)),
         status,
@@ -111,7 +112,7 @@ export function onError(err: Error, c: Context): Response {
             err.message,
         );
     }
-    log.error({ err, requestId: c.get("requestId") }, "unhandled");
+    // @hono/otel records `err` (c.error) on the server span as a 5xx.
     return problemResponse(c, 500, "internal_error");
 }
 

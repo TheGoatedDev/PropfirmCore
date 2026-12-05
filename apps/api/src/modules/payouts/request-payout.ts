@@ -2,10 +2,10 @@ import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { type Db, payouts } from "@propfirmcore/db";
 import { onFundedPhase, type Payout } from "@propfirmcore/domain";
+import { event } from "@propfirmcore/telemetry";
 import { err, ok, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import { log } from "@/shared/logger.ts";
 import {
     availableFor,
     type PayoutDone,
@@ -50,7 +50,7 @@ export function requestPayout(
                 try {
                     await bridge.freeze(account);
                 } catch (cause) {
-                    log.error({ err: cause, tradingAccountId: account.id });
+                    event.exception(cause);
                     return err("bridge_failed" as const);
                 }
             }
@@ -64,11 +64,10 @@ export function requestPayout(
                 reason: null,
             };
             await tx.insert(payouts).values(payout);
-            log.info({
-                payoutId: payout.id,
-                tradingAccountId: payout.tradingAccountId,
-                amount: payout.amount,
-                status: payout.status,
+            event.set({
+                "app.payout.id": payout.id,
+                "app.trading_account.id": payout.tradingAccountId,
+                "app.payout.status": payout.status,
             });
             return ok({ payout, tradingAccount: account });
         }),

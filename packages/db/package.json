@@ -13,12 +13,14 @@
         "db:migrate": "drizzle-kit migrate"
     },
     "dependencies": {
+        "@opentelemetry/api": "1.10.0",
         "@paralleldrive/cuid2": "3.3.0",
         "@propfirmcore/contracts": "workspace:*",
         "drizzle-orm": "0.45.2",
         "postgres": "3.4.9"
     },
     "devDependencies": {
+        "@opentelemetry/sdk-trace": "3.1.2",
         "drizzle-kit": "0.31.10",
         "typescript": "7.0.2"
     }

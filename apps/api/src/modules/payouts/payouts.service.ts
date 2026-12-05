@@ -1,4 +1,5 @@
 import type { TradingAccount } from "@propfirmcore/domain";
+import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
 import { approvePayout } from "./approve-payout.ts";
 import { markPayoutPaid } from "./mark-payout-paid.ts";
@@ -12,10 +13,22 @@ export function makePayouts({ db, firm }: Pick<Infra, "db" | "firm">) {
             userId: string;
             tradingAccountId: string;
             amount: number;
-        }) => requestPayout(db, firm, input),
-        approve: (id: string) => approvePayout(db, firm, id),
-        reject: (id: string) => rejectPayout(db, firm, id),
-        markPaid: (id: string) => markPayoutPaid(db, firm, id),
+        }) => {
+            event.set({ "app.trading_account.id": input.tradingAccountId });
+            return requestPayout(db, firm, input);
+        },
+        approve: (id: string) => {
+            event.set({ "app.payout.id": id });
+            return approvePayout(db, firm, id);
+        },
+        reject: (id: string) => {
+            event.set({ "app.payout.id": id });
+            return rejectPayout(db, firm, id);
+        },
+        markPaid: (id: string) => {
+            event.set({ "app.payout.id": id });
+            return markPayoutPaid(db, firm, id);
+        },
         fillsFrozen: (account: TradingAccount) =>
             fillsFrozenForAccount(db, firm, account),
     };
