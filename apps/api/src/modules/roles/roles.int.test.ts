@@ -3,9 +3,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, expect, inject, it } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
-const { db, sql } = createDb(inject("databaseUrl"));
+const { db, pool } = createDb(inject("databaseUrl"));
 
-afterAll(() => sql.end());
+afterAll(() => pool.end());
 
 function cookie(res: Response): string {
     return res.headers
@@ -70,12 +70,12 @@ it("a custom Role grants its Permissions after NOTIFY", async () => {
         .update(user)
         .set({ role: "user-lister" })
         .where(eq(user.id, lister.id));
-    await sql.notify("firm_roles", "");
+    await pool.query("select pg_notify($1, $2)", ["firm_roles", ""]);
 
     await until(async () => (await listUsers()).status === 200);
 
     await db.delete(firmRoles).where(eq(firmRoles.name, "user-lister"));
-    await sql.notify("firm_roles", "");
+    await pool.query("select pg_notify($1, $2)", ["firm_roles", ""]);
     await until(async () => (await listUsers()).status === 403);
 });
 

@@ -8,7 +8,7 @@ import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 
-const { db, sql } = createDb(env.DATABASE_URL);
+const { db, pool, listen } = createDb(env.DATABASE_URL);
 const container = createAppContainer().register({
     db: asValue(db),
     firmHolder: asValue<FirmHolder>({
@@ -17,7 +17,7 @@ const container = createAppContainer().register({
 });
 const { firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);
-await sql.listen("firm_config", () =>
+const unlisten = await listen("firm_config", () =>
     withEvent(
         "job firm_reload",
         { "app.job.name": "firm_reload" },
@@ -33,6 +33,7 @@ onShutdown(async () => {
     // Stop pulling, finish the current run (its event included), then close.
     await worker.stop();
     await nc.drain();
-    await sql.end();
+    await unlisten();
+    await pool.end();
     log.info("worker stopped");
 });

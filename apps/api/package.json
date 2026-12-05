@@ -44,9 +44,9 @@
         "drizzle-orm": "catalog:",
         "hono": "catalog:",
         "neverthrow": "catalog:",
+        "pg": "catalog:",
         "pino": "catalog:",
         "pino-pretty": "catalog:",
-        "postgres": "catalog:",
         "tsx": "catalog:",
         "zod": "catalog:"
     },
@@ -55,6 +55,7 @@
         "@opentelemetry/core": "catalog:",
         "@propfirmcore/test-utils": "workspace:*",
         "@types/node": "catalog:",
+        "@types/pg": "catalog:",
         "typescript": "catalog:"
     }
 }

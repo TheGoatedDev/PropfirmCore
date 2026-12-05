@@ -13,7 +13,7 @@ import { createAuth } from "@/shared/auth.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 
-const { db, sql } = createDb(env.DATABASE_URL);
+const { db, pool, listen } = createDb(env.DATABASE_URL);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 
 const container = createAppContainer().register({
@@ -52,10 +52,10 @@ async function reloadRoles() {
     ).catch(() => undefined); // recorded on the event
 }
 // onlisten runs on every (re)connect: catch NOTIFYs missed while down.
-await sql.listen("firm_roles", reloadRoles, reloadRoles);
+const unlistenRoles = await listen("firm_roles", reloadRoles, reloadRoles);
 await loadRoles(db);
 
-await sql.listen("firm_config", () =>
+const unlistenFirm = await listen("firm_config", () =>
     withEvent(
         "job firm_reload",
         { "app.job.name": "firm_reload" },
@@ -74,6 +74,8 @@ onShutdown(async () => {
     // Stop accepting, let in-flight requests finish, then close connections.
     await new Promise((r) => server.close(r));
     await nc.drain();
-    await sql.end();
+    await unlistenRoles();
+    await unlistenFirm();
+    await pool.end();
     log.info("api stopped");
 });

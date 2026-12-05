@@ -15,15 +15,14 @@
         "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
     },
     "dependencies": {
-        "@opentelemetry/api": "catalog:",
         "@paralleldrive/cuid2": "catalog:",
         "@propfirmcore/contracts": "workspace:*",
         "drizzle-orm": "catalog:",
-        "postgres": "catalog:"
+        "pg": "catalog:"
     },
     "devDependencies": {
-        "@opentelemetry/sdk-trace": "catalog:",
         "@t3-oss/env-core": "catalog:",
+        "@types/pg": "catalog:",
         "drizzle-kit": "catalog:",
         "typescript": "catalog:",
         "zod": "catalog:"

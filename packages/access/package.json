@@ -22,8 +22,10 @@
         "zod": "catalog:"
     },
     "devDependencies": {
+        "@types/pg": "catalog:",
         "better-auth": "catalog:",
         "drizzle-orm": "catalog:",
+        "pg": "catalog:",
         "typescript": "catalog:"
     },
     "peerDependencies": {

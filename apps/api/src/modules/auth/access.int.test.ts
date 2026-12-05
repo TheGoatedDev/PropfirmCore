@@ -5,9 +5,9 @@ import { createAuth } from "@/shared/auth.ts";
 import { bootstrapAdmin } from "./bootstrap-admin.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
-const { db, sql } = createDb(inject("databaseUrl"));
+const { db, pool } = createDb(inject("databaseUrl"));
 
-afterAll(() => sql.end());
+afterAll(() => pool.end());
 
 function cookie(res: Response): string {
     return res.headers

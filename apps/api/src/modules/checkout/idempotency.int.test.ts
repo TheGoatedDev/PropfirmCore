@@ -5,8 +5,8 @@ import { afterAll, expect, inject, it } from "vitest";
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const origin = new URL(base).origin;
 
-const { db, sql } = createDb(inject("databaseUrl"));
-afterAll(() => sql.end());
+const { db, pool } = createDb(inject("databaseUrl"));
+afterAll(() => pool.end());
 
 function cookie(res: Response): string {
     return res.headers
