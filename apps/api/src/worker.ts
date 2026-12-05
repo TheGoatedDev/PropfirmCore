@@ -1,4 +1,5 @@
 import { createDb } from "@propfirmcore/db";
+import { onShutdown, withEvent } from "@propfirmcore/telemetry";
 import { asValue } from "awilix";
 import { createAppContainer, type FirmHolder } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
@@ -16,13 +17,22 @@ const container = createAppContainer().register({
 });
 const { firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);
-await sql.listen("firm_config", async () => {
-    try {
-        firmHolder.current = await loadLiveFirm(db);
-        await loadBrokerSecrets(db, secrets);
-    } catch (err) {
-        log.error({ err }, "firm reload");
-    }
-});
+await sql.listen("firm_config", () =>
+    withEvent(
+        "job firm_reload",
+        { "app.job.name": "firm_reload" },
+        async () => {
+            firmHolder.current = await loadLiveFirm(db);
+            await loadBrokerSecrets(db, secrets);
+        },
+    ).catch(() => undefined),
+);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
-await runIngestWorker(nc, container);
+const worker = await runIngestWorker(nc, container);
+onShutdown(async () => {
+    // Stop pulling, finish the current run (its event included), then close.
+    await worker.stop();
+    await nc.drain();
+    await sql.end();
+    log.info("worker stopped");
+});

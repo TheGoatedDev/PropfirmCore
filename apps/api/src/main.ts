@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { loadRoles } from "@propfirmcore/access/server";
 import { createDb } from "@propfirmcore/db";
+import { onShutdown, withEvent } from "@propfirmcore/telemetry";
 import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
 import { createAppContainer, type FirmHolder } from "@/container.ts";
@@ -40,27 +41,37 @@ if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
     });
 }
 
+// A NOTIFY from replaceRole/replaceFirm: one wide event per reload run.
 async function reloadRoles() {
-    try {
-        await loadRoles(db);
-    } catch (err) {
-        log.error({ err }, "roles reload");
-    }
+    await withEvent(
+        "job roles_reload",
+        { "app.job.name": "roles_reload" },
+        () => loadRoles(db),
+    ).catch(() => undefined); // recorded on the event
 }
 // onlisten runs on every (re)connect: catch NOTIFYs missed while down.
 await sql.listen("firm_roles", reloadRoles, reloadRoles);
 await loadRoles(db);
 
-await sql.listen("firm_config", async () => {
-    try {
-        firmHolder.current = await loadLiveFirm(db);
-        await loadBrokerSecrets(db, secrets);
-    } catch (err) {
-        log.error({ err }, "firm reload");
-    }
-});
+await sql.listen("firm_config", () =>
+    withEvent(
+        "job firm_reload",
+        { "app.job.name": "firm_reload" },
+        async () => {
+            firmHolder.current = await loadLiveFirm(db);
+            await loadBrokerSecrets(db, secrets);
+        },
+    ).catch(() => undefined),
+);
 
 const app = createApp(container);
 
-serve({ fetch: app.fetch, port: env.PORT, hostname: "0.0.0.0" });
+const server = serve({ fetch: app.fetch, port: env.PORT, hostname: "0.0.0.0" });
 log.info({ port: env.PORT }, "api listening");
+onShutdown(async () => {
+    // Stop accepting, let in-flight requests finish, then close connections.
+    await new Promise((r) => server.close(r));
+    await nc.drain();
+    await sql.end();
+    log.info("api stopped");
+});

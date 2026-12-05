@@ -38,7 +38,8 @@ export interface EventFields {
     "app.job.id": string;
     "app.job.attempt": number;
     "app.job.will_retry": boolean;
-    "app.job.queue_delay_ms": number;
+    /** Since the first enqueue; the same on every redelivery. */
+    "app.job.age_ms": number;
     "app.job.deadline_ms": number;
 
     // Business

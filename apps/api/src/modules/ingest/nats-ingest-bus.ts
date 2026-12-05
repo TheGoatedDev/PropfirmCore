@@ -1,4 +1,9 @@
-import { AckPolicy, jetstream, jetstreamManager } from "@nats-io/jetstream";
+import {
+    AckPolicy,
+    type JsMsg,
+    jetstream,
+    jetstreamManager,
+} from "@nats-io/jetstream";
 import { connect, headers, type MsgHdrs } from "@nats-io/transport-node";
 import {
     event,
@@ -82,12 +87,30 @@ const settleDeadlineMs = 60_000;
 export async function runIngestWorker(
     nc: Nc,
     container: AppContainer,
-): Promise<void> {
+): Promise<{ stop: () => Promise<void> }> {
     const js = jetstream(nc);
     const consumer = await js.consumers.get(ingestStream, ingestConsumer);
     const messages = await consumer.consume();
     log.info("worker ready");
+    let stopping = false;
+    const done = consume(messages, container, () => stopping);
+    return {
+        stop: async () => {
+            stopping = true;
+            messages.stop();
+            await done;
+        },
+    };
+}
+
+async function consume(
+    messages: AsyncIterable<JsMsg>,
+    container: AppContainer,
+    stopping: () => boolean,
+): Promise<void> {
     for await (const m of messages) {
+        // Buffered but not started: leave it unacked for redelivery.
+        if (stopping()) break;
         const { links, fields } = linkFrom(carrierOf(m.headers));
         // One wide event per run; each redelivery is a new run.
         await withEvent(
@@ -97,7 +120,7 @@ export async function runIngestWorker(
                 "app.job.name": m.subject,
                 "app.job.id": String(m.info.streamSequence),
                 "app.job.attempt": m.info.deliveryCount,
-                "app.job.queue_delay_ms": Math.max(
+                "app.job.age_ms": Math.max(
                     0,
                     Date.now() - Math.floor(m.info.timestampNanos / 1e6),
                 ),

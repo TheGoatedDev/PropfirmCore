@@ -6,7 +6,7 @@ import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentation
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { startNodeSdk } from "@opentelemetry/sdk-node";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
-import { RollupSpanProcessor } from "@propfirmcore/telemetry";
+import { drainAll, RollupSpanProcessor } from "@propfirmcore/telemetry";
 
 // ESM imports (pino) only get patched through this loader hook.
 register("@opentelemetry/instrumentation/hook.mjs", import.meta.url);
@@ -50,7 +50,9 @@ async function shutdown() {
 }
 // Flush buffered spans before the process exits.
 process.once("beforeExit", shutdown);
+// Stop the HTTP server / NATS consumer and let in-flight work end first.
 process.once("SIGTERM", async () => {
+    await drainAll();
     await shutdown();
     process.exit(143);
 });
