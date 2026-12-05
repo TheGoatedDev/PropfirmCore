@@ -50,6 +50,16 @@ const expected = {
 
 export type AppError = keyof typeof expected;
 
+/** Status and default detail of a service error code, for its problem page. */
+export function describeError(
+    code: string,
+): { status: number; detail?: string } | undefined {
+    const entry = (expected as Record<string, [number, string?, string?]>)[
+        code
+    ];
+    return entry && { status: entry[0], detail: entry[1] };
+}
+
 type FieldError = { path: string; message: string };
 
 /** An expected failure, optionally with a detail (and 422 errors) of its own. */

@@ -5,7 +5,10 @@
 
 export type Problem = {
   /**
-   * @example about:blank
+   * @description A page that explains this code: <PROBLEM_BASE_URL>/problems/<code with dashes>.
+   *
+   * Format: `uri`
+   * @example https://api.example.com/problems/not-found
    */
   type: string;
   title: string;

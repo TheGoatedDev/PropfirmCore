@@ -11,7 +11,7 @@ import {
 } from "./index.ts";
 
 const problem = {
-    type: "about:blank",
+    type: "https://api.example.com/problems/not-found",
     title: "Not Found",
     status: 404,
     detail: "No such firm.",

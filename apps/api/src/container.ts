@@ -28,6 +28,7 @@ import { statsModule } from "@/modules/stats/index.ts";
 import { tradingAccountsModule } from "@/modules/trading-accounts/index.ts";
 import { usersModule } from "@/modules/users/index.ts";
 import type { Auth } from "@/shared/auth.ts";
+import { defaultProblemBase } from "@/shared/problem.ts";
 
 /** The live Firm config. Replaced on PUT /firm and on `firm_config` NOTIFY. */
 export type FirmHolder = { current: FirmConfig };
@@ -45,6 +46,8 @@ export type Infra = {
     publish: IngestPublish;
     /** Our own web origins: the only ones allowed, with credentials. */
     corsOrigins: string[];
+    /** Problem `type` URIs are <problemBaseUrl>/problems/<code>. */
+    problemBaseUrl: string;
 };
 
 const modules = {
@@ -82,6 +85,7 @@ export function createAppContainer(): AppContainer {
         secrets: asValue(brokerSecrets),
         publish: asValue(noopIngestPublish),
         corsOrigins: asValue<string[]>([]),
+        problemBaseUrl: asValue(defaultProblemBase),
         ...modules,
     });
     return container;

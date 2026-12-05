@@ -24,6 +24,8 @@ export const env = createEnv({
                     .filter(Boolean),
             )
             .pipe(z.array(z.url())),
+        /** Public origin that serves /problems/<code>; defaults to BETTER_AUTH_URL. */
+        PROBLEM_BASE_URL: z.url().optional(),
         FIRM_CONFIG_PATH: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),

@@ -20,6 +20,7 @@ import { mountUsers } from "@/modules/users/index.ts";
 import { idempotency } from "@/shared/idempotency.ts";
 import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
 import { defaultHook, onError, problemResponse } from "@/shared/problem.ts";
+import { problemPage } from "@/shared/problem-pages.ts";
 import {
     notFoundOrMethodNotAllowed,
     requireAcceptableJson,
@@ -146,6 +147,8 @@ export function createApp(container: AppContainer) {
         );
     });
     app.get("/docs", Scalar({ url: "/openapi.json" }));
+    // Problem `type` URIs dereference here.
+    app.get("/problems/:code", problemPage);
 
     return app;
 }

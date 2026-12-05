@@ -225,7 +225,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             "application/problem+json",
         );
         expect(await blocked.json()).toMatchObject({
-            type: "about:blank",
+            type: expect.stringMatching(/\/problems\/kyc-required$/),
             status: 403,
             code: "kyc_required",
         });

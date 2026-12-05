@@ -87,12 +87,25 @@ describe("api", () => {
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
         expect(await res.json()).toEqual({
-            type: "about:blank",
+            type: "http://localhost:3000/problems/unauthorized",
             title: "Unauthorized",
             status: 401,
             instance: id,
             code: "unauthorized",
         });
+    });
+
+    it("problem types dereference to a page", async () => {
+        const a = app({ problemBaseUrl: asValue("https://api.example.com/") });
+        const res = await a.request("/v1/payouts", { method: "DELETE" });
+        expect((await res.json()).type).toBe(
+            "https://api.example.com/problems/method-not-allowed",
+        );
+        const page = await a.request("/problems/method-not-allowed");
+        expect(page.status).toBe(200);
+        expect(await page.text()).toContain("405 Method Not Allowed");
+        const known = await a.request("/problems/last-admin");
+        expect(await known.text()).toContain("409 Conflict");
     });
 
     it("405 with Allow for a wrong method on a known path", async () => {

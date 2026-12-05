@@ -7,7 +7,11 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 /** RFC 9457 problem details. Clients branch on `code`. */
 export const problemSchema = z
     .object({
-        type: z.string().openapi({ example: "about:blank" }),
+        type: z.url().openapi({
+            example: "https://api.example.com/problems/not-found",
+            description:
+                "A page that explains this code: <PROBLEM_BASE_URL>/problems/<code with dashes>.",
+        }),
         title: z.string(),
         status: z.number().int(),
         detail: z.string().optional(),
@@ -68,6 +72,21 @@ export class Problem extends Error {
     }
 }
 
+/** Dereferenceable problem type: broker bridges are third-party consumers. */
+export function problemType(base: string, code: string): string {
+    return `${base.replace(/\/$/, "")}/problems/${code.replaceAll("_", "-")}`;
+}
+
+/** Set per request from the container; a default keeps tests and probes working. */
+function problemBaseOf(c: Context): string {
+    try {
+        return c.var.scope?.cradle.problemBaseUrl ?? defaultProblemBase;
+    } catch {
+        return defaultProblemBase;
+    }
+}
+export const defaultProblemBase = "http://localhost:3000";
+
 export function problemBody(
     c: Context,
     status: number,
@@ -76,7 +95,7 @@ export function problemBody(
     errors?: ProblemBody["errors"],
 ): ProblemBody {
     return {
-        type: "about:blank",
+        type: problemType(problemBaseOf(c), code),
         title: titles[status] ?? "Error",
         status,
         ...(detail ? { detail } : {}),
@@ -150,6 +169,9 @@ export function defaultHook(
         })),
     );
 }
+
+/** Every status title, for the problem pages. */
+export const problemTitles = titles;
 
 /** OpenAPI response entry for an error status. */
 export function problem(description: string) {

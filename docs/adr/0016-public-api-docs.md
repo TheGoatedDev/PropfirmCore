@@ -6,6 +6,6 @@ Broker bridges call the ingest API (`/v1/ingest/*`) with an Ingest key, and outb
 
 Ingest keys and Bridge keys travel as `Authorization: Bearer <key>`, the standard header for third-party API keys, in place of `X-Api-Key`. The spec documents the Ingest key as the `ingestKey` bearer scheme.
 
-Errors stay `type: "about:blank"` for now. Dereferenceable problem type URIs need a public docs domain, and hosting is undecided; when one exists, switch `type` to `https://<domain>/problems/<code>`. Clients branch on `code` either way, so the switch is additive.
+Because bridges are third-party consumers, a problem's `type` is a dereferenceable URI, `<PROBLEM_BASE_URL>/problems/<code-with-dashes>`, and the API serves a short page per code at `GET /problems/{code}`. `PROBLEM_BASE_URL` defaults to `BETTER_AUTH_URL`, the API's own public origin. Clients branch on `code`, never on `type`.
 
 Rejected: development-only docs (bridges would lose the contract in production), and a separate spec holding only the ingest routes (two documents to keep in step for no gain; the admin routes it would hide still need a session to call).
