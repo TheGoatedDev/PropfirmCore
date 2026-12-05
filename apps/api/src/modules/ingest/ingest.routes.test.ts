@@ -260,4 +260,30 @@ describe("ingest http", () => {
         );
         expect(res.status).toBe(503);
     });
+
+    it.each([
+        ["offset", "2026-01-01T01:00:00+01:00"],
+        ["no zone", "2026-01-01T00:00:00"],
+        ["date only", "2026-01-01"],
+        ["garbage", "yesterday"],
+    ])("422 when ts is not ISO 8601 UTC (%s)", async (_, ts) => {
+        vi.mocked(getById).mockResolvedValue(account);
+        const publish: IngestPublish = { snapshot: vi.fn(), fills: vi.fn() };
+        const headers = { ...key, "content-type": "application/json" };
+        const base = "/v1/ingest/trading-accounts/acc_1";
+        const snap = await app(publish).request(`${base}/snapshots`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ ...snapshot, ts }),
+        });
+        const fills = await app(publish).request(`${base}/fills`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ fills: [{ ...fill, ts }] }),
+        });
+        expect(snap.status).toBe(422);
+        expect(fills.status).toBe(422);
+        expect(publish.snapshot).not.toHaveBeenCalled();
+        expect(publish.fills).not.toHaveBeenCalled();
+    });
 });

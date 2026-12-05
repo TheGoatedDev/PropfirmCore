@@ -3970,6 +3970,10 @@ export interface operations {
                             price: number;
                             /** @enum {string} */
                             side: "buy" | "sell";
+                            /**
+                             * Format: date-time
+                             * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                             */
                             ts: string;
                             multiplier: number;
                             tickSize: number;
@@ -4043,6 +4047,10 @@ export interface operations {
                             externalId: string;
                             equity: number;
                             balance: number;
+                            /**
+                             * Format: date-time
+                             * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                             */
                             ts: string;
                             positions: {
                                 id: string;
@@ -4051,7 +4059,15 @@ export interface operations {
                                 class: "fx" | "futures" | "crypto" | "equity";
                                 qty: number;
                                 avgPrice: number;
+                                /**
+                                 * Format: date-time
+                                 * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                                 */
                                 openedAt: string;
+                                /**
+                                 * Format: date-time
+                                 * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                                 */
                                 closedAt: string | null;
                                 realizedPnl?: number;
                             }[];
@@ -6240,6 +6256,10 @@ export interface operations {
                     externalId: string;
                     equity: number;
                     balance: number;
+                    /**
+                     * Format: date-time
+                     * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                     */
                     ts: string;
                     positions: {
                         id: string;
@@ -6248,7 +6268,15 @@ export interface operations {
                         class: "fx" | "futures" | "crypto" | "equity";
                         qty: number;
                         avgPrice: number;
+                        /**
+                         * Format: date-time
+                         * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                         */
                         openedAt: string;
+                        /**
+                         * Format: date-time
+                         * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                         */
                         closedAt: string | null;
                         realizedPnl?: number;
                     }[];
@@ -6337,6 +6365,10 @@ export interface operations {
                         price: number;
                         /** @enum {string} */
                         side: "buy" | "sell";
+                        /**
+                         * Format: date-time
+                         * @description ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.
+                         */
                         ts: string;
                         multiplier: number;
                         tickSize: number;

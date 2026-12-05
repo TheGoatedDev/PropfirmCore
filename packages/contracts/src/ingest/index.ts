@@ -3,6 +3,11 @@ import { z } from "zod";
 export const assetClasses = ["fx", "futures", "crypto", "equity"] as const;
 export const fillSides = ["buy", "sell"] as const;
 
+/** Broker timestamps cross a trust boundary: ISO 8601 in UTC only. */
+const utcTimestamp = z.iso
+    .datetime()
+    .describe("ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z.");
+
 export const assetClassSchema = z.enum(assetClasses);
 
 export const sessionSchema = z.object({
@@ -27,8 +32,8 @@ export const positionSchema = z.object({
     class: assetClassSchema,
     qty: z.number(),
     avgPrice: z.number(),
-    openedAt: z.string().min(1),
-    closedAt: z.string().min(1).nullable(),
+    openedAt: utcTimestamp,
+    closedAt: utcTimestamp.nullable(),
     realizedPnl: z.number().optional(),
 });
 
@@ -42,7 +47,7 @@ export const fillSchema = z.object({
     qty: z.number(),
     price: z.number(),
     side: fillSideSchema,
-    ts: z.string().min(1),
+    ts: utcTimestamp,
     multiplier: z.number(),
     tickSize: z.number(),
     currency: z.string().min(1),
@@ -52,7 +57,7 @@ export const snapshotSchema = z.object({
     externalId: z.string().min(1),
     equity: z.number(),
     balance: z.number(),
-    ts: z.string().min(1),
+    ts: utcTimestamp,
     positions: z.array(positionSchema),
 });
 

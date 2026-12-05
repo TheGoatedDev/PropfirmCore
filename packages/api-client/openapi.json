@@ -3971,7 +3971,8 @@
                                                     },
                                                     "ts": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date-time",
+                                                        "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                     },
                                                     "multiplier": {
                                                         "type": "number"
@@ -4122,7 +4123,8 @@
                                                     },
                                                     "ts": {
                                                         "type": "string",
-                                                        "minLength": 1
+                                                        "format": "date-time",
+                                                        "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                     },
                                                     "positions": {
                                                         "type": "array",
@@ -4154,12 +4156,14 @@
                                                                 },
                                                                 "openedAt": {
                                                                     "type": "string",
-                                                                    "minLength": 1
+                                                                    "format": "date-time",
+                                                                    "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                                 },
                                                                 "closedAt": {
                                                                     "type": "string",
                                                                     "nullable": true,
-                                                                    "minLength": 1
+                                                                    "format": "date-time",
+                                                                    "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                                 },
                                                                 "realizedPnl": {
                                                                     "type": "number"
@@ -9026,7 +9030,8 @@
                                     },
                                     "ts": {
                                         "type": "string",
-                                        "minLength": 1
+                                        "format": "date-time",
+                                        "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                     },
                                     "positions": {
                                         "type": "array",
@@ -9058,12 +9063,14 @@
                                                 },
                                                 "openedAt": {
                                                     "type": "string",
-                                                    "minLength": 1
+                                                    "format": "date-time",
+                                                    "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                 },
                                                 "closedAt": {
                                                     "type": "string",
                                                     "nullable": true,
-                                                    "minLength": 1
+                                                    "format": "date-time",
+                                                    "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                 },
                                                 "realizedPnl": {
                                                     "type": "number"
@@ -9239,7 +9246,8 @@
                                                 },
                                                 "ts": {
                                                     "type": "string",
-                                                    "minLength": 1
+                                                    "format": "date-time",
+                                                    "description": "ISO 8601 timestamp in UTC, such as 2026-01-01T00:00:00Z."
                                                 },
                                                 "multiplier": {
                                                     "type": "number"
