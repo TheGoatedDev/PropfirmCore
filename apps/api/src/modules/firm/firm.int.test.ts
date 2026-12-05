@@ -1,5 +1,6 @@
 import { isCuid } from "@paralleldrive/cuid2";
 import { expect, it } from "vitest";
+import { addProductInUse } from "../../../../../test/firm-fixture.ts";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
@@ -79,6 +80,8 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     });
     const traderWho = (await traderMe.json()) as { role: string };
     expect(traderWho.role).toBe("trader");
+    // Other files leave products in use; this test must not drop them.
+    await addProductInUse(op.cookie, trader.cookie);
 
     const forbidden = await fetch(`${base}/firm`, {
         method: "PUT",
@@ -92,7 +95,11 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     });
     expect(forbidden.status).toBe(403);
 
-    const renamed = { ...seed, name: "Renamed" };
+    // Build on the live config: other files add products this must keep.
+    const current = (await (
+        await fetch(`${base}/firm`, { headers: op })
+    ).json()) as typeof seed;
+    const renamed = { ...current, name: "Renamed" };
     const put = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: {
@@ -114,9 +121,8 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     expect(buy.ok).toBe(true);
 
     const dropped = {
-        ...seed,
-        name: "Renamed",
-        products: seed.products.filter((p) => p.id !== "load"),
+        ...renamed,
+        products: renamed.products.filter((p) => p.id !== "load"),
     };
     const blocked = await fetch(`${base}/firm`, {
         method: "PUT",
@@ -129,6 +135,19 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
         body: JSON.stringify(dropped),
     });
     expect(blocked.status).toBe(409);
+
+    // Leave the shared config as other files expect it.
+    const restored = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: {
+            origin: new URL(base).origin,
+            "idempotency-key": crypto.randomUUID(),
+            "content-type": "application/json",
+            cookie: op.cookie,
+        },
+        body: JSON.stringify({ ...renamed, name: seed.name }),
+    });
+    expect(restored.status).toBe(200);
 });
 
 it("PUT /firm mints ids; rejects unknown ids", async () => {

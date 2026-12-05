@@ -1,5 +1,6 @@
+import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import { expect, it } from "vitest";
-import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
+import { addProductInUse } from "../../../../../test/firm-fixture.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -43,8 +44,15 @@ async function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
     });
 }
 
+async function getFirm(cookieHeader: string): Promise<FirmConfig> {
+    const res = await fetch(`${base}/firm`, {
+        headers: { cookie: cookieHeader },
+    });
+    expect(res.status).toBe(200);
+    return (await res.json()) as FirmConfig;
+}
+
 it("kyc payout gate blocks cash until admin verifies", async () => {
-    const seed = loadFirmFromPath(defaultFirmPath());
     const admin = cookie(
         await post("/auth/sign-in/email", {
             email: "admin@example.com",
@@ -60,6 +68,8 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
     });
     expect(signup.ok).toBe(true);
     const trader = cookie(signup);
+    // Other files leave products in use; this test must not drop them.
+    await addProductInUse(admin, trader);
 
     const meOff = await fetch(`${base}/auth/me`, {
         headers: {
@@ -77,10 +87,12 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
     expect(offWho.kycVerified).toBe(false);
     expect(offWho.kyc).toBeNull();
 
+    // Build on the live config: other files add products this must keep.
+    const live = await getFirm(admin);
     const enabled = {
-        ...seed,
+        ...live,
         modules: {
-            ...seed.modules,
+            ...live.modules,
             kyc: { enabled: true, gate: "payout" as const },
         },
     };
@@ -241,6 +253,11 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
         );
         expect(okReq.ok, await okReq.clone().text()).toBe(true);
     } finally {
-        expect((await putFirm(admin, seed)).ok).toBe(true);
+        const now = await getFirm(admin);
+        const restored = await putFirm(admin, {
+            ...now,
+            modules: live.modules,
+        });
+        expect(restored.ok).toBe(true);
     }
 });
