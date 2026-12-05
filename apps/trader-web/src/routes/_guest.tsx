@@ -1,7 +1,6 @@
 import { getMeQueryKey } from "@propfirmcore/api-client";
-import { Alert, AlertDescription } from "@propfirmcore/ui/components/alert";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { useUi } from "@/hooks/use-ui.ts";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { GuestLayout } from "@/features/auth/guest-layout.tsx";
 import { fetchMe } from "@/lib/api.ts";
 
 export const Route = createFileRoute("/_guest")({
@@ -14,23 +13,9 @@ export const Route = createFileRoute("/_guest")({
         if (me) throw redirect({ to: "/" });
     },
     pendingComponent: Pending,
-    component: Guest,
+    component: GuestLayout,
 });
 
 function Pending() {
     return <p>Loading</p>;
-}
-
-function Guest() {
-    const error = useUi((s) => s.error);
-    return (
-        <div className="min-h-svh space-y-6 p-6">
-            {error ? (
-                <Alert>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            ) : null}
-            <Outlet />
-        </div>
-    );
 }
