@@ -1,3 +1,4 @@
+import { TZDate } from "@date-fns/tz";
 import {
     type Db,
     fills,
@@ -7,8 +8,8 @@ import {
     tradingAccounts,
     user,
 } from "@propfirmcore/db";
+import { addDays, format, startOfDay, subDays } from "date-fns";
 import { count, sql, sum } from "drizzle-orm";
-import { DateTime } from "luxon";
 
 const DAYS = 14;
 
@@ -36,13 +37,12 @@ function perDay(days: string[], rows: { day: string; n: number }[]): number[] {
 
 /** Admin home figures. Daily series cover the last DAYS days in `tz`. */
 export async function statsOverview(db: Db, tz: string) {
-    const today = DateTime.now().setZone(tz).startOf("day");
-    const start = today.minus({ days: DAYS - 1 });
-    const days = Array.from(
-        { length: DAYS },
-        (_, i) => start.plus({ days: i }).toISODate() ?? "",
+    const today = startOfDay(TZDate.tz(tz));
+    const start = subDays(today, DAYS - 1);
+    const days = Array.from({ length: DAYS }, (_, i) =>
+        format(addDays(start, i), "yyyy-MM-dd"),
     );
-    const since = start.toUTC().toISO() ?? "";
+    const since = new Date(start.getTime()).toISOString();
 
     const fillDay = sql<string>`to_char((${fills.ts}::timestamptz at time zone ${tz})::date, 'YYYY-MM-DD')`;
     const breachDay = sql<string>`to_char((${ruleBreaches.ts}::timestamptz at time zone ${tz})::date, 'YYYY-MM-DD')`;

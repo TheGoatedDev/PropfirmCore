@@ -56,8 +56,8 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { CircleCheck, CircleX, RefreshCw, RotateCcw } from "lucide-react";
-import { DateTime } from "luxon";
 import { fetchFirm } from "@/features/firm/firm-api.ts";
 import {
     failConfirm,
@@ -408,11 +408,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 points={equityPoints}
                                 references={references}
                                 formatValue={formatAmount}
-                                formatTime={(t) =>
-                                    DateTime.fromMillis(t).toFormat(
-                                        "LLL d, HH:mm",
-                                    )
-                                }
+                                formatTime={(t) => format(t, "MMM d, HH:mm")}
                             />
                         ) : (
                             <EmptyNote>

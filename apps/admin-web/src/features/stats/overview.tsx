@@ -22,6 +22,7 @@ import { EmptyNote } from "@propfirmcore/ui/components/page-section";
 import { formatAmount, formatPercent } from "@propfirmcore/ui/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { format, parseISO } from "date-fns";
 import {
     ArrowRight,
     Banknote,
@@ -32,7 +33,6 @@ import {
     TriangleAlert,
     X,
 } from "lucide-react";
-import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import { fetchFirm } from "@/features/firm/firm-api.ts";
 import { useCan } from "@/hooks/use-access.ts";
@@ -81,7 +81,7 @@ function useOverview() {
 
 function dayLabels(days: string[]): string[] {
     return days.map((d, i) =>
-        i === days.length - 1 ? "Today" : DateTime.fromISO(d).toFormat("LLL d"),
+        i === days.length - 1 ? "Today" : format(parseISO(d), "MMM d"),
     );
 }
 

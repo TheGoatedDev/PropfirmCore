@@ -11,7 +11,6 @@ import {
 import { openTradingAccount } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
-import { DateTime } from "luxon";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
 import { getBridge } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
@@ -82,8 +81,7 @@ async function complete(
     ) {
         return err("kyc_required" as const);
     }
-    const now = DateTime.utc().toISO();
-    if (!now) throw new Error("bad now");
+    const now = new Date().toISOString();
     const bridge = getBridge(firm, payment.brokerId);
     if (!bridge) return err("unknown_bridge" as const);
     const account = openTradingAccount(
