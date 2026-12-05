@@ -3048,16 +3048,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "You do not have permission to do this.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
@@ -3118,6 +3108,16 @@
                     },
                     "400": {
                         "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The provider's signature or proof did not verify.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4058,16 +4058,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "You do not have permission to do this.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
@@ -4216,16 +4206,6 @@
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "You do not have permission to do this.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4406,16 +4386,6 @@
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "You do not have permission to do this.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5434,16 +5404,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "You do not have permission to do this.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
@@ -6097,16 +6057,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "You do not have permission to do this.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "description": "Nothing exists at this id.",
                         "content": {
@@ -6367,16 +6317,6 @@
                     },
                     "401": {
                         "description": "You are not signed in, or the API key is missing or wrong.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "You do not have permission to do this.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

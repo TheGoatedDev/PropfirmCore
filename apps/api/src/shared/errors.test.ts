@@ -29,3 +29,24 @@ describe("orProblem", () => {
         );
     });
 });
+
+describe("422 errors[]", () => {
+    it("names the field from the table", () => {
+        expect(toProblem("unknown_role").errors).toEqual([
+            { path: "role", message: "No Role has this name." },
+        ]);
+        expect(toProblem("amount_too_high").errors?.[0]?.path).toBe("amount");
+    });
+
+    it("takes errors for this occurrence", () => {
+        const errors = [{ path: "brokers", message: "unknown id: broker x" }];
+        expect(
+            toProblem({ code: "unknown_id", detail: "unknown id", errors })
+                .errors,
+        ).toEqual(errors);
+    });
+
+    it("leaves errors off non-validation codes", () => {
+        expect(toProblem("not_found").errors).toBeUndefined();
+    });
+});

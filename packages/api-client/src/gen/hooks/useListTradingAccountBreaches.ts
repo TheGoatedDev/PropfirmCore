@@ -40,7 +40,7 @@ type ListTradingAccountBreachesQueryKey = ReturnType<typeof listTradingAccountBr
 
 export function listTradingAccountBreachesQueryOptions({ path, query }: ListTradingAccountBreachesOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listTradingAccountBreachesQueryKey({ path, query })
-  return queryOptions<ListTradingAccountBreachesStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ListTradingAccountBreachesStatus200, typeof queryKey>({
+  return queryOptions<ListTradingAccountBreachesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListTradingAccountBreachesStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listTradingAccountBreaches({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
@@ -53,7 +53,7 @@ export function listTradingAccountBreachesQueryOptions({ path, query }: ListTrad
  * @summary List a trading account's rule breaches
  */
 export function useListTradingAccountBreaches<TData = ListTradingAccountBreachesStatus200, TQueryData = ListTradingAccountBreachesStatus200, TQueryKey extends QueryKey = ListTradingAccountBreachesQueryKey>({ path, query }: { path: ListTradingAccountBreachesOptions['path'] | (() => ListTradingAccountBreachesOptions['path']); query?: ListTradingAccountBreachesOptions['query'] | (() => ListTradingAccountBreachesOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<ListTradingAccountBreachesStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListTradingAccountBreachesStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -65,7 +65,7 @@ export function useListTradingAccountBreaches<TData = ListTradingAccountBreaches
    ...listTradingAccountBreachesQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -1,11 +1,11 @@
 import { type Actor, createStaffUser } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
-import { err, ok, type ResultAsync, safeTry } from "neverthrow";
+import { ok, type ResultAsync, safeTry } from "neverthrow";
 import type { Auth } from "@/shared/auth.ts";
 import { createPlan, userOut } from "./scope.ts";
 import { byId } from "./users.repo.ts";
 
-export type CreateListedUserError = "forbidden" | "bad_request" | "exists";
+export type CreateListedUserError = "forbidden" | "unknown_role" | "exists";
 
 export function createListedUser(
     db: Db,
@@ -27,7 +27,7 @@ export function createListedUser(
             role: input.role,
         });
         const row = await byId(db, created.id);
-        if (!row) return err("bad_request" as const);
+        if (!row) throw new Error("created user not found");
         return ok(userOut(row));
     });
 }

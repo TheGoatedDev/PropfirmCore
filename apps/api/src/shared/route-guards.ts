@@ -92,3 +92,33 @@ export function requireDeclaredMediaType(
         return next();
     };
 }
+
+const produced = new Set([
+    "*/*",
+    "application/*",
+    "application/json",
+    "application/problem+json",
+]);
+
+/** 406 when Accept names none of the JSON types every /v1 route answers in. */
+export function requireAcceptableJson(): MiddlewareHandler {
+    return async (c, next) => {
+        const accept = c.req.header("accept");
+        if (!accept?.trim()) return next();
+        const ok = accept.split(",").some((range) => {
+            const [type, ...params] = range.split(";").map((s) => s.trim());
+            const q = params.find((p) => p.startsWith("q="));
+            return (
+                produced.has(type?.toLowerCase() ?? "") &&
+                (!q || Number(q.slice(2)) > 0)
+            );
+        });
+        if (ok) return next();
+        return problemResponse(
+            c,
+            406,
+            "not_acceptable",
+            "This API answers in application/json or application/problem+json.",
+        );
+    };
+}

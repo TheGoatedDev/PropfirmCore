@@ -45,11 +45,11 @@ function reaches(who: Actor, role: string): boolean {
 export function createPlan(
     who: Actor,
     input: { role: string },
-): Result<void, "forbidden" | "bad_request"> {
+): Result<void, "forbidden" | "unknown_role"> {
     if (!roleHasPermission(who.role, "user", "create")) {
         return err("forbidden");
     }
-    if (!knownRole(input.role)) return err("bad_request");
+    if (!knownRole(input.role)) return err("unknown_role");
     if (!reaches(who, input.role)) return err("forbidden");
     return ok();
 }
@@ -71,13 +71,13 @@ export function setRolePlan(
     who: Actor,
     target: UserRow | undefined,
     role: string,
-): Result<void, "forbidden" | "not_found" | "bad_request"> {
+): Result<void, "forbidden" | "not_found" | "unknown_role"> {
     if (!roleHasPermission(who.role, "user", "set-role")) {
         return err("forbidden");
     }
     if (!target) return err("not_found");
     if (who.id === target.id) return err("forbidden");
-    if (!knownRole(role)) return err("bad_request");
+    if (!knownRole(role)) return err("unknown_role");
     if (!reaches(who, target.role) || !reaches(who, role)) {
         return err("forbidden");
     }

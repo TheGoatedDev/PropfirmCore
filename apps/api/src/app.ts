@@ -22,6 +22,7 @@ import { openApiInfo, withAuthOpenAPI } from "@/shared/openapi.ts";
 import { defaultHook, onError, problemResponse } from "@/shared/problem.ts";
 import {
     notFoundOrMethodNotAllowed,
+    requireAcceptableJson,
     requireDeclaredMediaType,
 } from "@/shared/route-guards.ts";
 import { operationIds, traceIdOrUuid, wideEvent } from "@/shared/wide-event.ts";
@@ -118,6 +119,7 @@ export function createApp(container: AppContainer) {
         return c.json({ ok: true });
     });
 
+    v1.use("*", requireAcceptableJson());
     v1.use("*", requireDeclaredMediaType(v1 as never, "/v1"));
     v1.use("*", idempotency());
     mountAuth(v1);

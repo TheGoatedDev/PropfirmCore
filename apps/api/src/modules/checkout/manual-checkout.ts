@@ -13,7 +13,7 @@ export const manualAdapter: CheckoutAdapter = {
             });
         }
         return errAsync({
-            code: "payment_not_verified",
+            code: "not_found",
             detail: "manual has no webhook",
         });
     },

@@ -20,7 +20,11 @@ export type VerifyInput =
 
 export type Verified = { paymentId: string; providerRef: string };
 
-export type NotVerified = { code: "payment_not_verified"; detail: string };
+/** Proof failed (401), or this provider takes no such input (404). */
+export type NotVerified = {
+    code: "payment_not_verified" | "not_found";
+    detail: string;
+};
 
 export type CheckoutAdapter = {
     create: (req: CreateCheckout) => Promise<CheckoutSession>;

@@ -1,6 +1,7 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
 import { permissionsFor } from "@propfirmcore/access/server";
 import { meSchema } from "@propfirmcore/contracts/auth";
+import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { kycForMe, kycVerifiedOf } from "@/modules/kyc/index.ts";
@@ -9,8 +10,17 @@ import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, problemBody } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 
+/** better-call's "[body.email] Invalid email; [body.x] …" as errors[]. */
+export function validationErrors(message = "") {
+    return message
+        .split("; ")
+        .map((part) => part.match(/^\[(?:body|query)\.?([^\]]*)\] (.*)$/s))
+        .filter((m) => m !== null)
+        .map(([, path, msg]) => ({ path: path ?? "", message: msg ?? "" }));
+}
+
 /** Better Auth errors (`{ code, message }`) reshaped as problem+json. */
-async function betterAuthProblem(c: Context, res: Response) {
+export async function betterAuthProblem(c: Context, res: Response) {
     const body = (await res
         .clone()
         .json()
@@ -18,16 +28,27 @@ async function betterAuthProblem(c: Context, res: Response) {
     const headers = new Headers(res.headers);
     headers.set("Content-Type", "application/problem+json");
     headers.delete("Content-Length");
-    const code = body?.code?.toLowerCase() ?? undefined;
+    if (res.status === 429) {
+        headers.set("Retry-After", res.headers.get("X-Retry-After") ?? "60");
+    }
+    // A body that fails Better Auth's schema is a 422, like every other route.
+    if (body?.code === "VALIDATION_ERROR") {
+        const p = problemBody(
+            c,
+            422,
+            "validation_failed",
+            "The request did not pass validation.",
+            validationErrors(body.message),
+        );
+        event.set({ "app.error.code": p.code });
+        return new Response(JSON.stringify(p), { status: 422, headers });
+    }
+    const code =
+        body?.code?.toLowerCase() ??
+        (res.status === 404 ? "not_found" : "auth_error");
+    event.set({ "app.error.code": code });
     return new Response(
-        JSON.stringify(
-            problemBody(
-                c,
-                res.status,
-                code ?? (res.status === 404 ? "not_found" : "auth_error"),
-                body?.message,
-            ),
-        ),
+        JSON.stringify(problemBody(c, res.status, code, body?.message)),
         { status: res.status, headers },
     );
 }

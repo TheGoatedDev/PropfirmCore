@@ -310,12 +310,30 @@ describe("api", () => {
         expect(res.status).toBe(404);
     });
 
-    it("manual webhook is 400", async () => {
+    it("manual takes no webhook: 404", async () => {
         const res = await app().request("/v1/payment-webhooks/manual", {
             method: "POST",
             body: "{}",
         });
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(404);
+    });
+
+    it("406 when Accept rules out JSON", async () => {
+        const html = await app().request("/v1/auth/me", {
+            headers: { accept: "text/html" },
+        });
+        expect(html.status).toBe(406);
+        expect((await html.json()).code).toBe("not_acceptable");
+        for (const accept of [
+            "application/json",
+            "*/*",
+            "text/html, */*;q=0.1",
+        ]) {
+            const res = await app().request("/v1/auth/me", {
+                headers: { accept },
+            });
+            expect(res.status).toBe(401);
+        }
     });
 
     it("old webhook path is gone", async () => {
@@ -361,6 +379,46 @@ describe("api", () => {
         expect(spec.paths["/stats"]).toBeTruthy();
         expect(spec.paths["/stats/overview"]).toBeUndefined();
         expect(spec.paths["/auth/sign-in/email"]).toBeTruthy();
+    });
+});
+
+describe("better auth errors", () => {
+    const authWith = (res: Response) =>
+        app({ auth: asValue({ ...auth, handler: async () => res } as Auth) });
+
+    it("a schema failure is a 422 with errors[]", async () => {
+        const res = await authWith(
+            Response.json(
+                {
+                    code: "VALIDATION_ERROR",
+                    message:
+                        "[body.email] Invalid email address; [body.password] Too small",
+                },
+                { status: 400 },
+            ),
+        ).request("/v1/auth/sign-in/email", { method: "POST" });
+        expect(res.status).toBe(422);
+        expect(res.headers.get("content-type")).toBe(
+            "application/problem+json",
+        );
+        expect(await res.json()).toMatchObject({
+            code: "validation_failed",
+            errors: [
+                { path: "email", message: "Invalid email address" },
+                { path: "password", message: "Too small" },
+            ],
+        });
+    });
+
+    it("a 429 sends Retry-After", async () => {
+        const res = await authWith(
+            Response.json(
+                { message: "Too many requests" },
+                { status: 429, headers: { "X-Retry-After": "12" } },
+            ),
+        ).request("/v1/auth/sign-in/email", { method: "POST" });
+        expect(res.status).toBe(429);
+        expect(res.headers.get("retry-after")).toBe("12");
     });
 });
 

@@ -19,7 +19,6 @@ type GetPayoutResponses = {
   createdAt: string;
 });
   '401': Problem;
-  '403': Problem;
   '404': Problem;
 }
 

@@ -46,7 +46,7 @@ type ListTradingAccountFillsQueryKey = ReturnType<typeof listTradingAccountFills
 
 export function listTradingAccountFillsQueryOptions({ path, query }: ListTradingAccountFillsOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listTradingAccountFillsQueryKey({ path, query })
-  return queryOptions<ListTradingAccountFillsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ListTradingAccountFillsStatus200, typeof queryKey>({
+  return queryOptions<ListTradingAccountFillsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, ListTradingAccountFillsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listTradingAccountFills({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
@@ -59,7 +59,7 @@ export function listTradingAccountFillsQueryOptions({ path, query }: ListTrading
  * @summary List a trading account's fills
  */
 export function useListTradingAccountFills<TData = ListTradingAccountFillsStatus200, TQueryData = ListTradingAccountFillsStatus200, TQueryKey extends QueryKey = ListTradingAccountFillsQueryKey>({ path, query }: { path: ListTradingAccountFillsOptions['path'] | (() => ListTradingAccountFillsOptions['path']); query?: ListTradingAccountFillsOptions['query'] | (() => ListTradingAccountFillsOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<ListTradingAccountFillsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListTradingAccountFillsStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -71,7 +71,7 @@ export function useListTradingAccountFills<TData = ListTradingAccountFillsStatus
    ...listTradingAccountFillsQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

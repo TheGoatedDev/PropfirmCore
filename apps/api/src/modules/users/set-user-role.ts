@@ -8,7 +8,7 @@ import { anotherAdmin, byId, lockUserAdmin } from "./users.repo.ts";
 export type SetUserRoleError =
     | "forbidden"
     | "not_found"
-    | "bad_request"
+    | "unknown_role"
     | "last_admin";
 
 export function setUserRole(

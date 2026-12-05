@@ -20,7 +20,6 @@ type ListTradingAccountBreachesResponses = {
   nextCursor: string | null;
 });
   '401': Problem;
-  '403': Problem;
   '404': Problem;
   '422': Problem;
 }

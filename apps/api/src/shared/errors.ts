@@ -6,12 +6,13 @@ import { Problem, problemResponse } from "./problem.ts";
 
 /**
  * Expected failures a service returns as `Err`. The key is the problem
- * `code`; the value is its status and default detail.
+ * `code`; the value is its status, default detail and, for a 422, the body
+ * field it is about (sent as `errors[]`).
  */
 const expected = {
     not_found: [404],
     forbidden: [403],
-    bad_request: [422, "badRequest"],
+    unknown_role: [422, "No Role has this name.", "role"],
     exists: [409, "exists"],
     last_admin: [409, httpDesc.lastAdmin],
     role_in_use: [409, httpDesc.roleInUse],
@@ -28,11 +29,12 @@ const expected = {
     frozen: [409, "Trading is frozen until the pending payout is decided."],
     uncoverable: [409, "uncoverable"],
     bridge_not_webhook: [409, "A Bridge key needs a webhook bridge."],
-    amount_too_high: [422, "amount too high"],
-    unknown_product: [422, "unknown product"],
-    unknown_broker: [422, "unknown broker"],
-    unknown_provider: [422, "unknown provider"],
-    payment_not_verified: [400],
+    amount_too_high: [422, "amount too high", "amount"],
+    unknown_product: [422, "unknown product", "productId"],
+    unknown_broker: [422, "unknown broker", "brokerId"],
+    unknown_provider: [422, "unknown provider", "provider"],
+    // The signature or proof did not check out.
+    payment_not_verified: [401],
     idempotency_key_reused: [
         422,
         "This Idempotency-Key was used for a different request.",
@@ -44,21 +46,29 @@ const expected = {
     bridge_failed: [502, "bridge failed"],
     unknown_bridge: [500, "unknown bridge"],
     ingest_unavailable: [503],
-} satisfies Record<string, [ContentfulStatusCode, string?]>;
+} satisfies Record<string, [ContentfulStatusCode, string?, string?]>;
 
 export type AppError = keyof typeof expected;
 
-/** An expected failure, optionally with a detail for this occurrence. */
-export type AppFailure = AppError | { code: AppError; detail: string };
+type FieldError = { path: string; message: string };
+
+/** An expected failure, optionally with a detail (and 422 errors) of its own. */
+export type AppFailure =
+    | AppError
+    | { code: AppError; detail: string; errors?: FieldError[] };
 
 export function toProblem(failure: AppFailure): Problem {
     const code = typeof failure === "string" ? failure : failure.code;
-    const [status, detail] = expected[code] as [ContentfulStatusCode, string?];
-    return new Problem(
-        status,
-        code,
-        typeof failure === "string" ? detail : failure.detail,
-    );
+    const [status, fallback, path] = expected[code] as [
+        ContentfulStatusCode,
+        string?,
+        string?,
+    ];
+    const detail = typeof failure === "string" ? fallback : failure.detail;
+    const errors =
+        (typeof failure === "string" ? undefined : failure.errors) ??
+        (path ? [{ path, message: detail ?? code }] : undefined);
+    return new Problem(status, code, detail, errors);
 }
 
 /** The Ok value, or the Err as a problem+json response via app.onError. */

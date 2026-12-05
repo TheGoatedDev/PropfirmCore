@@ -23,6 +23,12 @@ export function afterCursor(
             422,
             "invalid_cursor",
             "The cursor is not one this list issued.",
+            [
+                {
+                    path: "cursor",
+                    message: "The cursor is not one this list issued.",
+                },
+            ],
         );
     }
     const op = dir === "asc" ? sql`>` : sql`<`;

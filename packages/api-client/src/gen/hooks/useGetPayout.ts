@@ -36,7 +36,7 @@ type GetPayoutQueryKey = ReturnType<typeof getPayoutQueryKey>
 
 export function getPayoutQueryOptions({ path }: GetPayoutOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getPayoutQueryKey({ path })
-  return queryOptions<GetPayoutStatus200, ResponseErrorConfig<Problem | Problem | Problem>, GetPayoutStatus200, typeof queryKey>({
+  return queryOptions<GetPayoutStatus200, ResponseErrorConfig<Problem | Problem>, GetPayoutStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getPayout({ ...config, path, signal: config.signal ?? signal, throwOnError: true })
@@ -49,7 +49,7 @@ export function getPayoutQueryOptions({ path }: GetPayoutOptions, config: Partia
  * @summary Get a payout
  */
 export function useGetPayout<TData = GetPayoutStatus200, TQueryData = GetPayoutStatus200, TQueryKey extends QueryKey = GetPayoutQueryKey>({ path }: { path: GetPayoutOptions['path'] | (() => GetPayoutOptions['path']) }, options: {
-  query?: Partial<QueryObserverOptions<GetPayoutStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetPayoutStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -61,7 +61,7 @@ export function useGetPayout<TData = GetPayoutStatus200, TQueryData = GetPayoutS
    ...getPayoutQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

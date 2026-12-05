@@ -11,7 +11,11 @@ import {
 
 export type ReplaceFirmError =
     | "firm_id_immutable"
-    | { code: "unknown_id" | "in_use"; detail: string };
+    | {
+          code: "unknown_id" | "in_use";
+          detail: string;
+          errors?: { path: string; message: string }[];
+      };
 
 /** Replace the live Firm config. Ids are fixed; in-use ids must stay. */
 export function replaceFirmConfig(
@@ -33,6 +37,10 @@ async function replace(
         return err({
             code: "unknown_id",
             detail: `unknown id: ${unknown.join(", ")}`,
+            errors: unknown.map((u) => ({
+                path: u.startsWith("broker ") ? "brokers" : "products",
+                message: `unknown id: ${u}`,
+            })),
         });
     }
     const stuck = missingInUse(body, await usedIds(db));

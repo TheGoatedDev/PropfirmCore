@@ -24,12 +24,12 @@ describe("manualAdapter", () => {
         });
     });
 
-    it("verify webhook rejected", async () => {
+    it("verify webhook: manual has none", async () => {
         const result = await manualAdapter.verify({
             kind: "webhook",
             headers: new Headers(),
             body: "{}",
         });
-        expect(result._unsafeUnwrapErr().code).toBe("payment_not_verified");
+        expect(result._unsafeUnwrapErr().code).toBe("not_found");
     });
 });

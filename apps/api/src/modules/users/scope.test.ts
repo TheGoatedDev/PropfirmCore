@@ -50,7 +50,7 @@ describe("listScope", () => {
 describe("createPlan", () => {
     it("Role must exist and be within the actor", () => {
         expect(createPlan(admin, { role: "ghost" })).toEqual(
-            err("bad_request"),
+            err("unknown_role"),
         );
         expect(createPlan(admin, { role: "finance" })).toEqual(ok());
         expect(createPlan(ops, { role: "user-ops" })).toEqual(ok());
@@ -86,7 +86,7 @@ describe("setRolePlan", () => {
         );
         expect(setRolePlan(ops, row("t2", "trader"), "user-ops")).toEqual(ok());
         expect(setRolePlan(admin, row("t2", "trader"), "ghost")).toEqual(
-            err("bad_request"),
+            err("unknown_role"),
         );
         expect(setRolePlan(admin, row(admin.id, "admin"), "trader")).toEqual(
             err("forbidden"),

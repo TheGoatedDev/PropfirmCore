@@ -227,7 +227,6 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                     },
                 },
                 401: problem(httpDesc.unauthorized),
-                403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
             },
         }),
@@ -243,7 +242,7 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             const role = roleOf(session.user);
             const own = payment.userId === session.user.id;
             if (!own && !roleHasPermission(role, "payment", "read")) {
-                throw new Problem(403);
+                throw new Problem(404);
             }
             return c.json(paymentOut(payment), 200);
         },
@@ -269,6 +268,9 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                     },
                 },
                 400: problem(httpDesc.badRequest),
+                401: problem(
+                    "The provider's signature or proof did not verify.",
+                ),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
                 409: problem(httpDesc.stateConflict),
