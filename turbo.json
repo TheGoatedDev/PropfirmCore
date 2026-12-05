@@ -30,6 +30,16 @@
         "db:migrate": {
             "cache": false,
             "env": ["DATABASE_URL"]
+        },
+        "openapi": {
+            "cache": false
+        },
+        "generate": {
+            "cache": false
+        },
+        "@propfirmcore/api-client#generate": {
+            "dependsOn": ["@propfirmcore/api#openapi"],
+            "cache": false
         }
     }
 }

@@ -1,12 +1,13 @@
+import { getMeQueryKey } from "@propfirmcore/api-client";
 import { Alert, AlertDescription } from "@propfirmcore/ui/components/alert";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { fetchMe, keys } from "../api.ts";
+import { fetchMe } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 export const Route = createFileRoute("/_guest")({
     beforeLoad: async ({ context }) => {
         const me = await context.queryClient.query({
-            queryKey: keys.me,
+            queryKey: getMeQueryKey(),
             queryFn: fetchMe,
             staleTime: "static",
         });

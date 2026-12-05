@@ -1,4 +1,5 @@
 import { hasPermission, within } from "@propfirmcore/access";
+import { listRolesQueryKey } from "@propfirmcore/api-client";
 import type {
     Action,
     Permissions,
@@ -6,7 +7,7 @@ import type {
 } from "@propfirmcore/contracts/roles";
 import { useQuery } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
-import { fetchRoles, keys } from "./api.ts";
+import { fetchRoles } from "./api.ts";
 import { Route as AppRoute } from "./routes/_app.tsx";
 
 type Me = { permissions: Permissions };
@@ -34,7 +35,10 @@ export function requires<R extends Resource>(resource: R, action: Action<R>) {
 /** Roles this user may hand out: within their own. */
 export function useAssignableRoles(): string[] {
     const me = useMe();
-    const roles = useQuery({ queryKey: keys.roles, queryFn: fetchRoles });
+    const roles = useQuery({
+        queryKey: listRolesQueryKey(),
+        queryFn: fetchRoles,
+    });
     return (roles.data ?? [])
         .filter((r) => within(r.permissions, me.permissions))
         .map((r) => r.name);

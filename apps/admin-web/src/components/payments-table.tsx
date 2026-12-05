@@ -1,3 +1,12 @@
+import {
+    byUrl,
+    completePayment,
+    errorMessage,
+    fetchAll,
+    getFirmQueryKey,
+    listPayments,
+    listPaymentsQueryKey,
+} from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
@@ -20,7 +29,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, fetchAll, idempotent, keys } from "../api.ts";
+import { idempotent } from "../api.ts";
 import { fetchFirm } from "../firm-api.ts";
 import { useUi } from "../stores/ui.ts";
 
@@ -61,30 +70,24 @@ export function PaymentsTable() {
         : [];
 
     const payments = useQuery({
-        queryKey: keys.payments,
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/payments", {
-                    params: { query: { limit: 200, cursor } },
-                }),
-            );
-        },
+        queryKey: listPaymentsQueryKey(),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listPayments({ query: { limit: 200, cursor } }),
+            ),
     });
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const complete = useMutation({
         mutationFn: async (id: string) => {
-            const { error } = await api.POST("/payments/{id}/complete", {
-                params: { path: { id }, header: idempotent() },
-            });
-            if (error) throw error;
+            await completePayment({ path: { id }, headers: idempotent() });
         },
         onSuccess: async () => {
             await Promise.all([
-                qc.invalidateQueries({ queryKey: keys.payments }),
-                qc.invalidateQueries({ queryKey: keys.accounts }),
+                qc.invalidateQueries({ predicate: byUrl("/payments") }),
+                qc.invalidateQueries({ predicate: byUrl("/trading-accounts") }),
             ]);
         },
-        onError: (error) => setError(failMsg(error, "Complete failed")),
+        onError: (error) => setError(errorMessage(error, "Complete failed")),
     });
 
     const rows = useMemo(() => {

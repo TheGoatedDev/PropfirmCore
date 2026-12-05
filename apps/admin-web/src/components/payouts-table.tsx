@@ -1,3 +1,13 @@
+import {
+    approvePayout,
+    byUrl,
+    errorMessage,
+    fetchAll,
+    listPayouts,
+    listPayoutsQueryKey,
+    payPayout,
+    rejectPayout,
+} from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
@@ -20,7 +30,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, fetchAll, idempotent, keys } from "../api.ts";
+import { idempotent } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
@@ -56,35 +66,29 @@ export function PayoutsTable() {
         : [];
 
     const payouts = useQuery({
-        queryKey: keys.payouts,
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/payouts", {
-                    params: { query: { limit: 200, cursor } },
-                }),
-            );
-        },
+        queryKey: listPayoutsQueryKey(),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listPayouts({ query: { limit: 200, cursor } }),
+            ),
     });
     const act = useMutation({
         mutationFn: async (input: {
             id: string;
             action: "approve" | "reject" | "pay";
         }) => {
-            const path =
+            const call =
                 input.action === "approve"
-                    ? "/payouts/{id}/approve"
+                    ? approvePayout
                     : input.action === "reject"
-                      ? "/payouts/{id}/reject"
-                      : "/payouts/{id}/pay";
-            const { error } = await api.POST(path, {
-                params: { path: { id: input.id }, header: idempotent() },
-            });
-            if (error) throw error;
+                      ? rejectPayout
+                      : payPayout;
+            await call({ path: { id: input.id }, headers: idempotent() });
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.payouts });
+            await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
-        onError: (error) => setError(failMsg(error, "Action failed")),
+        onError: (error) => setError(errorMessage(error, "Action failed")),
     });
 
     const rows = useMemo(() => {

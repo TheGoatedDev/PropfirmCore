@@ -1,0 +1,709 @@
+{
+  "lockfileVersion": 1,
+  "inputs": {
+    "src/gen": {
+      "hash": "118164060e6dc0981864d3bfc20ea5f74610c687c69530d754c12fbb0f60a192",
+      "sources": [
+        "openapi.json"
+      ]
+    }
+  },
+  "files": {
+    "src/gen/.kubb/auth.ts": {
+      "source": "5a9f613ef5bbef0606396a92a0b95daf125e7f5330a01d3652c9cb2b5dd8a1c9",
+      "output": "5c6028d46a485a3879bfb45bb16a3b9ff98b2a7f59e3fa1917542562a0425b34"
+    },
+    "src/gen/.kubb/client.ts": {
+      "source": "2aeacacb751f8231f382b96ca2099d5a89d5aa7820f1857dbc01bc23b192fc70",
+      "output": "454f7ddffbb08459da2234839179056148bfdc7bd6f852da93747a277e7b31f9"
+    },
+    "src/gen/.kubb/config.ts": {
+      "source": "b53e1d11a62c0e259c08337a452861d27b20e15d2c134544c795be9473cba4aa",
+      "output": "40120dcc4821bf11f73d4b4c16011386b6736d08928b0560e6b7266cac984d5d"
+    },
+    "src/gen/.kubb/core.ts": {
+      "source": "068d1e0bd459d94fd52e96a8d9306169ccbd6b5f89ed696af8ea070a0d4610e0",
+      "output": "e605c7af250c03c13c57adf52b601acf96de72463b33d7f8fca0c88902af638d"
+    },
+    "src/gen/.kubb/mediaTypes.ts": {
+      "source": "ed4fdd9e186fd29aec0cc3593907b3078ee272ab2e2359fa541353df5b200fb8",
+      "output": "9f8a79be36149d25306b1826e4d63a286120cd01738df97c9de6a7126e45be1c"
+    },
+    "src/gen/.kubb/retry.ts": {
+      "source": "be0328b82225593af47ba7bced5f6689b346cdbd3201187c830df6749fafeee0",
+      "output": "d254e8dd621ac53233cb1c41fa0c1b17cc7276e8756437a4d313cc123ba0f2b4"
+    },
+    "src/gen/.kubb/serializers.ts": {
+      "source": "cadd8471b1434c93978ae30987f3115be4d78b7d33a031cea9a71305b0baf2dd",
+      "output": "5efa7d998d67f19662c72c12fdeff527231133f0cbebdea8050df3de7f1c245e"
+    },
+    "src/gen/.kubb/serializers/headers.ts": {
+      "source": "96f94b8825ff8192a632bfe4e994f41eca5999bfc0e2ad6db2cd43b6dab71d23",
+      "output": "8ce0bbe27a9b69f4e7afa165537b71294663f18aff70aad202a6665551596c92"
+    },
+    "src/gen/.kubb/serializers/path.ts": {
+      "source": "a4b22f7235c3d86fe456a1c22b9c1bb498a550ee365c7485e4ee5edb950b0a86",
+      "output": "ce589bf98bc43a94632bea3f2f43e8db650ffcda2e6e2fa33d6a1415d677a020"
+    },
+    "src/gen/.kubb/serializers/query.ts": {
+      "source": "51854b1abd847bd77f1554ff7015ee6b636ffe03bb0f3629cb715b9caa500d27",
+      "output": "ca92fba814bc63ce7331c5a3cfba01cd987b46c22f70c849d60a710a7d8f859a"
+    },
+    "src/gen/.kubb/standardSchema.ts": {
+      "source": "54dc00c98eff1279aae087236d94e8389737176a3b655d0548ca58f90b20ddda",
+      "output": "ad30140d6ca9f564ef43d83ab2a03b797e3b1b173c403b62bd31a0b180123f95"
+    },
+    "src/gen/.kubb/types.ts": {
+      "source": "891dfeeb58f7be2e71ba890e2fade7cb229a883f655dbede0025312bdd881ba9",
+      "output": "d9307fe692e55bedc7961c48638c99e27f97e72e74e7e40519d0d4cec261c17d"
+    },
+    "src/gen/.kubb/withQueryKey.ts": {
+      "source": "8c67c2d91ab68e12fa4236b3b8e0b40203116b2db59401c6cc7f42f5818dec0f",
+      "output": "c3e6f89d85e9d2a6d3ca00ef1e300f63f3c3da57bda342bf42f255194afe7126"
+    },
+    "src/gen/clients/approvePayout.ts": {
+      "source": "838aa90fda9a8870609799639844048464b83984ce82615d9dea9f19542b6dc5",
+      "output": "00d4105c8b2ef99281022c5b57c66c6e9228ae86d9adea57bf3408ac1c4fbd0b"
+    },
+    "src/gen/clients/banUser.ts": {
+      "source": "24be32e59dc2d506b31f3982fd5b8b539466b48af49664b3d56d9d2aa69476a9",
+      "output": "1abd37a6507101bd00f5ea2764393d705b7fa472054da8e0ccb710e4e4f89840"
+    },
+    "src/gen/clients/buyProduct.ts": {
+      "source": "3bfa64f04c0aaba7ae4abc2fa3178cd7f9fd44c4aee66b6afcc5f8795e93591f",
+      "output": "67ddc28719c112bda9788de03885183cfefa89924021a213f942394853541fd6"
+    },
+    "src/gen/clients/changeEmail.ts": {
+      "source": "a040b5a5a7bba8b3cc5debea28906efb240486a94cd9a04e6485d76986112f08",
+      "output": "caadf903f059ab7082f2091ecba351a001b7e844f36571bb690d85985da8a8cc"
+    },
+    "src/gen/clients/changePassword.ts": {
+      "source": "88435d1b03e134bff84d27d511b1d002710f6dfc3050951a8fe3e8c39a5eb713",
+      "output": "6ddaec6569a7aabf167f83f54831a7fd35442e1acf8609d12f12fcda42b6d485"
+    },
+    "src/gen/clients/completePayment.ts": {
+      "source": "f760680a6d9e5c1b28d0b8b8ac2e75d91cdd64f3ba391611838f06ccbd0649a6",
+      "output": "57a1ed8afea3dbdcd36bca771abb57d80b022d961921363ff7bc7f3ef7048ff6"
+    },
+    "src/gen/clients/createPayout.ts": {
+      "source": "4a4b66e28e1c94e42b3a8ceb17f5ed5e780a13df6ec8c1363b0884ff64b46f63",
+      "output": "193df4e7c24265b93c30d55dbb1d78612d457d88c2293a3a2097a8b72409d4a4"
+    },
+    "src/gen/clients/createRole.ts": {
+      "source": "fff5dd66c23e274de74721768c562f0c9d08c0af1d1d4ed5a22d23e8ac2725e9",
+      "output": "038efe2d72ffea0128f21b9e887850a4dde8b12943cd76393bb8596d68184b80"
+    },
+    "src/gen/clients/createUser.ts": {
+      "source": "7f17971f7b40a0a86e110f5907b88ebd8bc0d3cc15f7a5a0dcc9b94478dae053",
+      "output": "186acb8334aa2a4eca68ae4563a8b5e02958dec0a4cb1d380de27ef91b8382ae"
+    },
+    "src/gen/clients/deleteRole.ts": {
+      "source": "8d434f733835ab7a3e33bff086f51dd9376992dd4ea14bc3abe131196e67afb0",
+      "output": "5ce9413c3d7f0fa2cd0033c9a1a8eb92b1f528405a09273631128aa838c4ab4c"
+    },
+    "src/gen/clients/deleteUser.ts": {
+      "source": "022fa8f78806c0b8056a35f262fab5ad5483f6619722e7e6a2c2b4144dfbc179",
+      "output": "49266981b5217a7b924d12364b01c5701e831a119fd3119177caf2ec45eb5c3f"
+    },
+    "src/gen/clients/failTradingAccount.ts": {
+      "source": "53c5618fa2069814459a331ce7ca21fb572ce803d389b5517d0ad8ccbdcc6d80",
+      "output": "84d1d213d6c15022cf2c61905afcf83c5bd9cb79c9c0dc0b2fbf1a0f95355580"
+    },
+    "src/gen/clients/getAuthAccountInfo.ts": {
+      "source": "4b7d0645795e0d9aeacde41cc59dd6ac1cbc235f49d2f6c0987b43b38b18d05f",
+      "output": "17e8c5e34a6ba78710e05db7f275ddaaf3cf7ca333d6f60f0499ff077ae96a30"
+    },
+    "src/gen/clients/getAuthCallbackId.ts": {
+      "source": "01ee3f9dc8f949631d0c98ec4a08048073be925b54e8e1e9cfe7acc1cac4cc38",
+      "output": "03068e39a5abde483b41bf1719edfd423ee79ad31d2e5a6daf1aa4c7d2594e8e"
+    },
+    "src/gen/clients/getAuthDeleteUserCallback.ts": {
+      "source": "780fb6abe926bc70660b4b8558b3ea664f2abd7dc59cccc48cf939387991e5cd",
+      "output": "9d600ce308f4324ae10854085a6c41c9bf19f86335c237d905b1ae823b38670f"
+    },
+    "src/gen/clients/getAuthError.ts": {
+      "source": "351daa3da0e5a7e0f4340346009c8c178db20f6e2d1088d72d067484db0bdb72",
+      "output": "dc82b0627845693ecfa9fda1ec113fd7c5c4f041635f68538fcb93e30d1d05a0"
+    },
+    "src/gen/clients/getAuthOk.ts": {
+      "source": "3e30a706a6e627d9d344501e495dd14538c1c248bd2267ba3c1a861b43e39414",
+      "output": "76c633982084c28988873e0bfd2f3acecdd771b256a62ff237f79da0cd34934b"
+    },
+    "src/gen/clients/getAuthVerifyEmail.ts": {
+      "source": "897f2ed39dab4e887f97accb480c7f86705765a8b45d5f071942cc9cf624dbfb",
+      "output": "7a55a942b14df39ad86fae929837103909f6d9cf82ae268cf6a218d41e959fce"
+    },
+    "src/gen/clients/getFirm.ts": {
+      "source": "105b67242e6842f926207a8cca6699fd59552c80066fc6f34a254099898e9390",
+      "output": "b81c2e086e2b9a3fb594aff1f8e99b20d7d28d73e14025d90e90224cf141e33b"
+    },
+    "src/gen/clients/getIngestTradingAccount.ts": {
+      "source": "088768dc21a3e91bcce20b77098c33c8ad05ca216dd830f0a5da907b54fa6801",
+      "output": "6124274cb94f8baacbbb68823c707eadf9116b51b08303ff4b28c81f25cbb2c8"
+    },
+    "src/gen/clients/getMe.ts": {
+      "source": "24f33fc31c64bb29f81cf8d848deb5903f7c2211155eedf011b17f504953a4c5",
+      "output": "942f9ab73403aec3810a827b5ddd84e390dda87632d85e51a9fef2a3679a5342"
+    },
+    "src/gen/clients/getPayment.ts": {
+      "source": "fb376661ce71591b4fb0bcc4d66f70fdcabe2b061c726e132d343b3d73632a02",
+      "output": "9ed46e4dd3e061d14688098353dee4b99da2e3a3495667007408b90624d11517"
+    },
+    "src/gen/clients/getPayout.ts": {
+      "source": "a4b31e6e409325f1e5dca5f2ec3a0041c2005156b646cd5bdf087f6cdb8f5d72",
+      "output": "c69da5111eae2244712a06ef135a706f71898871475eaffe176a016a1d94a5e2"
+    },
+    "src/gen/clients/getRole.ts": {
+      "source": "3e97f985d766485167182535251907a24bb85f782a4de9140e7ee0c8a5ad8511",
+      "output": "e75c0ae04461ea442090a8f218aec9d0702cbf25c5acba77d7c22e6911ffb9c7"
+    },
+    "src/gen/clients/getSession.ts": {
+      "source": "e02adfa7e968c6dfcd517a30a56a67f4fbcac3c4cf45ab2ce3c3e20340958975",
+      "output": "5839389ffaf7361f2c46cc4962ebb829cd8eaa2481ed44cab006083bc0231ae8"
+    },
+    "src/gen/clients/getSessionPost.ts": {
+      "source": "b0dfc3ea6f4b2575c7001a71b1cc39f40a36c12390d75c72c0aedd4b9b8bbb89",
+      "output": "c4dd6008727deeb30ece6747aa8f1ffa61a78bef1f7f4ac1d782dabaedd46976"
+    },
+    "src/gen/clients/getStatsOverview.ts": {
+      "source": "cb333283ecc92ff843bec9986b9e33578ed293dc887279e3a802f926ad1de21e",
+      "output": "f9d65d0d652f46e260a687970a1d2617cf042bdee755c67e39734f8192ef3c0f"
+    },
+    "src/gen/clients/getTradingAccount.ts": {
+      "source": "ac93edf85ec631edcd13d6ab6370b917eb75ef8941232202216e0c009f1acfd3",
+      "output": "32fa37f633ebf039928dc63ba661edbe9401b6583bf819ba89589bbac986856a"
+    },
+    "src/gen/clients/getUser.ts": {
+      "source": "3ccd733de6047968f054d59a6ffd1552f1ea1ec24b58a8f37081263e33e145c0",
+      "output": "1d51317001fc3f90806001f5cb644652dd93997f793de40e3e1789863ff892fc"
+    },
+    "src/gen/clients/index.ts": {
+      "source": "54e1924dd7e31f09ee8f7099d7f467bc1d63cfc7f1e07fb7fd33642594b5bdcc",
+      "output": "c7badc68aa6ad628d9088bf2bd7fdad7a17730771b3426acfa9e2acd0ba5ddb4"
+    },
+    "src/gen/clients/linkSocialAccount.ts": {
+      "source": "48cac43d1b186d7504b04690871fdfcd80c8419282747e435bb1178e576fad4c",
+      "output": "a983b099481de4f285d1f5d899d7962db12dde507af1781f6899cc85ed86e736"
+    },
+    "src/gen/clients/listPayments.ts": {
+      "source": "48f67c127e9a3e5e48c00f46eb9c4629a745bcc53af4a8ea06396d2014be32bb",
+      "output": "f9c41f0f274efbe484b02c855fe5c403166a7d5b68c6eca1698f4bac81a26b35"
+    },
+    "src/gen/clients/listPayouts.ts": {
+      "source": "6c503089ebeff476eba788142dff593645947775bc2496a9e71b7b740a35eec7",
+      "output": "b2695625ba9eb9dcdc51714addc7e5d17864fdd68d26bd2ed306591ba5289ba3"
+    },
+    "src/gen/clients/listProducts.ts": {
+      "source": "ac1754d13030ddd09f504189a894793e66cec320a83f36e24bca575fa5f3ac89",
+      "output": "266d1df1aefb5ad0890f8fc469fd2f548172a9c023c1eb176bb3c778e81266ba"
+    },
+    "src/gen/clients/listRoles.ts": {
+      "source": "76233fb0a57147273de79830bbc09788a13ecf7c44d1f08a5369a43319b9167c",
+      "output": "f443466e2929f394ae6b9193a082830ac136c79e24692f5629ac9004feec6c2b"
+    },
+    "src/gen/clients/listTradingAccountBreaches.ts": {
+      "source": "a89fd65493cdd01729e9c75ba83d429d50e17ebd04de4b56ac648aa54d7289bd",
+      "output": "a55baa43b1cd9eefd7a93b49c62b524b78349617877d1bd711211826aac9bcd5"
+    },
+    "src/gen/clients/listTradingAccountFills.ts": {
+      "source": "acda94164dfb0d351b7b6e70c1019a98b1c9cc74e3391beced127e10b05a8420",
+      "output": "dd8fef5086b9c587043d06885535ea0e3c06ce7c379e46e5fd8d1ee13cc6c3d0"
+    },
+    "src/gen/clients/listTradingAccountPayouts.ts": {
+      "source": "040314d9d2b649e609c02e9d3d72f3559087559bf2d8297cf7d323241db14117",
+      "output": "95060d8311d855a4f9dfaba1aba65bb23e2918a1b1f94171cd415a12f6421764"
+    },
+    "src/gen/clients/listTradingAccountSnapshots.ts": {
+      "source": "b96836347261e2c2d739229a517144607afe3d547b9b7be2f9bf14ece2df7d45",
+      "output": "4ce2d2f8b4a1eab592397d1b7b92703a3e1242d4826206996f1a21821f9d20e0"
+    },
+    "src/gen/clients/listTradingAccounts.ts": {
+      "source": "e73f242456428d70f65f8254ee77a2568243c37c6e9576a6b16d0bf219185f2b",
+      "output": "a4c41cd4cb505376ac1217e72ad814450b8b097f21a000dbc0fa9dd48263647a"
+    },
+    "src/gen/clients/listUserAccounts.ts": {
+      "source": "25c331279101631138a2b40f867fe7daab5972653abf048ac7adfdb909dc6548",
+      "output": "848ec5cb34a4dece067d0dd8d6c65c7753b8a323714917b1348bafb34fd20126"
+    },
+    "src/gen/clients/listUserSessions.ts": {
+      "source": "11e04447f3f9b8667d230dd3110d94b58e4d857f440e66bd6c774e4c87e1f4db",
+      "output": "53c5500f98351568d21bf355cab8355d42764e4d609ca7d498f17f778b0ad837"
+    },
+    "src/gen/clients/listUsers.ts": {
+      "source": "2ce033c96f09305e248ed4dca44a29235816bff32c75a277bcb7b842d920cf46",
+      "output": "8a3040545e32bbd0e68a5c82ba2b8f32e69222f698113d7d478ebc7fea0ae068"
+    },
+    "src/gen/clients/passTradingAccount.ts": {
+      "source": "050388ff1b49d78a6cb51baf435538ff48d75f96f131069487e1174a371c1433",
+      "output": "e008b7250f762d0e2fc41a29ff3cf2a7966633238f25d5500e1e050add969075"
+    },
+    "src/gen/clients/payPayout.ts": {
+      "source": "fcbc12de08a37c88f3693d29208e8edd6b2dd762e3486756c1c41618337db0e1",
+      "output": "f1022b95a13c5433a8609b02beb85d6b6eb92e46968feb2eb2fbd03dbeaa0ec5"
+    },
+    "src/gen/clients/postAuthCallbackId.ts": {
+      "source": "264f2b0bf664c48e9391fea56b49e34027a3993db6d35bba0b71c67a26961e73",
+      "output": "f7b424a85980a7e9419f20d86b020cc4787fa4fb3b26c143c167fa06a738b010"
+    },
+    "src/gen/clients/postAuthGetAccessToken.ts": {
+      "source": "77f71a5c9ed57ff3db220d51dd2620e5b2e56cf543e547cc8890a8d401053677",
+      "output": "ab1824807ab155cef49471c489c9e40b0485d1f098da7465a8d53855bb7c7c65"
+    },
+    "src/gen/clients/postAuthRefreshToken.ts": {
+      "source": "1ce60b2826e75d70ad3c52b7e8103f042e61c565c8d2f3dea6b5e4f82bed02d0",
+      "output": "86f5134c67e481d65c45256601a0d8a6032e84abc5d6d5f43399c28f1e6f910d"
+    },
+    "src/gen/clients/postAuthRevokeOtherSessions.ts": {
+      "source": "088864d193339c323bf6eb906c040f785fa809c1c9e11410a24e0c2276646582",
+      "output": "94cf1e1dae1b8ecd36e5c1d0876d40acbfadeff0ebb10d28f8e3cbee6d4ca052"
+    },
+    "src/gen/clients/postAuthRevokeSession.ts": {
+      "source": "8f5dd4db2cabd7463d5c23eb116d459df87c072072641de21e44c3ec67e65b6c",
+      "output": "c1caaa2c607751badc4a6d5202a69b0f08dad2e338185fb1a9d2f800ba58c590"
+    },
+    "src/gen/clients/postAuthRevokeSessions.ts": {
+      "source": "a2edd5709cce4c00d257cc61fad6e11df282d3ce7b06d465d042348869c9a184",
+      "output": "fafe64209b72699edf8801e18f5704e26815f63e7cd367ab5e4ef6d3d4693b64"
+    },
+    "src/gen/clients/postAuthUnlinkAccount.ts": {
+      "source": "d4f0a16aa7a2d7ceaf86d099c050ebe82bd0f6a1cb38a6dad376c4ef76dcc36e",
+      "output": "5e081e8c17c3ecf11a508d11c92dcad1b166901aa0ba208a7f647c7b0f93edeb"
+    },
+    "src/gen/clients/reactivateTradingAccount.ts": {
+      "source": "b0299aa38b4dda5c8343a2af373260eea9c5f85fdae5e88436fb9ca3c1888e3c",
+      "output": "6d7d32d4f2e1d3c35b0da3d18559c9eaf97cea3a260670049926105e784f5dee"
+    },
+    "src/gen/clients/receivePaymentWebhook.ts": {
+      "source": "6dd5b6b7dabab3755936f3e96c9ed8d45962b0f470128255a34399afdd2bb52f",
+      "output": "de7fc4b207e78a1424d9f34b6ebf6a1f78a8c2847b2b10fbf89f1ec83d9a5f81"
+    },
+    "src/gen/clients/rejectPayout.ts": {
+      "source": "874cc470ced48b63fc6b80946f1686383b8716d6299bcae75c4dc4aa3fa9fc72",
+      "output": "25bce0cca9d38e4a35b5a3af677c5f0edc6f662c627d471bfcfae3e37da28e11"
+    },
+    "src/gen/clients/replaceBridgeKey.ts": {
+      "source": "0d265d42e97f6403c5e9f1bb4b7728bc46f06c2f0d34f50c76c362c803bc5026",
+      "output": "9c63b7247da6a680c291665b7f0fb0606ea26ae3d11e557f53109487dbe40ce8"
+    },
+    "src/gen/clients/replaceFirm.ts": {
+      "source": "fa2b3b2da303b9fb322e7301a78292ae15766f23aa1ad7f51f187866496a807e",
+      "output": "e5aafeb09a63bcb4ffd3e8236137ef308540db14bcde54d7433a18c707db5856"
+    },
+    "src/gen/clients/replaceRole.ts": {
+      "source": "260bf665e363211b5afafb8c178e2f15aff5035f8e1c157495197a70d3bff676",
+      "output": "b79f61d77076e2d611adbc366e2673b455f5cf3c8d0f59df4f30201dbd2d5136"
+    },
+    "src/gen/clients/replaceUserKyc.ts": {
+      "source": "1ab17f8b56036e301384899803b9e245a5a6b9b5d41553834a62821230dfb670",
+      "output": "a08a8a4f047f34ceb473a24149fc1ea4c3075e932735d1fb3b06a0ce7e059263"
+    },
+    "src/gen/clients/replaceUserRole.ts": {
+      "source": "f6e643fca43df7cd7bddd3a65eafc8c3a3338d601d73301134c9c2a815cc44f9",
+      "output": "9782552b6e2d6a426592e477cbd96f45e1d3455ba110c8c71ed9f6e874134689"
+    },
+    "src/gen/clients/requestPasswordReset.ts": {
+      "source": "235d757f307d022455e8e3e9f4a9f2e204e40374eeb2ced56b68bc86d8212e41",
+      "output": "1fb4ff72acbb7b651a761e641fcd412d4db438e738b35aa39184a5f7586eccbd"
+    },
+    "src/gen/clients/resetPassword.ts": {
+      "source": "77c3fa90ffc90e49210617751621bca8d19fe28483ae3a86c1b6edfc07ad790f",
+      "output": "335990d349d07ee39bc88fee446104ca3a4e5c1f4442a8230b370ecc2e493014"
+    },
+    "src/gen/clients/resetPasswordCallback.ts": {
+      "source": "f0860b97e474291bf35d6ec635d74b88ef18c61f66591801e917ef7d0ba21d49",
+      "output": "2c18b022b3d9894d67600d2035cd8566fc4ddacbc3103295b82cac5a963b9232"
+    },
+    "src/gen/clients/resyncTradingAccountRuleset.ts": {
+      "source": "997b2516171cca5949cd59097317957aa72d696746a89514a1dd4ab8c5ed8102",
+      "output": "f721e752da09239372e2e141afe554d116c47c3354e3483d9d94c2d5bb6dc650"
+    },
+    "src/gen/clients/revokeIngestKey.ts": {
+      "source": "38401680feaa1617dbc04e6ebbd342e2e5c28a941ea32396a3537867dd2ec4bb",
+      "output": "9f30865e0376961213f67f063bc256dae72daeec1c9cf29ae0dcf66a216a6143"
+    },
+    "src/gen/clients/rotateIngestKey.ts": {
+      "source": "ea9f23ceafe96fbc64032fa6fafe50a3c63cdfbc3d80ab1750de7f0b94fd2a08",
+      "output": "8aeaab5f44a0c3793afbff0fd629623d63e8511c91ddb84b19aec8b3cbf9bf03"
+    },
+    "src/gen/clients/sendVerificationEmail.ts": {
+      "source": "ed0212b9f637be30d2a13d4f89581d135842c1ef79831b45551923926c52db99",
+      "output": "bf74cc3c338fcf76a49bd378301da80b27d9b68ce9ea0b40942988dc7ccc9df1"
+    },
+    "src/gen/clients/signInEmail.ts": {
+      "source": "41436f586e434e2bdadf9758c0c1df63c028dad7f16fa01b9573f864f06eb447",
+      "output": "6ccad4008d07c7bed591a7d7d95962c52ebbba9c357f3ea046fd0cb810592521"
+    },
+    "src/gen/clients/signOut.ts": {
+      "source": "e862f91f474b8de5cc22cf81943ee272abe84491761c02bb9a18bc3a6367cf66",
+      "output": "7a388d4c87fba4af3e90a71434ab9a3bc89d708a6725b435b4552e47826a5594"
+    },
+    "src/gen/clients/signUpWithEmailAndPassword.ts": {
+      "source": "91e0e4c192e1310706cead101781f6f3421709401c727688ab6a3a0cba0b1bf5",
+      "output": "7f7009f658944d4a5faef168a811aa385beeb621deea741572c3068d501435a1"
+    },
+    "src/gen/clients/socialSignIn.ts": {
+      "source": "2eaeb22498735e5fb821af5776c5bd592a1c150d5c25ecaf90bad6cdd7b34aa0",
+      "output": "ce8b64189b768783cba0c4cacb8952f4a22cab5564dba1490b2c68a7de8fb49c"
+    },
+    "src/gen/clients/submitFills.ts": {
+      "source": "b9f85712f5980254d01bc83cc5c6e36aed554b737da538f8a7c9733f1ce4f283",
+      "output": "6b239babcf619c6487424a7d80bec31b226da33cc9cb3277f08eb26102de2b9c"
+    },
+    "src/gen/clients/submitSnapshot.ts": {
+      "source": "a02a47a213c87381cee90addcb95f5a2aebc1929176febeabbbd85561fdb2f37",
+      "output": "d2e13eee7528e8da57293dc4d04064cb3d60895090e031cd1d01acdf7792396c"
+    },
+    "src/gen/clients/unbanUser.ts": {
+      "source": "422718a7c6df0660e5969ac107d116d7473562cd45d0e08cbaae54352332db77",
+      "output": "e45f3fdcb45d1843bd465734c46a758b5ada660b010592cb4504ff22cc357054"
+    },
+    "src/gen/clients/updateSession.ts": {
+      "source": "10c441619f80fbc63693d2d0ef87961d13ba0ad935dea665dff4e05fa876df02",
+      "output": "0439e86b1655d305664979b0dae171c1337f46d387613af4e7cc7cd318055854"
+    },
+    "src/gen/clients/updateUser.ts": {
+      "source": "bcccb69629d93e18db33d9789b6e483a1bec019851bc04179f7c823fd761b7a5",
+      "output": "6597f4b65a206f3ef0e5c06cabaa4f735aff8b85505ab0520a002e9d3cc1e32a"
+    },
+    "src/gen/clients/verifyPassword.ts": {
+      "source": "e57a571a7b1f5dddf5204dccf9a2c083faa58076aad0716fb72826d7ae7c9b4d",
+      "output": "0fc02c23cc751234bf034fba4e42449b0e05c691e04746f2fde5d115b88a0baf"
+    },
+    "src/gen/hooks/index.ts": {
+      "source": "3aee6c0fff5b78a5f99dd91830bdd1d39d119e8565ecd2917b51979c11c459f8",
+      "output": "3d3516bd502fc6e7a30b373dd9c0e3aa033f905ba2c5d8df773fb3a42cae1d66"
+    },
+    "src/gen/hooks/useApprovePayout.ts": {
+      "source": "a2dc1cc1c5e8720ff037c8093777ae5e91b06dcd4a80db9019a8aa0b53e333c5",
+      "output": "94023c49e226502f4fdc4a3cbd4846f6294bc2862fda57c904d8ab751d0fcafa"
+    },
+    "src/gen/hooks/useBanUser.ts": {
+      "source": "6d9669d979951b6d2abfe91dd33b06799be1f89012c988a142945356372d065e",
+      "output": "a451274edd4f6da8d397664425ac5cbf7cb1c1d647f681a8000ead906bd30721"
+    },
+    "src/gen/hooks/useBuyProduct.ts": {
+      "source": "d8efa09c6af67b1413e1704049563e2058547a0673d92a104ad9ea6cc40f5d5e",
+      "output": "3e27df5a13e3c8ec0ad207b3dde10d30f3a78251972fd7263a7714dae03de4c7"
+    },
+    "src/gen/hooks/useChangeEmail.ts": {
+      "source": "a82277bcb72f62a0398e2f54e6c1f8c197377716262b5dc45f4b3261a6bf0df3",
+      "output": "5b838a83137519a2c2c71b90f0d91f6476cd25a933120a8e766beb66f10ee40f"
+    },
+    "src/gen/hooks/useChangePassword.ts": {
+      "source": "425c35d7c8ebd7e195664775fb738314797b0003c8f0ad434468aca28765fd6a",
+      "output": "56c635d13fb16d404f7a28b7c9b54db87dac35d932def63b263a70e90bac0e9a"
+    },
+    "src/gen/hooks/useCompletePayment.ts": {
+      "source": "238bb430471f04ac5db6c93f5937a8227fdfbd904410a2bc12bbbf3743a7e6fe",
+      "output": "a6edd2de68c17465d02b1f2bfff529f4c4000c6c9062b151841e9735b8853ac5"
+    },
+    "src/gen/hooks/useCreatePayout.ts": {
+      "source": "7b7485fb4975830151e6bd8ec11832cdad47df267ab44657d40d4da0b24ed8da",
+      "output": "5bf68f37ce5da423699593640983fb023f474daa8ef4f63c0fd5d589c86127fe"
+    },
+    "src/gen/hooks/useCreateRole.ts": {
+      "source": "6c10af03cf2ae4afc5e2ad18bff038736f5f2699da1d8d4c4cc0950cb7ed12f8",
+      "output": "bfd41b7aee2801a0f340d34a51657eb141ca652f6e6b31acb0ed9160f7067d8d"
+    },
+    "src/gen/hooks/useCreateUser.ts": {
+      "source": "63dec9ff417f03f672b5e4d721b2ca48d88047c873245f004e066aafca7f74ce",
+      "output": "cf0d4985b31219a68a4823479aacbe7bde6f19ac50e984d816a645e4100fc365"
+    },
+    "src/gen/hooks/useDeleteRole.ts": {
+      "source": "80253438ec09ddd02d9a025781507b844a52f19abae87721a619e4af4419c201",
+      "output": "7408196939e7f203317808ddc9c67a338e4751564713af8748533e05c1d92d8a"
+    },
+    "src/gen/hooks/useDeleteUser.ts": {
+      "source": "9e91b532eae179e68b46e3f8cb41095b6340374caf61c574498475d7c567e78a",
+      "output": "3fb3a3d81f16a6b1c1ca5c581c0ebed2b45a39d686bb91fe18a56d0384f21697"
+    },
+    "src/gen/hooks/useFailTradingAccount.ts": {
+      "source": "6e542d4c171a6d02222444363eb54fccac6a7dda2d3a97176784484b79927908",
+      "output": "e075775d13c275f7c4c7e7ed1319c7ee3931009101d2f84bae2316eed4ab0035"
+    },
+    "src/gen/hooks/useGetAuthAccountInfo.ts": {
+      "source": "eec442f97d2e50ed191c8a342ee498d36e3df088d9398c33f07d4159250879e0",
+      "output": "c9ae4d85f20b6f00e3cf4f368b2ccf336e0695b53effb7c5aa4a79d86dd1f960"
+    },
+    "src/gen/hooks/useGetAuthCallbackId.ts": {
+      "source": "71761c3f2b40b49a02b8384e8045ffc350dd53643c5fa283af62db65320d11c8",
+      "output": "0271567f51368292acf69954e001e98b75c0d90f94f586c1fc670b5a87fb1ff1"
+    },
+    "src/gen/hooks/useGetAuthDeleteUserCallback.ts": {
+      "source": "93946c19f98ed42c248df9a84ded0d2436823371aabbdea69387c0f601540a44",
+      "output": "aabc41ecd5b01aea19316106315b3de94f8b7da5bd06626596cd5980d7e8d8c8"
+    },
+    "src/gen/hooks/useGetAuthError.ts": {
+      "source": "e30d90f27b0d5691c5bafde24849a745c3734f5acf6b3a865a5b67e0dc590a48",
+      "output": "59181b32d27ae3113fe6dd9a987f4875530df4ee9881e47d0af75704337931f3"
+    },
+    "src/gen/hooks/useGetAuthOk.ts": {
+      "source": "ec6094732d84965a193491be663b61a5bce144fb50476ff968e43fb7505f4d63",
+      "output": "641aeac7546e5eeeef43cc347f49b2cd99ab5731d80b25d19289a2c8d71d8362"
+    },
+    "src/gen/hooks/useGetAuthVerifyEmail.ts": {
+      "source": "78472c518d350cf26d63184ddffed6cea01329a104803a60163194c441074fd1",
+      "output": "07cb55d1b89ce33154b5deca657f89ff3cf5ea57689326c9811fe284c9086858"
+    },
+    "src/gen/hooks/useGetFirm.ts": {
+      "source": "9eae76a61410188da6a91387faa77f93a20a5b747e57e7a171db40dd564852b8",
+      "output": "3814961762a59f89114031c903351bee4f6782f8c223dca8d0da6805ef71ea3a"
+    },
+    "src/gen/hooks/useGetIngestTradingAccount.ts": {
+      "source": "3df86ae23d578b03c18884c274c30d4e8a60a23bee6cf55bf076ec4832f7c1d3",
+      "output": "8c4ccfa64606d5b2f7cdebe059c70f87675b16e3c30fcf1c2a492e39d9f34101"
+    },
+    "src/gen/hooks/useGetMe.ts": {
+      "source": "d56291581e4d06f107bcaa467be5156565cfc44a514ff5e2cab8a65248047a34",
+      "output": "3000c19b197fa792c72310225a53064ed8c43b33fcc91c2585e57a3abdd3163c"
+    },
+    "src/gen/hooks/useGetPayment.ts": {
+      "source": "d41e4f9d72d7a723540c623eab1c8ba4316bb3668c45ee292d1d8db5a5a9842b",
+      "output": "b44c3c5a2031f0c7973d347705fbab820b5d3379be86ef6ec88598c451c045fd"
+    },
+    "src/gen/hooks/useGetPayout.ts": {
+      "source": "62d7ca5fe7a03dd6d6831fcf324c8866d546b540c9361e0b8136084c6a3e3e10",
+      "output": "d4b4c073ae3cb885e341cb5a95f6871bb0a27a3741641b47402b36756ef131d3"
+    },
+    "src/gen/hooks/useGetRole.ts": {
+      "source": "8ef66664b7e2c6852ed4ddf2caa248336fe726c93d79f4efee8140706b1a00ce",
+      "output": "a976ea004f86f89ae2c3f388b6b07d396e53f858c7194477079e1fb12dc5208d"
+    },
+    "src/gen/hooks/useGetSession.ts": {
+      "source": "c281ebc7c60a47784f4fc3e59845702303cbfa0fa38d2a65b1cd09fdfc8e3ee6",
+      "output": "ccfe19e15704ed6ef668ed57858f52525b98412ec05a368c0f3d0b07123c47f7"
+    },
+    "src/gen/hooks/useGetSessionPost.ts": {
+      "source": "a41b1cbca22c5f6d88f51699c5ed5076e387b9cb6b5bc948de857ee7cc2871b3",
+      "output": "d1dde85dd5682eb808c5ccea2eac44b0f177894045be1257939777a299edf479"
+    },
+    "src/gen/hooks/useGetStatsOverview.ts": {
+      "source": "4de0bcfb33c129cf08df201dd588eb6450b0a2fdab4c871dad25d7de64bd86f3",
+      "output": "ba6ebe3e0fa73a4b48fba3c2a8e263917a6a15a79bd8c881fac91c9c0646a0be"
+    },
+    "src/gen/hooks/useGetTradingAccount.ts": {
+      "source": "c7a3b6578ec010eb6d6b198aa366f81f4683017e010a0a3f743886c905e45983",
+      "output": "344d9dd7c4c7e0be24dd4fd72887be23e0a82b6d4bf934a43a7c8a178dc0a5b1"
+    },
+    "src/gen/hooks/useGetUser.ts": {
+      "source": "3e9a8a63972fba0be5f8c3b5f8ee559f7ac3a71911b538e292c532fb4ce05aa2",
+      "output": "22f0f300909718132e46e4f357d51fc45736c450dc69f2222e83d2836d6e690c"
+    },
+    "src/gen/hooks/useLinkSocialAccount.ts": {
+      "source": "5c7cad4805684f97822670f65b60cef12ab8e2fb0c22aedf72d12e68ede4782c",
+      "output": "c1ce4d9c7a1dfa918642d2654659b37ffb2635e22937b4714db84424a9b8f474"
+    },
+    "src/gen/hooks/useListPayments.ts": {
+      "source": "94bc16e4df4011badefa295db53d2cb32d2506a879a4e4eb187e1a1d464d3f5a",
+      "output": "976b3d6cd06a671beabf561e7a1fe2f85d1f5c8fdc19c3dd3d707fb36730c11a"
+    },
+    "src/gen/hooks/useListPayouts.ts": {
+      "source": "f4ccc34739bfda9802647b765ceead6409011b7ab015f28148baf3a3b0401fe3",
+      "output": "cf0cd69fdefc0be0401da63be0f3d0657b7428866adebb47a5251d05ea4cb521"
+    },
+    "src/gen/hooks/useListProducts.ts": {
+      "source": "5addcccfc335afe20300aec461c5642d8f25f00470ac56c52c03f33763942863",
+      "output": "56b5d4b25fe06cbb859318bc341030d80897270cc2582d96c57e75a38edb0bf4"
+    },
+    "src/gen/hooks/useListRoles.ts": {
+      "source": "806d75b6d848ca34385bc1f8bc71d08ff8decde4ee0381aca9aa1838376bb6c1",
+      "output": "ec8a6663ee2bedb3a357b977e22d81445db6cf666bb23fa817f1265ef0f7b133"
+    },
+    "src/gen/hooks/useListTradingAccountBreaches.ts": {
+      "source": "45eadb54a30d356ea40898ffbc17abc0b8932ad782b8e15629416b7f6317eb02",
+      "output": "361d0907bbd19adc7ec2b3862eca33454fff3041798440ef14585997b8c57c4d"
+    },
+    "src/gen/hooks/useListTradingAccountFills.ts": {
+      "source": "afa074b7599be03d352dba9f629dd8c72bd3a25644839fbf1484f3ca56a0925d",
+      "output": "049c8995fb7ea8f8b2f6bcd8b6a91995910aab2549a865854a4f813066dfc3b3"
+    },
+    "src/gen/hooks/useListTradingAccountPayouts.ts": {
+      "source": "dc8a1b9e2cde3a2e244b0afd7a2b5950b3e96f750cc5dfeba70fa06b1f75299e",
+      "output": "b9c4de7f9c0cb588cc020d0df03b9649f47be276e16564fae701eae94c0cea3f"
+    },
+    "src/gen/hooks/useListTradingAccountSnapshots.ts": {
+      "source": "d36aee0b9da7659f2ed47d1d5e3b98d41744debfe3953cfcc0e70b51f483c0df",
+      "output": "46f088bf1b83f7d136e4456cd752e164cb0746fb0a0d8c68f450b6a9b6c83c21"
+    },
+    "src/gen/hooks/useListTradingAccounts.ts": {
+      "source": "fe7a9e601605eb7b16475891122038b745cd5af10e6f43d3c1228d40a7767724",
+      "output": "44f353a0b928cf60fe5a1a7109021ec4e27d1beac112a81b20d9f5c9fc8626a1"
+    },
+    "src/gen/hooks/useListUserAccounts.ts": {
+      "source": "311832f0d96955756008f5d86bad36b3068571587e1ce7dd670230e0c89c7d9b",
+      "output": "e8159bd9d36860bdf774f7f426b265ce51c983610631f7031962cfb1d9216dd7"
+    },
+    "src/gen/hooks/useListUserSessions.ts": {
+      "source": "9d9fbd8184d171acbcaad9142516cae03416e8791560117707363c5d7afc6651",
+      "output": "12c5e54051c49392c72524836378fb6b3cab66c88af9f3c4cdbe68b7b82384cc"
+    },
+    "src/gen/hooks/useListUsers.ts": {
+      "source": "abc5a066617bad0cc8fbda108b45c2f9aec0269ac66845e38a69545233dc378b",
+      "output": "611b94beed0fdb5939a20d8179d3bac4fc17bcaa32e971e672d9157213d4e024"
+    },
+    "src/gen/hooks/usePassTradingAccount.ts": {
+      "source": "74133c999e8b1c96031a7a6789085bf2bf72dc84820551f773592363f199b649",
+      "output": "8d588dd431b28d30a7bd85c5ddbae2a2f0303bff1dcda06200aee936540b8f53"
+    },
+    "src/gen/hooks/usePayPayout.ts": {
+      "source": "05eea1018e1cafb076d933fe09b318cd33fdbc258f3094dabc84501c85bbf54e",
+      "output": "935f0bf485c1f0cb1e78233142b9d97d905596e6f12d3495e91e3536dd2aa70b"
+    },
+    "src/gen/hooks/usePostAuthCallbackId.ts": {
+      "source": "70bed68c2246e1303ed638799436cf54fea27251f783de677c9acd446d3e2128",
+      "output": "57b862a7f9dd2be546c29c1607704798e616a3b8de682098a7389e8a99a21cc8"
+    },
+    "src/gen/hooks/usePostAuthGetAccessToken.ts": {
+      "source": "6d0a3f518dbf68192d076ee57fd8b291a13a5571555715396c1f8bd23c2ddfbe",
+      "output": "a03878f062252fe6140b2064bed62317307e61d3d39cb22108f6b128b7fa6d71"
+    },
+    "src/gen/hooks/usePostAuthRefreshToken.ts": {
+      "source": "7a2a57adc3c3960c64eaff8e6edb01864d08300d5e4789f7669a6963ca110601",
+      "output": "45cc9081cf138e7b7172063aa841f1dcda01d60294a9e1155597646b2065b8d1"
+    },
+    "src/gen/hooks/usePostAuthRevokeOtherSessions.ts": {
+      "source": "66591fd59ee91a7beac7849c0a644d91fc22322b0c1ce10b5b2596731509b5d5",
+      "output": "065c66851753ad18600b3cde050c25a010b9b57c1e6ee6261546c27f95773fd1"
+    },
+    "src/gen/hooks/usePostAuthRevokeSession.ts": {
+      "source": "f5f806bc8a14565789bb7ca7ac5b2e9c28fa74f94870609fb911497518446857",
+      "output": "1e1f012aae9e1b44b3c3f903dcf4b835fb72a744c460958198c10bfea6b4c557"
+    },
+    "src/gen/hooks/usePostAuthRevokeSessions.ts": {
+      "source": "25dcbfa5b65c2ba972f9ea346d41fd98f5d3e8851dadb59c765d7b7b1604f24b",
+      "output": "fc55377a3b762923fef3a41b28f31ebb66cb0c692ec26002b7318870793b1852"
+    },
+    "src/gen/hooks/usePostAuthUnlinkAccount.ts": {
+      "source": "34751b71977a3022829fa90cce64954f6c35931db504fc0d887dbc3691301af1",
+      "output": "48be9a370f3973ca4558a0acff3102b864090d0d6a25073d136e108ca189cc14"
+    },
+    "src/gen/hooks/useReactivateTradingAccount.ts": {
+      "source": "dc7f962e9dc674a8d70a1d76cae126afc46d047aff7224f73258c8a565120386",
+      "output": "ef96375563ce3c28d145175937e66c849cbda368c93b9440681373ed9d1a9f87"
+    },
+    "src/gen/hooks/useReceivePaymentWebhook.ts": {
+      "source": "b691e135f674ab98a05f9ad0bb8f653c007e4c0001b6dccbb065f782c728f056",
+      "output": "64e5d89bdfa936c7f60462ad2da6e1944a631e199bd935870371e5ad215c0eb0"
+    },
+    "src/gen/hooks/useRejectPayout.ts": {
+      "source": "0a3c3646a6a4784c8dc7cb304d3299104f9aea854c84408fa54beddf5a5c0379",
+      "output": "18f1427dcf3dbec421a3a64c5a802576d3d4d94b9196bbcf1328f108a4346eed"
+    },
+    "src/gen/hooks/useReplaceBridgeKey.ts": {
+      "source": "862347d5f2f9b29578f41779a686e0c65e23ddaaa46eefc22e08d6c3b1ff1ba2",
+      "output": "be942b682eadc801af7ac898a730c3940c649f4f4bc111592e90f461670f13b1"
+    },
+    "src/gen/hooks/useReplaceFirm.ts": {
+      "source": "7f45323dccaf1ad84ed44c4080693a04996f03f8206b77dcf73bd88f059f422d",
+      "output": "58ea934e78c1dad97a4efa0ce66cf7509355b47cf3668b5129d3aef5c211968a"
+    },
+    "src/gen/hooks/useReplaceRole.ts": {
+      "source": "b5fbe17349fae9ef48225e8b612e0718cb64417d2e0165360d98ec833a615bbd",
+      "output": "f00bb6ffce2b7d4c87d3ef55c94a5f54fb21a5b8d09e7007e5482d8c8e1c7946"
+    },
+    "src/gen/hooks/useReplaceUserKyc.ts": {
+      "source": "6300cd8e4ef53eb321a973be25820f0784c41f21ab58c1ecb4cf3faa0e9e9967",
+      "output": "0d3686bf68f4c7b1cc4d3fdcfe476135fdc22ab4734011dbf20f9364920093d3"
+    },
+    "src/gen/hooks/useReplaceUserRole.ts": {
+      "source": "ffa749fe11b957b52bf57bfb912a51fba9266e4e5446753f1d4d9d5713a3c351",
+      "output": "821541f63f766b4393aa55ed6db8d99f90385d9116ae9185d95211247092a405"
+    },
+    "src/gen/hooks/useRequestPasswordReset.ts": {
+      "source": "95f9e698daaf39a6f72c5c0245bbcd55c233c90357425baff3a2b71fb099f22f",
+      "output": "a99088089e06a3c34e61ba02f0d5ff97498a12669447ca814a4050b778bf02be"
+    },
+    "src/gen/hooks/useResetPassword.ts": {
+      "source": "b70554483231b0d4150d41b435c49a572b622abb273592dcf0bc542fe7ec71e8",
+      "output": "56a915300cd02f7d9fe0d3c8d5846c74503428396fe2fdcf280a334a97482aaa"
+    },
+    "src/gen/hooks/useResetPasswordCallback.ts": {
+      "source": "f125891dcaa46305e2743c695a89ef284eec24ab4ff61f51b839d52a1d4f2424",
+      "output": "b20a8494fc9578e6717780f29fe58bbbdec16cab0ef20487092e399f0c45d7b6"
+    },
+    "src/gen/hooks/useResyncTradingAccountRuleset.ts": {
+      "source": "9c979433ffadf65896a20396052e4779d479c5782b9a2cb780d6dcba8c61439c",
+      "output": "00fe73d4a3bd15cc422ba68014abc679763a70b31c24a3062f121cbba964bad0"
+    },
+    "src/gen/hooks/useRevokeIngestKey.ts": {
+      "source": "9d4416f47699c5bb47068ec1ec74a0eb916ac7e2825df344679606f2df3cf47f",
+      "output": "6d26750d39b53aeef19e6152e47497e731406bdec0167326488e781bd73b4f2e"
+    },
+    "src/gen/hooks/useRotateIngestKey.ts": {
+      "source": "8e7c26bfe5f3d578d697a2ec8258f69d9fc663a533bcac029e6cef094d7ab6ef",
+      "output": "09b7e8ca37e85a0eba99b194849234c86a2d6d02c4bbfef5e603d94cab4b2b4b"
+    },
+    "src/gen/hooks/useSendVerificationEmail.ts": {
+      "source": "47ab3d8c5861898eaeb0911d3f8bd283e0dc0fec22ff6def5156305ebb18dfeb",
+      "output": "8f88bfe326ba3c1d7d57ec50985449040780596be6277a97ae721311c756ecf1"
+    },
+    "src/gen/hooks/useSignInEmail.ts": {
+      "source": "87a58abc8b80365d0d52e72a9afd51a8dd52aa13e645156fcba7262cbd9ac090",
+      "output": "461155868dc5b7362c772730d7af09fb17786093ffec68dc825fc0d398e4e1e3"
+    },
+    "src/gen/hooks/useSignOut.ts": {
+      "source": "1dde514d1d1a1c2620ed5eedde083bb6ed531dbd2f5ff86506661307126faab1",
+      "output": "6267b59633c0f5c86c06b1130b35f0af629e4ec882d261f782a05ab8c1d95216"
+    },
+    "src/gen/hooks/useSignUpWithEmailAndPassword.ts": {
+      "source": "976353293cdbbf34b32c40d507538706d61b137c3a95e2f4d7fb2a18b955aa30",
+      "output": "155f537ebe08efd1814eb42aecdd64cbf55efff6b854918ec04cc538a80cfe12"
+    },
+    "src/gen/hooks/useSocialSignIn.ts": {
+      "source": "059e8c3822ad52c4aacfeadd33b428c68e63410452fc9e00e214e68a59d6a789",
+      "output": "370846b5e27cea84b0579011ce18c77c9bfdd4c71d0bb4fd9d0799966fd62c47"
+    },
+    "src/gen/hooks/useSubmitFills.ts": {
+      "source": "17745f607dbb6e2941099b98d0237e49bfbfa6d01b6e3d7563a56cc12dd77b54",
+      "output": "ac5895eb07fd2c15f7b7c8a66b77633e78e91878089a63c02d26bc6615f3c55b"
+    },
+    "src/gen/hooks/useSubmitSnapshot.ts": {
+      "source": "cc277c3370682d2ec40be77a92f172add0e492e975649283a402a64a020f364b",
+      "output": "31252a8b50a90e3f20706ddfea16f6f048aa626165a4cafdb0b145d837c88882"
+    },
+    "src/gen/hooks/useUnbanUser.ts": {
+      "source": "bce65d013bf04ae8973d8b38432c4a98151ba1216ecb5145f441806984571224",
+      "output": "b3c4e00ac35ac6acc0c018e584381d19d5298144d6eb1f35eab00afe32da866d"
+    },
+    "src/gen/hooks/useUpdateSession.ts": {
+      "source": "615417494d202a0a65563d92019fc1ffdce2fb0056cda5b51c1a4cbcc737bb72",
+      "output": "4d187394942d97eb01c6881f3445a51130be5ba1a3126ec395ab1675be51d79c"
+    },
+    "src/gen/hooks/useUpdateUser.ts": {
+      "source": "15e24d869fa1b72fca1a13aa1534b860593cb897b8d4718a14795a797910844e",
+      "output": "1a5d1bcff5eddb951cdf138c537e2d9bc3a68b71d4facfcc68a9a3ffc8a3a174"
+    },
+    "src/gen/hooks/useVerifyPassword.ts": {
+      "source": "53b25427731e0fa47c3a1f6e652d150f8af6042f723e2ba5b65d2726b8f150a3",
+      "output": "00b6dc9acb1c94a571fcfa4b3981cc6a9d348690d34dcb8ab617d2bc6b6eb700"
+    },
+    "src/gen/index.ts": {
+      "source": "0596289ef59397a55eac4b40d93b3845461f2eba2cfe3df9631a8c2c0d125e97",
+      "output": "e1295a28943cb4a1ff4ad1c58546f99b5d3b4a99c889f83e481c18b844f213de"
+    },
+    "src/gen/types/Account.ts": {
+      "source": "d9071f246320d68fdd27a0da1bc2d34492afa94fb43dd5b3c6a63b48e91b65ac",
+      "output": "c6d154b163e2417ba12d2adb7e2f88e96d591a4f50e4b7a98033ee5a85a297a2"
+    },
+    "src/gen/types/Problem.ts": {
+      "source": "37086f4539b660d7c8562ca72d8fe44ecd01de818a99334db94b4d979f9fa700",
+      "output": "8408ee87707f742316c26b8378a4930619a0bcf8d734f8c07239097c45662eab"
+    },
+    "src/gen/types/Session.ts": {
+      "source": "ed8f766ad47f1f54b8652076a4a5327958ce04a8ba9ff625d103aff848b422f8",
+      "output": "b9011acaed82886293f71fc183c9e3b912a99fd76303a3e070838fd51a7e9e45"
+    },
+    "src/gen/types/User.ts": {
+      "source": "8236d97ff4ec3e6221bf5acd7f7c691c9eb3816c2baae2e5fdc52063c790debe",
+      "output": "be31e3e204ea11a8d2a379666eddc2a4f8acdc77cb2080b42c92ef74b8410eb8"
+    },
+    "src/gen/types/Verification.ts": {
+      "source": "57367fee07bbe448ddf6b0b0c48a13f65bd53d4529ef1d7792128f585e241609",
+      "output": "edf439d4982c1ba456a2ab860eb4413a91515e81417473df452a4e834ef5738d"
+    },
+    "src/gen/types/index.ts": {
+      "source": "db7c0e3213681c0ac6c0796331fc62eede0e0d04239a41b8e7039179f9a73301",
+      "output": "ec23de612970b4e86f62e0f94d958f5ffa22f55e6be51b45d51ca04c39a7edef"
+    }
+  }
+}

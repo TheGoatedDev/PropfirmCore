@@ -1,3 +1,13 @@
+import {
+    banUser,
+    byUrl,
+    errorMessage,
+    listRolesQueryKey,
+    listUsers,
+    listUsersQueryKey,
+    replaceUserRole,
+    unbanUser,
+} from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
     type ColumnFiltersState,
@@ -25,7 +35,7 @@ import {
 } from "nuqs";
 import { type ReactNode, useEffect, useState } from "react";
 import { useAssignableRoles, useCan } from "../access.ts";
-import { api, failMsg, fetchRoles, keys } from "../api.ts";
+import { fetchRoles } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 import { nextUserSort } from "./users-sort.ts";
 
@@ -62,7 +72,10 @@ export function UsersTable({
     const setError = useUi((s) => s.setError);
     const confirm = useConfirm();
     const can = useCan();
-    const roles = useQuery({ queryKey: keys.roles, queryFn: fetchRoles });
+    const roles = useQuery({
+        queryKey: listRolesQueryKey(),
+        queryFn: fetchRoles,
+    });
     const assignable = useAssignableRoles();
     const qc = useQueryClient();
     const [{ q, page, pageSize, sort, order, role, banned }, setSearch] =
@@ -98,44 +111,34 @@ export function UsersTable({
     };
 
     const users = useQuery({
-        queryKey: [...keys.users, userQuery],
-        queryFn: async () => {
-            const { data, error } = await api.GET("/users", {
-                params: { query: userQuery },
-            });
-            if (error) throw error;
-            return data ?? { data: [], total: 0 };
-        },
+        queryKey: listUsersQueryKey({ query: userQuery }),
+        queryFn: () => listUsers({ query: userQuery }),
         placeholderData: keepPreviousData,
     });
 
     const ban = useMutation({
         mutationFn: async (input: { id: string; banned: boolean }) => {
-            const { error } = await api.POST(
-                input.banned ? "/users/{id}/ban" : "/users/{id}/unban",
-                { params: { path: { id: input.id } } },
-            );
-            if (error) throw error;
+            const call = input.banned ? banUser : unbanUser;
+            await call({ path: { id: input.id } });
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.users });
+            await qc.invalidateQueries({ predicate: byUrl("/users") });
         },
-        onError: (error) => setError(failMsg(error, "Ban failed")),
+        onError: (error) => setError(errorMessage(error, "Ban failed")),
     });
 
     const setRole = useMutation({
         mutationFn: async (input: { id: string; role: string }) => {
-            const { error } = await api.PUT("/users/{id}/role", {
-                params: { path: { id: input.id } },
+            await replaceUserRole({
+                path: { id: input.id },
                 body: { role: input.role },
             });
-            if (error) throw error;
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.users });
-            await qc.invalidateQueries({ queryKey: keys.roles });
+            await qc.invalidateQueries({ predicate: byUrl("/users") });
+            await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
-        onError: (error) => setError(failMsg(error, "Role failed")),
+        onError: (error) => setError(errorMessage(error, "Role failed")),
     });
 
     return (

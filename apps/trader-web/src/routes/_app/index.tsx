@@ -1,4 +1,13 @@
-import { productFromWire } from "@propfirmcore/contracts/firm";
+import {
+    buyProduct,
+    byUrl,
+    errorMessage,
+    listProductsQueryOptions,
+} from "@propfirmcore/api-client";
+import {
+    productFromWire,
+    productViewSchema,
+} from "@propfirmcore/contracts/firm";
 import {
     Alert,
     AlertDescription,
@@ -16,7 +25,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { useState } from "react";
-import { api, failMsg, idempotent, keys } from "../../api.ts";
+import { idempotent } from "../../api.ts";
 import { TradingAccountsTable } from "../../components/trading-accounts-table.tsx";
 import { useUi } from "../../stores/ui.ts";
 
@@ -59,38 +68,41 @@ export const Route = createFileRoute("/_app/")({
     staticData: { crumb: "Home" },
 });
 
+// Parsing fills the schema defaults; phase money becomes major units.
+function toProducts(data: { data: unknown[] }) {
+    return productViewSchema
+        .array()
+        .parse(data.data)
+        .map((p) => productFromWire(p, p.currency));
+}
+
 function Dashboard() {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const [paymentId, setPaymentId] = useState<string | null>(null);
 
     const products = useQuery({
-        queryKey: keys.products,
-        queryFn: async () => {
-            const { data, error } = await api.GET("/products");
-            if (error) throw error;
-            return (data?.data ?? []).map((p) =>
-                productFromWire(p, p.currency),
-            );
-        },
+        ...listProductsQueryOptions(),
+        select: toProducts,
     });
 
     const buy = useMutation({
         mutationFn: async (input: { id: string; brokerId: string }) => {
-            const { data, error } = await api.POST("/products/{id}/buy", {
-                params: { path: { id: input.id }, header: idempotent() },
+            return buyProduct({
+                path: { id: input.id },
+                headers: idempotent(),
                 body: { brokerId: input.brokerId },
             });
-            if (error) throw error;
-            return data;
         },
         onSuccess: async (data) => {
             if (data && "payment" in data && data.payment?.id) {
                 setPaymentId(data.payment.id);
             }
-            await qc.invalidateQueries({ queryKey: keys.accounts });
+            await qc.invalidateQueries({
+                predicate: byUrl("/trading-accounts"),
+            });
         },
-        onError: (error) => setError(failMsg(error, "Buy failed")),
+        onError: (error) => setError(errorMessage(error, "Buy failed")),
     });
 
     return (

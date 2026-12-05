@@ -3,7 +3,15 @@ import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
+import {
+    buyProduct,
+    type ClientInstance,
+    createClient,
+    defaultTransport,
+    listProducts,
+    listTradingAccounts,
+    signUpWithEmailAndPassword,
+} from "@propfirmcore/api-client";
 import {
     productFromWire,
     productViewSchema,
@@ -133,21 +141,24 @@ function makeClient(
     jar?: ReturnType<typeof cookieJar>,
     bearer?: { token?: string },
 ) {
-    return createApiClient(`${baseUrl}/v1`, {
-        fetch: async (input: Request) => {
-            const headers = new Headers(input.headers);
+    return createClient({
+        baseURL: `${baseUrl}/v1`,
+        transport: async (request) => {
+            const headers: Record<string, string> = {
+                ...request.headers,
+                Origin: baseUrl,
+            };
             const cookie = jar?.header();
-            if (cookie) headers.set("cookie", cookie);
+            if (cookie) headers.cookie = cookie;
             // Ingest takes the Broker key as bearer; the rest, the session.
-            const ingest = new URL(input.url).pathname.startsWith(
+            const ingest = new URL(request.url).pathname.startsWith(
                 "/v1/ingest/",
             );
             const token = ingest ? apiKey : bearer?.token;
-            if (token) headers.set("Authorization", `Bearer ${token}`);
-            headers.set("Origin", baseUrl);
-            const res = await fetch(new Request(input, { headers }));
-            jar?.store(res);
-            return res;
+            if (token) headers.Authorization = `Bearer ${token}`;
+            const result = await defaultTransport({ ...request, headers });
+            jar?.store(result.response);
+            return result;
         },
     });
 }
@@ -158,7 +169,7 @@ function shard<T>(items: T[], n: number): T[][] {
     return out.filter((s) => s.length > 0);
 }
 
-async function send(client: ApiClient, book: Book, step: Step) {
+async function send(client: ClientInstance, book: Book, step: Step) {
     if (step.kind === "snapshot") {
         book.mock.account = {
             ...book.mock.account,
@@ -174,7 +185,7 @@ async function send(client: ApiClient, book: Book, step: Step) {
 }
 
 async function runIngest(
-    client: ApiClient,
+    client: ClientInstance,
     books: Book[],
     rps: number,
     durationMs: number,
@@ -291,14 +302,16 @@ async function main() {
     if (!health.ok) die(`api down: ${health.status}`);
 
     const email = `load-${Date.now()}@example.com`;
-    const signed = await client.POST("/auth/sign-up/email", {
+    const signed = await signUpWithEmailAndPassword({
+        client,
+        throwOnError: false,
         body: { name: "load", email, password: "password12" },
     });
     if (signed.error || !signed.data)
         die(`signup failed: ${JSON.stringify(signed.error)}`);
     if (signed.data.token) bearer.token = signed.data.token;
 
-    const listed = await client.GET("/products");
+    const listed = await listProducts({ client, throwOnError: false });
     if (listed.error || !listed.data)
         die(`products failed: ${JSON.stringify(listed.error)}`);
     // Phase money is minor units on the wire; paths plan in major units.
@@ -322,11 +335,11 @@ async function main() {
     };
     const books: Book[] = [];
     for (let i = 0; i < profile.accounts; i++) {
-        const bought = await client.POST("/products/{id}/buy", {
-            params: {
-                path: { id: product.id },
-                header: { "idempotency-key": crypto.randomUUID() },
-            },
+        const bought = await buyProduct({
+            client,
+            throwOnError: false,
+            path: { id: product.id },
+            headers: { "idempotency-key": crypto.randomUUID() },
             body: { brokerId },
         });
         if (bought.error || !bought.data)
@@ -368,8 +381,10 @@ async function main() {
     let polling = true;
     const poll = (async () => {
         while (polling) {
-            const { data } = await client.GET("/trading-accounts", {
-                params: { query: { page: 1, pageSize: 100 } },
+            const { data } = await listTradingAccounts({
+                client,
+                throwOnError: false,
+                query: { page: 1, pageSize: 100 },
             });
             if (data) {
                 status.active = 0;
@@ -379,8 +394,10 @@ async function main() {
                 let page = 2;
                 let seen = data.data.length;
                 while (seen < data.total) {
-                    const next = await client.GET("/trading-accounts", {
-                        params: { query: { page, pageSize: 100 } },
+                    const next = await listTradingAccounts({
+                        client,
+                        throwOnError: false,
+                        query: { page, pageSize: 100 },
                     });
                     if (!next.data?.data.length) break;
                     for (const a of next.data.data) status[a.status]++;

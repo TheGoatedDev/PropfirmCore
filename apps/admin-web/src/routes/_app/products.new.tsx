@@ -1,9 +1,9 @@
+import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import type { ProductWrite } from "@propfirmcore/contracts/firm";
 import { EmptyNote } from "@propfirmcore/ui/components/page-section";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { requires } from "../../access.ts";
-import { failMsg, keys } from "../../api.ts";
 import { fetchFirm, saveFirmSlice } from "../../firm-api.ts";
 import { emptyProduct, ProductForm } from "../../product-form.tsx";
 import { useUi } from "../../stores/ui.ts";
@@ -18,7 +18,7 @@ function NewProduct() {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const navigate = useNavigate();
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
         mutationFn: (product: ProductWrite) =>
             saveFirmSlice((current) => ({
@@ -27,13 +27,13 @@ function NewProduct() {
             })),
         onSuccess: (data) => {
             setError(null);
-            const prev = qc.getQueryData(keys.firm) as
+            const prev = qc.getQueryData(getFirmQueryKey()) as
                 | { products: { id: string }[] }
                 | undefined;
             const created = data.products.find(
                 (p) => !prev?.products.some((x) => x.id === p.id),
             );
-            qc.setQueryData(keys.firm, data);
+            qc.setQueryData(getFirmQueryKey(), data);
             if (created) {
                 void navigate({
                     to: "/products/$id",
@@ -41,13 +41,15 @@ function NewProduct() {
                 });
             }
         },
-        onError: (err) => setError(failMsg(err, "Save failed")),
+        onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
     if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
     if (firm.isError || !firm.data) {
         return (
-            <EmptyNote>{failMsg(firm.error, "Could not load firm")}</EmptyNote>
+            <EmptyNote>
+                {errorMessage(firm.error, "Could not load firm")}
+            </EmptyNote>
         );
     }
 

@@ -1,3 +1,8 @@
+import {
+    errorMessage,
+    getFirmQueryKey,
+    getStatsOverviewQueryOptions,
+} from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import {
     Card,
@@ -30,7 +35,6 @@ import {
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import { useCan } from "../../access.ts";
-import { api, failMsg, keys } from "../../api.ts";
 import { fetchFirm } from "../../firm-api.ts";
 
 export const Route = createFileRoute("/_app/")({
@@ -75,12 +79,7 @@ const breachSeries: ChartSeries[] = [
 
 function useOverview() {
     return useQuery({
-        queryKey: ["stats", "overview"],
-        queryFn: async () => {
-            const { data, error } = await api.GET("/stats");
-            if (error) throw error;
-            return data;
-        },
+        ...getStatsOverviewQueryOptions(),
         refetchInterval: 30_000,
     });
 }
@@ -188,7 +187,7 @@ function AdminHome() {
     const can = useCan();
     const overview = useOverview();
     const firm = useQuery({
-        queryKey: keys.firm,
+        queryKey: getFirmQueryKey(),
         queryFn: fetchFirm,
         enabled: can("firm", "read"),
     });
@@ -197,7 +196,10 @@ function AdminHome() {
         return (
             <div data-testid="home-heading">
                 <EmptyNote>
-                    {failMsg(overview.error, "Could not load the overview")}
+                    {errorMessage(
+                        overview.error,
+                        "Could not load the overview",
+                    )}
                 </EmptyNote>
             </div>
         );

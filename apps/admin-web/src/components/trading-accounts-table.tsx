@@ -1,3 +1,13 @@
+import {
+    byUrl,
+    errorMessage,
+    failTradingAccount,
+    listTradingAccounts,
+    listTradingAccountsQueryKey,
+    passTradingAccount,
+    reactivateTradingAccount,
+    replaceUserKyc,
+} from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
     type ColumnFiltersState,
@@ -32,7 +42,6 @@ import {
 } from "nuqs";
 import { useEffect, useState } from "react";
 import { useCan } from "../access.ts";
-import { api, failMsg, keys } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 type Account = {
@@ -113,29 +122,24 @@ export function TradingAccountsTable() {
     };
 
     const accounts = useQuery({
-        queryKey: [...keys.accounts, accountQuery],
-        queryFn: async () => {
-            const { data, error } = await api.GET("/trading-accounts", {
-                params: { query: accountQuery },
-            });
-            if (error) throw error;
-            return data ?? { data: [], total: 0 };
-        },
+        queryKey: listTradingAccountsQueryKey({ query: accountQuery }),
+        queryFn: () => listTradingAccounts({ query: accountQuery }),
         placeholderData: keepPreviousData,
     });
 
     const setKyc = useMutation({
         mutationFn: async (input: { id: string; verified: boolean }) => {
-            const { error } = await api.PUT("/users/{id}/kyc", {
-                params: { path: { id: input.id } },
+            await replaceUserKyc({
+                path: { id: input.id },
                 body: { verified: input.verified },
             });
-            if (error) throw error;
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.accounts });
+            await qc.invalidateQueries({
+                predicate: byUrl("/trading-accounts"),
+            });
         },
-        onError: (error) => setError(failMsg(error, "KYC failed")),
+        onError: (error) => setError(errorMessage(error, "KYC failed")),
     });
 
     const force = useMutation({
@@ -143,21 +147,20 @@ export function TradingAccountsTable() {
             id: string;
             action: "pass" | "fail" | "reactivate";
         }) => {
-            const path =
+            const call =
                 input.action === "pass"
-                    ? "/trading-accounts/{id}/pass"
+                    ? passTradingAccount
                     : input.action === "fail"
-                      ? "/trading-accounts/{id}/fail"
-                      : "/trading-accounts/{id}/reactivate";
-            const { error } = await api.POST(path, {
-                params: { path: { id: input.id } },
-            });
-            if (error) throw error;
+                      ? failTradingAccount
+                      : reactivateTradingAccount;
+            await call({ path: { id: input.id } });
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.accounts });
+            await qc.invalidateQueries({
+                predicate: byUrl("/trading-accounts"),
+            });
         },
-        onError: (error) => setError(failMsg(error, "Action failed")),
+        onError: (error) => setError(errorMessage(error, "Action failed")),
     });
 
     return (

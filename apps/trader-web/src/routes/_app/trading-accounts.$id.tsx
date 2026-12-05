@@ -1,5 +1,24 @@
+import {
+    createPayout,
+    errorMessage,
+    fetchAll,
+    getTradingAccountQueryKey,
+    getTradingAccountQueryOptions,
+    listProductsQueryOptions,
+    listTradingAccountBreaches,
+    listTradingAccountBreachesQueryKey,
+    listTradingAccountFills,
+    listTradingAccountFillsQueryKey,
+    listTradingAccountPayouts,
+    listTradingAccountPayoutsQueryKey,
+    listTradingAccountSnapshots,
+    listTradingAccountSnapshotsQueryKey,
+} from "@propfirmcore/api-client";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
-import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
+import {
+    type TradingAccountWire,
+    tradingAccountFromWire,
+} from "@propfirmcore/contracts/trading-accounts";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -35,7 +54,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { api, failMsg, fetchAll, idempotent, keys } from "../../api.ts";
+import { idempotent } from "../../api.ts";
 import { useUi } from "../../stores/ui.ts";
 
 const payoutSchema = z.object({ amount: z.coerce.number().positive() });
@@ -76,80 +95,78 @@ function AccountDetail({ id }: { id: string }) {
     const qc = useQueryClient();
 
     const account = useQuery({
-        queryKey: keys.account(id),
-        queryFn: async () => {
-            const { data, error } = await api.GET("/trading-accounts/{id}", {
-                params: { path: { id } },
-            });
-            if (error) throw error;
-            return data && tradingAccountFromWire(data);
-        },
+        ...getTradingAccountQueryOptions({ path: { id } }),
+        // The server fills schema defaults the generated type leaves optional.
+        select: (data) =>
+            tradingAccountFromWire(data as typeof data & TradingAccountWire),
     });
     const fills = useQuery({
-        queryKey: keys.fills(id),
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/fills", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountFillsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountFills({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const snapshots = useQuery({
-        queryKey: keys.snapshots(id),
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/snapshots", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountSnapshotsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountSnapshots({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const payouts = useQuery({
-        queryKey: keys.payouts(id),
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/payouts", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountPayoutsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountPayouts({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const warnings = useQuery({
-        queryKey: keys.breaches(id),
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/breaches", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountBreachesQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountBreaches({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const products = useQuery({
-        queryKey: keys.products,
-        queryFn: async () => {
-            const { data, error } = await api.GET("/products");
-            if (error) throw error;
-            return data?.data ?? [];
-        },
+        ...listProductsQueryOptions(),
+        select: (data) => data.data,
     });
 
     const requestPayout = useMutation({
         mutationFn: async (amount: number) => {
             const currency = account.data?.currency ?? "USD";
-            const { error } = await api.POST("/trading-accounts/{id}/payouts", {
-                params: { path: { id }, header: idempotent() },
+            await createPayout({
+                path: { id },
+                headers: idempotent(),
                 body: { amount: toMinor(amount, currency) },
             });
-            if (error) throw error;
         },
         onSuccess: async () => {
             await Promise.all([
-                qc.invalidateQueries({ queryKey: keys.payouts(id) }),
-                qc.invalidateQueries({ queryKey: keys.account(id) }),
+                qc.invalidateQueries({
+                    queryKey: listTradingAccountPayoutsQueryKey({
+                        path: { id },
+                    }),
+                }),
+                qc.invalidateQueries({
+                    queryKey: getTradingAccountQueryKey({ path: { id } }),
+                }),
             ]);
         },
-        onError: (error) => setError(failMsg(error, "Payout failed")),
+        onError: (error) => setError(errorMessage(error, "Payout failed")),
     });
 
     // ISO timestamps sort lexically; newest first.

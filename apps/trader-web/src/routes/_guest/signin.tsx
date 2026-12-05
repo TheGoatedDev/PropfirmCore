@@ -1,3 +1,8 @@
+import {
+    errorMessage,
+    getMeQueryKey,
+    signInEmail,
+} from "@propfirmcore/api-client";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -11,7 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { z } from "zod";
-import { authPost, failMsg, fetchMe, keys } from "../../api.ts";
+import { fetchMe } from "../../api.ts";
 import { useUi } from "../../stores/ui.ts";
 
 const signInSchema = z.object({
@@ -38,12 +43,15 @@ function SignIn() {
             setError(parsed.error.issues[0]?.message ?? "Invalid");
             return;
         }
-        const { error } = await authPost("/auth/sign-in/email", parsed.data);
+        const { error } = await signInEmail({
+            body: parsed.data,
+            throwOnError: false,
+        });
         if (error) {
-            setError(failMsg(error, "Sign in failed"));
+            setError(errorMessage(error, "Sign in failed"));
             return;
         }
-        await qc.query({ queryKey: keys.me, queryFn: fetchMe });
+        await qc.query({ queryKey: getMeQueryKey(), queryFn: fetchMe });
         await navigate({ to: "/" });
     }
 

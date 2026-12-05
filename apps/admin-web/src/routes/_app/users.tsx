@@ -1,3 +1,4 @@
+import { byUrl, createUser, errorMessage } from "@propfirmcore/api-client";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -14,7 +15,6 @@ import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { z } from "zod";
 import { requires, useAssignableRoles, useCan } from "../../access.ts";
-import { api, failMsg, keys } from "../../api.ts";
 import { UsersTable } from "../../components/users-table.tsx";
 import { useUi } from "../../stores/ui.ts";
 import { Route as AppRoute } from "../_app.tsx";
@@ -44,17 +44,14 @@ function Users() {
 
     const create = useMutation({
         mutationFn: async (input: z.infer<typeof createSchema>) => {
-            const { error } = await api.POST("/users", {
-                body: input,
-            });
-            if (error) throw error;
+            await createUser({ body: input });
         },
         onSuccess: async () => {
             setCreating(false);
-            await qc.invalidateQueries({ queryKey: keys.users });
-            await qc.invalidateQueries({ queryKey: keys.roles });
+            await qc.invalidateQueries({ predicate: byUrl("/users") });
+            await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
-        onError: (error) => setError(failMsg(error, "Create failed")),
+        onError: (error) => setError(errorMessage(error, "Create failed")),
     });
 
     function submit(e: FormEvent<HTMLFormElement>) {

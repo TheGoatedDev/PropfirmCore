@@ -1,4 +1,12 @@
-import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
+import {
+    listProductsQueryOptions,
+    listTradingAccounts,
+    listTradingAccountsQueryKey,
+} from "@propfirmcore/api-client";
+import {
+    type TradingAccountWire,
+    tradingAccountFromWire,
+} from "@propfirmcore/contracts/trading-accounts";
 import {
     type ColumnFiltersState,
     createDataTableColumnHelper,
@@ -20,7 +28,6 @@ import {
     useQueryStates,
 } from "nuqs";
 import { useEffect, useState } from "react";
-import { api, keys } from "../api.ts";
 
 const sortIds = ["id", "status", "equity", "productId", "userId"] as const;
 const accountStatuses = ["active", "passed", "failed"] as const;
@@ -121,24 +128,19 @@ export function TradingAccountsTable() {
     };
 
     const accounts = useQuery({
-        queryKey: [...keys.accounts, query],
+        queryKey: listTradingAccountsQueryKey({ query }),
         queryFn: async () => {
-            const { data, error } = await api.GET("/trading-accounts", {
-                params: { query },
-            });
-            if (error) throw error;
-            if (!data) return { data: [], total: 0 };
-            return { ...data, data: data.data.map(tradingAccountFromWire) };
+            const data = await listTradingAccounts({ query });
+            // The server fills schema defaults the generated type leaves optional.
+            const wire = data.data as (typeof data.data)[number][] &
+                TradingAccountWire[];
+            return { ...data, data: wire.map(tradingAccountFromWire) };
         },
         placeholderData: keepPreviousData,
     });
     const products = useQuery({
-        queryKey: keys.products,
-        queryFn: async () => {
-            const { data, error } = await api.GET("/products");
-            if (error) throw error;
-            return data?.data ?? [];
-        },
+        ...listProductsQueryOptions(),
+        select: (data) => data.data,
     });
     const names = new Map((products.data ?? []).map((p) => [p.id, p.name]));
     const rows = (accounts.data?.data ?? []).map((a) => ({

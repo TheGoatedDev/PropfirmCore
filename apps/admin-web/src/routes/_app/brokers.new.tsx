@@ -1,8 +1,8 @@
+import { byUrl, errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import type { BrokerWrite } from "@propfirmcore/contracts/firm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { requires } from "../../access.ts";
-import { failMsg, keys } from "../../api.ts";
 import { useRevealedKey } from "../../broker-credentials.tsx";
 import { BrokerForm, emptyBroker } from "../../broker-form.tsx";
 import { rotateIngestKey, saveFirmSlice } from "../../firm-api.ts";
@@ -27,21 +27,23 @@ function NewBroker() {
             })),
         onSuccess: (data) => {
             setError(null);
-            const prev = qc.getQueryData(keys.firm) as
+            const prev = qc.getQueryData(getFirmQueryKey()) as
                 | { brokers: { id: string }[] }
                 | undefined;
             const created = data.brokers.find(
                 (b) => !prev?.brokers.some((x) => x.id === b.id),
             );
-            qc.setQueryData(keys.firm, data);
+            qc.setQueryData(getFirmQueryKey(), data);
             if (!created) return;
             void rotateIngestKey(created.id)
                 .then((key) => {
                     reveal(created.id, key);
-                    void qc.invalidateQueries({ queryKey: keys.firm });
+                    void qc.invalidateQueries({ predicate: byUrl("/firm") });
                 })
                 .catch((err: unknown) =>
-                    setError(failMsg(err, "Could not generate ingest key")),
+                    setError(
+                        errorMessage(err, "Could not generate ingest key"),
+                    ),
                 )
                 .finally(() => {
                     void navigate({
@@ -50,7 +52,7 @@ function NewBroker() {
                     });
                 });
         },
-        onError: (err) => setError(failMsg(err, "Save failed")),
+        onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
     return (

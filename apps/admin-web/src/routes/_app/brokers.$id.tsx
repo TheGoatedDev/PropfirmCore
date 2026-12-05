@@ -1,9 +1,9 @@
+import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import type { BrokerWrite } from "@propfirmcore/contracts/firm";
 import { EmptyNote } from "@propfirmcore/ui/components/page-section";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCan } from "../../access.ts";
-import { failMsg, keys } from "../../api.ts";
 import { BrokerCredentials } from "../../broker-credentials.tsx";
 import { BrokerForm } from "../../broker-form.tsx";
 import { fetchFirm, saveFirmSlice } from "../../firm-api.ts";
@@ -19,7 +19,7 @@ function EditBroker() {
     const can = useCan();
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
         mutationFn: (broker: BrokerWrite) =>
             saveFirmSlice((current) => {
@@ -35,15 +35,17 @@ function EditBroker() {
             }),
         onSuccess: (data) => {
             setError(null);
-            qc.setQueryData(keys.firm, data);
+            qc.setQueryData(getFirmQueryKey(), data);
         },
-        onError: (err) => setError(failMsg(err, "Save failed")),
+        onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
     if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
     if (firm.isError || !firm.data) {
         return (
-            <EmptyNote>{failMsg(firm.error, "Could not load firm")}</EmptyNote>
+            <EmptyNote>
+                {errorMessage(firm.error, "Could not load firm")}
+            </EmptyNote>
         );
     }
     const broker = firm.data.brokers.find((b) => b.id === id);

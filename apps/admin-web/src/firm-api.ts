@@ -1,4 +1,11 @@
 import {
+    getFirm,
+    replaceBridgeKey,
+    replaceFirm,
+    revokeIngestKey as revokeIngestKeyCall,
+    rotateIngestKey as rotateIngestKeyCall,
+} from "@propfirmcore/api-client";
+import {
     type FirmConfigWrite,
     type FirmView,
     firmFromWire,
@@ -6,7 +13,6 @@ import {
     firmViewWireSchema,
     parseFirmConfigWrite,
 } from "@propfirmcore/contracts/firm";
-import { api, failMsg } from "./api.ts";
 
 export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
     return {
@@ -20,8 +26,7 @@ export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
 }
 
 export async function fetchFirm(): Promise<FirmView> {
-    const { data, error } = await api.GET("/firm");
-    if (error || !data) throw new Error(failMsg(error, "Load failed"));
+    const data = await getFirm();
     // Phase money is minor units on the wire; the editor works in major units.
     return firmFromWire(firmViewWireSchema.parse(data));
 }
@@ -36,34 +41,23 @@ export async function saveFirmSlice(
     } catch (err) {
         throw new Error(err instanceof Error ? err.message : "Invalid firm");
     }
-    const { data, error } = await api.PUT("/firm", { body: firmToWire(next) });
-    if (error || !data) throw new Error(failMsg(error, "Save failed"));
+    const data = await replaceFirm({ body: firmToWire(next) });
     return firmFromWire(firmViewWireSchema.parse(data));
 }
 
 /** Returns the new Ingest key. Shown once. */
 export async function rotateIngestKey(brokerId: string): Promise<string> {
-    const { data, error } = await api.POST("/brokers/{id}/rotate-ingest-key", {
-        params: { path: { id: brokerId } },
-    });
-    if (error || !data) throw new Error(failMsg(error, "Rotate failed"));
+    const data = await rotateIngestKeyCall({ path: { id: brokerId } });
     return data.ingestKey;
 }
 
 export async function revokeIngestKey(brokerId: string): Promise<void> {
-    const { error } = await api.DELETE("/brokers/{id}/ingest-key", {
-        params: { path: { id: brokerId } },
-    });
-    if (error) throw new Error(failMsg(error, "Revoke failed"));
+    await revokeIngestKeyCall({ path: { id: brokerId } });
 }
 
 export async function setBridgeKey(
     brokerId: string,
     key: string | null,
 ): Promise<void> {
-    const { error } = await api.PUT("/brokers/{id}/bridge-key", {
-        params: { path: { id: brokerId } },
-        body: { key },
-    });
-    if (error) throw new Error(failMsg(error, "Save failed"));
+    await replaceBridgeKey({ path: { id: brokerId }, body: { key } });
 }

@@ -1,3 +1,4 @@
+import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
 import { Alert, AlertTitle } from "@propfirmcore/ui/components/alert";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,13 +11,13 @@ import {
     useNavigate,
 } from "@tanstack/react-router";
 import { Building2, House, ShieldAlert } from "lucide-react";
-import { authPost, failMsg, fetchMe, keys } from "../api.ts";
+import { fetchMe } from "../api.ts";
 import { useUi } from "../stores/ui.ts";
 
 export const Route = createFileRoute("/_app")({
     beforeLoad: async ({ context }) => {
         const me = await context.queryClient.query({
-            queryKey: keys.me,
+            queryKey: getMeQueryKey(),
             queryFn: fetchMe,
             staleTime: "static",
         });
@@ -46,14 +47,14 @@ function App() {
             to: m.pathname,
         }));
 
-    async function signOut() {
-        await qc.cancelQueries({ queryKey: keys.me });
-        const { error } = await authPost("/auth/sign-out", {});
+    async function handleSignOut() {
+        await qc.cancelQueries({ queryKey: getMeQueryKey() });
+        const { error } = await signOut({ body: {}, throwOnError: false });
         if (error) {
-            setError(failMsg(error, "Sign out failed"));
+            setError(errorMessage(error, "Sign out failed"));
             return;
         }
-        qc.setQueryData(keys.me, null);
+        qc.setQueryData(getMeQueryKey(), null);
         await navigate({ to: "/signin" });
     }
 
@@ -62,7 +63,7 @@ function App() {
             title="Trader"
             user={me}
             error={error}
-            onSignOut={() => void signOut()}
+            onSignOut={() => void handleSignOut()}
             logo={
                 <Link
                     to="/"

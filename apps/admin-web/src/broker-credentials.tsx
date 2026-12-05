@@ -1,3 +1,4 @@
+import { byUrl, errorMessage } from "@propfirmcore/api-client";
 import type { BrokerView } from "@propfirmcore/contracts/firm";
 import {
     Alert,
@@ -13,7 +14,6 @@ import { SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { create } from "zustand";
-import { failMsg, keys } from "./api.ts";
 import { revokeIngestKey, rotateIngestKey, setBridgeKey } from "./firm-api.ts";
 import { useUi } from "./stores/ui.ts";
 
@@ -53,18 +53,18 @@ function IngestKey({ broker }: { broker: BrokerView }) {
             setError(null);
             setCopied(false);
             reveal(broker.id, key);
-            void qc.invalidateQueries({ queryKey: keys.firm });
+            void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
-        onError: (err) => setError(failMsg(err, "Rotate failed")),
+        onError: (err) => setError(errorMessage(err, "Rotate failed")),
     });
     const revoke = useMutation({
         mutationFn: () => revokeIngestKey(broker.id),
         onSuccess: () => {
             setError(null);
             dismiss();
-            void qc.invalidateQueries({ queryKey: keys.firm });
+            void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
-        onError: (err) => setError(failMsg(err, "Revoke failed")),
+        onError: (err) => setError(errorMessage(err, "Revoke failed")),
     });
 
     return (
@@ -183,9 +183,9 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
         onSuccess: () => {
             setError(null);
             setValue("");
-            void qc.invalidateQueries({ queryKey: keys.firm });
+            void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
-        onError: (err) => setError(failMsg(err, "Save failed")),
+        onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
     return (

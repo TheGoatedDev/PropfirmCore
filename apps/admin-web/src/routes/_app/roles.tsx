@@ -1,5 +1,13 @@
 import { hasPermission, within } from "@propfirmcore/access";
 import {
+    byUrl,
+    createRole,
+    deleteRole,
+    errorMessage,
+    listRolesQueryKey,
+    replaceRole,
+} from "@propfirmcore/api-client";
+import {
     catalog,
     type Permissions,
     type Resource,
@@ -28,7 +36,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useCan, useMe } from "../../access.ts";
-import { api, failMsg, fetchRoles, keys } from "../../api.ts";
+import { fetchRoles } from "../../api.ts";
 import { useUi } from "../../stores/ui.ts";
 
 export const Route = createFileRoute("/_app/roles")({
@@ -69,7 +77,10 @@ function Roles() {
         pageIndex: 0,
         pageSize: 10,
     });
-    const roles = useQuery({ queryKey: keys.roles, queryFn: fetchRoles });
+    const roles = useQuery({
+        queryKey: listRolesQueryKey(),
+        queryFn: fetchRoles,
+    });
     const canWrite = can("role", "write");
     const editable = (r: Role) =>
         canWrite &&
@@ -80,34 +91,30 @@ function Roles() {
     const save = useMutation({
         mutationFn: async (d: Draft) => {
             const permissions = d.permissions as Role["permissions"];
-            const { error } = d.editing
-                ? await api.PUT("/roles/{name}", {
-                      params: { path: { name: d.name } },
-                      body: { permissions },
-                  })
-                : await api.POST("/roles", {
-                      body: { name: d.name, permissions },
-                  });
-            if (error) throw error;
+            if (d.editing) {
+                await replaceRole({
+                    path: { name: d.name },
+                    body: { permissions },
+                });
+            } else {
+                await createRole({ body: { name: d.name, permissions } });
+            }
         },
         onSuccess: async () => {
             setDraft(null);
-            await qc.invalidateQueries({ queryKey: keys.roles });
+            await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
-        onError: (error) => setError(failMsg(error, "Save failed")),
+        onError: (error) => setError(errorMessage(error, "Save failed")),
     });
 
     const remove = useMutation({
         mutationFn: async (name: string) => {
-            const { error } = await api.DELETE("/roles/{name}", {
-                params: { path: { name } },
-            });
-            if (error) throw error;
+            await deleteRole({ path: { name } });
         },
         onSuccess: async () => {
-            await qc.invalidateQueries({ queryKey: keys.roles });
+            await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
-        onError: (error) => setError(failMsg(error, "Delete failed")),
+        onError: (error) => setError(errorMessage(error, "Delete failed")),
     });
 
     function submit(e: FormEvent<HTMLFormElement>) {
@@ -126,7 +133,7 @@ function Roles() {
     return (
         <section className="space-y-3" data-testid="roles-heading">
             {roles.isError ? (
-                <p>{failMsg(roles.error, "Could not load roles")}</p>
+                <p>{errorMessage(roles.error, "Could not load roles")}</p>
             ) : null}
             {draft ? (
                 <Card>

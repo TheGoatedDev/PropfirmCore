@@ -1,3 +1,4 @@
+import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
     type ColumnFiltersState,
@@ -15,7 +16,6 @@ import {
     useQueryStates,
 } from "nuqs";
 import { type ReactNode, useMemo } from "react";
-import { failMsg, keys } from "../api.ts";
 import { fetchFirm, saveFirmSlice } from "../firm-api.ts";
 import { useUi } from "../stores/ui.ts";
 
@@ -36,7 +36,7 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
     const confirm = useConfirm();
     const qc = useQueryClient();
     const navigate = useNavigate();
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const [{ q, id, name, page, pageSize }, setSearch] =
         useQueryStates(productSearch);
     const pagination: PaginationState = { pageIndex: page, pageSize };
@@ -52,9 +52,9 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
             })),
         onSuccess: (data) => {
             setError(null);
-            qc.setQueryData(keys.firm, data);
+            qc.setQueryData(getFirmQueryKey(), data);
         },
-        onError: (err) => setError(failMsg(err, "Delete failed")),
+        onError: (err) => setError(errorMessage(err, "Delete failed")),
     });
 
     const rows = useMemo(() => {
@@ -93,7 +93,7 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
     return (
         <>
             {firm.isError ? (
-                <p>{failMsg(firm.error, "Could not load firm")}</p>
+                <p>{errorMessage(firm.error, "Could not load firm")}</p>
             ) : null}
             <DataTable
                 actions={actions}

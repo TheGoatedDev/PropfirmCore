@@ -1,8 +1,8 @@
+import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import type { ProductWrite } from "@propfirmcore/contracts/firm";
 import { EmptyNote } from "@propfirmcore/ui/components/page-section";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { failMsg, keys } from "../../api.ts";
 import { fetchFirm, saveFirmSlice } from "../../firm-api.ts";
 import { ProductForm } from "../../product-form.tsx";
 import { useUi } from "../../stores/ui.ts";
@@ -16,7 +16,7 @@ function EditProduct() {
     const { id } = Route.useParams();
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
         mutationFn: (product: ProductWrite) =>
             saveFirmSlice((current) => {
@@ -32,15 +32,17 @@ function EditProduct() {
             }),
         onSuccess: (data) => {
             setError(null);
-            qc.setQueryData(keys.firm, data);
+            qc.setQueryData(getFirmQueryKey(), data);
         },
-        onError: (err) => setError(failMsg(err, "Save failed")),
+        onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
     if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
     if (firm.isError || !firm.data) {
         return (
-            <EmptyNote>{failMsg(firm.error, "Could not load firm")}</EmptyNote>
+            <EmptyNote>
+                {errorMessage(firm.error, "Could not load firm")}
+            </EmptyNote>
         );
     }
     const product = firm.data.products.find((p) => p.id === id);

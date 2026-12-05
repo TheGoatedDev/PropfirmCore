@@ -1,4 +1,24 @@
-import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
+import {
+    byUrl,
+    errorMessage,
+    failTradingAccount,
+    fetchAll,
+    getFirmQueryKey,
+    getTradingAccountQueryOptions,
+    listTradingAccountBreaches,
+    listTradingAccountBreachesQueryKey,
+    listTradingAccountFills,
+    listTradingAccountFillsQueryKey,
+    listTradingAccountSnapshots,
+    listTradingAccountSnapshotsQueryKey,
+    passTradingAccount,
+    reactivateTradingAccount,
+    resyncTradingAccountRuleset,
+} from "@propfirmcore/api-client";
+import {
+    type TradingAccountWire,
+    tradingAccountFromWire,
+} from "@propfirmcore/contracts/trading-accounts";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
@@ -40,7 +60,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CircleCheck, CircleX, RefreshCw, RotateCcw } from "lucide-react";
 import { DateTime } from "luxon";
 import { useCan } from "../../access.ts";
-import { api, failMsg, fetchAll, keys } from "../../api.ts";
 import {
     failConfirm,
     reactivateConfirm,
@@ -94,69 +113,64 @@ function TradingAccount() {
     const qc = useQueryClient();
 
     const account = useQuery({
-        queryKey: keys.account(id),
-        queryFn: async () => {
-            const { data, error } = await api.GET("/trading-accounts/{id}", {
-                params: { path: { id } },
-            });
-            if (error) throw error;
-            return data && tradingAccountFromWire(data);
-        },
+        ...getTradingAccountQueryOptions({ path: { id } }),
+        // The server fills schema defaults the generated type leaves optional.
+        select: (data) =>
+            tradingAccountFromWire(data as typeof data & TradingAccountWire),
     });
     const breaches = useQuery({
-        queryKey: [...keys.account(id), "breaches"],
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/breaches", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountBreachesQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountBreaches({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const fills = useQuery({
-        queryKey: [...keys.account(id), "fills"],
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/fills", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountFillsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountFills({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
     const snapshots = useQuery({
-        queryKey: [...keys.account(id), "snapshots"],
-        queryFn: async () => {
-            return fetchAll((cursor) =>
-                api.GET("/trading-accounts/{id}/snapshots", {
-                    params: { path: { id }, query: { limit: 200, cursor } },
+        queryKey: listTradingAccountSnapshotsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountSnapshots({
+                    path: { id },
+                    query: { limit: 200, cursor },
                 }),
-            );
-        },
+            ),
     });
-    const firm = useQuery({ queryKey: keys.firm, queryFn: fetchFirm });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
 
     const act = useMutation({
         mutationFn: async (
             action: "pass" | "fail" | "resync" | "reactivate",
         ) => {
-            const path =
+            const call =
                 action === "pass"
-                    ? "/trading-accounts/{id}/pass"
+                    ? passTradingAccount
                     : action === "fail"
-                      ? "/trading-accounts/{id}/fail"
+                      ? failTradingAccount
                       : action === "reactivate"
-                        ? "/trading-accounts/{id}/reactivate"
-                        : "/trading-accounts/{id}/resync-ruleset";
-            const { error } = await api.POST(path, {
-                params: { path: { id } },
-            });
-            if (error) throw error;
+                        ? reactivateTradingAccount
+                        : resyncTradingAccountRuleset;
+            await call({ path: { id } });
         },
         onSuccess: async () => {
             setError(null);
-            await qc.invalidateQueries({ queryKey: keys.accounts });
+            await qc.invalidateQueries({
+                predicate: byUrl("/trading-accounts"),
+            });
         },
-        onError: (error) => setError(failMsg(error, "Action failed")),
+        onError: (error) => setError(errorMessage(error, "Action failed")),
     });
 
     // ISO timestamps sort lexically; newest first.
