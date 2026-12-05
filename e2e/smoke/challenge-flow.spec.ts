@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const traderUrl = "http://localhost:5173";
-const adminUrl = "http://localhost:5174";
+import { adminUrl, traderUrl } from "../../test/ports.ts";
 
 test("trader buys, admin completes", async ({ browser }) => {
     const email = `t${crypto.randomUUID()}@example.com`;

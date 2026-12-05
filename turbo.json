@@ -1,6 +1,13 @@
 {
     "$schema": "https://turbo.build/schema.json",
-    "globalPassThroughEnv": ["TEST_API_PORT"],
+    "globalPassThroughEnv": [
+        "TEST_API_PORT",
+        "TEST_TRADER_PORT",
+        "TEST_ADMIN_PORT",
+        "API_PORT",
+        "TRADER_WEB_PORT",
+        "ADMIN_WEB_PORT"
+    ],
     "tasks": {
         "build": {
             "dependsOn": ["^build"],

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const adminUrl = "http://localhost:5174";
+import { adminUrl } from "../../test/ports.ts";
 
 test("a custom Role limits what Staff see", async ({ browser }) => {
     const suffix = crypto.randomUUID().slice(0, 8);

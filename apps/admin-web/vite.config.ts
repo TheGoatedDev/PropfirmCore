@@ -35,10 +35,10 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
-        port: 5174,
+        port: Number(process.env.ADMIN_WEB_PORT ?? 5174),
         proxy: {
             "/api": {
-                target: "http://localhost:3000",
+                target: `http://localhost:${process.env.API_PORT ?? 3000}`,
                 rewrite: (p) => p.replace(/^\/api/, ""),
             },
         },

@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { adminUrl, traderUrl } from "../../test/ports.ts";
 
 test.describe.configure({ mode: "serial" });
-
-const traderUrl = "http://localhost:5173";
-const adminUrl = "http://localhost:5174";
 
 async function signInAdmin(page: import("@playwright/test").Page) {
     await page.goto(`${adminUrl}/signin`);

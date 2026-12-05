@@ -1,7 +1,5 @@
 import { expect, request, test } from "@playwright/test";
-
-const traderUrl = "http://localhost:5173";
-const apiUrl = "http://localhost:3000";
+import { apiUrl, traderUrl } from "../../test/ports.ts";
 
 test("trader sees warnings but not flags on their account", async ({
     page,

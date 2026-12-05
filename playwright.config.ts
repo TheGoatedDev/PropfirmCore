@@ -1,4 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
+import {
+    adminPort,
+    adminUrl,
+    apiPort,
+    apiUrl,
+    traderPort,
+    traderUrl,
+} from "./test/ports.ts";
+
+/** The SPAs proxy /api to the test API, wherever it listens. */
+const webEnv = { API_PORT: apiPort };
 
 export default defineConfig({
     fullyParallel: false,
@@ -19,18 +30,20 @@ export default defineConfig({
     webServer: [
         {
             command: "node --experimental-strip-types test/start-api-worker.ts",
-            url: "http://localhost:3000/health",
+            url: `${apiUrl}/health`,
             reuseExistingServer: false,
             timeout: 120_000,
         },
         {
             command: "pnpm --filter @propfirmcore/trader-web dev",
-            url: "http://localhost:5173",
+            url: traderUrl,
+            env: { ...webEnv, TRADER_WEB_PORT: traderPort },
             reuseExistingServer: false,
         },
         {
             command: "pnpm --filter @propfirmcore/admin-web dev",
-            url: "http://localhost:5174",
+            url: adminUrl,
+            env: { ...webEnv, ADMIN_WEB_PORT: adminPort },
             reuseExistingServer: false,
         },
     ],

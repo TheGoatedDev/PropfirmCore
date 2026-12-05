@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const adminUrl = "http://localhost:5174";
+import { adminUrl } from "../../test/ports.ts";
 
 async function signInAdmin(page: import("@playwright/test").Page) {
     await page.goto(`${adminUrl}/signin`);

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const adminUrl = "http://localhost:5174";
+import { adminUrl } from "../../test/ports.ts";
 
 test("an on switch uses the brand colour in dark mode", async ({ page }) => {
     await page.goto(`${adminUrl}/signin`);
