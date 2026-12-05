@@ -143,7 +143,7 @@ it("freeze refuses fills until approve then withdraws", {
 
     await expect
         .poll(async () => (await account(id)).equity, { timeout: 10_000 })
-        .toBe(53000);
+        .toBe(5_300_000);
 
     const req = await post(
         `/trading-accounts/${id}/payouts`,
@@ -178,8 +178,8 @@ it("freeze refuses fills until approve then withdraws", {
     });
     expect(approved.ok).toBe(true);
     const book = await account(id);
-    expect(book.equity).toBe(50600);
-    expect(book.dailyStartEquity).toBe(50600);
+    expect(book.equity).toBe(5_060_000);
+    expect(book.dailyStartEquity).toBe(5_060_000);
     expect(book.status).toBe("active");
 
     const unfrozen = await post(

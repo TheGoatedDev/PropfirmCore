@@ -3,8 +3,10 @@ import { roleHasPermission } from "@propfirmcore/access/server";
 import {
     type FirmConfig,
     type FirmView,
-    firmConfigWriteSchema,
-    firmViewSchema,
+    firmConfigWriteWireSchema,
+    firmFromWire,
+    firmToWire,
+    firmViewWireSchema,
 } from "@propfirmcore/contracts/firm";
 import type { AppEnv } from "@/container.ts";
 import {
@@ -48,7 +50,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The live Firm config.",
                     content: {
-                        "application/json": { schema: firmViewSchema },
+                        "application/json": { schema: firmViewWireSchema },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -64,7 +66,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
                 throw new Problem(403);
             }
-            return c.json(firmView(firm, secrets), 200);
+            return c.json(firmToWire(firmView(firm, secrets)), 200);
         },
     );
 
@@ -78,7 +80,9 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             request: {
                 body: {
                     content: {
-                        "application/json": { schema: firmConfigWriteSchema },
+                        "application/json": {
+                            schema: firmConfigWriteWireSchema,
+                        },
                     },
                     required: true,
                 },
@@ -87,7 +91,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The live Firm config after replace.",
                     content: {
-                        "application/json": { schema: firmViewSchema },
+                        "application/json": { schema: firmViewWireSchema },
                     },
                 },
                 400: problem(httpDesc.badRequest),
@@ -117,12 +121,12 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 await replaceFirmConfig(
                     db,
                     holder.current,
-                    c.req.valid("json"),
+                    firmFromWire(c.req.valid("json")),
                 ),
             );
             holder.current = live;
             await loadBrokerSecrets(db, secrets);
-            return c.json(firmView(live, secrets), 200);
+            return c.json(firmToWire(firmView(live, secrets)), 200);
         },
     );
 }

@@ -645,13 +645,15 @@
                                                                     ]
                                                                 },
                                                                 "balance": {
-                                                                    "type": "number",
+                                                                    "type": "integer",
                                                                     "minimum": 0,
-                                                                    "exclusiveMinimum": true
+                                                                    "exclusiveMinimum": true,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "fee": {
-                                                                    "type": "number",
-                                                                    "minimum": 0
+                                                                    "type": "integer",
+                                                                    "minimum": 0,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "ruleset": {
                                                                     "type": "object",
@@ -1045,13 +1047,15 @@
                                                                 ]
                                                             },
                                                             "balance": {
-                                                                "type": "number",
+                                                                "type": "integer",
                                                                 "minimum": 0,
-                                                                "exclusiveMinimum": true
+                                                                "exclusiveMinimum": true,
+                                                                "description": "Integer minor units of the currency, such as cents."
                                                             },
                                                             "fee": {
-                                                                "type": "number",
-                                                                "minimum": 0
+                                                                "type": "integer",
+                                                                "minimum": 0,
+                                                                "description": "Integer minor units of the currency, such as cents."
                                                             },
                                                             "ruleset": {
                                                                 "type": "object",
@@ -1419,13 +1423,15 @@
                                                                     ]
                                                                 },
                                                                 "balance": {
-                                                                    "type": "number",
+                                                                    "type": "integer",
                                                                     "minimum": 0,
-                                                                    "exclusiveMinimum": true
+                                                                    "exclusiveMinimum": true,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "fee": {
-                                                                    "type": "number",
-                                                                    "minimum": 0
+                                                                    "type": "integer",
+                                                                    "minimum": 0,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "ruleset": {
                                                                     "type": "object",
@@ -2102,19 +2108,24 @@
                                                     ]
                                                 },
                                                 "startBalance": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "equity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "balance": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "peakEquity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "dailyStartEquity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "tradingDayKey": {
                                                     "type": "string"
@@ -2135,7 +2146,8 @@
                                                                 "minLength": 1
                                                             },
                                                             "pnl": {
-                                                                "type": "number"
+                                                                "type": "integer",
+                                                                "description": "Integer minor units of the currency, such as cents."
                                                             }
                                                         },
                                                         "required": [
@@ -2268,6 +2280,11 @@
                                                 },
                                                 "brokerPassword": {
                                                     "type": "string"
+                                                },
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 }
                                             },
                                             "required": [
@@ -2287,7 +2304,8 @@
                                                 "ruleset",
                                                 "brokerId",
                                                 "brokerLogin",
-                                                "brokerPassword"
+                                                "brokerPassword",
+                                                "currency"
                                             ]
                                         },
                                         "redirectUrl": {
@@ -2497,19 +2515,24 @@
                                                     ]
                                                 },
                                                 "startBalance": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "equity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "balance": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "peakEquity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "dailyStartEquity": {
-                                                    "type": "number"
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
                                                 },
                                                 "tradingDayKey": {
                                                     "type": "string"
@@ -2530,7 +2553,8 @@
                                                                 "minLength": 1
                                                             },
                                                             "pnl": {
-                                                                "type": "number"
+                                                                "type": "integer",
+                                                                "description": "Integer minor units of the currency, such as cents."
                                                             }
                                                         },
                                                         "required": [
@@ -2663,6 +2687,11 @@
                                                 },
                                                 "brokerPassword": {
                                                     "type": "string"
+                                                },
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
                                                 }
                                             },
                                             "required": [
@@ -2682,7 +2711,8 @@
                                                 "ruleset",
                                                 "brokerId",
                                                 "brokerLogin",
-                                                "brokerPassword"
+                                                "brokerPassword",
+                                                "currency"
                                             ]
                                         }
                                     },
@@ -3212,13 +3242,15 @@
                                                                     ]
                                                                 },
                                                                 "balance": {
-                                                                    "type": "number",
+                                                                    "type": "integer",
                                                                     "minimum": 0,
-                                                                    "exclusiveMinimum": true
+                                                                    "exclusiveMinimum": true,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "fee": {
-                                                                    "type": "number",
-                                                                    "minimum": 0
+                                                                    "type": "integer",
+                                                                    "minimum": 0,
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 },
                                                                 "ruleset": {
                                                                     "type": "object",
@@ -3374,7 +3406,7 @@
                                                     "currency": {
                                                         "type": "string",
                                                         "pattern": "^[A-Z]{3}$",
-                                                        "description": "ISO 4217 code that fees and payouts are in."
+                                                        "description": "ISO 4217 code that balances, fees and payouts are in."
                                                     }
                                                 },
                                                 "required": [
@@ -3521,19 +3553,24 @@
                                                         ]
                                                     },
                                                     "startBalance": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "equity": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "balance": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "peakEquity": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "dailyStartEquity": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     },
                                                     "tradingDayKey": {
                                                         "type": "string"
@@ -3554,7 +3591,8 @@
                                                                     "minLength": 1
                                                                 },
                                                                 "pnl": {
-                                                                    "type": "number"
+                                                                    "type": "integer",
+                                                                    "description": "Integer minor units of the currency, such as cents."
                                                                 }
                                                             },
                                                             "required": [
@@ -3688,6 +3726,11 @@
                                                     "brokerPassword": {
                                                         "type": "string"
                                                     },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
+                                                    },
                                                     "kycVerified": {
                                                         "type": "boolean"
                                                     }
@@ -3709,7 +3752,8 @@
                                                     "ruleset",
                                                     "brokerId",
                                                     "brokerLogin",
-                                                    "brokerPassword"
+                                                    "brokerPassword",
+                                                    "currency"
                                                 ]
                                             }
                                         },
@@ -3798,19 +3842,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -3831,7 +3880,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -3965,6 +4015,11 @@
                                         "brokerPassword": {
                                             "type": "string"
                                         },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
+                                        },
                                         "kycVerified": {
                                             "type": "boolean"
                                         }
@@ -3986,7 +4041,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -4441,19 +4497,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -4474,7 +4535,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -4607,6 +4669,11 @@
                                         },
                                         "brokerPassword": {
                                             "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         }
                                     },
                                     "required": [
@@ -4626,7 +4693,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -4726,19 +4794,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -4759,7 +4832,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -4892,6 +4966,11 @@
                                         },
                                         "brokerPassword": {
                                             "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         }
                                     },
                                     "required": [
@@ -4911,7 +4990,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -5010,19 +5090,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -5043,7 +5128,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -5176,6 +5262,11 @@
                                         },
                                         "brokerPassword": {
                                             "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         }
                                     },
                                     "required": [
@@ -5195,7 +5286,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -5425,19 +5517,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -5458,7 +5555,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -5591,6 +5689,11 @@
                                         },
                                         "brokerPassword": {
                                             "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         }
                                     },
                                     "required": [
@@ -5610,7 +5713,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -8976,19 +9080,24 @@
                                             ]
                                         },
                                         "startBalance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "equity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "balance": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "peakEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "dailyStartEquity": {
-                                            "type": "number"
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
                                         },
                                         "tradingDayKey": {
                                             "type": "string"
@@ -9009,7 +9118,8 @@
                                                         "minLength": 1
                                                     },
                                                     "pnl": {
-                                                        "type": "number"
+                                                        "type": "integer",
+                                                        "description": "Integer minor units of the currency, such as cents."
                                                     }
                                                 },
                                                 "required": [
@@ -9142,6 +9252,11 @@
                                         },
                                         "brokerPassword": {
                                             "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
                                         }
                                     },
                                     "required": [
@@ -9161,7 +9276,8 @@
                                         "ruleset",
                                         "brokerId",
                                         "brokerLogin",
-                                        "brokerPassword"
+                                        "brokerPassword",
+                                        "currency"
                                     ]
                                 }
                             }

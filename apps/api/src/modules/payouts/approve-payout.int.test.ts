@@ -141,7 +141,7 @@ it("approve debit then net snapshot stays active", async () => {
 
     await expect
         .poll(async () => (await account(id)).equity, { timeout: 10_000 })
-        .toBe(53000);
+        .toBe(5_300_000);
 
     const req = await post(
         `/trading-accounts/${id}/payouts`,
@@ -163,8 +163,8 @@ it("approve debit then net snapshot stays active", async () => {
     });
     expect(approved.ok).toBe(true);
     const book = await account(id);
-    expect(book.equity).toBe(50600);
-    expect(book.dailyStartEquity).toBe(50600);
+    expect(book.equity).toBe(5_060_000);
+    expect(book.dailyStartEquity).toBe(5_060_000);
     expect(book.status).toBe("active");
 
     const net = await post(
@@ -184,7 +184,7 @@ it("approve debit then net snapshot stays active", async () => {
         .poll(
             async () => {
                 const a = await account(id);
-                return a.equity === 50600 ? a.status : "";
+                return a.equity === 5_060_000 ? a.status : "";
             },
             { timeout: 10_000 },
         )

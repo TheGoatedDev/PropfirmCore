@@ -1,6 +1,6 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import { productListSchema } from "@propfirmcore/contracts/firm";
+import { productListSchema, productToWire } from "@propfirmcore/contracts/firm";
 import {
     cursorQuerySchema,
     idParamSchema,
@@ -12,7 +12,8 @@ import {
     snapshotListSchema,
     tradingAccountListSchema,
     tradingAccountOutSchema,
-    tradingAccountSchema,
+    tradingAccountToWire,
+    tradingAccountWireSchema,
 } from "@propfirmcore/contracts/trading-accounts";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
@@ -70,7 +71,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             return c.json(
                 {
                     data: firm.products.map((p) => ({
-                        ...p,
+                        ...productToWire(p, firm.checkout.currency),
                         currency: firm.checkout.currency.toUpperCase(),
                         brokers: p.brokers.map((id) => ({
                             id,
@@ -108,7 +109,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db } = c.var.scope.cradle;
+            const { auth, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -119,7 +120,11 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 who,
                 ...query,
             });
-            if (!canSeeKyc(who.role)) return c.json(listed, 200);
+            const wire = (a: (typeof listed.data)[number]) =>
+                tradingAccountToWire(a, firm.checkout.currency);
+            if (!canSeeKyc(who.role)) {
+                return c.json({ ...listed, data: listed.data.map(wire) }, 200);
+            }
             const kyc = await kycByUserIds(
                 db,
                 listed.data.map((a) => a.userId),
@@ -127,7 +132,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             return c.json(
                 {
                     data: listed.data.map((a) => ({
-                        ...a,
+                        ...wire(a),
                         kycVerified: kyc.get(a.userId) ?? false,
                     })),
                     total: listed.total,
@@ -158,7 +163,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db } = c.var.scope.cradle;
+            const { auth, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -169,10 +174,11 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             if (!canRead(who, account)) {
                 throw new Problem(403);
             }
-            if (!canSeeKyc(who.role)) return c.json(account, 200);
+            const wire = tradingAccountToWire(account, firm.checkout.currency);
+            if (!canSeeKyc(who.role)) return c.json(wire, 200);
             const kyc = await kycByUserIds(db, [account.userId]);
             return c.json(
-                { ...account, kycVerified: kyc.get(account.userId) ?? false },
+                { ...wire, kycVerified: kyc.get(account.userId) ?? false },
                 200,
             );
         },
@@ -267,7 +273,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The trading account is now failed.",
                     content: {
-                        "application/json": { schema: tradingAccountSchema },
+                        "application/json": {
+                            schema: tradingAccountWireSchema,
+                        },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -277,7 +285,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const { auth, tradingAccounts, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -294,7 +302,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const account = orProblem(
                 await tradingAccounts.fail(c.req.valid("param").id),
             );
-            return c.json(account, 200);
+            return c.json(
+                tradingAccountToWire(account, firm.checkout.currency),
+                200,
+            );
         },
     );
 
@@ -312,7 +323,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The trading account is active again.",
                     content: {
-                        "application/json": { schema: tradingAccountSchema },
+                        "application/json": {
+                            schema: tradingAccountWireSchema,
+                        },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -322,7 +335,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const { auth, tradingAccounts, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -339,7 +352,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const account = orProblem(
                 await tradingAccounts.reactivate(c.req.valid("param").id),
             );
-            return c.json(account, 200);
+            return c.json(
+                tradingAccountToWire(account, firm.checkout.currency),
+                200,
+            );
         },
     );
 
@@ -355,7 +371,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The trading account is now passed.",
                     content: {
-                        "application/json": { schema: tradingAccountSchema },
+                        "application/json": {
+                            schema: tradingAccountWireSchema,
+                        },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -364,7 +382,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const { auth, tradingAccounts, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -381,7 +399,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const account = orProblem(
                 await tradingAccounts.pass(c.req.valid("param").id),
             );
-            return c.json(account, 200);
+            return c.json(
+                tradingAccountToWire(account, firm.checkout.currency),
+                200,
+            );
         },
     );
 
@@ -456,7 +477,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                     description:
                         "Pinned ruleset replaced from the current product phase.",
                     content: {
-                        "application/json": { schema: tradingAccountSchema },
+                        "application/json": {
+                            schema: tradingAccountWireSchema,
+                        },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -465,7 +488,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, tradingAccounts } = c.var.scope.cradle;
+            const { auth, tradingAccounts, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -482,7 +505,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const next = orProblem(
                 await tradingAccounts.resyncRuleset(c.req.valid("param").id),
             );
-            return c.json(next, 200);
+            return c.json(
+                tradingAccountToWire(next, firm.checkout.currency),
+                200,
+            );
         },
     );
 }

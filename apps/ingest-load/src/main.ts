@@ -4,7 +4,10 @@ import { availableParallelism } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { productSchema } from "@propfirmcore/contracts/firm";
+import {
+    productFromWire,
+    productViewSchema,
+} from "@propfirmcore/contracts/firm";
 import {
     type MockBook,
     makeIngestClient,
@@ -298,15 +301,11 @@ async function main() {
     const listed = await client.GET("/products");
     if (listed.error || !listed.data)
         die(`products failed: ${JSON.stringify(listed.error)}`);
+    // Phase money is minor units on the wire; paths plan in major units.
     const products = z
-        .array(
-            productSchema.extend({
-                brokers: z
-                    .array(z.object({ id: z.string(), name: z.string() }))
-                    .min(1),
-            }),
-        )
-        .parse(listed.data.data);
+        .array(productViewSchema)
+        .parse(listed.data.data)
+        .map((p) => productFromWire(p, p.currency));
     const product = products.find((p) => p.id === profile.productId);
     if (!product) die(`unknown product ${profile.productId}`);
     const phase = product.phases[0];

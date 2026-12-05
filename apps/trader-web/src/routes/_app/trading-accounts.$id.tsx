@@ -1,4 +1,5 @@
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -81,7 +82,7 @@ function AccountDetail({ id }: { id: string }) {
                 params: { path: { id } },
             });
             if (error) throw error;
-            return data;
+            return data && tradingAccountFromWire(data);
         },
     });
     const fills = useQuery({
@@ -135,7 +136,7 @@ function AccountDetail({ id }: { id: string }) {
 
     const requestPayout = useMutation({
         mutationFn: async (amount: number) => {
-            const currency = products.data?.[0]?.currency ?? "USD";
+            const currency = account.data?.currency ?? "USD";
             const { error } = await api.POST("/trading-accounts/{id}/payouts", {
                 params: { path: { id }, header: idempotent() },
                 body: { amount: toMinor(amount, currency) },

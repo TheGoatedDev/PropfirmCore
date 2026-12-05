@@ -4,7 +4,7 @@ import {
     cursorPageSchema,
     minorUnitsSchema,
 } from "../shared/index.ts";
-import { tradingAccountSchema } from "../trading-accounts/index.ts";
+import { tradingAccountWireSchema } from "../trading-accounts/index.ts";
 
 export const paymentStatuses = [
     "pending",
@@ -42,13 +42,13 @@ export const buyProductBodySchema = z.object({
 
 export const checkoutStartedSchema = z.object({
     payment: paymentOutSchema.nullable(),
-    tradingAccount: tradingAccountSchema.nullable(),
+    tradingAccount: tradingAccountWireSchema.nullable(),
     redirectUrl: z.string().nullable(),
 });
 
 export const paymentCompletedSchema = z.object({
     payment: paymentOutSchema,
-    tradingAccount: tradingAccountSchema.nullable(),
+    tradingAccount: tradingAccountWireSchema.nullable(),
 });
 
 export const paymentWebhookParamSchema = z.object({

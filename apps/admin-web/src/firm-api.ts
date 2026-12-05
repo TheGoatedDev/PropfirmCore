@@ -1,7 +1,9 @@
 import {
     type FirmConfigWrite,
     type FirmView,
-    firmViewSchema,
+    firmFromWire,
+    firmToWire,
+    firmViewWireSchema,
     parseFirmConfigWrite,
 } from "@propfirmcore/contracts/firm";
 import { api, failMsg } from "./api.ts";
@@ -20,7 +22,8 @@ export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
 export async function fetchFirm(): Promise<FirmView> {
     const { data, error } = await api.GET("/firm");
     if (error || !data) throw new Error(failMsg(error, "Load failed"));
-    return firmViewSchema.parse(data);
+    // Phase money is minor units on the wire; the editor works in major units.
+    return firmFromWire(firmViewWireSchema.parse(data));
 }
 
 export async function saveFirmSlice(
@@ -33,9 +36,9 @@ export async function saveFirmSlice(
     } catch (err) {
         throw new Error(err instanceof Error ? err.message : "Invalid firm");
     }
-    const { data, error } = await api.PUT("/firm", { body: next });
+    const { data, error } = await api.PUT("/firm", { body: firmToWire(next) });
     if (error || !data) throw new Error(failMsg(error, "Save failed"));
-    return firmViewSchema.parse(data);
+    return firmFromWire(firmViewWireSchema.parse(data));
 }
 
 /** Returns the new Ingest key. Shown once. */

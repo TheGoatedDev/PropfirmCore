@@ -1,3 +1,4 @@
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import {
     type ColumnFiltersState,
     createDataTableColumnHelper,
@@ -126,7 +127,8 @@ export function TradingAccountsTable() {
                 params: { query },
             });
             if (error) throw error;
-            return data ?? { data: [], total: 0 };
+            if (!data) return { data: [], total: 0 };
+            return { ...data, data: data.data.map(tradingAccountFromWire) };
         },
         placeholderData: keepPreviousData,
     });

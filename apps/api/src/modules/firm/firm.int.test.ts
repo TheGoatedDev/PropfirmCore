@@ -176,7 +176,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
             {
                 name: "eval",
                 kind: "eval" as const,
-                balance: 50_000,
+                balance: 5_000_000,
                 fee: 0,
                 ruleset: {
                     profitTarget: 0.06,

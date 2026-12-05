@@ -2,9 +2,13 @@ import { z } from "zod";
 import { rulesetSchema } from "../firm/index.ts";
 import { fillSchema, snapshotSchema } from "../ingest/index.ts";
 import {
+    currencyCodeSchema,
     cursorPageSchema,
+    fromMinor,
+    minorUnitsSchema,
     offsetPageSchema,
     sortSchema,
+    toMinor,
 } from "../shared/index.ts";
 
 export const tradingAccountStatuses = ["active", "passed", "failed"] as const;
@@ -36,6 +40,25 @@ export const tradingAccountSchema = z.object({
     brokerPassword: z.string(),
 });
 
+/**
+ * A trading account on the wire: money in integer minor units of
+ * `currency`. Storage and the domain keep major units.
+ */
+export const tradingAccountWireSchema = tradingAccountSchema.extend({
+    startBalance: minorUnitsSchema,
+    equity: minorUnitsSchema,
+    balance: minorUnitsSchema,
+    peakEquity: minorUnitsSchema,
+    dailyStartEquity: minorUnitsSchema,
+    dailyPnls: z.array(
+        z.object({
+            day: z.string().min(1),
+            pnl: minorUnitsSchema,
+        }),
+    ),
+    currency: currencyCodeSchema,
+});
+
 export const listTradingAccountsQuerySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(10),
@@ -46,7 +69,7 @@ export const listTradingAccountsQuerySchema = z.object({
     status: tradingAccountStatusSchema.optional(),
 });
 
-export const tradingAccountOutSchema = tradingAccountSchema.extend({
+export const tradingAccountOutSchema = tradingAccountWireSchema.extend({
     kycVerified: z.boolean().optional(),
 });
 
@@ -79,3 +102,45 @@ export const snapshotListSchema = cursorPageSchema(snapshotRowSchema);
 
 export type TradingAccountStatus = z.infer<typeof tradingAccountStatusSchema>;
 export type TradingAccount = z.infer<typeof tradingAccountSchema>;
+export type TradingAccountWire = z.infer<typeof tradingAccountWireSchema>;
+
+/** Domain account (major units) to the wire, in the firm currency. */
+export function tradingAccountToWire<T extends TradingAccount>(
+    account: T,
+    currency: string,
+): T & { currency: string } {
+    const cur = currency.toUpperCase();
+    const minor = (n: number) => toMinor(n, cur);
+    return {
+        ...account,
+        startBalance: minor(account.startBalance),
+        equity: minor(account.equity),
+        balance: minor(account.balance),
+        peakEquity: minor(account.peakEquity),
+        dailyStartEquity: minor(account.dailyStartEquity),
+        dailyPnls: account.dailyPnls.map((d) => ({
+            day: d.day,
+            pnl: minor(d.pnl),
+        })),
+        currency: cur,
+    };
+}
+
+/** Wire account (minor units) back to major units for display or a book. */
+export function tradingAccountFromWire<T extends TradingAccountWire>(
+    wire: T,
+): T {
+    const major = (n: number) => fromMinor(n, wire.currency);
+    return {
+        ...wire,
+        startBalance: major(wire.startBalance),
+        equity: major(wire.equity),
+        balance: major(wire.balance),
+        peakEquity: major(wire.peakEquity),
+        dailyStartEquity: major(wire.dailyStartEquity),
+        dailyPnls: wire.dailyPnls.map((d) => ({
+            day: d.day,
+            pnl: major(d.pnl),
+        })),
+    };
+}

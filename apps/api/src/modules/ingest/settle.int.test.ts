@@ -94,5 +94,6 @@ it("ingest snapshot settles on worker", async () => {
             const body = (await g.json()) as { equity: number };
             return body.equity;
         })
-        .toBe(51000);
+        // Wire money: integer minor units (cents).
+        .toBe(5_100_000);
 });

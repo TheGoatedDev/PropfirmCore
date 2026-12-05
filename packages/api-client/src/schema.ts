@@ -2639,7 +2639,9 @@ export interface operations {
                                 name: string;
                                 /** @enum {string} */
                                 kind: "eval" | "funded";
+                                /** @description Integer minor units of the currency, such as cents. */
                                 balance: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 fee?: number;
                                 ruleset: {
                                     profitTarget: number;
@@ -2800,7 +2802,9 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             kind: "eval" | "funded";
+                            /** @description Integer minor units of the currency, such as cents. */
                             balance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             fee?: number;
                             ruleset: {
                                 profitTarget: number;
@@ -2939,7 +2943,9 @@ export interface operations {
                                 name: string;
                                 /** @enum {string} */
                                 kind: "eval" | "funded";
+                                /** @description Integer minor units of the currency, such as cents. */
                                 balance: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 fee?: number;
                                 ruleset: {
                                     profitTarget: number;
@@ -3295,15 +3301,21 @@ export interface operations {
                             phaseIndex: number;
                             /** @enum {string} */
                             status: "active" | "passed" | "failed";
+                            /** @description Integer minor units of the currency, such as cents. */
                             startBalance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             equity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             balance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             peakEquity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             dailyStartEquity: number;
                             tradingDayKey: string;
                             tradingDays: string[];
                             dailyPnls: {
                                 day: string;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 pnl: number;
                             }[];
                             ruleset: {
@@ -3338,6 +3350,8 @@ export interface operations {
                             brokerId: string;
                             brokerLogin: string;
                             brokerPassword: string;
+                            /** @description ISO 4217 currency code. */
+                            currency: string;
                         } | null;
                         redirectUrl: string | null;
                     };
@@ -3444,15 +3458,21 @@ export interface operations {
                             phaseIndex: number;
                             /** @enum {string} */
                             status: "active" | "passed" | "failed";
+                            /** @description Integer minor units of the currency, such as cents. */
                             startBalance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             equity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             balance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             peakEquity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             dailyStartEquity: number;
                             tradingDayKey: string;
                             tradingDays: string[];
                             dailyPnls: {
                                 day: string;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 pnl: number;
                             }[];
                             ruleset: {
@@ -3487,6 +3507,8 @@ export interface operations {
                             brokerId: string;
                             brokerLogin: string;
                             brokerPassword: string;
+                            /** @description ISO 4217 currency code. */
+                            currency: string;
                         } | null;
                     };
                 };
@@ -3789,7 +3811,9 @@ export interface operations {
                                 name: string;
                                 /** @enum {string} */
                                 kind: "eval" | "funded";
+                                /** @description Integer minor units of the currency, such as cents. */
                                 balance: number;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 fee?: number;
                                 ruleset: {
                                     profitTarget: number;
@@ -3832,7 +3856,7 @@ export interface operations {
                                 /** @enum {string} */
                                 onUncoverable?: "failApprove" | "autoReject";
                             };
-                            /** @description ISO 4217 code that fees and payouts are in. */
+                            /** @description ISO 4217 code that balances, fees and payouts are in. */
                             currency: string;
                         }[];
                         nextCursor: string | null;
@@ -3879,15 +3903,21 @@ export interface operations {
                             phaseIndex: number;
                             /** @enum {string} */
                             status: "active" | "passed" | "failed";
+                            /** @description Integer minor units of the currency, such as cents. */
                             startBalance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             equity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             balance: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             peakEquity: number;
+                            /** @description Integer minor units of the currency, such as cents. */
                             dailyStartEquity: number;
                             tradingDayKey: string;
                             tradingDays: string[];
                             dailyPnls: {
                                 day: string;
+                                /** @description Integer minor units of the currency, such as cents. */
                                 pnl: number;
                             }[];
                             ruleset: {
@@ -3922,6 +3952,8 @@ export interface operations {
                             brokerId: string;
                             brokerLogin: string;
                             brokerPassword: string;
+                            /** @description ISO 4217 currency code. */
+                            currency: string;
                             kycVerified?: boolean;
                         }[];
                         total: number;
@@ -3972,15 +4004,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -4015,6 +4053,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                         kycVerified?: boolean;
                     };
                 };
@@ -4248,15 +4288,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -4291,6 +4337,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                     };
                 };
             };
@@ -4356,15 +4404,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -4399,6 +4453,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                     };
                 };
             };
@@ -4464,15 +4520,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -4507,6 +4569,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                     };
                 };
             };
@@ -4635,15 +4699,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -4678,6 +4748,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                     };
                 };
             };
@@ -6300,15 +6372,21 @@ export interface operations {
                         phaseIndex: number;
                         /** @enum {string} */
                         status: "active" | "passed" | "failed";
+                        /** @description Integer minor units of the currency, such as cents. */
                         startBalance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         equity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         balance: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         peakEquity: number;
+                        /** @description Integer minor units of the currency, such as cents. */
                         dailyStartEquity: number;
                         tradingDayKey: string;
                         tradingDays: string[];
                         dailyPnls: {
                             day: string;
+                            /** @description Integer minor units of the currency, such as cents. */
                             pnl: number;
                         }[];
                         ruleset: {
@@ -6343,6 +6421,8 @@ export interface operations {
                         brokerId: string;
                         brokerLogin: string;
                         brokerPassword: string;
+                        /** @description ISO 4217 currency code. */
+                        currency: string;
                     };
                 };
             };

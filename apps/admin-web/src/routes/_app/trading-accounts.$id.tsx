@@ -1,3 +1,4 @@
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
@@ -99,7 +100,7 @@ function TradingAccount() {
                 params: { path: { id } },
             });
             if (error) throw error;
-            return data;
+            return data && tradingAccountFromWire(data);
         },
     });
     const breaches = useQuery({

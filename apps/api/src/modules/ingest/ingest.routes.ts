@@ -6,7 +6,10 @@ import {
     snapshotSchema,
 } from "@propfirmcore/contracts/ingest";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
-import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
+import {
+    tradingAccountToWire,
+    tradingAccountWireSchema,
+} from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
 import { ResultAsync } from "neverthrow";
 import type { AppEnv } from "@/container.ts";
@@ -34,7 +37,9 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                 200: {
                     description: "The trading account.",
                     content: {
-                        "application/json": { schema: tradingAccountSchema },
+                        "application/json": {
+                            schema: tradingAccountWireSchema,
+                        },
                     },
                 },
                 401: problem(httpDesc.unauthorized),
@@ -42,7 +47,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { db, secrets } = c.var.scope.cradle;
+            const { db, secrets, firm } = c.var.scope.cradle;
             const { id } = c.req.valid("param");
             const account = await getById(db, id);
             if (
@@ -55,7 +60,10 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             ) {
                 throw new Problem(404);
             }
-            return c.json(account, 200);
+            return c.json(
+                tradingAccountToWire(account, firm.checkout.currency),
+                200,
+            );
         },
     );
 

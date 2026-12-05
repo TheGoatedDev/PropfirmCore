@@ -1,3 +1,4 @@
+import { productFromWire } from "@propfirmcore/contracts/firm";
 import {
     Alert,
     AlertDescription,
@@ -68,7 +69,9 @@ function Dashboard() {
         queryFn: async () => {
             const { data, error } = await api.GET("/products");
             if (error) throw error;
-            return data?.data ?? [];
+            return (data?.data ?? []).map((p) =>
+                productFromWire(p, p.currency),
+            );
         },
     });
 

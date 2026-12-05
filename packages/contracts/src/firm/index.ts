@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+    currencyCodeSchema,
+    fromMinor,
+    minorUnitsSchema,
+    toMinor,
+} from "../shared/index.ts";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
@@ -46,6 +52,12 @@ export const phaseSchema = z.object({
     balance: z.number().positive(),
     fee: z.number().nonnegative().optional(),
     ruleset: rulesetSchema,
+});
+
+/** A phase on the wire: balance and fee in integer minor units. */
+export const phaseWireSchema = phaseSchema.extend({
+    balance: minorUnitsSchema.positive(),
+    fee: minorUnitsSchema.nonnegative().optional(),
 });
 
 export const payoutModes = ["debitOnApprove", "freezeUntilApproved"] as const;
@@ -100,23 +112,31 @@ function refineProductPayout(
     }
 }
 
-const productFields = z.object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    brokers: z.array(z.string().min(1)).min(1),
-    phases: z.array(phaseSchema).min(1),
-    payout: productPayoutSchema.optional(),
-});
+function productFieldsOf<P extends z.ZodType>(phase: P) {
+    return z.object({
+        id: z.string().min(1),
+        name: z.string().min(1),
+        brokers: z.array(z.string().min(1)).min(1),
+        phases: z.array(phase).min(1),
+        payout: productPayoutSchema.optional(),
+    });
+}
+
+const productFields = productFieldsOf(phaseSchema);
+const productWireFields = productFieldsOf(phaseWireSchema);
 
 export const productSchema = productFields.superRefine(refineProductPayout);
 
+/** A product on the wire: phase money in minor units of the firm currency. */
+export const productWireSchema =
+    productWireFields.superRefine(refineProductPayout);
+
 /** A product as traders see it: brokers carry their display name. */
-export const productViewSchema = productFields.extend({
+export const productViewSchema = productWireFields.extend({
     brokers: z.array(z.object({ id: z.string(), name: z.string() })),
-    currency: z
-        .string()
-        .regex(/^[A-Z]{3}$/)
-        .describe("ISO 4217 code that fees and payouts are in."),
+    currency: currencyCodeSchema.describe(
+        "ISO 4217 code that balances, fees and payouts are in.",
+    ),
 });
 
 export const productListSchema = z.object({
@@ -125,6 +145,10 @@ export const productListSchema = z.object({
 });
 
 export const productWriteSchema = productFields
+    .extend({ id: z.string().min(1).optional() })
+    .superRefine(refineProductPayout);
+
+export const productWriteWireSchema = productWireFields
     .extend({ id: z.string().min(1).optional() })
     .superRefine(refineProductPayout);
 
@@ -278,6 +302,15 @@ export const firmConfigWriteSchema = z
     })
     .superRefine(refineBrokerRefs);
 
+/** PUT /firm body: phase money in minor units of `checkout.currency`. */
+export const firmConfigWriteWireSchema = z
+    .object({
+        ...firmFields,
+        brokers: z.array(brokerWriteSchema).min(1),
+        products: z.array(productWriteWireSchema).min(1),
+    })
+    .superRefine(refineBrokerRefs);
+
 export const brokerViewSchema = brokerSchema.extend({
     hasIngestKey: z.boolean(),
     hasBridgeKey: z.boolean(),
@@ -288,6 +321,13 @@ export const firmViewSchema = z.object({
     ...firmFields,
     brokers: z.array(brokerViewSchema).min(1),
     products: z.array(productSchema).min(1),
+});
+
+/** GET /firm on the wire: phase money in minor units of `checkout.currency`. */
+export const firmViewWireSchema = z.object({
+    ...firmFields,
+    brokers: z.array(brokerViewSchema).min(1),
+    products: z.array(productWireSchema).min(1),
 });
 
 export const firmSeedSchema = z
@@ -317,6 +357,8 @@ export type Broker = z.infer<typeof brokerSchema>;
 export type BrokerWrite = z.infer<typeof brokerWriteSchema>;
 export type BrokerView = z.infer<typeof brokerViewSchema>;
 export type FirmView = z.infer<typeof firmViewSchema>;
+export type FirmViewWire = z.infer<typeof firmViewWireSchema>;
+export type FirmConfigWriteWire = z.infer<typeof firmConfigWriteWireSchema>;
 export type BrokerSeed = z.infer<typeof brokerSeedSchema>;
 export type FirmSeed = z.infer<typeof firmSeedSchema>;
 export type PayoutMode = (typeof payoutModes)[number];
@@ -339,4 +381,58 @@ export function loadFirmConfig(json: string): FirmConfig {
 
 export function loadFirmSeed(json: string): FirmSeed {
     return firmSeedSchema.parse(JSON.parse(json) as unknown);
+}
+
+type WithPhases = { phases: { balance: number; fee?: number }[] };
+
+function mapPhaseMoney<P extends WithPhases>(
+    product: P,
+    f: (n: number) => number,
+): P {
+    return {
+        ...product,
+        phases: product.phases.map((ph) => ({
+            ...ph,
+            balance: f(ph.balance),
+            ...(ph.fee === undefined ? {} : { fee: f(ph.fee) }),
+        })),
+    };
+}
+
+/** Product phases from major units to integer minor units of `currency`. */
+export function productToWire<P extends WithPhases>(
+    product: P,
+    currency: string,
+): P {
+    return mapPhaseMoney(product, (n) => toMinor(n, currency));
+}
+
+/** Product phases from integer minor units of `currency` to major units. */
+export function productFromWire<P extends WithPhases>(
+    product: P,
+    currency: string,
+): P {
+    return mapPhaseMoney(product, (n) => fromMinor(n, currency));
+}
+
+/** Firm config phases to the wire, in its own checkout currency. */
+export function firmToWire<
+    F extends { checkout: { currency: string }; products: WithPhases[] },
+>(firm: F): F {
+    const cur = firm.checkout.currency;
+    return {
+        ...firm,
+        products: firm.products.map((p) => productToWire(p, cur)),
+    };
+}
+
+/** Firm config phases from the wire, in its own checkout currency. */
+export function firmFromWire<
+    F extends { checkout: { currency: string }; products: WithPhases[] },
+>(firm: F): F {
+    const cur = firm.checkout.currency;
+    return {
+        ...firm,
+        products: firm.products.map((p) => productFromWire(p, cur)),
+    };
 }

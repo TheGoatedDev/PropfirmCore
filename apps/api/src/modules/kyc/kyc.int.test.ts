@@ -213,7 +213,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                 },
                 { timeout: 10_000 },
             )
-            .toBe(53000);
+            .toBe(5_300_000);
 
         const blocked = await post(
             `/trading-accounts/${id}/payouts`,

@@ -16,6 +16,7 @@ import {
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
+import { tradingAccountToWire } from "@propfirmcore/contracts/trading-accounts";
 import type { AppEnv } from "@/container.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
@@ -94,7 +95,12 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             return c.json(
                 {
                     payment: result.payment ? paymentOut(result.payment) : null,
-                    tradingAccount: result.tradingAccount ?? null,
+                    tradingAccount: result.tradingAccount
+                        ? tradingAccountToWire(
+                              result.tradingAccount,
+                              firm.checkout.currency,
+                          )
+                        : null,
                     redirectUrl: result.redirectUrl ?? null,
                 },
                 200,
@@ -156,7 +162,12 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             return c.json(
                 {
                     payment: paymentOut(result.payment),
-                    tradingAccount: result.tradingAccount,
+                    tradingAccount: result.tradingAccount
+                        ? tradingAccountToWire(
+                              result.tradingAccount,
+                              firm.checkout.currency,
+                          )
+                        : null,
                 },
                 200,
             );

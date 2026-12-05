@@ -1,5 +1,8 @@
 import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { tradingAccountSchema } from "@propfirmcore/contracts/trading-accounts";
+import {
+    tradingAccountFromWire,
+    tradingAccountWireSchema,
+} from "@propfirmcore/contracts/trading-accounts";
 import { type MockBook, nextExternalId } from "./book.ts";
 
 export function makeIngestClient(baseUrl: string, apiKey: string): ApiClient {
@@ -22,7 +25,8 @@ export async function trySeedBook(
     });
     if (error || !data) return null;
     return {
-        account: tradingAccountSchema.parse(data),
+        // The book works in major units; the API sends minor units.
+        account: tradingAccountFromWire(tradingAccountWireSchema.parse(data)),
         frozen: false,
         seq: 0,
     };

@@ -39,7 +39,7 @@ export async function addProductInUse(
                         {
                             name: "eval",
                             kind: "eval",
-                            balance: 10_000,
+                            balance: 1_000_000,
                             fee: 0,
                             ruleset: {
                                 profitTarget: 0.1,
