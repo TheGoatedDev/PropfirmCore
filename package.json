@@ -34,6 +34,7 @@
         "@playwright/test": "catalog:",
         "@propfirmcore/test-utils": "workspace:*",
         "@vitest/coverage-v8": "catalog:",
+        "happy-dom": "catalog:",
         "husky": "catalog:",
         "lint-staged": "catalog:",
         "turbo": "catalog:",
