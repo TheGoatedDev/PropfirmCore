@@ -1,4 +1,5 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { cn } from "@propfirmcore/ui/lib/utils";
 import { TriangleAlert } from "lucide-react";
 import {
     createContext,
@@ -8,8 +9,6 @@ import {
     useRef,
     useState,
 } from "react";
-
-import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
 

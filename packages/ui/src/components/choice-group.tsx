@@ -1,7 +1,7 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@propfirmcore/ui/lib/utils";
 
 export type Choice = { value: string; label: string; description?: string };
 

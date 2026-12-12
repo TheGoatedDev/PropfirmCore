@@ -1,4 +1,5 @@
-import type { Payout, TradingAccount } from "./schemas.ts";
+import type { Payout } from "@propfirmcore/contracts/payouts";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 
 const openStatuses = new Set(["pending", "approved"]);
 

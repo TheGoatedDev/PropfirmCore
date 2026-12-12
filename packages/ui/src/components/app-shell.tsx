@@ -1,3 +1,4 @@
+import { cn } from "@propfirmcore/ui/lib/utils";
 import { PanelLeft, PanelLeftClose } from "lucide-react";
 import {
     createContext,
@@ -8,7 +9,6 @@ import {
     useRef,
     useState,
 } from "react";
-import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "./alert";
 import {
     Breadcrumb,

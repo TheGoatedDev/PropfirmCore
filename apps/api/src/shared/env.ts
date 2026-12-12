@@ -1,0 +1,35 @@
+import { createEnv } from "@t3-oss/env-core";
+import { z } from "zod";
+import { logEnv } from "./log-env.ts";
+
+export const env = createEnv({
+    extends: [logEnv],
+    server: {
+        DATABASE_URL: z.string().min(1),
+        NATS_URL: z.string().min(1),
+        NATS_TOKEN: z.string().min(1),
+        BETTER_AUTH_SECRET: z.string().min(1),
+        BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
+        PORT: z.coerce.number().default(3000),
+        /** Comma-separated. Our own web apps; they get credentialed CORS. */
+        CORS_ORIGINS: z
+            .string()
+            .default(
+                "http://localhost:5173,http://localhost:5174,http://localhost:8081",
+            )
+            .transform((s) =>
+                s
+                    .split(",")
+                    .map((o) => o.trim())
+                    .filter(Boolean),
+            )
+            .pipe(z.array(z.url())),
+        /** Public origin that serves /problems/<code>; defaults to BETTER_AUTH_URL. */
+        PROBLEM_BASE_URL: z.url().optional(),
+        FIRM_CONFIG_PATH: z.string().min(1).optional(),
+        BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
+        BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),
+    },
+    runtimeEnv: process.env,
+    emptyStringAsUndefined: true,
+});

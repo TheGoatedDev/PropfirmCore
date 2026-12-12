@@ -1,4 +1,4 @@
-import { DateTime } from "luxon";
+import { isValid, parseISO } from "date-fns";
 
 const locale = "en-US";
 
@@ -23,12 +23,31 @@ export function formatPercent(fraction: number): string {
     return percent.format(fraction);
 }
 
+const dateTimeMedWithSeconds: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+};
+
 export function formatDateTime(iso: string, zone?: string): string {
-    const dt = DateTime.fromISO(iso, zone ? { zone } : undefined);
-    if (!dt.isValid) return iso;
-    return dt
-        .setLocale(locale)
-        .toLocaleString(DateTime.DATETIME_MED_WITH_SECONDS);
+    const dt = parseISO(iso);
+    if (!isValid(dt)) return iso;
+    try {
+        // formatToParts keeps ICU's narrow no-break space before AM/PM.
+        return new Intl.DateTimeFormat(locale, {
+            ...dateTimeMedWithSeconds,
+            timeZone: zone,
+        })
+            .formatToParts(dt)
+            .map((part) => part.value)
+            .join("");
+    } catch {
+        // An unknown time zone.
+        return iso;
+    }
 }
 
 const acronyms: Record<string, string> = { kyc: "KYC" };

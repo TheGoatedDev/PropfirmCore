@@ -2,21 +2,33 @@ name: ci
 
 on:
     pull_request:
-    push:
-        branches: [main]
+        types: [opened, synchronize, reopened, ready_for_review]
+        # main has no required checks, so a docs-only PR skips the workflow.
+        paths-ignore:
+            - "**.md"
+            - "docs/**"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
 
 env:
     # Testcontainers pulls via Google's Docker Hub mirror: no anonymous rate limit.
     TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
 
 jobs:
-    check:
-        runs-on: ubuntu-latest
-        permissions:
-            contents: read
-            pull-requests: write
+    ci:
+        if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
+        runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+        timeout-minutes: 10
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
 
             - name: actionlint
               env:
@@ -27,6 +39,9 @@ jobs:
                   echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c
                   tar xzf actionlint.tar.gz actionlint
                   ./actionlint -color
+                  rm actionlint actionlint.tar.gz
+
+            - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
 
             - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
 
@@ -35,65 +50,43 @@ jobs:
                   node-version-file: .node-version
                   cache: pnpm
 
-            - run: pnpm install --frozen-lockfile
-            - run: pnpm lint
-            - run: pnpm typecheck
-            - run: pnpm test:unit --coverage --reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=reports/unit.xml
-
-            # Fork PRs get a read-only token, so commenting would fail.
-            - name: Coverage report
-              if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
-              uses: davelosert/vitest-coverage-report-action@c4bbc33a89b7ace0e63d35f1f7d4bcee31155a73 # v2.13.0
-
-            - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-              if: ${{ !cancelled() }}
+            - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
-                  name: test-results-unit
-                  path: reports/
-                  if-no-files-found: ignore
-
-            - run: pnpm deps:check
-
-    e2e:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-            - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-
-            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-              with:
-                  node-version-file: .node-version
-                  cache: pnpm
+                  path: .turbo/cache
+                  key: turbo-${{ runner.os }}-${{ github.sha }}
+                  restore-keys: turbo-${{ runner.os }}-
 
             - run: pnpm install --frozen-lockfile
-            - run: pnpm exec playwright install --with-deps chromium
-            - run: pnpm test:int --reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=reports/int.xml
-            - run: pnpm test:e2e
+            - run: pnpm turbo run lint typecheck test test:int --affected
 
-            - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-              if: ${{ !cancelled() }}
-              with:
-                  name: test-results-e2e
-                  path: reports/
-                  if-no-files-found: ignore
+            - name: API client and spec match the code
+              run: |
+                  pnpm --filter @propfirmcore/api openapi
+                  pnpm --filter @propfirmcore/api-client generate
+                  git diff --exit-code packages/api-client
 
-    report:
-        needs: [check, e2e]
-        # Fork PRs get a read-only token, so publishing would fail.
-        if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
-        runs-on: ubuntu-latest
-        permissions:
-            contents: read
-            checks: write
-            pull-requests: write
-        steps:
-            - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-              with:
-                  pattern: test-results-*
-                  path: reports/
-                  merge-multiple: true
+            - name: Migrations match the schema
+              run: |
+                  pnpm db:generate
+                  test -z "$(git status --porcelain packages/db)" || { git status --porcelain packages/db; echo "::error::run pnpm db:generate and commit the migration"; exit 1; }
 
-            - uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+            # The spec moved to /v1 on this baseline; older specs on main have no contract to keep.
+            - name: Spec on main is /v1
+              id: base
+              if: ${{ github.event_name == 'pull_request' }}
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+              run: |
+                  if git show "origin/${BASE_REF}:packages/api-client/openapi.json" | jq -e '.servers[0].url == "/v1"' >/dev/null; then
+                      echo "v1=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: No breaking change inside /v1
+              if: ${{ steps.base.outputs.v1 == 'true' }}
+              uses: oasdiff/oasdiff-action/breaking@4f50425ca28af94d3ece0bd23d5a59bc321eacd8 # v0.2.4
               with:
-                  files: reports/*.xml
+                  base: origin/${{ github.base_ref }}:packages/api-client/openapi.json
+                  revision: HEAD:packages/api-client/openapi.json
+                  fail-on: ERR
+                  review: false
+                  github-token: ""

@@ -1,0 +1,273 @@
+import {
+    approvePayout,
+    byUrl,
+    errorMessage,
+    fetchAll,
+    listPayouts,
+    listPayoutsQueryKey,
+    payPayout,
+    rejectPayout,
+} from "@propfirmcore/api-client";
+import { fromMinor } from "@propfirmcore/contracts/shared";
+import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import {
+    type ColumnFiltersState,
+    createDataTableColumnHelper,
+    DataTable,
+    type PaginationState,
+} from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
+import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
+import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import {
+    applySearch,
+    type SearchPatch,
+    tableSearchDefaults,
+    tableSearchSchema,
+} from "@propfirmcore/ui/lib/table-search";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { Banknote, Check, SquareMousePointer, X } from "lucide-react";
+import { useCallback, useMemo } from "react";
+import { z } from "zod";
+import { useCan } from "@/hooks/use-access.ts";
+import { useUi } from "@/hooks/use-ui.ts";
+import { idempotent } from "@/lib/api.ts";
+
+const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
+
+type Row = {
+    id: string;
+    tradingAccountId: string;
+    amount: number;
+    currency: string;
+    status: string;
+    reason: string | null;
+};
+
+const col = createDataTableColumnHelper<Row>();
+export const payoutSearchSchema = tableSearchSchema.extend({
+    status: z.enum(payoutStatuses).optional().catch(undefined),
+});
+export const payoutSearchDefaults = {
+    ...tableSearchDefaults,
+} as const;
+type PayoutSearch = z.infer<typeof payoutSearchSchema>;
+const route = getRouteApi("/_app/payouts");
+
+export function PayoutsTable() {
+    const setError = useUi((s) => s.setError);
+    const confirm = useConfirm();
+    const can = useCan();
+    const qc = useQueryClient();
+    const _navigate = useNavigate();
+    const search = route.useSearch();
+    const { q, status, pageSize } = search;
+    const page = search.page - 1;
+    const navigate = route.useNavigate();
+    const setSearch = useCallback(
+        (patch: SearchPatch<PayoutSearch>) =>
+            navigate({
+                search: (prev) => applySearch(prev, patch),
+                replace: true,
+            }),
+        [navigate],
+    );
+    const pagination: PaginationState = { pageIndex: page, pageSize };
+    const columnFilters: ColumnFiltersState = status
+        ? [{ id: "status", value: status }]
+        : [];
+
+    const payouts = useQuery({
+        queryKey: listPayoutsQueryKey(),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listPayouts({ query: { limit: 200, cursor } }),
+            ),
+    });
+    const act = useMutation({
+        mutationFn: async (input: {
+            id: string;
+            action: "approve" | "reject" | "pay";
+        }) => {
+            const call =
+                input.action === "approve"
+                    ? approvePayout
+                    : input.action === "reject"
+                      ? rejectPayout
+                      : payPayout;
+            await call({ path: { id: input.id }, headers: idempotent() });
+        },
+        onSuccess: async (_, { action }) => {
+            toast.success(
+                action === "approve"
+                    ? "Payout approved"
+                    : action === "reject"
+                      ? "Payout rejected"
+                      : "Payout paid",
+            );
+            await qc.invalidateQueries({ predicate: byUrl("/payouts") });
+        },
+        onError: (error) => setError(errorMessage(error, "Action failed")),
+    });
+
+    const rows = useMemo(() => {
+        const needle = q.trim().toLowerCase();
+        return (payouts.data ?? []).filter((p) => {
+            if (status && p.status !== status) return false;
+            if (
+                needle &&
+                !p.id.toLowerCase().includes(needle) &&
+                !p.tradingAccountId.toLowerCase().includes(needle)
+            ) {
+                return false;
+            }
+            return true;
+        });
+    }, [payouts.data, q, status]);
+
+    const pageRows = rows.slice(
+        pagination.pageIndex * pagination.pageSize,
+        pagination.pageIndex * pagination.pageSize + pagination.pageSize,
+    );
+
+    function run(id: string, action: "approve" | "reject" | "pay") {
+        setError(null);
+        act.mutate({ id, action });
+    }
+
+    return (
+        <DataTable
+            columns={col.columns([
+                col.accessor("id", { header: "ID", enableSorting: false }),
+                col.accessor("tradingAccountId", {
+                    header: "Trading account",
+                    enableSorting: false,
+                }),
+                col.accessor("amount", {
+                    header: () => (
+                        <span className="block text-right">Amount</span>
+                    ),
+                    enableSorting: false,
+                    cell: ({ row }) => (
+                        <span className="block text-right">
+                            {formatAmount(
+                                fromMinor(
+                                    row.original.amount,
+                                    row.original.currency,
+                                ),
+                            )}
+                        </span>
+                    ),
+                }),
+                col.accessor("status", {
+                    header: "Status",
+                    enableSorting: false,
+                    meta: {
+                        filter: {
+                            variant: "select",
+                            options: payoutStatuses.map((s) => ({
+                                label: formatEnum(s),
+                                value: s,
+                            })),
+                        },
+                    },
+                    cell: ({ row }) => (
+                        <StatusBadge
+                            data-testid={`payout-status-${row.original.id}`}
+                            status={row.original.status}
+                        />
+                    ),
+                }),
+                col.accessor("reason", {
+                    header: "Reason",
+                    enableSorting: false,
+                    cell: ({ row }) =>
+                        row.original.reason
+                            ? formatEnum(row.original.reason)
+                            : "—",
+                }),
+            ])}
+            data={pageRows}
+            total={rows.length}
+            pagination={pagination}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            filter={q}
+            onFilterChange={(v) => {
+                void setSearch({ q: v, page: 0 });
+            }}
+            placeholder="Search by payout or account ID…"
+            columnFilters={columnFilters}
+            onColumnFiltersChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(columnFilters)
+                        : updater;
+                const v = next.find((f) => f.id === "status")?.value;
+                void setSearch({
+                    status: payoutStatuses.find((s) => s === v) ?? null,
+                    page: 0,
+                });
+            }}
+            loading={payouts.isFetching || act.isPending}
+            empty="No payouts."
+            rowActions={(row) => [
+                {
+                    label: "Inspect account",
+                    icon: <SquareMousePointer />,
+                    testId: `payout-inspect-${row.id}`,
+                    hidden: !can("tradingAccount", "read"),
+                    onSelect: () =>
+                        void navigate({
+                            to: "/trading-accounts/$id",
+                            params: { id: row.tradingAccountId },
+                        }),
+                },
+                {
+                    label: "Approve",
+                    icon: <Check />,
+                    testId: `payout-approve-${row.id}`,
+                    hidden: !can("payout", "approve"),
+                    disabled: row.status !== "pending",
+                    onSelect: () => run(row.id, "approve"),
+                },
+                {
+                    label: "Mark paid",
+                    icon: <Banknote />,
+                    testId: `payout-pay-${row.id}`,
+                    hidden: !can("payout", "pay"),
+                    disabled: row.status !== "approved",
+                    onSelect: () => run(row.id, "pay"),
+                },
+                {
+                    label: "Reject",
+                    icon: <X />,
+                    variant: "destructive",
+                    testId: `payout-reject-${row.id}`,
+                    hidden: !can("payout", "reject"),
+                    disabled:
+                        row.status !== "pending" && row.status !== "approved",
+                    onSelect: async () => {
+                        const ok = await confirm({
+                            title: `Reject this payout of ${formatAmount(fromMinor(row.amount, row.currency))}?`,
+                            description:
+                                "The trader can request a new payout. A rejected payout cannot be approved later.",
+                            confirmLabel: "Reject payout",
+                            variant: "destructive",
+                        });
+                        if (ok) run(row.id, "reject");
+                    },
+                },
+            ]}
+        />
+    );
+}

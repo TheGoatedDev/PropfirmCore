@@ -1,4 +1,4 @@
-import type { DailyClose, Product } from "@propfirmcore/config";
+import type { DailyClose, Product } from "@propfirmcore/contracts/firm";
 import { describe, expect, it } from "vitest";
 import { tradingDayKey } from "./calendar.ts";
 import {

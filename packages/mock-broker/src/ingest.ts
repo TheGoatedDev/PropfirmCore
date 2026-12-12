@@ -1,35 +1,50 @@
-import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { tradingAccountSchema } from "@propfirmcore/domain";
+import {
+    type ClientInstance,
+    createClient,
+    getIngestTradingAccount,
+    submitFills,
+    submitSnapshot,
+} from "@propfirmcore/api-client";
+import { snapshotToWire } from "@propfirmcore/contracts/ingest";
+import {
+    tradingAccountFromWire,
+    tradingAccountWireSchema,
+} from "@propfirmcore/contracts/trading-accounts";
 import { type MockBook, nextExternalId } from "./book.ts";
 
-export function makeIngestClient(baseUrl: string, apiKey: string): ApiClient {
-    return createApiClient(baseUrl, {
-        fetch: async (input: Request) => {
-            const headers = new Headers(input.headers);
-            headers.set("X-Api-Key", apiKey);
-            headers.set("Origin", baseUrl);
-            return fetch(new Request(input, { headers }));
-        },
+export function makeIngestClient(
+    baseUrl: string,
+    apiKey: string,
+): ClientInstance {
+    return createClient({
+        baseURL: `${baseUrl}/v1`,
+        auth: apiKey,
+        headers: { Origin: baseUrl },
     });
 }
 
 export async function trySeedBook(
-    client: ApiClient,
+    client: ClientInstance,
     id: string,
 ): Promise<MockBook | null> {
-    const { data, error } = await client.GET("/ingest/trading-accounts/{id}", {
-        params: { path: { id } },
+    const { data, error } = await getIngestTradingAccount({
+        client,
+        path: { id },
+        throwOnError: false,
     });
     if (error || !data) return null;
+    const wire = tradingAccountWireSchema.parse(data);
     return {
-        account: tradingAccountSchema.parse(data),
+        currency: wire.currency,
+        // The book works in major units; the API sends minor units.
+        account: tradingAccountFromWire(wire),
         frozen: false,
         seq: 0,
     };
 }
 
 export async function seedBooks(
-    client: ApiClient,
+    client: ClientInstance,
     ids: string[],
 ): Promise<Map<string, MockBook>> {
     const books = new Map<string, MockBook>();
@@ -42,57 +57,64 @@ export async function seedBooks(
 }
 
 export async function postFill(
-    client: ApiClient,
+    client: ClientInstance,
     book: MockBook,
     ts: string,
 ): Promise<number> {
     if (book.frozen) return 409;
     const id = book.account.id;
     const externalId = nextExternalId(book);
-    const { response } = await client.POST(
-        "/ingest/trading-accounts/{id}/fills",
-        {
-            params: { path: { id } },
-            body: {
-                fills: [
-                    {
-                        externalId,
-                        positionId: `${id}-p`,
-                        symbol: "EURUSD",
-                        class: "fx",
-                        qty: 1,
-                        price: 1.1,
-                        side: "buy",
-                        ts,
-                        multiplier: 100_000,
-                        tickSize: 0.00001,
-                        currency: "USD",
-                    },
-                ],
-            },
+    const { status } = await submitFills({
+        client,
+        throwOnError: false,
+        path: { id },
+        // One fill per call, so its externalId keys the retry.
+        headers: { "idempotency-key": externalId },
+        body: {
+            fills: [
+                {
+                    externalId,
+                    positionId: `${id}-p`,
+                    symbol: "EURUSD",
+                    class: "fx",
+                    qty: 1,
+                    price: 1.1,
+                    side: "buy",
+                    ts,
+                    multiplier: 100_000,
+                    tickSize: 0.00001,
+                    currency: "USD",
+                },
+            ],
         },
-    );
-    if (response.status === 409) book.frozen = true;
-    return response.status;
+    });
+    if (status === 409) book.frozen = true;
+    return status;
 }
 
 export async function postSnapshot(
-    client: ApiClient,
+    client: ClientInstance,
     book: MockBook,
     ts: string,
 ): Promise<number> {
-    const { response } = await client.POST(
-        "/ingest/trading-accounts/{id}/snapshot",
-        {
-            params: { path: { id: book.account.id } },
-            body: {
-                externalId: nextExternalId(book),
-                equity: book.account.equity,
-                balance: book.account.balance,
-                ts,
-                positions: [],
-            },
+    const externalId = nextExternalId(book);
+    const { status } = await submitSnapshot({
+        client,
+        throwOnError: false,
+        path: { id: book.account.id },
+        headers: { "idempotency-key": externalId },
+        body: {
+            ...snapshotToWire(
+                {
+                    externalId,
+                    equity: book.account.equity,
+                    balance: book.account.balance,
+                    ts,
+                    positions: [],
+                },
+                book.currency ?? "USD",
+            ),
         },
-    );
-    return response.status;
+    });
+    return status;
 }

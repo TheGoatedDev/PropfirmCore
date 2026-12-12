@@ -1,0 +1,30 @@
+{
+    "name": "@propfirmcore/db",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./schema": "./src/schema/index.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "drizzle-kit migrate",
+        "lint": "biome check .",
+        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
+    },
+    "dependencies": {
+        "@paralleldrive/cuid2": "catalog:",
+        "@propfirmcore/contracts": "workspace:*",
+        "drizzle-orm": "catalog:",
+        "pg": "catalog:"
+    },
+    "devDependencies": {
+        "@t3-oss/env-core": "catalog:",
+        "@types/pg": "catalog:",
+        "drizzle-kit": "catalog:",
+        "typescript": "catalog:",
+        "zod": "catalog:"
+    }
+}

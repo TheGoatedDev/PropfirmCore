@@ -7,15 +7,23 @@
         ".": "./src/index.ts"
     },
     "scripts": {
-        "generate": "node generate.mjs",
+        "generate": "KUBB_DISABLE_TELEMETRY=1 kubb generate",
         "dev": "npx --yes serve . -p 8081",
         "swagger": "npx --yes serve . -p 8081",
-        "typecheck": "tsc --noEmit -p tsconfig.json"
-    },
-    "dependencies": {
-        "openapi-fetch": "0.17.0"
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "lint": "biome check .",
+        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
     },
     "devDependencies": {
-        "typescript": "7.0.2"
+        "@kubb/adapter-oas": "catalog:",
+        "@kubb/plugin-fetch": "catalog:",
+        "@kubb/plugin-react-query": "catalog:",
+        "@kubb/plugin-ts": "catalog:",
+        "kubb": "catalog:",
+        "typescript": "catalog:"
+    },
+    "dependencies": {
+        "@tanstack/react-query": "catalog:",
+        "react": "catalog:"
     }
 }

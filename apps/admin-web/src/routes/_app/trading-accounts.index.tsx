@@ -1,8 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { requires } from "../../access.ts";
-import { TradingAccountsTable } from "../../components/trading-accounts-table.tsx";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import {
+    accountSearchDefaults,
+    accountSearchSchema,
+    TradingAccountsTable,
+} from "@/features/trading-accounts/trading-accounts-table.tsx";
+import { requires } from "@/hooks/use-access.ts";
 
 export const Route = createFileRoute("/_app/trading-accounts/")({
+    validateSearch: accountSearchSchema,
+    search: { middlewares: [stripSearchParams(accountSearchDefaults)] },
     beforeLoad: requires("tradingAccount", "list"),
     component: TradingAccounts,
 });

@@ -3,8 +3,19 @@ import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ApiClient, createApiClient } from "@propfirmcore/api-client";
-import { productSchema } from "@propfirmcore/config";
+import {
+    buyProduct,
+    type ClientInstance,
+    createClient,
+    defaultTransport,
+    listProducts,
+    listTradingAccounts,
+    signUpWithEmailAndPassword,
+} from "@propfirmcore/api-client";
+import {
+    productFromWire,
+    productViewSchema,
+} from "@propfirmcore/contracts/firm";
 import {
     type MockBook,
     makeIngestClient,
@@ -13,6 +24,7 @@ import {
     seedBooks,
 } from "@propfirmcore/mock-broker";
 import { z } from "zod";
+import { env } from "./env.ts";
 import { log } from "./logger.ts";
 import {
     addMs,
@@ -130,18 +142,24 @@ function makeClient(
     jar?: ReturnType<typeof cookieJar>,
     bearer?: { token?: string },
 ) {
-    return createApiClient(baseUrl, {
-        fetch: async (input: Request) => {
-            const headers = new Headers(input.headers);
+    return createClient({
+        baseURL: `${baseUrl}/v1`,
+        transport: async (request) => {
+            const headers: Record<string, string> = {
+                ...request.headers,
+                Origin: baseUrl,
+            };
             const cookie = jar?.header();
-            if (cookie) headers.set("cookie", cookie);
-            if (bearer?.token)
-                headers.set("Authorization", `Bearer ${bearer.token}`);
-            headers.set("X-Api-Key", apiKey);
-            headers.set("Origin", baseUrl);
-            const res = await fetch(new Request(input, { headers }));
-            jar?.store(res);
-            return res;
+            if (cookie) headers.cookie = cookie;
+            // Ingest takes the Broker key as bearer; the rest, the session.
+            const ingest = new URL(request.url).pathname.startsWith(
+                "/v1/ingest/",
+            );
+            const token = ingest ? apiKey : bearer?.token;
+            if (token) headers.Authorization = `Bearer ${token}`;
+            const result = await defaultTransport({ ...request, headers });
+            jar?.store(result.response);
+            return result;
         },
     });
 }
@@ -152,7 +170,7 @@ function shard<T>(items: T[], n: number): T[][] {
     return out.filter((s) => s.length > 0);
 }
 
-async function send(client: ApiClient, book: Book, step: Step) {
+async function send(client: ClientInstance, book: Book, step: Step) {
     if (step.kind === "snapshot") {
         book.mock.account = {
             ...book.mock.account,
@@ -168,7 +186,7 @@ async function send(client: ApiClient, book: Book, step: Step) {
 }
 
 async function runIngest(
-    client: ApiClient,
+    client: ClientInstance,
     books: Book[],
     rps: number,
     durationMs: number,
@@ -276,7 +294,7 @@ async function main() {
         JSON.parse(readFileSync(profilePath, "utf8")) as unknown,
     );
     const durationMs = parseDuration(profile.duration);
-    const apiKey = process.env.MOCK_INGEST_KEY ?? "dev";
+    const apiKey = env.MOCK_INGEST_KEY;
     const jar = cookieJar();
     const bearer: { token?: string } = {};
     const client = makeClient(profile.baseUrl, apiKey, jar, bearer);
@@ -285,25 +303,23 @@ async function main() {
     if (!health.ok) die(`api down: ${health.status}`);
 
     const email = `load-${Date.now()}@example.com`;
-    const signed = await client.POST("/auth/sign-up/email", {
+    const signed = await signUpWithEmailAndPassword({
+        client,
+        throwOnError: false,
         body: { name: "load", email, password: "password12" },
     });
     if (signed.error || !signed.data)
         die(`signup failed: ${JSON.stringify(signed.error)}`);
     if (signed.data.token) bearer.token = signed.data.token;
 
-    const listed = await client.GET("/products");
+    const listed = await listProducts({ client, throwOnError: false });
     if (listed.error || !listed.data)
         die(`products failed: ${JSON.stringify(listed.error)}`);
+    // Phase money is minor units on the wire; paths plan in major units.
     const products = z
-        .array(
-            productSchema.extend({
-                brokers: z
-                    .array(z.object({ id: z.string(), name: z.string() }))
-                    .min(1),
-            }),
-        )
-        .parse(listed.data);
+        .array(productViewSchema)
+        .parse(listed.data.data)
+        .map((p) => productFromWire(p, p.currency));
     const product = products.find((p) => p.id === profile.productId);
     if (!product) die(`unknown product ${profile.productId}`);
     const phase = product.phases[0];
@@ -320,8 +336,11 @@ async function main() {
     };
     const books: Book[] = [];
     for (let i = 0; i < profile.accounts; i++) {
-        const bought = await client.POST("/products/{id}/buy", {
-            params: { path: { id: product.id } },
+        const bought = await buyProduct({
+            client,
+            throwOnError: false,
+            path: { id: product.id },
+            headers: { "idempotency-key": crypto.randomUUID() },
             body: { brokerId },
         });
         if (bought.error || !bought.data)
@@ -363,23 +382,27 @@ async function main() {
     let polling = true;
     const poll = (async () => {
         while (polling) {
-            const { data } = await client.GET("/trading-accounts", {
-                params: { query: { page: 1, pageSize: 100 } },
+            const { data } = await listTradingAccounts({
+                client,
+                throwOnError: false,
+                query: { page: 1, pageSize: 100 },
             });
             if (data) {
                 status.active = 0;
                 status.passed = 0;
                 status.failed = 0;
-                for (const a of data.items) status[a.status]++;
+                for (const a of data.data) status[a.status]++;
                 let page = 2;
-                let seen = data.items.length;
+                let seen = data.data.length;
                 while (seen < data.total) {
-                    const next = await client.GET("/trading-accounts", {
-                        params: { query: { page, pageSize: 100 } },
+                    const next = await listTradingAccounts({
+                        client,
+                        throwOnError: false,
+                        query: { page, pageSize: 100 },
                     });
-                    if (!next.data?.items.length) break;
-                    for (const a of next.data.items) status[a.status]++;
-                    seen += next.data.items.length;
+                    if (!next.data?.data.length) break;
+                    for (const a of next.data.data) status[a.status]++;
+                    seen += next.data.data.length;
                     page += 1;
                 }
             }
@@ -438,5 +461,5 @@ async function main() {
     if (errors > 0) process.exit(1);
 }
 
-if (process.env.INGEST_LOAD_WORKER === "1") await workerMain();
+if (env.INGEST_LOAD_WORKER === "1") await workerMain();
 else await main();

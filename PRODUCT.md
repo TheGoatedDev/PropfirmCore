@@ -37,7 +37,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 - Rules: targets and drawdowns are 0–1 fractions of start balance. Drawdown is static from start, not trailing (ADR 0009). Rule results are `pass`, `fail`, `continue`, `warn` and `flag`. A failed book is never reused.
 - Bridges: `loopback` and `webhook` only. An MT5 adapter is a future target, and no platform-specific integration exists yet.
 - Checkout: the `manual` adapter only. No card processor is integrated.
-- Currency is a single firm-level setting. Times use Luxon and the firm timezone.
+- Currency is a single firm-level setting. Times use date-fns (`@date-fns/tz`) and the firm timezone.
 - Modules: `kyc` (gate on `payout` or `funded`), `affiliates`, and `multiBrand` (a flag only, unimplemented).
 - Firm branding is undecided. PropfirmCore is meant to be white-labelled by each firm, but there is no firm logo, name or theme override in the UI yet. Today the apps are titled "Trader" and "Admin".
 - Stack: React, Vite, TanStack Router and Query, Tailwind v4 and shadcn on `@base-ui/react`, all shared through `packages/ui`.
@@ -52,7 +52,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 
 - `CONTEXT.md` (glossary) and `docs/adr/0001`–`0013` (decisions).
 - `packages/config/firm.example.json`: the example firm "Acme" with the "50k one-step" Product (fee $99, 50,000 balance, 6% target, 5% max drawdown, 2% daily drawdown, 4 min trading days, 80% payout split). This is sample data, not a customer.
-- `e2e/smoke/challenge-flow.spec.ts`: the end-to-end buy-to-active flow.
+- `apps/trader-web/e2e/smoke/challenge-flow.spec.ts`: the end-to-end buy-to-active flow.
 - There are no customers, testimonials, logos, pricing for PropfirmCore itself, or benchmarks. Future work must not invent them.
 
 ## Product Principles

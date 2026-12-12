@@ -1,0 +1,301 @@
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import { roleHasPermission } from "@propfirmcore/access/server";
+import {
+    type Payout,
+    type PayoutOut,
+    payoutListSchema,
+    payoutOutSchema,
+    requestPayoutBodySchema,
+} from "@propfirmcore/contracts/payouts";
+import {
+    fromMinor,
+    idParamSchema,
+    toMinor,
+} from "@propfirmcore/contracts/shared";
+import { event } from "@propfirmcore/telemetry";
+import type { AppEnv } from "@/container.ts";
+import type { Payouts } from "@/modules/payouts/application/payouts.service.ts";
+import {
+    accountOwner,
+    getPayout,
+    listPayouts,
+} from "@/modules/payouts/infrastructure/payouts.repo.ts";
+import { orProblem } from "@/shared/errors.ts";
+import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
+import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
+import { tags } from "@/shared/openapi.ts";
+import { createdAtListQuerySchema } from "@/shared/pagination.ts";
+import { Problem, problem } from "@/shared/problem.ts";
+import { roleOf } from "@/shared/session.ts";
+
+/** Money on the wire is integer minor units with an upper-case ISO code. */
+function payoutOut(p: Payout): PayoutOut {
+    return {
+        ...p,
+        amount: toMinor(p.amount, p.currency),
+        currency: p.currency.toUpperCase(),
+        createdAt: p.createdAt.toISOString(),
+    };
+}
+
+export function mountPayouts(app: OpenAPIHono<AppEnv>) {
+    app.openapi(
+        createRoute({
+            method: "post",
+            path: "/trading-accounts/{id}/payouts",
+            operationId: "createPayout",
+            summary: "Request a payout",
+            tags: [tags.payouts],
+            request: {
+                params: idParamSchema,
+                headers: idempotencyHeaderSchema,
+                body: {
+                    content: {
+                        "application/json": { schema: requestPayoutBodySchema },
+                    },
+                    required: true,
+                },
+            },
+            responses: {
+                201: {
+                    description: "Payout requested. Status is pending.",
+                    headers: locationHeader,
+                    content: {
+                        "application/json": { schema: payoutOutSchema },
+                    },
+                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem(httpDesc.bridgeFailed),
+            },
+        }),
+        async (c) => {
+            const { auth, firm, payouts } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            const { id } = c.req.valid("param");
+            const { amount } = c.req.valid("json");
+            const { payout } = orProblem(
+                await payouts.request({
+                    userId: session.user.id,
+                    tradingAccountId: id,
+                    amount: fromMinor(amount, firm.checkout.currency),
+                }),
+            );
+            c.header("Location", v1Path(`/payouts/${payout.id}`));
+            return c.json(payoutOut(payout), 201);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/trading-accounts/{id}/payouts",
+            operationId: "listTradingAccountPayouts",
+            summary: "List a trading account's payouts",
+            tags: [tags.payouts],
+            request: { params: idParamSchema, query: createdAtListQuerySchema },
+            responses: {
+                200: {
+                    description: "Payouts on this trading account, by id.",
+                    content: {
+                        "application/json": { schema: payoutListSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+                422: problem(httpDesc.invalid),
+            },
+        }),
+        async (c) => {
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            const { id } = c.req.valid("param");
+            event.set({ "app.trading_account.id": id });
+            const owner = await accountOwner(db, id);
+            if (owner === undefined) throw new Problem(404);
+            const role = roleOf(session.user);
+            const own = owner === session.user.id;
+            if (
+                !own &&
+                !roleHasPermission(role, "tradingAccount", "read") &&
+                !roleHasPermission(role, "payout", "read")
+            ) {
+                throw new Problem(404);
+            }
+            const page = await listPayouts(
+                db,
+                { tradingAccountId: id },
+                c.req.valid("query"),
+            );
+            event.set({ "app.payout.count": page.data.length });
+            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/payouts",
+            operationId: "listPayouts",
+            summary: "List payouts",
+            tags: [tags.payouts],
+            request: { query: createdAtListQuerySchema },
+            responses: {
+                200: {
+                    description: "Payouts you can see, by id.",
+                    content: {
+                        "application/json": { schema: payoutListSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                422: problem(httpDesc.invalid),
+            },
+        }),
+        async (c) => {
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            const role = roleOf(session.user);
+            const page = await listPayouts(
+                db,
+                roleHasPermission(role, "payout", "list")
+                    ? {}
+                    : { userId: session.user.id },
+                c.req.valid("query"),
+            );
+            event.set({ "app.payout.count": page.data.length });
+            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/payouts/{id}",
+            operationId: "getPayout",
+            summary: "Get a payout",
+            tags: [tags.payouts],
+            request: { params: idParamSchema },
+            responses: {
+                200: {
+                    description: "The payout.",
+                    content: {
+                        "application/json": { schema: payoutOutSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+            },
+        }),
+        async (c) => {
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            const { id } = c.req.valid("param");
+            event.set({ "app.payout.id": id });
+            const payout = await getPayout(db, id);
+            if (!payout) throw new Problem(404);
+            event.set({
+                "app.payout.status": payout.status,
+                "app.trading_account.id": payout.tradingAccountId,
+            });
+            const role = roleOf(session.user);
+            const own = payout.userId === session.user.id;
+            if (!own && !roleHasPermission(role, "payout", "read")) {
+                throw new Problem(404);
+            }
+            return c.json(payoutOut(payout), 200);
+        },
+    );
+
+    function adminAction(
+        action: "approve" | "reject" | "pay",
+        permission: "approve" | "reject" | "pay",
+        summary: string,
+        description: string,
+        run: (p: Payouts) => Payouts["approve"],
+    ) {
+        app.openapi(
+            createRoute({
+                method: "post",
+                path: `/payouts/{id}/${action}`,
+                operationId: `${action}Payout`,
+                summary,
+                tags: [tags.payouts],
+                request: {
+                    params: idParamSchema,
+                    headers: idempotencyHeaderSchema,
+                },
+                responses: {
+                    200: {
+                        description,
+                        content: {
+                            "application/json": { schema: payoutOutSchema },
+                        },
+                    },
+                    401: problem(httpDesc.unauthorized),
+                    403: problem(httpDesc.forbidden),
+                    404: problem(httpDesc.notFound),
+                    409: problem(httpDesc.stateConflict),
+                    422: problem(httpDesc.invalid),
+                    502: problem(httpDesc.bridgeFailed),
+                },
+            }),
+            async (c) => {
+                const { auth, payouts } = c.var.scope.cradle;
+                const session = await auth.api.getSession({
+                    headers: c.req.raw.headers,
+                });
+                if (!session) throw new Problem(401);
+                if (
+                    !roleHasPermission(
+                        roleOf(session.user),
+                        "payout",
+                        permission,
+                    )
+                ) {
+                    throw new Problem(403);
+                }
+                const { id } = c.req.valid("param");
+                const { payout } = orProblem(await run(payouts)(id));
+                return c.json(payoutOut(payout), 200);
+            },
+        );
+    }
+
+    adminAction(
+        "approve",
+        "approve",
+        "Approve a payout",
+        "Payout approved. Bridge withdrew from the trading account.",
+        (p) => p.approve,
+    );
+    adminAction(
+        "reject",
+        "reject",
+        "Reject a payout",
+        "Payout rejected. Approved payouts are deposited back.",
+        (p) => p.reject,
+    );
+    adminAction(
+        "pay",
+        "pay",
+        "Mark a payout paid",
+        "Payout marked paid. Cash sent outside the system.",
+        (p) => p.markPaid,
+    );
+}

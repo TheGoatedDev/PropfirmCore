@@ -1,7 +1,8 @@
-import type { DailyClose, Phase, Product } from "@propfirmcore/config";
+import type { DailyClose, Phase, Product } from "@propfirmcore/contracts/firm";
+import type { Fill, Position, Snapshot } from "@propfirmcore/contracts/ingest";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { tradingDayKey } from "./calendar.ts";
 import { builtinRules, type ExistingBreach, type RuleEval } from "./rules.ts";
-import type { Fill, Position, Snapshot, TradingAccount } from "./schemas.ts";
 
 export type RuleBreach = {
     ruleId: string;

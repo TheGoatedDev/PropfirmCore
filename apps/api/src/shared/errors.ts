@@ -1,0 +1,94 @@
+import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import type { Result } from "neverthrow";
+import { httpDesc } from "./http.ts";
+import { Problem, problemResponse } from "./problem.ts";
+
+/**
+ * Expected failures a service returns as `Err`. The key is the problem
+ * `code`; the value is its status, default detail and, for a 422, the body
+ * field it is about (sent as `errors[]`).
+ */
+const expected = {
+    not_found: [404],
+    forbidden: [403],
+    unknown_role: [422, "No Role has this name.", "role"],
+    exists: [409, "exists"],
+    last_admin: [409, httpDesc.lastAdmin],
+    role_in_use: [409, httpDesc.roleInUse],
+    in_use: [409],
+    firm_id_immutable: [409, "id is immutable"],
+    unknown_id: [422],
+    kyc_required: [403, "kyc required"],
+    not_pending: [409, "not pending"],
+    not_approved: [409, "not approved"],
+    already_paid: [409, "already paid"],
+    not_funded: [409, "not funded"],
+    not_active: [409, "Only an active trading account can be failed."],
+    not_failed: [409, "Only a failed trading account can be reactivated."],
+    frozen: [409, "Trading is frozen until the pending payout is decided."],
+    uncoverable: [409, "uncoverable"],
+    bridge_not_webhook: [409, "A Bridge key needs a webhook bridge."],
+    amount_too_high: [422, "amount too high", "amount"],
+    unknown_product: [422, "unknown product", "productId"],
+    unknown_broker: [422, "unknown broker", "brokerId"],
+    unknown_provider: [422, "unknown provider", "provider"],
+    // The signature or proof did not check out.
+    payment_not_verified: [401],
+    idempotency_key_reused: [
+        422,
+        "This Idempotency-Key was used for a different request.",
+    ],
+    idempotency_key_in_use: [
+        409,
+        "A request with this Idempotency-Key is still running.",
+    ],
+    bridge_failed: [502, "bridge failed"],
+    unknown_bridge: [500, "unknown bridge"],
+    ingest_unavailable: [503],
+} satisfies Record<string, [ContentfulStatusCode, string?, string?]>;
+
+export type AppError = keyof typeof expected;
+
+/** Status and default detail of a service error code, for its problem page. */
+export function describeError(
+    code: string,
+): { status: number; detail?: string } | undefined {
+    const entry = (expected as Record<string, [number, string?, string?]>)[
+        code
+    ];
+    return entry && { status: entry[0], detail: entry[1] };
+}
+
+type FieldError = { path: string; message: string };
+
+/** An expected failure, optionally with a detail (and 422 errors) of its own. */
+export type AppFailure =
+    | AppError
+    | { code: AppError; detail: string; errors?: FieldError[] };
+
+export function toProblem(failure: AppFailure): Problem {
+    const code = typeof failure === "string" ? failure : failure.code;
+    const [status, fallback, path] = expected[code] as [
+        ContentfulStatusCode,
+        string?,
+        string?,
+    ];
+    const detail = typeof failure === "string" ? fallback : failure.detail;
+    const errors =
+        (typeof failure === "string" ? undefined : failure.errors) ??
+        (path ? [{ path, message: detail ?? code }] : undefined);
+    return new Problem(status, code, detail, errors);
+}
+
+/** The Ok value, or the Err as a problem+json response via app.onError. */
+export function orProblem<T>(result: Result<T, AppFailure>): T {
+    if (result.isErr()) throw toProblem(result.error);
+    return result.value;
+}
+
+/** The failure as a problem+json response, for middleware outside onError. */
+export function failureResponse(c: Context, failure: AppFailure): Response {
+    const p = toProblem(failure);
+    return problemResponse(c, p.status, p.code, p.detail);
+}

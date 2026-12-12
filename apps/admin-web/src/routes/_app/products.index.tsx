@@ -1,10 +1,20 @@
 import { Button } from "@propfirmcore/ui/components/button";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+    createFileRoute,
+    stripSearchParams,
+    useNavigate,
+} from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useCan } from "../../access.ts";
-import { ProductsTable } from "../../components/products-table.tsx";
+import {
+    ProductsTable,
+    productSearchDefaults,
+    productSearchSchema,
+} from "@/features/firm/products-table.tsx";
+import { useCan } from "@/hooks/use-access.ts";
 
 export const Route = createFileRoute("/_app/products/")({
+    validateSearch: productSearchSchema,
+    search: { middlewares: [stripSearchParams(productSearchDefaults)] },
     component: Products,
 });
 

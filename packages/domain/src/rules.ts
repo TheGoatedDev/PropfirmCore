@@ -1,6 +1,7 @@
-import type { DailyClose, Ruleset } from "@propfirmcore/config";
+import type { DailyClose, Ruleset } from "@propfirmcore/contracts/firm";
+import type { Fill, Position } from "@propfirmcore/contracts/ingest";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { isWeekend } from "./calendar.ts";
-import type { Fill, Position, TradingAccount } from "./schemas.ts";
 
 export type RuleResult = "pass" | "fail" | "continue" | "warn" | "flag";
 

@@ -2,17 +2,13 @@
     "name": "@propfirmcore/config",
     "version": "0.0.0",
     "private": true,
+    "description": "Firm config seed files (firm.example.json, firm.mock.json). Schemas live in @propfirmcore/contracts/firm.",
     "type": "module",
     "exports": {
-        ".": "./src/index.ts"
+        "./firm.example.json": "./firm.example.json",
+        "./firm.mock.json": "./firm.mock.json"
     },
     "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json"
-    },
-    "dependencies": {
-        "zod": "4.5.4"
-    },
-    "devDependencies": {
-        "typescript": "7.0.2"
+        "lint": "biome check ."
     }
 }

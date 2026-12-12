@@ -17,8 +17,9 @@
             "!playwright-report",
             "!test-results",
             "!packages/api-client/openapi.json",
-            "!packages/api-client/src/schema.ts",
-            "!apps/server/drizzle",
+            "!packages/api-client/src/gen",
+            "!packages/api-client/kubb-lock.json",
+            "!packages/db/drizzle",
             "!**/routeTree.gen.ts"
         ]
     },

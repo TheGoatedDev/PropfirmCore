@@ -1,21 +1,25 @@
-import type { DailyClose } from "@propfirmcore/config";
-import { DateTime } from "luxon";
+import { TZDate } from "@date-fns/tz";
+import type { DailyClose } from "@propfirmcore/contracts/firm";
+import {
+    addDays,
+    format,
+    isValid,
+    isWeekend as onWeekend,
+    parseISO,
+} from "date-fns";
+
+function inZone(iso: string, tz: string): TZDate {
+    const dt = new TZDate(parseISO(iso).getTime(), tz);
+    if (!isValid(dt)) throw new Error(`bad ts: ${iso}`);
+    return dt;
+}
 
 export function tradingDayKey(iso: string, dailyClose: DailyClose): string {
-    const dt = DateTime.fromISO(iso, { zone: dailyClose.tz });
-    if (!dt.isValid) throw new Error(`bad ts: ${iso}`);
-    const date = dt.toISODate();
-    if (!date) throw new Error(`bad ts: ${iso}`);
-    if (dt.toFormat("HH:mm") >= dailyClose.time) {
-        const next = dt.plus({ days: 1 }).toISODate();
-        if (!next) throw new Error(`bad ts: ${iso}`);
-        return next;
-    }
-    return date;
+    const dt = inZone(iso, dailyClose.tz);
+    const day = format(dt, "HH:mm") >= dailyClose.time ? addDays(dt, 1) : dt;
+    return format(day, "yyyy-MM-dd");
 }
 
 export function isWeekend(iso: string, tz: string): boolean {
-    const dt = DateTime.fromISO(iso, { zone: tz });
-    if (!dt.isValid) throw new Error(`bad ts: ${iso}`);
-    return dt.weekday >= 6;
+    return onWeekend(inZone(iso, tz));
 }

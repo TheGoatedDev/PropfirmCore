@@ -1,8 +1,13 @@
+import { createRequire } from "node:module";
 import { configDefaults, defineConfig } from "vitest/config";
 
-const exclude = [...configDefaults.exclude, "e2e/**"];
+const require = createRequire(import.meta.url);
+
+// .claude/worktrees holds agent checkouts of this repo.
+const exclude = [...configDefaults.exclude, "**/e2e/**", ".claude/**"];
 
 export default defineConfig({
+    resolve: { tsconfigPaths: true },
     test: {
         passWithNoTests: true,
         coverage: {
@@ -12,6 +17,7 @@ export default defineConfig({
         },
         projects: [
             {
+                extends: true,
                 test: {
                     name: "unit",
                     env: { LOG_LEVEL: "silent" },
@@ -19,12 +25,17 @@ export default defineConfig({
                 },
             },
             {
+                extends: true,
                 test: {
                     name: "int",
                     include: ["**/*.int.test.ts"],
                     exclude,
                     fileParallelism: false,
-                    globalSetup: ["./test/vitest-global-setup.ts"],
+                    globalSetup: [
+                        require.resolve(
+                            "@propfirmcore/test-utils/vitest-global-setup",
+                        ),
+                    ],
                 },
             },
         ],

@@ -283,7 +283,7 @@ These are the workhorse of both apps (TanStack Table through `DataTable`).
 ### Settings Forms
 - **Layout:** one form, split into sections by a hairline. Each section has a 15rem left column (h2 title + one-sentence muted description) and a fields grid (two columns from `sm`, capped at 42rem). No cards. Mobile stacks the title above its fields.
 - **Pick, don't type:** use `Select` for short fixed lists, `Combobox` for long ones (timezone, currency) with the code or UTC offset as a muted hint, `ChoiceGroup` radio cards when each option needs a sentence, `Switch` rows for on/off modules, and `type="time"` for clock times.
-- **Validation:** the form resolves against the config package's schema (`firmSettingsSchema`), so the client rules are the server rules. Errors show under the field once it is touched.
+- **Validation:** the form resolves against the contracts package schema (`firmSettingsSchema` in `@propfirmcore/contracts/firm`), so the client rules are the server rules. Errors show under the field once it is touched.
 - **Save bar:** `SaveBar` from `@propfirmcore/ui/components/settings`, sticky at the bottom, translucent with blur. It says "Unsaved changes" or "All changes saved". Discard appears only when dirty, and Save stays disabled until something changes. Create pages label it "Create broker" or "Create product".
 - **Shared pieces:** `SettingsSection` + `SaveBar` drive the firm, broker and product forms. Read-only IDs are muted inputs with a "cannot change" hint. Rule fractions are edited as percentages with a % suffix, and stored 0–1.
 
@@ -309,7 +309,7 @@ These are the workhorse of both apps (TanStack Table through `DataTable`).
 ### Numbers and Time
 - **Amounts** use `formatAmount` (`packages/ui/src/lib/format.ts`): grouped, two decimals, no currency symbol. The trader API does not expose the firm currency, and Sim is not cash.
 - **Enum values** (status, role, kind, mode, side, rule ids) display through `formatEnum`, in sentence case: `active` shows as "Active" and `debitOnApprove` as "Debit on approve". Stored and sent values stay as the API defines them. `StatusBadge` and `SelectValue` render functions apply it.
-- **Rule fractions** use `formatPercent`. **Timestamps** use `formatDateTime` (Luxon, medium date with seconds, viewer's zone).
+- **Rule fractions** use `formatPercent`. **Timestamps** use `formatDateTime` (Intl, medium date with seconds, viewer's zone).
 - **Tables** render tabular numerals. Numeric columns (amount, equity, qty, price) align right.
 
 ### Navigation

@@ -1,4 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
+import {
+    adminPort,
+    adminUrl,
+    apiPort,
+    apiUrl,
+    traderPort,
+    traderUrl,
+} from "@propfirmcore/test-utils/ports";
+
+/** The SPAs proxy /api to the test API, wherever it listens. */
+const webEnv = { API_PORT: apiPort };
 
 export default defineConfig({
     fullyParallel: false,
@@ -13,24 +24,35 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
     },
     projects: [
-        { name: "smoke", testDir: "./e2e/smoke" },
-        { name: "regression", testDir: "./e2e/regression" },
+        {
+            name: "smoke",
+            testDir: "./apps",
+            testMatch: "*/e2e/smoke/**/*.spec.ts",
+        },
+        {
+            name: "regression",
+            testDir: "./apps",
+            testMatch: "*/e2e/regression/**/*.spec.ts",
+        },
     ],
     webServer: [
         {
-            command: "node --experimental-strip-types test/start-api-worker.ts",
-            url: "http://localhost:3000/health",
+            command:
+                "node --experimental-strip-types packages/test-utils/src/start-api-worker.ts",
+            url: `${apiUrl}/health`,
             reuseExistingServer: false,
             timeout: 120_000,
         },
         {
             command: "pnpm --filter @propfirmcore/trader-web dev",
-            url: "http://localhost:5173",
+            url: traderUrl,
+            env: { ...webEnv, TRADER_WEB_PORT: traderPort },
             reuseExistingServer: false,
         },
         {
             command: "pnpm --filter @propfirmcore/admin-web dev",
-            url: "http://localhost:5174",
+            url: adminUrl,
+            env: { ...webEnv, ADMIN_WEB_PORT: adminPort },
             reuseExistingServer: false,
         },
     ],

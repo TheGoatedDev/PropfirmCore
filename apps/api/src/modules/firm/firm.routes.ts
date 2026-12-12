@@ -1,0 +1,139 @@
+import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import { roleHasPermission } from "@propfirmcore/access/server";
+import {
+    type FirmConfig,
+    type FirmView,
+    firmConfigWriteWireSchema,
+    firmViewWireSchema,
+    refineFirmConfig,
+} from "@propfirmcore/contracts/firm";
+import type { AppEnv } from "@/container.ts";
+import { type BrokerSecrets, brokerSecrets } from "@/modules/brokers/index.ts";
+import { orProblem } from "@/shared/errors.ts";
+import {
+    etagHeader,
+    etagOf,
+    ifMatchHeaderSchema,
+    requireIfMatch,
+} from "@/shared/etag.ts";
+import { httpDesc } from "@/shared/http.ts";
+import { tags } from "@/shared/openapi.ts";
+import { Problem, problem } from "@/shared/problem.ts";
+import { roleOf } from "@/shared/session.ts";
+
+export function firmView(
+    firm: FirmConfig,
+    secrets: BrokerSecrets = brokerSecrets,
+): FirmView {
+    return {
+        ...firm,
+        brokers: firm.brokers.map((b) => {
+            const s = secrets.get(b.id);
+            return {
+                ...b,
+                hasIngestKey: s?.hasIngestKey ?? false,
+                hasBridgeKey: Boolean(s?.bridgeKey),
+                bridgeDisabledAt: s?.bridgeDisabledAt?.toISOString() ?? null,
+            };
+        }),
+    };
+}
+
+export function mountFirm(app: OpenAPIHono<AppEnv>) {
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/firm",
+            operationId: "getFirm",
+            summary: "Get the live Firm config",
+            tags: [tags.firm],
+            responses: {
+                200: {
+                    description: "The live Firm config.",
+                    headers: etagHeader,
+                    content: {
+                        "application/json": { schema: firmViewWireSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+            },
+        }),
+        async (c) => {
+            const { auth, firmService } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
+                throw new Problem(403);
+            }
+            const view = firmService.view();
+            c.header("ETag", etagOf(view));
+            return c.json(view, 200);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "put",
+            path: "/firm",
+            operationId: "replaceFirm",
+            summary: "Replace the Firm config",
+            tags: [tags.firm],
+            description:
+                "Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.",
+            request: {
+                headers: ifMatchHeaderSchema,
+                body: {
+                    content: {
+                        "application/json": {
+                            schema: firmConfigWriteWireSchema.superRefine(
+                                refineFirmConfig,
+                            ),
+                        },
+                    },
+                    required: true,
+                },
+            },
+            responses: {
+                200: {
+                    description: "The live Firm config after replace.",
+                    headers: etagHeader,
+                    content: {
+                        "application/json": { schema: firmViewWireSchema },
+                    },
+                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                409: problem(
+                    "The id changed, or a product or broker still in use is missing.",
+                ),
+                412: problem(httpDesc.preconditionFailed),
+                422: problem(httpDesc.invalid),
+                428: problem(httpDesc.preconditionRequired),
+            },
+        }),
+        async (c) => {
+            const { auth, firmService } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) throw new Problem(401);
+            if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
+                throw new Problem(403);
+            }
+            requireIfMatch(
+                c.req.valid("header")["if-match"],
+                etagOf(firmService.liveView()),
+            );
+            const body = c.req.valid("json");
+            const view = orProblem(
+                await firmService.replace({ ...body, name: body.name.trim() }),
+            );
+            c.header("ETag", etagOf(view));
+            return c.json(view, 200);
+        },
+    );
+}

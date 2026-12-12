@@ -1,0 +1,64 @@
+import { z } from "zod";
+import {
+    currencyCodeSchema,
+    cursorPageSchema,
+    minorUnitsSchema,
+} from "#/shared/index.ts";
+import { tradingAccountWireSchema } from "#/trading-accounts/index.ts";
+
+export const paymentStatuses = [
+    "pending",
+    "paid",
+    "failed",
+    "canceled",
+] as const;
+
+export const paymentSchema = z.object({
+    id: z.string(),
+    userId: z.string(),
+    productId: z.string(),
+    amount: z.number(),
+    currency: z.string(),
+    provider: z.string(),
+    providerRef: z.string().nullable(),
+    status: z.enum(paymentStatuses),
+    brokerId: z.string(),
+    tradingAccountId: z.string().nullable(),
+    createdAt: z.date(),
+});
+
+/** A payment on the wire: money in integer minor units. */
+export const paymentOutSchema = paymentSchema.extend({
+    amount: minorUnitsSchema,
+    currency: currencyCodeSchema,
+    createdAt: z.iso.datetime(),
+});
+
+export const paymentListSchema = cursorPageSchema(paymentOutSchema);
+
+export const buyProductBodySchema = z.object({
+    brokerId: z.string().min(1),
+});
+
+export const checkoutStartedSchema = z.object({
+    payment: paymentOutSchema.nullable(),
+    tradingAccount: tradingAccountWireSchema.nullable(),
+    redirectUrl: z.string().nullable(),
+});
+
+export const paymentCompletedSchema = z.object({
+    payment: paymentOutSchema,
+    tradingAccount: tradingAccountWireSchema.nullable(),
+});
+
+export const paymentWebhookParamSchema = z.object({
+    provider: z.string().min(1),
+});
+
+export const paymentWebhookReceivedSchema = z.object({
+    ok: z.literal(true),
+    paymentId: z.string(),
+});
+
+export type Payment = z.infer<typeof paymentSchema>;
+export type PaymentOut = z.infer<typeof paymentOutSchema>;

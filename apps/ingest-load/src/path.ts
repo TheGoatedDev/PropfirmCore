@@ -1,5 +1,11 @@
-import type { Ruleset } from "@propfirmcore/config";
-import { DateTime } from "luxon";
+import { tz } from "@date-fns/tz";
+import type { Ruleset } from "@propfirmcore/contracts/firm";
+import {
+    addMilliseconds,
+    isValid,
+    parseISO,
+    addDays as plusDays,
+} from "date-fns";
 
 export const behaviors = ["passEval", "blowMaxDd", "blowDailyDd"] as const;
 export type Behavior = (typeof behaviors)[number];
@@ -15,18 +21,20 @@ export type Path = {
     lastTs: string;
 };
 
-function plus(iso: string, duration: { days?: number; milliseconds?: number }) {
-    const out = DateTime.fromISO(iso, { zone: "utc" }).plus(duration).toISO();
-    if (!out) throw new Error(`bad ts: ${iso}`);
-    return out;
+const utc = tz("UTC");
+
+function parse(iso: string): Date {
+    const dt = parseISO(iso);
+    if (!isValid(dt)) throw new Error(`bad ts: ${iso}`);
+    return dt;
 }
 
 export function addDays(iso: string, days: number): string {
-    return plus(iso, { days });
+    return new Date(+plusDays(parse(iso), days, { in: utc })).toISOString();
 }
 
 export function addMs(iso: string, ms: number): string {
-    return plus(iso, { milliseconds: ms });
+    return addMilliseconds(parse(iso), ms).toISOString();
 }
 
 function snap(equity: number, ts: string): Step {

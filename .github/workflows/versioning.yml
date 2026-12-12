@@ -1,0 +1,26 @@
+name: versioning
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+concurrency:
+    group: versioning
+    cancel-in-progress: false
+
+jobs:
+    release-please:
+        runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+        timeout-minutes: 10
+        steps:
+            # No deploy-prod.yml yet (docs/adr/0018): add the "Start production deploy"
+            # dispatch step and `actions: write` when hosting is chosen.
+            - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+              id: release
+              with:
+                  config-file: release-please-config.json
+                  manifest-file: .release-please-manifest.json

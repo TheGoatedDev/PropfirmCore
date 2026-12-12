@@ -1,5 +1,31 @@
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { Popover } from "@base-ui/react/popover";
+import { Button } from "@propfirmcore/ui/components/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@propfirmcore/ui/components/dropdown-menu";
+import { Input } from "@propfirmcore/ui/components/input";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@propfirmcore/ui/components/table";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@propfirmcore/ui/components/tooltip";
+import {
+    type DataTableFeatures,
+    features,
+} from "@propfirmcore/ui/lib/data-table-features";
 import {
     type Column,
     type ColumnDef,
@@ -19,29 +45,6 @@ import {
     Search,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
-import { Input } from "@/components/input";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/table";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/tooltip";
-import { type DataTableFeatures, features } from "@/lib/data-table-features";
 
 export type { ColumnFiltersState, PaginationState, SortingState };
 export { type DataTableFeatures, features };

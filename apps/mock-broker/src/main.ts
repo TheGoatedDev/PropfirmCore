@@ -8,16 +8,8 @@ import {
     postSnapshot,
     trySeedBook,
 } from "@propfirmcore/mock-broker";
+import { env } from "./env.ts";
 import { log } from "./logger.ts";
-
-function env(name: string, fallback?: string): string {
-    const v = process.env[name] ?? fallback;
-    if (v == null || v === "") {
-        log.error(`missing ${name}`);
-        process.exit(1);
-    }
-    return v;
-}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -33,30 +25,29 @@ async function waitHealth(baseUrl: string) {
     }
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readText(req: IncomingMessage): Promise<string> {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    if (chunks.length === 0) return {};
-    return JSON.parse(Buffer.concat(chunks).toString()) as unknown;
+    return Buffer.concat(chunks).toString();
 }
 
-function accountIdOf(body: unknown): string | undefined {
-    if (!body || typeof body !== "object" || !("accountId" in body)) {
+/** `data.accountId` of a bridge payload, to seed its book first. */
+function accountIdOf(raw: string): string | undefined {
+    try {
+        const id = (JSON.parse(raw) as { data?: { accountId?: unknown } }).data
+            ?.accountId;
+        return typeof id === "string" && id.length > 0 ? id : undefined;
+    } catch {
         return undefined;
     }
-    const id = body.accountId;
-    return typeof id === "string" && id.length > 0 ? id : undefined;
 }
 
-const baseUrl = env("BASE_URL", "http://localhost:3000");
-const apiKey = env("MOCK_INGEST_KEY", "dev");
-const port = Number(env("MOCK_BROKER_PORT", "4000"));
-const tickMs = Number(env("TICK_MS", "1000"));
-const expectedKey = process.env.MOCK_BRIDGE_KEY || undefined;
-const wantedIds = (process.env.ACCOUNT_IDS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+const baseUrl = env.BASE_URL;
+const apiKey = env.MOCK_INGEST_KEY;
+const port = env.MOCK_BROKER_PORT;
+const tickMs = env.TICK_MS;
+const expectedKey = env.MOCK_BRIDGE_KEY;
+const wantedIds = env.ACCOUNT_IDS;
 const client = makeIngestClient(baseUrl, apiKey);
 const books = new Map<string, MockBook>();
 
@@ -73,15 +64,14 @@ const server = createServer((req, res) => {
         res.writeHead(404).end();
         return;
     }
-    const headerKey =
-        typeof req.headers["x-api-key"] === "string"
-            ? req.headers["x-api-key"]
-            : undefined;
-    void readJson(req)
-        .then(async (body) => {
-            const id = accountIdOf(body);
+    const headers = Object.fromEntries(
+        Object.entries(req.headers).map(([k, v]) => [k, String(v ?? "")]),
+    );
+    void readText(req)
+        .then(async (raw) => {
+            const id = accountIdOf(raw);
             if (id) await ensure(id);
-            const result = handleBridge(books, expectedKey, headerKey, body);
+            const result = handleBridge(books, expectedKey, headers, raw);
             if (result.body) {
                 res.writeHead(result.status, {
                     "content-type": "application/json",

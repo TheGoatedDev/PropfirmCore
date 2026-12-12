@@ -1,10 +1,20 @@
 import { Button } from "@propfirmcore/ui/components/button";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+    createFileRoute,
+    stripSearchParams,
+    useNavigate,
+} from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useCan } from "../../access.ts";
-import { BrokersTable } from "../../components/brokers-table.tsx";
+import {
+    BrokersTable,
+    brokerSearchDefaults,
+    brokerSearchSchema,
+} from "@/features/brokers/brokers-table.tsx";
+import { useCan } from "@/hooks/use-access.ts";
 
 export const Route = createFileRoute("/_app/brokers/")({
+    validateSearch: brokerSearchSchema,
+    search: { middlewares: [stripSearchParams(brokerSearchDefaults)] },
     component: Brokers,
 });
 
