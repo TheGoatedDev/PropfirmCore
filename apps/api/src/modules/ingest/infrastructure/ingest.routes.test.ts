@@ -5,9 +5,9 @@ import { createApp } from "@/app.ts";
 import { createAppContainer } from "@/container.ts";
 import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
+import type { IngestPublish } from "@/modules/ingest/domain/ingest-bus.ts";
 import type { Payouts } from "@/modules/payouts/index.ts";
 import type { Auth } from "@/shared/auth.ts";
-import type { IngestPublish } from "./ingest-bus.ts";
 
 // Idempotency is covered by idempotency.int.test.ts; it needs Postgres.
 vi.mock("@/shared/idempotency.ts", async (importOriginal) => ({

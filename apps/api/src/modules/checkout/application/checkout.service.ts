@@ -1,11 +1,17 @@
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
+import {
+    completePayment,
+    type PaymentDone,
+} from "@/modules/checkout/application/complete-payment.ts";
+import { startCheckout } from "@/modules/checkout/application/start-checkout.ts";
+import type { VerifyInput } from "@/modules/checkout/domain/checkout.port.ts";
+import {
+    getPayment,
+    listPayments,
+} from "@/modules/checkout/infrastructure/checkout.repo.ts";
+import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
-import type { VerifyInput } from "./checkout.port.ts";
-import { getPayment, listPayments } from "./checkout.repo.ts";
-import { getAdapter } from "./checkout-adapters.ts";
-import { completePayment, type PaymentDone } from "./complete-payment.ts";
-import { startCheckout } from "./start-checkout.ts";
 
 function done<T extends Partial<PaymentDone>>(result: T): T {
     event.set({

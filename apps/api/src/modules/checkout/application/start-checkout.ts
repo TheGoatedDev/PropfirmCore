@@ -4,13 +4,13 @@ import { type Db, payments } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { err, ok, type ResultAsync, safeTry } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
-import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
-import { getAdapter } from "./checkout-adapters.ts";
 import {
     type CompletePaymentError,
     completePayment,
     type PaymentDone,
-} from "./complete-payment.ts";
+} from "@/modules/checkout/application/complete-payment.ts";
+import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
+import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
 export function productFee(firm: FirmConfig, productId: string): number | null {
     const product = firm.products.find((p) => p.id === productId);

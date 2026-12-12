@@ -25,9 +25,15 @@ import {
 } from "vitest";
 import { createAppContainer } from "@/container.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
-import type { Settle } from "./ingest.service.ts";
-import { encodeMsg, ingestSnapshotSubject } from "./ingest-bus.ts";
-import { type SettleMsg, settleMessage } from "./nats-ingest-bus.ts";
+import type { Settle } from "@/modules/ingest/application/ingest.service.ts";
+import {
+    encodeMsg,
+    ingestSnapshotSubject,
+} from "@/modules/ingest/domain/ingest-bus.ts";
+import {
+    type SettleMsg,
+    settleMessage,
+} from "@/modules/ingest/infrastructure/nats-ingest-bus.ts";
 
 const spans = new InMemorySpanExporter();
 const provider = new TracerProvider({

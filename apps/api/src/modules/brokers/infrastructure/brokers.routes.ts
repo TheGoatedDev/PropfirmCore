@@ -8,12 +8,12 @@ import { brokerViewSchema } from "@propfirmcore/contracts/firm";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
+import { bridgeFailureLimit } from "@/modules/brokers/infrastructure/credentials.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
-import { bridgeFailureLimit } from "./credentials.ts";
 
 const errors = {
     401: problem(httpDesc.unauthorized),

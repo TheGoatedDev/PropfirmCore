@@ -1,6 +1,6 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { describe, expect, it } from "vitest";
-import { loopbackBridge } from "./loopback-bridge.ts";
+import { loopbackBridge } from "@/modules/brokers/infrastructure/loopback-bridge.ts";
 
 const account: TradingAccount = {
     id: "a1",

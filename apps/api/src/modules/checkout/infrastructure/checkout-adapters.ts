@@ -1,5 +1,5 @@
-import type { CheckoutAdapter } from "./checkout.port.ts";
-import { manualAdapter } from "./manual-checkout.ts";
+import type { CheckoutAdapter } from "@/modules/checkout/domain/checkout.port.ts";
+import { manualAdapter } from "@/modules/checkout/infrastructure/manual-checkout.ts";
 
 export const checkoutAdapters: Record<string, CheckoutAdapter> = {
     manual: manualAdapter,

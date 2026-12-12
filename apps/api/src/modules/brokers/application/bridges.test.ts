@@ -2,7 +2,7 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { Webhook } from "standardwebhooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getBridge } from "./bridges.ts";
+import { getBridge } from "@/modules/brokers/application/bridges.ts";
 
 const firm = {
     brokers: [

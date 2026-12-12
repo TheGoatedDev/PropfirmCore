@@ -12,7 +12,6 @@ import {
     withEvent,
 } from "@propfirmcore/telemetry";
 import type { AppContainer } from "@/container.ts";
-import { log } from "@/shared/logger.ts";
 import {
     decodeFills,
     decodeSnapshot,
@@ -22,7 +21,8 @@ import {
     ingestFillsSubject,
     ingestSnapshotSubject,
     ingestStream,
-} from "./ingest-bus.ts";
+} from "@/modules/ingest/domain/ingest-bus.ts";
+import { log } from "@/shared/logger.ts";
 
 type Nc = Awaited<ReturnType<typeof connect>>;
 

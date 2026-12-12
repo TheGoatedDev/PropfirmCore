@@ -1,5 +1,5 @@
 import { errAsync, okAsync } from "neverthrow";
-import type { CheckoutAdapter } from "./checkout.port.ts";
+import type { CheckoutAdapter } from "@/modules/checkout/domain/checkout.port.ts";
 
 export const manualAdapter: CheckoutAdapter = {
     async create(req) {

@@ -1,15 +1,18 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { brokerOf } from "@propfirmcore/domain";
-import type { Bridge } from "./bridge.port.ts";
+import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
 import {
     type BrokerSecrets,
     bridgeHealth,
     bridgeKeysOf,
     brokerSecrets,
-} from "./credentials.ts";
-import { loopbackBridge } from "./loopback-bridge.ts";
-import { createWebhookBridge, disabledBridge } from "./webhook-bridge.ts";
+} from "@/modules/brokers/infrastructure/credentials.ts";
+import { loopbackBridge } from "@/modules/brokers/infrastructure/loopback-bridge.ts";
+import {
+    createWebhookBridge,
+    disabledBridge,
+} from "@/modules/brokers/infrastructure/webhook-bridge.ts";
 
 export const bridges: Record<string, Bridge> = {
     loopback: loopbackBridge,

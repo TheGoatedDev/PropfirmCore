@@ -2,7 +2,10 @@ import { brokers, createDb } from "@propfirmcore/db";
 import { putFirm } from "@propfirmcore/test-utils/firm-fixture";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, inject, it } from "vitest";
-import { bridgeFailureLimit, bridgeHealth } from "./credentials.ts";
+import {
+    bridgeFailureLimit,
+    bridgeHealth,
+} from "@/modules/brokers/infrastructure/credentials.ts";
 
 const { db, pool } = createDb(inject("databaseUrl"));
 afterAll(() => pool.end());

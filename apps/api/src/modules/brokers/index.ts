@@ -1,11 +1,11 @@
 import { asFunction } from "awilix";
-import { makeBridgeOf } from "./bridges.ts";
-import { makeBrokers } from "./brokers.service.ts";
+import { makeBridgeOf } from "./application/bridges.ts";
+import { makeBrokers } from "./application/brokers.service.ts";
 
-export type { Bridge } from "./bridge.port.ts";
-export type { BridgeOf } from "./bridges.ts";
-export { mountBrokerCredentials } from "./brokers.routes.ts";
-export type { Brokers } from "./brokers.service.ts";
+export type { BridgeOf } from "./application/bridges.ts";
+export type { Brokers } from "./application/brokers.service.ts";
+export type { Bridge } from "./domain/bridge.port.ts";
+export { mountBrokerCredentials } from "./infrastructure/brokers.routes.ts";
 export {
     type BrokerSecrets,
     brokerSecrets,
@@ -13,7 +13,7 @@ export {
     ingestKeyPrefix,
     loadBrokerSecrets,
     putIngestKey,
-} from "./credentials.ts";
+} from "./infrastructure/credentials.ts";
 
 export const brokersModule = {
     bridgeOf: asFunction(makeBridgeOf).scoped(),

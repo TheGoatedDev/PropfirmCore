@@ -17,7 +17,10 @@ import {
     it,
     vi,
 } from "vitest";
-import { createWebhookBridge, disabledBridge } from "./webhook-bridge.ts";
+import {
+    createWebhookBridge,
+    disabledBridge,
+} from "@/modules/brokers/infrastructure/webhook-bridge.ts";
 
 const account: TradingAccount = {
     id: "a1",

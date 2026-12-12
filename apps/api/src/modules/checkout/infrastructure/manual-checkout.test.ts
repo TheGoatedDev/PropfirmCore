@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { manualAdapter } from "./manual-checkout.ts";
+import { manualAdapter } from "@/modules/checkout/infrastructure/manual-checkout.ts";
 
 describe("manualAdapter", () => {
     it("create has no redirect", async () => {

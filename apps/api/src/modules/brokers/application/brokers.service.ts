@@ -3,14 +3,14 @@ import { brokerOf } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { errAsync, type ResultAsync } from "neverthrow";
 import type { Infra } from "@/container.ts";
-import { firmView } from "@/modules/firm/index.ts";
 import {
     enableBridge,
     loadBrokerSecrets,
     revokeIngestKey,
     rotateIngestKey,
     setBridgeKey,
-} from "./credentials.ts";
+} from "@/modules/brokers/infrastructure/credentials.ts";
+import { firmView } from "@/modules/firm/index.ts";
 
 /** Broker credentials; every write reloads this process's key cache. */
 export function makeBrokers({

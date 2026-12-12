@@ -3,7 +3,10 @@ import type {
     IngestSnapshotMsg,
 } from "@propfirmcore/contracts/ingest";
 import type { Infra } from "@/container.ts";
-import { ingestFills, ingestSnapshot } from "./settle-ingest.ts";
+import {
+    ingestFills,
+    ingestSnapshot,
+} from "@/modules/ingest/application/settle-ingest.ts";
 
 /** Worker side: settle one message from the ingest stream. */
 export function makeSettle({

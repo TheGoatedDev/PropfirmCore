@@ -13,8 +13,8 @@ import {
     withEvent,
 } from "@propfirmcore/telemetry";
 import { Webhook } from "standardwebhooks";
-import type { Bridge } from "./bridge.port.ts";
-import type { BridgeHealth } from "./credentials.ts";
+import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
+import type { BridgeHealth } from "@/modules/brokers/infrastructure/credentials.ts";
 
 const attempts = 3;
 const timeoutMs = 5_000;

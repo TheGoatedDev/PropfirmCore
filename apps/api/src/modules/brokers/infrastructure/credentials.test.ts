@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type BrokerSecrets, bridgeKeysOf, hashKey } from "./credentials.ts";
+import {
+    type BrokerSecrets,
+    bridgeKeysOf,
+    hashKey,
+} from "@/modules/brokers/infrastructure/credentials.ts";
 
 describe("hashKey", () => {
     it("matches the Better Auth apiKey plugin: SHA-256, base64url, no padding", () => {
