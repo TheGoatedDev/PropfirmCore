@@ -7,10 +7,10 @@ import {
     type FirmConfig,
     type FirmConfigWrite,
     type FirmSeed,
-    loadFirmConfig,
-    loadFirmSeed,
+    firmConfigSchema,
+    firmSeedSchema,
     type ProductWrite,
-    parseFirmConfig,
+    refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
 import {
     apikey,
@@ -29,8 +29,16 @@ import { log } from "@/shared/logger.ts";
 
 const require = createRequire(import.meta.url);
 
+// Config files and rows are an edge: the cross-field checks go on here.
+const firmConfigInput = firmConfigSchema.superRefine(refineFirmConfig);
+const firmSeedInput = firmSeedSchema.superRefine(refineFirmConfig);
+
+export function parseFirmConfig(input: unknown): FirmConfig {
+    return firmConfigInput.parse(input);
+}
+
 export function loadFirmFromPath(path: string): FirmConfig {
-    return loadFirmConfig(readFileSync(path, "utf8"));
+    return parseFirmConfig(JSON.parse(readFileSync(path, "utf8")) as unknown);
 }
 
 /** An absolute path, or a package specifier such as `@propfirmcore/config/firm.mock.json`. */
@@ -397,7 +405,9 @@ export async function ensureFirm(
     if (rows.length > 1) {
         throw new Error(`expected 1 firm, got ${rows.length}`);
     }
-    const seed = loadFirmSeed(readFileSync(defaultFirmPath(fromEnv), "utf8"));
+    const seed: FirmSeed = firmSeedInput.parse(
+        JSON.parse(readFileSync(defaultFirmPath(fromEnv), "utf8")) as unknown,
+    );
     if (rows.length === 1) {
         const [product] = await db
             .select({ id: products.id })

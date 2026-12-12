@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "af710b34f3e33c9fdc73d9103d7749e9105d015632d19bb4406a009440d75a1f",
+      "hash": "734010a310ea9b4baab754ad2e4dc91044b4d24fc3324174928e31600b70de53",
       "sources": [
         "openapi.json"
       ]
@@ -110,8 +110,8 @@
       "output": "300d17e64a4564ac1b108386d9c8f7844cb708a30d899e7bdf86178a62cf65c9"
     },
     "src/gen/clients/enableBridge.ts": {
-      "source": "13b8fcb915f59836436dbe7370e1d156ed80d12729b1ea645a4568bd003f1dec",
-      "output": "7b10aee08994ad21d2126c3ea30062e8eaa5d9d0e87d5ca623547e48b1da4e40"
+      "source": "917fa9622919b1dfe359f047416b981f9790b55fc61143c48f158d673ce5b1d7",
+      "output": "547a5b4faa5067fe63cf09116e1fee516c934fc060495e83578e909a753bd9f1"
     },
     "src/gen/clients/failTradingAccount.ts": {
       "source": "36ef59c77d678e05cacb1faf1fee7c423eb484ed6c1967ea762d767cd972d4ef",
@@ -130,8 +130,8 @@
       "output": "9345eb4cd6edebadb3c4f45c9c59b1576f663638274de0479cb3b3022f9a1c43"
     },
     "src/gen/clients/getFirm.ts": {
-      "source": "0ef8f234348e47d1d18aaa6a935f01817accee6184335cb4b2e8dec4d4016715",
-      "output": "e75a3e29bad51598372f32c577507949dcfb8778af620124febcaafb47b3ad84"
+      "source": "364ba107310f0d07b2acb0722cbb30a68a9dd0ab2f57b40071330039f1de57e9",
+      "output": "27d8568e116c70eaa808afc92c9721351ea26457be4aef80e90fd310d0b7bb9a"
     },
     "src/gen/clients/getIngestTradingAccount.ts": {
       "source": "aeaf4321cfc9743ad39aff9e416805c147ce1d0578247e8ab09d4c024d0137b4",
@@ -190,8 +190,8 @@
       "output": "db4f7fd0e680589eed36b82c98439661725bf9fec7bf1fb72518e2db570d33cd"
     },
     "src/gen/clients/listProducts.ts": {
-      "source": "6a70a39f1512a66176b1b5ca8f219eeb26378b8ed826e25f6c9ebc6b42f60808",
-      "output": "c31e80754012840601d4b5d5158834b2681926054f1871dd28be9626d5c32d9f"
+      "source": "138fd5bcac966b84ccc963ff80aee2e8b856b982b77295d70b59fca665030b95",
+      "output": "5d8d9d2f4914c8d2279636300ba96b7ecb1ae68494cb862ff90c763dceee8049"
     },
     "src/gen/clients/listRoles.ts": {
       "source": "536fe558964f4302146dea966e913ad3e9a65de18da8ae1a38663dd1edca0220",
@@ -258,12 +258,12 @@
       "output": "6af348bd0a206f9b32f64f583d6dbc957732c53d48d6606cae5a11e959a33e0f"
     },
     "src/gen/clients/replaceBridgeKey.ts": {
-      "source": "b9edc74031866f1b50ffb16dca7032b9f6c77bb47ed818e7325bc015c6640561",
-      "output": "45ef0ed94b9683080987788ff5ee7983154e94559b76175eed678697ffe985ff"
+      "source": "f99d0f9a751466a63204b91b94e7b0cd5edb49bd4eaee2524b9a1eacc910ba2e",
+      "output": "7c30a7986fdb7160b1465e469e518c5532098f8ed9922e0ab5ae06405fb443a0"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "ac07ece7a5557bcba95386e76ba31e50a88c0b92b3eab2527683f35543d4ef92",
-      "output": "f866a605f13069fa746c1c6fdaf2b6f64340a347e5472f325cf51ff7972053c2"
+      "source": "20a4518b6ef84e4c8aa69ae163a20aebd8d7b215109178581bdb841d9338cfe5",
+      "output": "1930db061d02dc4896176ab415b2f6a8c6d587109c21dfcb0e1bc850323fda80"
     },
     "src/gen/clients/replaceRole.ts": {
       "source": "a4aa675cf99db8d723bc38c5e73ba9aa2fafeef647c2fa7b243115d292a53aa0",
@@ -422,8 +422,8 @@
       "output": "23dc1541fdab1fd8230d7ff233e7a74eb0d65e2ed166df6ae358e28c142d191b"
     },
     "src/gen/hooks/useEnableBridge.ts": {
-      "source": "ffb85f890b1a52c96af0719cba0e2d8d9bc0bc882c3d21f3fed7c75be13c0e2a",
-      "output": "8732155128c7f9256f1a60e6156ce918e4cccfa9db680132cc8ff7a9f7e0172b"
+      "source": "3292c5848ddf1f87373b8c8a4da29112d13d43a7cfaf0716e6968bfc814090eb",
+      "output": "8c2547d2b11d24e44f1345ac2d17e006d85bd4501a17f8e11da02bccf99a88c4"
     },
     "src/gen/hooks/useFailTradingAccount.ts": {
       "source": "def96b3fe45a86c3f1644f8c05e63433e12f433f14a1aa1e6c4a8237c0f9016a",
@@ -442,8 +442,8 @@
       "output": "765d6f95e5c0958a4994427d174c8e15f6577a343ee262e9c535809345586769"
     },
     "src/gen/hooks/useGetFirm.ts": {
-      "source": "a2103a47fab8eb8f4cf358190c74a7f7554c496b10ba0f402498b804023b4d86",
-      "output": "c13650c594c733f95862254610e5ecafc3df3eecb53a0106468c2a908bc1d8cd"
+      "source": "1de93b4a7fcb132434e8036138f049edffc28b3eabbfa9b3d46380142fad5dbf",
+      "output": "f3eab6aa1618bd47b5e53e5a80e9775c35fb90f90758e3c46d4d3e1a99b9c592"
     },
     "src/gen/hooks/useGetIngestTradingAccount.ts": {
       "source": "59e23fbee97d99983d855df566f1cc5502c83d3d10f84212d2b06ea076be1415",
@@ -498,8 +498,8 @@
       "output": "20c4cdd228c20ce670338e98b615c7fd66f446ac431616450a30ae7fa76b067e"
     },
     "src/gen/hooks/useListProducts.ts": {
-      "source": "83b3f4f431c49b165b11507d6243966654f14b7f23ceb0666f2896eb891624ba",
-      "output": "3be3b03ee15e66f4ed11a780cf72c386be24700e29db156667cf57ccf9008017"
+      "source": "b6fa0b9a785e88c80743190e0b106884afbe9ac9a4406e3d0e8362f254346ef4",
+      "output": "3cdb7fce25a4c87fc27d96fc2f2026b714505b80cdd0d11df91489854f0303df"
     },
     "src/gen/hooks/useListRoles.ts": {
       "source": "190b405a203d6741f91e6fc4809916afa91a711715afd40dd561f5a3dfac1fb1",
@@ -566,12 +566,12 @@
       "output": "faad68cd319bc205b334c27d10803e544b3a184d44119c5be8c43cd4c3905434"
     },
     "src/gen/hooks/useReplaceBridgeKey.ts": {
-      "source": "cf6018aa25408afdd52effc01f0f7b79f611c4e42ddf3290b434f58640b39be9",
-      "output": "c4256c6d7654568729dc5782349e434ebd5a0f3e091f4d6c562ccf4ba029c52b"
+      "source": "b20057b53efcb61352ac5ac3a08aa7303361df8a694f4867a1d9e2b65de5f875",
+      "output": "626cba741ff4eece639270eb50f57e16288ce7bc4b4939ea7ace7617cfcd0279"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "6040d82dec7be4e850e3976db0f14111ccb23683beaa4f7e41c2cc19585bcb36",
-      "output": "9f36c0e54eab7f9656aab7c6e09f9220785796612bbc783c30ab80e496e38c43"
+      "source": "1b1265e38746cb1f0eb89d30de8f62c1b17dda11c3fd379bbff4a9a781b2a93a",
+      "output": "9bbc72420db3e3d8d5e6031b14bac70236e40b8ed3b84c4a84d57dc0d04cb2c6"
     },
     "src/gen/hooks/useReplaceRole.ts": {
       "source": "d43745c0e1790555ea426a3b2bf778b2c5bcb4d666f2958fbc5fd65b7dec3f07",

@@ -1,15 +1,6 @@
 import { z } from "zod";
 import { offsetPageSchema, sortSchema } from "#/shared/index.ts";
 
-export const listUsersQuerySchema = z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    pageSize: z.coerce.number().int().min(1).max(100).default(10),
-    q: z.string().optional(),
-    sort: sortSchema(["email", "createdAt"]).default("-createdAt"),
-    role: z.string().min(1).optional(),
-    banned: z.enum(["true", "false"]).optional(),
-});
-
 export const userOutSchema = z.object({
     id: z.string(),
     email: z.string(),

@@ -3,7 +3,6 @@ import { roleHasPermission } from "@propfirmcore/access/server";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
     createUserBodySchema,
-    listUsersQuerySchema,
     setUserRoleBodySchema,
     userListSchema,
     userOutSchema,
@@ -18,6 +17,7 @@ import {
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
+import { listUsersQuerySchema } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 

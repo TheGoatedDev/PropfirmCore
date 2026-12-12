@@ -3,12 +3,6 @@ import { z } from "zod";
 /** `{id}` path parameter. */
 export const idParamSchema = z.object({ id: z.string().min(1) });
 
-/** `?limit&cursor` for cursor-paginated lists. */
-export const cursorQuerySchema = z.object({
-    limit: z.coerce.number().int().min(1).max(200).default(50),
-    cursor: z.string().min(1).optional(),
-});
-
 /** A cursor-paginated list: follow `nextCursor` until it is null. */
 export function cursorPageSchema<T extends z.ZodType>(item: T) {
     return z.object({
@@ -29,11 +23,6 @@ export function offsetPageSchema<T extends z.ZodType>(item: T) {
 export function sortSchema<const F extends string>(fields: readonly F[]) {
     return z.enum(fields.flatMap((f) => [f, `-${f}`]) as [F | `-${F}`]);
 }
-
-/** `?limit&cursor&sort` for lists ordered by creation time. */
-export const createdAtListQuerySchema = cursorQuerySchema.extend({
-    sort: sortSchema(["createdAt"]).default("createdAt"),
-});
 
 export type CursorPage<T> = { data: T[]; nextCursor: string | null };
 

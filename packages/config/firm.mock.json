@@ -7,6 +7,7 @@
         "kyc": { "enabled": false, "gate": "payout" },
         "multiBrand": false
     },
+    "checkout": { "provider": "manual", "currency": "USD" },
     "payout": { "onUncoverable": "failApprove" },
     "brokers": [
         {

@@ -5,6 +5,7 @@ import {
     type FirmView,
     firmConfigWriteWireSchema,
     firmViewWireSchema,
+    refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
 import type { AppEnv } from "@/container.ts";
 import { type BrokerSecrets, brokerSecrets } from "@/modules/brokers/index.ts";
@@ -87,7 +88,9 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 body: {
                     content: {
                         "application/json": {
-                            schema: firmConfigWriteWireSchema,
+                            schema: firmConfigWriteWireSchema.superRefine(
+                                refineFirmConfig,
+                            ),
                         },
                     },
                     required: true,
@@ -125,8 +128,9 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 c.req.valid("header")["if-match"],
                 etagOf(firmService.liveView()),
             );
+            const body = c.req.valid("json");
             const view = orProblem(
-                await firmService.replace(c.req.valid("json")),
+                await firmService.replace({ ...body, name: body.name.trim() }),
             );
             c.header("ETag", etagOf(view));
             return c.json(view, 200);

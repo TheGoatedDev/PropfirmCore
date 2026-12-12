@@ -15,22 +15,23 @@ export const consistencyModes = ["bestDay", "bestTrade"] as const;
 
 export const onBreachSchema = z.enum(onBreachModes);
 
+/** `closeTrade` absent means the breach leaves the trade open. */
 export const optionalBreachSchema = z.object({
     onBreach: onBreachSchema,
-    closeTrade: z.boolean().default(false),
+    closeTrade: z.boolean().optional(),
 });
 
 export const consistencySchema = z.object({
     mode: z.enum(consistencyModes),
     threshold: fraction,
     onBreach: onBreachSchema,
-    closeTrade: z.boolean().default(false),
+    closeTrade: z.boolean().optional(),
 });
 
 export const maxLotSchema = z.object({
     qty: z.number().positive(),
     onBreach: onBreachSchema,
-    closeTrade: z.boolean().default(false),
+    closeTrade: z.boolean().optional(),
 });
 
 export const rulesetSchema = z.object({
@@ -67,47 +68,68 @@ export const onUncoverablePolicies = ["failApprove", "autoReject"] as const;
 export const onUncoverableSchema = z.enum(onUncoverablePolicies);
 
 export const productPayoutSchema = z.object({
-    split: z.number().min(0).max(1).default(0.8),
-    mode: z.enum(payoutModes).default("debitOnApprove"),
+    split: z.number().min(0).max(1),
+    mode: z.enum(payoutModes),
     onUncoverable: onUncoverableSchema.optional(),
 });
 
 export const firmPayoutSchema = z.object({
-    onUncoverable: onUncoverableSchema.default("failApprove"),
+    onUncoverable: onUncoverableSchema,
 });
 
-export const bridgeSchema = z
-    .object({
-        provider: z.string().min(1).default("loopback"),
-        url: z.url().optional(),
-    })
-    .superRefine((val, ctx) => {
-        if (val.provider === "webhook" && !val.url) {
-            ctx.addIssue({
-                code: "custom",
-                message: "webhook bridge requires url",
-                path: ["url"],
-            });
-        }
-    });
+export const bridgeSchema = z.object({
+    provider: z.string().min(1),
+    url: z.url().optional(),
+});
 
-function refineProductPayout(
+/*
+ * Cross-field checks. The schemas here stay plain wire shapes (no defaults,
+ * coercion or refinements, which JSON Schema cannot carry); routes, forms and
+ * the config loader attach these with `.superRefine()`.
+ */
+
+/** A webhook bridge needs a URL. */
+export function refineBridge(
+    val: { provider: string; url?: string },
+    ctx: z.RefinementCtx,
+    path: (string | number)[] = [],
+) {
+    if (val.provider === "webhook" && !val.url) {
+        ctx.addIssue({
+            code: "custom",
+            message: "webhook bridge requires url",
+            path: [...path, "url"],
+        });
+    }
+}
+
+/** For a broker form: `refineBridge` on its `bridge`. */
+export function refineBroker(
+    val: { bridge: { provider: string; url?: string } },
+    ctx: z.RefinementCtx,
+) {
+    refineBridge(val.bridge, ctx, ["bridge"]);
+}
+
+/** A funded phase needs a payout spec, and only a funded phase may have one. */
+export function refineProduct(
     val: { phases: { kind: string }[]; payout?: unknown },
     ctx: z.RefinementCtx,
+    path: (string | number)[] = [],
 ) {
     const funded = val.phases.some((p) => p.kind === "funded");
     if (funded && !val.payout) {
         ctx.addIssue({
             code: "custom",
             message: "funded phase requires payout spec",
-            path: ["payout"],
+            path: [...path, "payout"],
         });
     }
     if (!funded && val.payout) {
         ctx.addIssue({
             code: "custom",
             message: "payout spec requires a funded phase",
-            path: ["payout"],
+            path: [...path, "payout"],
         });
     }
 }
@@ -125,11 +147,10 @@ function productFieldsOf<P extends z.ZodType>(phase: P) {
 const productFields = productFieldsOf(phaseSchema);
 const productWireFields = productFieldsOf(phaseWireSchema);
 
-export const productSchema = productFields.superRefine(refineProductPayout);
+export const productSchema = productFields;
 
 /** A product on the wire: phase money in minor units of the firm currency. */
-export const productWireSchema =
-    productWireFields.superRefine(refineProductPayout);
+export const productWireSchema = productWireFields;
 
 /** A product as traders see it: brokers carry their display name. */
 export const productViewSchema = productWireFields.extend({
@@ -144,25 +165,25 @@ export const productListSchema = z.object({
     nextCursor: z.string().nullable(),
 });
 
-export const productWriteSchema = productFields
-    .extend({ id: z.string().min(1).optional() })
-    .superRefine(refineProductPayout);
+export const productWriteSchema = productFields.extend({
+    id: z.string().min(1).optional(),
+});
 
-export const productWriteWireSchema = productWireFields
-    .extend({ id: z.string().min(1).optional() })
-    .superRefine(refineProductPayout);
+export const productWriteWireSchema = productWireFields.extend({
+    id: z.string().min(1).optional(),
+});
 
 export const kycGates = ["payout", "funded"] as const;
 
 export const kycModuleSchema = z.object({
-    enabled: z.boolean().default(false),
-    gate: z.enum(kycGates).default("payout"),
+    enabled: z.boolean(),
+    gate: z.enum(kycGates),
 });
 
 export const modulesSchema = z.object({
-    affiliates: z.boolean().default(false),
-    kyc: kycModuleSchema.default({ enabled: false, gate: "payout" }),
-    multiBrand: z.boolean().default(false),
+    affiliates: z.boolean(),
+    kyc: kycModuleSchema,
+    multiBrand: z.boolean(),
 });
 
 export function isTimeZone(tz: string): boolean {
@@ -180,20 +201,19 @@ export function isCurrency(code: string): boolean {
     return /^[a-z]{3}$/i.test(code) && isoCurrencies.has(code.toUpperCase());
 }
 
+/** `tz` is an IANA zone; `refineFirmSettings` checks it is a known one. */
 export const dailyCloseSchema = z.object({
-    tz: z.string().min(1).refine(isTimeZone, "Unknown timezone"),
+    tz: z.string().min(1),
     time: hhmm,
 });
 
 /** Checkout adapters the server ships. Add here when an adapter lands. */
 export const checkoutProviders = ["manual"] as const;
 
+/** `currency` in either case on write; `refineFirmSettings` checks ISO 4217. */
 export const checkoutSchema = z.object({
-    provider: z.enum(checkoutProviders).default("manual"),
-    currency: z
-        .string()
-        .refine(isCurrency, "Use a 3-letter ISO 4217 code")
-        .default("USD"),
+    provider: z.enum(checkoutProviders),
+    currency: z.string().regex(/^[A-Za-z]{3}$/),
 });
 
 export const brokerSchema = z.object({
@@ -220,7 +240,40 @@ export const brokerSeedSchema = brokerSchema.extend({
 /** A CUID2 for a new firm; older firms keep their slug. Fixed once made. */
 export const firmIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
 
-function refineBrokerRefs(
+/** The name is not blank, the timezone and currency are real. */
+export function refineFirmSettings(
+    val: {
+        name: string;
+        dailyClose: { tz: string };
+        checkout: { currency: string };
+    },
+    ctx: z.RefinementCtx,
+) {
+    if (!val.name.trim()) {
+        ctx.addIssue({
+            code: "custom",
+            message: "Name is required",
+            path: ["name"],
+        });
+    }
+    if (!isTimeZone(val.dailyClose.tz)) {
+        ctx.addIssue({
+            code: "custom",
+            message: "Unknown timezone",
+            path: ["dailyClose", "tz"],
+        });
+    }
+    if (!isCurrency(val.checkout.currency)) {
+        ctx.addIssue({
+            code: "custom",
+            message: "Use a 3-letter ISO 4217 code",
+            path: ["checkout", "currency"],
+        });
+    }
+}
+
+/** Broker ids are unique and every product names a known broker. */
+export function refineBrokerRefs(
     val: {
         brokers: { id?: string }[];
         products: { brokers: string[] }[];
@@ -252,20 +305,38 @@ function refineBrokerRefs(
     }
 }
 
+/** Every check on a whole Firm config: settings, bridges, products, refs. */
+export function refineFirmConfig(
+    val: {
+        name: string;
+        dailyClose: { tz: string };
+        checkout: { currency: string };
+        brokers: { id?: string; bridge: { provider: string; url?: string } }[];
+        products: {
+            brokers: string[];
+            phases: { kind: string }[];
+            payout?: unknown;
+        }[];
+    },
+    ctx: z.RefinementCtx,
+) {
+    refineFirmSettings(val, ctx);
+    for (const [i, b] of val.brokers.entries()) {
+        refineBridge(b.bridge, ctx, ["brokers", i, "bridge"]);
+    }
+    for (const [i, p] of val.products.entries()) {
+        refineProduct(p, ctx, ["products", i]);
+    }
+    refineBrokerRefs(val, ctx);
+}
+
 const firmFields = {
     id: firmIdSchema,
-    name: z.string().trim().min(1, "Name is required").max(80),
+    name: z.string().min(1, "Name is required").max(80),
     dailyClose: dailyCloseSchema,
-    modules: modulesSchema.default({
-        affiliates: false,
-        kyc: { enabled: false, gate: "payout" },
-        multiBrand: false,
-    }),
-    checkout: checkoutSchema.default({
-        provider: "manual",
-        currency: "USD",
-    }),
-    payout: firmPayoutSchema.default({ onUncoverable: "failApprove" }),
+    modules: modulesSchema,
+    checkout: checkoutSchema,
+    payout: firmPayoutSchema,
 };
 
 /**
@@ -276,42 +347,29 @@ export const firmSettingsSchema = z.object({
     id: firmIdSchema,
     name: firmFields.name,
     dailyClose: dailyCloseSchema,
-    modules: z.object({
-        affiliates: z.boolean(),
-        kyc: z.object({ enabled: z.boolean(), gate: z.enum(kycGates) }),
-        multiBrand: z.boolean(),
-    }),
-    checkout: z.object({
-        provider: z.enum(checkoutProviders),
-        currency: z.string().refine(isCurrency, "Use a 3-letter ISO 4217 code"),
-    }),
-    payout: z.object({ onUncoverable: onUncoverableSchema }),
+    modules: modulesSchema,
+    checkout: checkoutSchema,
+    payout: firmPayoutSchema,
 });
 
-export const firmConfigSchema = z
-    .object({
-        ...firmFields,
-        brokers: z.array(brokerSchema).min(1),
-        products: z.array(productSchema).min(1),
-    })
-    .superRefine(refineBrokerRefs);
+export const firmConfigSchema = z.object({
+    ...firmFields,
+    brokers: z.array(brokerSchema).min(1),
+    products: z.array(productSchema).min(1),
+});
 
-export const firmConfigWriteSchema = z
-    .object({
-        ...firmFields,
-        brokers: z.array(brokerWriteSchema).min(1),
-        products: z.array(productWriteSchema).min(1),
-    })
-    .superRefine(refineBrokerRefs);
+export const firmConfigWriteSchema = z.object({
+    ...firmFields,
+    brokers: z.array(brokerWriteSchema).min(1),
+    products: z.array(productWriteSchema).min(1),
+});
 
 /** PUT /firm body: phase money in minor units of `checkout.currency`. */
-export const firmConfigWriteWireSchema = z
-    .object({
-        ...firmFields,
-        brokers: z.array(brokerWriteSchema).min(1),
-        products: z.array(productWriteWireSchema).min(1),
-    })
-    .superRefine(refineBrokerRefs);
+export const firmConfigWriteWireSchema = z.object({
+    ...firmFields,
+    brokers: z.array(brokerWriteSchema).min(1),
+    products: z.array(productWriteWireSchema).min(1),
+});
 
 export const brokerViewSchema = brokerSchema.extend({
     hasIngestKey: z.boolean(),
@@ -343,14 +401,12 @@ export const firmViewWireSchema = z.object({
 });
 
 /** Seed file. Without `id`, the server makes a CUID2 for a new firm. */
-export const firmSeedSchema = z
-    .object({
-        ...firmFields,
-        id: firmIdSchema.optional(),
-        brokers: z.array(brokerSeedSchema).min(1),
-        products: z.array(productSchema).min(1),
-    })
-    .superRefine(refineBrokerRefs);
+export const firmSeedSchema = z.object({
+    ...firmFields,
+    id: firmIdSchema.optional(),
+    brokers: z.array(brokerSeedSchema).min(1),
+    products: z.array(productSchema).min(1),
+});
 
 export type OnBreach = (typeof onBreachModes)[number];
 export type ConsistencyMode = (typeof consistencyModes)[number];
@@ -380,22 +436,6 @@ export type OnUncoverable = (typeof onUncoverablePolicies)[number];
 export type FirmConfig = z.infer<typeof firmConfigSchema>;
 export type FirmSettings = z.infer<typeof firmSettingsSchema>;
 export type FirmConfigWrite = z.infer<typeof firmConfigWriteSchema>;
-
-export function parseFirmConfig(input: unknown): FirmConfig {
-    return firmConfigSchema.parse(input);
-}
-
-export function parseFirmConfigWrite(input: unknown): FirmConfigWrite {
-    return firmConfigWriteSchema.parse(input);
-}
-
-export function loadFirmConfig(json: string): FirmConfig {
-    return parseFirmConfig(JSON.parse(json) as unknown);
-}
-
-export function loadFirmSeed(json: string): FirmSeed {
-    return firmSeedSchema.parse(JSON.parse(json) as unknown);
-}
 
 type WithPhases = { phases: { balance: number; fee?: number }[] };
 

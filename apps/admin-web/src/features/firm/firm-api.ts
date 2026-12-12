@@ -9,10 +9,11 @@ import {
 import {
     type FirmConfigWrite,
     type FirmView,
+    firmConfigWriteSchema,
     firmFromWire,
     firmToWire,
     firmViewWireSchema,
-    parseFirmConfigWrite,
+    refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
 
 export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
@@ -40,6 +41,10 @@ export async function fetchFirm(): Promise<FirmView> {
     return (await fetchFirmVersion()).firm;
 }
 
+// The admin form is an edge: the cross-field checks go on here.
+const firmConfigWriteInput =
+    firmConfigWriteSchema.superRefine(refineFirmConfig);
+
 export async function saveFirmSlice(
     patch: (firm: FirmView) => FirmConfigWrite,
 ): Promise<FirmView> {
@@ -47,7 +52,7 @@ export async function saveFirmSlice(
     const { firm: current, etag } = await fetchFirmVersion();
     let next: FirmConfigWrite;
     try {
-        next = parseFirmConfigWrite(cleanFirm(patch(current)));
+        next = firmConfigWriteInput.parse(cleanFirm(patch(current)));
     } catch (err) {
         throw new Error(err instanceof Error ? err.message : "Invalid firm");
     }

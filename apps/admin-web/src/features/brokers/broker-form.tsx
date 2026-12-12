@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     type BrokerWrite,
     brokerWriteSchema,
+    refineBroker,
 } from "@propfirmcore/contracts/firm";
 import {
     type Choice,
@@ -58,7 +59,7 @@ export function BrokerForm({
         unknown,
         BrokerWrite
     >({
-        resolver: zodResolver(brokerWriteSchema),
+        resolver: zodResolver(brokerWriteSchema.superRefine(refineBroker)),
         defaultValues: broker,
         values: broker,
         mode: "onTouched",

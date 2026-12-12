@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requestPayoutFormSchema } from "./index.ts";
+import { requestPayoutFormSchema } from "./payout-form.ts";
 
 describe("requestPayoutFormSchema", () => {
     it("takes the typed major-unit amount", () => {

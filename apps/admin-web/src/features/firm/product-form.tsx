@@ -4,6 +4,7 @@ import {
     payoutModes,
     phaseKinds,
     productWriteSchema,
+    refineProduct,
 } from "@propfirmcore/contracts/firm";
 import { Button } from "@propfirmcore/ui/components/button";
 import { Checkbox } from "@propfirmcore/ui/components/checkbox";
@@ -63,7 +64,7 @@ export function emptyProduct(): ProductWrite {
 
 // Validate what will be saved, not the form's scratch payout spec.
 type ProductInput = z.input<typeof productWriteSchema>;
-const zodProduct = zodResolver(productWriteSchema);
+const zodProduct = zodResolver(productWriteSchema.superRefine(refineProduct));
 const resolver: Resolver<ProductInput, unknown, ProductWrite> = (
     values,
     context,

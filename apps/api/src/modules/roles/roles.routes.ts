@@ -7,17 +7,14 @@ import {
     roleSchema,
     updateRoleBodySchema,
 } from "@propfirmcore/contracts/roles";
-import {
-    cursorQuerySchema,
-    idParamSchema,
-} from "@propfirmcore/contracts/shared";
+import { idParamSchema } from "@propfirmcore/contracts/shared";
 import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
-import { pageOf } from "@/shared/pagination.ts";
+import { cursorQuerySchema, pageOf } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 

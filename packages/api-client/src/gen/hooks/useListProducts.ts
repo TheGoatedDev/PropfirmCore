@@ -57,8 +57,8 @@ type ListProductsStatus200 = {
       };
     }[];
     payout?: {
-      split?: number;
-      mode?: 'debitOnApprove' | 'freezeUntilApproved';
+      split: number;
+      mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
     currency: string;

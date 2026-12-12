@@ -42,14 +42,6 @@ export const requestPayoutBodySchema = z.object({
         .describe("Integer minor units of the firm currency, such as cents."),
 });
 
-/**
- * The payout form: the same body, but the trader types major units (12.34).
- * Convert with `toMinor` before sending.
- */
-export const requestPayoutFormSchema = requestPayoutBodySchema.extend({
-    amount: z.coerce.number().positive("Enter an amount above zero"),
-});
-
 export type PayoutStatus = z.infer<typeof payoutStatusSchema>;
 export type PayoutReason = z.infer<typeof payoutReasonSchema>;
 export type Payout = z.infer<typeof payoutSchema>;

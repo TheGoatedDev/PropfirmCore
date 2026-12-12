@@ -6,6 +6,7 @@ import {
     firmSettingsSchema,
     kycGates,
     onUncoverablePolicies,
+    refineFirmSettings,
 } from "@propfirmcore/contracts/firm";
 import {
     type Choice,
@@ -135,7 +136,9 @@ export function FirmSettingsForm({
     const can = useCan();
     const { brokers: _, products: __, ...settings } = firm;
     const form = useForm<FirmSettings>({
-        resolver: zodResolver(firmSettingsSchema),
+        resolver: zodResolver(
+            firmSettingsSchema.superRefine(refineFirmSettings),
+        ),
         defaultValues: settings,
         values: settings,
         mode: "onTouched",

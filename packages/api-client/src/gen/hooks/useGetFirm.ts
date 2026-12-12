@@ -17,26 +17,26 @@ type GetFirmStatus200 = {
     tz: string;
     time: string;
   };
-  modules?: {
-    affiliates?: boolean;
-    kyc?: {
-      enabled?: boolean;
-      gate?: 'payout' | 'funded';
+  modules: {
+    affiliates: boolean;
+    kyc: {
+      enabled: boolean;
+      gate: 'payout' | 'funded';
     };
-    multiBrand?: boolean;
+    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual';
     currency: string;
   };
-  payout?: {
-    onUncoverable?: 'failApprove' | 'autoReject';
+  payout: {
+    onUncoverable: 'failApprove' | 'autoReject';
   };
   brokers: {
     id: string;
     name: string;
     bridge: {
-      provider?: string;
+      provider: string;
       url?: string;
     };
     hasIngestKey: boolean;
@@ -76,8 +76,8 @@ type GetFirmStatus200 = {
       };
     }[];
     payout?: {
-      split?: number;
-      mode?: 'debitOnApprove' | 'freezeUntilApproved';
+      split: number;
+      mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
   }[];

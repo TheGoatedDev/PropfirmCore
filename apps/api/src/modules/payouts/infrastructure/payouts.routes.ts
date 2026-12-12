@@ -8,7 +8,6 @@ import {
     requestPayoutBodySchema,
 } from "@propfirmcore/contracts/payouts";
 import {
-    createdAtListQuerySchema,
     fromMinor,
     idParamSchema,
     toMinor,
@@ -25,6 +24,7 @@ import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
+import { createdAtListQuerySchema } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 

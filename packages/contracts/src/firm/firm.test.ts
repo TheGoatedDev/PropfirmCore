@@ -2,17 +2,31 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import {
+    firmConfigSchema,
+    firmConfigWriteSchema,
     firmSeedSchema,
     firmSettingsSchema,
-    loadFirmConfig,
-    parseFirmConfig,
-    parseFirmConfigWrite,
+    refineFirmConfig,
+    refineFirmSettings,
 } from "./index.ts";
+
+// The schemas are plain shapes; an edge attaches the cross-field checks.
+const parseFirmConfig = (input: unknown) =>
+    firmConfigSchema.superRefine(refineFirmConfig).parse(input);
+const parseFirmConfigWrite = (input: unknown) =>
+    firmConfigWriteSchema.superRefine(refineFirmConfig).parse(input);
 
 const valid = {
     id: "acme",
     name: "Acme",
     dailyClose: { tz: "America/New_York", time: "17:00" },
+    modules: {
+        affiliates: false,
+        kyc: { enabled: false, gate: "payout" as const },
+        multiBrand: false,
+    },
+    checkout: { provider: "manual" as const, currency: "USD" },
+    payout: { onUncoverable: "failApprove" as const },
     brokers: [
         { id: "loopback", name: "Loopback", bridge: { provider: "loopback" } },
     ],
@@ -59,37 +73,44 @@ const fundedProduct = {
 };
 
 describe("parseFirmConfig", () => {
-    it("defaults kyc gate payout when enabled omitted", () => {
-        const cfg = parseFirmConfig({
-            ...valid,
-            modules: {
-                affiliates: false,
-                kyc: { enabled: true },
-                multiBrand: false,
-            },
-        });
-        expect(cfg.modules.kyc).toEqual({ enabled: true, gate: "payout" });
+    it("has no defaults: modules, checkout and payout are required", () => {
+        for (const key of ["modules", "checkout", "payout"] as const) {
+            const { [key]: _, ...rest } = valid;
+            expect(firmConfigSchema.safeParse(rest).success).toBe(false);
+        }
+        expect(
+            firmConfigSchema.safeParse({
+                ...valid,
+                modules: { ...valid.modules, kyc: { enabled: true } },
+            }).success,
+        ).toBe(false);
     });
 
-    it("defaults modules off", () => {
+    it("parses a full config as sent", () => {
         const cfg = parseFirmConfig(valid);
-        expect(cfg.modules).toEqual({
-            affiliates: false,
-            kyc: { enabled: false, gate: "payout" },
-            multiBrand: false,
+        expect(cfg.modules).toEqual(valid.modules);
+        expect(cfg.checkout).toEqual(valid.checkout);
+        expect(cfg.payout).toEqual(valid.payout);
+        expect(cfg.brokers).toEqual(valid.brokers);
+    });
+
+    it("leaves closeTrade out when a rule omits it", () => {
+        const ruleset = {
+            ...valid.products[0].phases[0].ruleset,
+            weekend: { onBreach: "warn" as const },
+        };
+        const cfg = parseFirmConfig({
+            ...valid,
+            products: [
+                {
+                    ...valid.products[0],
+                    phases: [{ ...valid.products[0].phases[0], ruleset }],
+                },
+            ],
         });
-        expect(cfg.checkout).toEqual({
-            provider: "manual",
-            currency: "USD",
+        expect(cfg.products[0]?.phases[0]?.ruleset.weekend).toEqual({
+            onBreach: "warn",
         });
-        expect(cfg.payout).toEqual({ onUncoverable: "failApprove" });
-        expect(cfg.brokers).toEqual([
-            {
-                id: "loopback",
-                name: "Loopback",
-                bridge: { provider: "loopback" },
-            },
-        ]);
     });
 
     it("rejects webhook bridge without url", () => {
@@ -149,7 +170,7 @@ describe("parseFirmConfig", () => {
             products: [
                 {
                     ...fundedProduct,
-                    payout: { mode: "freezeUntilApproved" },
+                    payout: { split: 0.8, mode: "freezeUntilApproved" },
                 },
             ],
         });
@@ -163,7 +184,7 @@ describe("parseFirmConfig", () => {
                 products: [
                     {
                         ...fundedProduct,
-                        payout: { mode: "debitOnPaid" },
+                        payout: { split: 0.8, mode: "debitOnPaid" },
                     },
                 ],
             }),
@@ -177,7 +198,11 @@ describe("parseFirmConfig", () => {
             products: [
                 {
                     ...fundedProduct,
-                    payout: { split: 0.8, onUncoverable: "autoReject" },
+                    payout: {
+                        split: 0.8,
+                        mode: "debitOnApprove",
+                        onUncoverable: "autoReject",
+                    },
                 },
             ],
         });
@@ -244,17 +269,18 @@ describe("parseFirmConfig", () => {
             products: __,
             ...settings
         } = parseFirmConfig(valid);
-        expect(firmSettingsSchema.parse(settings).name).toBe("Acme");
+        const settingsInput =
+            firmSettingsSchema.superRefine(refineFirmSettings);
+        expect(settingsInput.parse(settings).name).toBe("Acme");
         expect(
-            firmSettingsSchema.safeParse({
+            settingsInput.safeParse({
                 ...settings,
-                checkout: { provider: "manual", currency: "dollars" },
+                checkout: { provider: "manual", currency: "xyz" },
             }).success,
         ).toBe(false);
-    });
-
-    it("loads json", () => {
-        expect(loadFirmConfig(JSON.stringify(valid)).name).toBe("Acme");
+        expect(
+            settingsInput.safeParse({ ...settings, name: "  " }).success,
+        ).toBe(false);
     });
 
     it("rejects funded without payout spec", () => {
@@ -270,7 +296,12 @@ describe("parseFirmConfig", () => {
         expect(() =>
             parseFirmConfig({
                 ...valid,
-                products: [{ ...valid.products[0], payout: { split: 0.8 } }],
+                products: [
+                    {
+                        ...valid.products[0],
+                        payout: { split: 0.8, mode: "debitOnApprove" },
+                    },
+                ],
             }),
         ).toThrow();
     });
@@ -352,6 +383,6 @@ describe("parseFirmConfig", () => {
             ),
             "utf8",
         );
-        expect(loadFirmConfig(json).name).toBe("Acme");
+        expect(parseFirmConfig(JSON.parse(json)).name).toBe("Acme");
     });
 });

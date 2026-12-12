@@ -16,7 +16,6 @@ import {
     listTradingAccountSnapshotsQueryKey,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
-import { requestPayoutFormSchema } from "@propfirmcore/contracts/payouts";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
 import {
     type TradingAccountWire,
@@ -65,6 +64,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
+import { requestPayoutFormSchema } from "./payout-form.ts";
 
 type Fill = {
     externalId: string;

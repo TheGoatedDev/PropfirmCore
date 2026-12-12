@@ -45,8 +45,8 @@ type ListProductsResponses = {
       };
     }[];
     payout?: {
-      split?: number;
-      mode?: 'debitOnApprove' | 'freezeUntilApproved';
+      split: number;
+      mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
     currency: string;

@@ -13,7 +13,7 @@ type ReplaceBridgeKeyStatus200 = {
   id: string;
   name: string;
   bridge: {
-    provider?: string;
+    provider: string;
     url?: string;
   };
   hasIngestKey: boolean;

@@ -11,17 +11,14 @@ import {
     paymentWebhookParamSchema,
     paymentWebhookReceivedSchema,
 } from "@propfirmcore/contracts/checkout";
-import {
-    createdAtListQuerySchema,
-    idParamSchema,
-    toMinor,
-} from "@propfirmcore/contracts/shared";
+import { idParamSchema, toMinor } from "@propfirmcore/contracts/shared";
 import { tradingAccountToWire } from "@propfirmcore/contracts/trading-accounts";
 import type { AppEnv } from "@/container.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
+import { createdAtListQuerySchema } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 

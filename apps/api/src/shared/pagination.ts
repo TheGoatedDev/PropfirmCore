@@ -1,6 +1,52 @@
-import type { CursorPage } from "@propfirmcore/contracts/shared";
+import { type CursorPage, sortSchema } from "@propfirmcore/contracts/shared";
+import { tradingAccountStatusSchema } from "@propfirmcore/contracts/trading-accounts";
 import { type AnyColumn, asc, desc, type SQL, sql } from "drizzle-orm";
+import { z } from "zod";
 import { Problem } from "./problem.ts";
+
+/*
+ * List query strings. Coercion and defaults live here at the edge, not in
+ * @propfirmcore/contracts: query values arrive as strings.
+ */
+
+/** `?limit&cursor` for cursor-paginated lists. */
+export const cursorQuerySchema = z.object({
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+    cursor: z.string().min(1).optional(),
+});
+
+/** `?limit&cursor&sort` for lists ordered by creation time. */
+export const createdAtListQuerySchema = cursorQuerySchema.extend({
+    sort: sortSchema(["createdAt"]).default("createdAt"),
+});
+
+const offsetQuery = {
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(10),
+    q: z.string().optional(),
+};
+
+/** GET /users: an offset page for the admin table. */
+export const listUsersQuerySchema = z.object({
+    ...offsetQuery,
+    sort: sortSchema(["email", "createdAt"]).default("-createdAt"),
+    role: z.string().min(1).optional(),
+    banned: z.enum(["true", "false"]).optional(),
+});
+
+/** GET /trading-accounts: an offset page for the admin table. */
+export const listTradingAccountsQuerySchema = z.object({
+    ...offsetQuery,
+    sort: sortSchema(["id", "status", "equity", "productId", "userId"]).default(
+        "id",
+    ),
+    status: tradingAccountStatusSchema.optional(),
+});
+
+/** GET /users/{id}/trading-accounts: a cursor list, for the trader's own table. */
+export const listUserTradingAccountsQuerySchema = cursorQuerySchema.extend({
+    status: tradingAccountStatusSchema.optional(),
+});
 
 export type CursorQuery = { limit: number; cursor?: string };
 export type CreatedAtQuery = CursorQuery & { sort: "createdAt" | "-createdAt" };

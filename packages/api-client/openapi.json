@@ -519,43 +519,36 @@
                                             "type": "object",
                                             "properties": {
                                                 "affiliates": {
-                                                    "type": "boolean",
-                                                    "default": false
+                                                    "type": "boolean"
                                                 },
                                                 "kyc": {
                                                     "type": "object",
                                                     "properties": {
                                                         "enabled": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         },
                                                         "gate": {
                                                             "type": "string",
                                                             "enum": [
                                                                 "payout",
                                                                 "funded"
-                                                            ],
-                                                            "default": "payout"
+                                                            ]
                                                         }
                                                     },
-                                                    "default": {
-                                                        "enabled": false,
-                                                        "gate": "payout"
-                                                    }
+                                                    "required": [
+                                                        "enabled",
+                                                        "gate"
+                                                    ]
                                                 },
                                                 "multiBrand": {
-                                                    "type": "boolean",
-                                                    "default": false
+                                                    "type": "boolean"
                                                 }
                                             },
-                                            "default": {
-                                                "affiliates": false,
-                                                "kyc": {
-                                                    "enabled": false,
-                                                    "gate": "payout"
-                                                },
-                                                "multiBrand": false
-                                            }
+                                            "required": [
+                                                "affiliates",
+                                                "kyc",
+                                                "multiBrand"
+                                            ]
                                         },
                                         "checkout": {
                                             "type": "object",
@@ -585,13 +578,12 @@
                                                     "enum": [
                                                         "failApprove",
                                                         "autoReject"
-                                                    ],
-                                                    "default": "failApprove"
+                                                    ]
                                                 }
                                             },
-                                            "default": {
-                                                "onUncoverable": "failApprove"
-                                            }
+                                            "required": [
+                                                "onUncoverable"
+                                            ]
                                         },
                                         "brokers": {
                                             "type": "array",
@@ -611,14 +603,16 @@
                                                         "properties": {
                                                             "provider": {
                                                                 "type": "string",
-                                                                "minLength": 1,
-                                                                "default": "loopback"
+                                                                "minLength": 1
                                                             },
                                                             "url": {
                                                                 "type": "string",
                                                                 "format": "uri"
                                                             }
-                                                        }
+                                                        },
+                                                        "required": [
+                                                            "provider"
+                                                        ]
                                                     },
                                                     "hasIngestKey": {
                                                         "type": "boolean"
@@ -743,8 +737,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -765,8 +758,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -790,8 +782,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -823,16 +814,14 @@
                                                             "split": {
                                                                 "type": "number",
                                                                 "minimum": 0,
-                                                                "maximum": 1,
-                                                                "default": 0.8
+                                                                "maximum": 1
                                                             },
                                                             "mode": {
                                                                 "type": "string",
                                                                 "enum": [
                                                                     "debitOnApprove",
                                                                     "freezeUntilApproved"
-                                                                ],
-                                                                "default": "debitOnApprove"
+                                                                ]
                                                             },
                                                             "onUncoverable": {
                                                                 "type": "string",
@@ -841,7 +830,11 @@
                                                                     "autoReject"
                                                                 ]
                                                             }
-                                                        }
+                                                        },
+                                                        "required": [
+                                                            "split",
+                                                            "mode"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -858,7 +851,9 @@
                                         "id",
                                         "name",
                                         "dailyClose",
+                                        "modules",
                                         "checkout",
+                                        "payout",
                                         "brokers",
                                         "products"
                                     ]
@@ -965,43 +960,36 @@
                                         "type": "object",
                                         "properties": {
                                             "affiliates": {
-                                                "type": "boolean",
-                                                "default": false
+                                                "type": "boolean"
                                             },
                                             "kyc": {
                                                 "type": "object",
                                                 "properties": {
                                                     "enabled": {
-                                                        "type": "boolean",
-                                                        "default": false
+                                                        "type": "boolean"
                                                     },
                                                     "gate": {
                                                         "type": "string",
                                                         "enum": [
                                                             "payout",
                                                             "funded"
-                                                        ],
-                                                        "default": "payout"
+                                                        ]
                                                     }
                                                 },
-                                                "default": {
-                                                    "enabled": false,
-                                                    "gate": "payout"
-                                                }
+                                                "required": [
+                                                    "enabled",
+                                                    "gate"
+                                                ]
                                             },
                                             "multiBrand": {
-                                                "type": "boolean",
-                                                "default": false
+                                                "type": "boolean"
                                             }
                                         },
-                                        "default": {
-                                            "affiliates": false,
-                                            "kyc": {
-                                                "enabled": false,
-                                                "gate": "payout"
-                                            },
-                                            "multiBrand": false
-                                        }
+                                        "required": [
+                                            "affiliates",
+                                            "kyc",
+                                            "multiBrand"
+                                        ]
                                     },
                                     "checkout": {
                                         "type": "object",
@@ -1010,18 +998,17 @@
                                                 "type": "string",
                                                 "enum": [
                                                     "manual"
-                                                ],
-                                                "default": "manual"
+                                                ]
                                             },
                                             "currency": {
                                                 "type": "string",
-                                                "default": "USD"
+                                                "pattern": "^[A-Za-z]{3}$"
                                             }
                                         },
-                                        "default": {
-                                            "provider": "manual",
-                                            "currency": "USD"
-                                        }
+                                        "required": [
+                                            "provider",
+                                            "currency"
+                                        ]
                                     },
                                     "payout": {
                                         "type": "object",
@@ -1031,13 +1018,12 @@
                                                 "enum": [
                                                     "failApprove",
                                                     "autoReject"
-                                                ],
-                                                "default": "failApprove"
+                                                ]
                                             }
                                         },
-                                        "default": {
-                                            "onUncoverable": "failApprove"
-                                        }
+                                        "required": [
+                                            "onUncoverable"
+                                        ]
                                     },
                                     "brokers": {
                                         "type": "array",
@@ -1057,14 +1043,16 @@
                                                     "properties": {
                                                         "provider": {
                                                             "type": "string",
-                                                            "minLength": 1,
-                                                            "default": "loopback"
+                                                            "minLength": 1
                                                         },
                                                         "url": {
                                                             "type": "string",
                                                             "format": "uri"
                                                         }
-                                                    }
+                                                    },
+                                                    "required": [
+                                                        "provider"
+                                                    ]
                                                 },
                                                 "hasIngestKey": {
                                                     "type": "boolean"
@@ -1185,8 +1173,7 @@
                                                                                 ]
                                                                             },
                                                                             "closeTrade": {
-                                                                                "type": "boolean",
-                                                                                "default": false
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -1207,8 +1194,7 @@
                                                                                 ]
                                                                             },
                                                                             "closeTrade": {
-                                                                                "type": "boolean",
-                                                                                "default": false
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -1232,8 +1218,7 @@
                                                                                 ]
                                                                             },
                                                                             "closeTrade": {
-                                                                                "type": "boolean",
-                                                                                "default": false
+                                                                                "type": "boolean"
                                                                             }
                                                                         },
                                                                         "required": [
@@ -1265,16 +1250,14 @@
                                                         "split": {
                                                             "type": "number",
                                                             "minimum": 0,
-                                                            "maximum": 1,
-                                                            "default": 0.8
+                                                            "maximum": 1
                                                         },
                                                         "mode": {
                                                             "type": "string",
                                                             "enum": [
                                                                 "debitOnApprove",
                                                                 "freezeUntilApproved"
-                                                            ],
-                                                            "default": "debitOnApprove"
+                                                            ]
                                                         },
                                                         "onUncoverable": {
                                                             "type": "string",
@@ -1283,7 +1266,11 @@
                                                                 "autoReject"
                                                             ]
                                                         }
-                                                    }
+                                                    },
+                                                    "required": [
+                                                        "split",
+                                                        "mode"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -1299,6 +1286,9 @@
                                     "id",
                                     "name",
                                     "dailyClose",
+                                    "modules",
+                                    "checkout",
+                                    "payout",
                                     "brokers",
                                     "products"
                                 ]
@@ -1352,43 +1342,36 @@
                                             "type": "object",
                                             "properties": {
                                                 "affiliates": {
-                                                    "type": "boolean",
-                                                    "default": false
+                                                    "type": "boolean"
                                                 },
                                                 "kyc": {
                                                     "type": "object",
                                                     "properties": {
                                                         "enabled": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         },
                                                         "gate": {
                                                             "type": "string",
                                                             "enum": [
                                                                 "payout",
                                                                 "funded"
-                                                            ],
-                                                            "default": "payout"
+                                                            ]
                                                         }
                                                     },
-                                                    "default": {
-                                                        "enabled": false,
-                                                        "gate": "payout"
-                                                    }
+                                                    "required": [
+                                                        "enabled",
+                                                        "gate"
+                                                    ]
                                                 },
                                                 "multiBrand": {
-                                                    "type": "boolean",
-                                                    "default": false
+                                                    "type": "boolean"
                                                 }
                                             },
-                                            "default": {
-                                                "affiliates": false,
-                                                "kyc": {
-                                                    "enabled": false,
-                                                    "gate": "payout"
-                                                },
-                                                "multiBrand": false
-                                            }
+                                            "required": [
+                                                "affiliates",
+                                                "kyc",
+                                                "multiBrand"
+                                            ]
                                         },
                                         "checkout": {
                                             "type": "object",
@@ -1418,13 +1401,12 @@
                                                     "enum": [
                                                         "failApprove",
                                                         "autoReject"
-                                                    ],
-                                                    "default": "failApprove"
+                                                    ]
                                                 }
                                             },
-                                            "default": {
-                                                "onUncoverable": "failApprove"
-                                            }
+                                            "required": [
+                                                "onUncoverable"
+                                            ]
                                         },
                                         "brokers": {
                                             "type": "array",
@@ -1444,14 +1426,16 @@
                                                         "properties": {
                                                             "provider": {
                                                                 "type": "string",
-                                                                "minLength": 1,
-                                                                "default": "loopback"
+                                                                "minLength": 1
                                                             },
                                                             "url": {
                                                                 "type": "string",
                                                                 "format": "uri"
                                                             }
-                                                        }
+                                                        },
+                                                        "required": [
+                                                            "provider"
+                                                        ]
                                                     },
                                                     "hasIngestKey": {
                                                         "type": "boolean"
@@ -1576,8 +1560,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -1598,8 +1581,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -1623,8 +1605,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -1656,16 +1637,14 @@
                                                             "split": {
                                                                 "type": "number",
                                                                 "minimum": 0,
-                                                                "maximum": 1,
-                                                                "default": 0.8
+                                                                "maximum": 1
                                                             },
                                                             "mode": {
                                                                 "type": "string",
                                                                 "enum": [
                                                                     "debitOnApprove",
                                                                     "freezeUntilApproved"
-                                                                ],
-                                                                "default": "debitOnApprove"
+                                                                ]
                                                             },
                                                             "onUncoverable": {
                                                                 "type": "string",
@@ -1674,7 +1653,11 @@
                                                                     "autoReject"
                                                                 ]
                                                             }
-                                                        }
+                                                        },
+                                                        "required": [
+                                                            "split",
+                                                            "mode"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -1691,7 +1674,9 @@
                                         "id",
                                         "name",
                                         "dailyClose",
+                                        "modules",
                                         "checkout",
+                                        "payout",
                                         "brokers",
                                         "products"
                                     ]
@@ -2030,7 +2015,7 @@
                                         "type": "string",
                                         "nullable": true,
                                         "minLength": 1,
-                                        "description": "Bridge key, sent to the bridge as Authorization: Bearer. Null clears it."
+                                        "description": "Bridge key, the Standard Webhooks secret every bridge call is signed with. Null clears it."
                                     }
                                 },
                                 "required": [
@@ -2061,14 +2046,16 @@
                                             "properties": {
                                                 "provider": {
                                                     "type": "string",
-                                                    "minLength": 1,
-                                                    "default": "loopback"
+                                                    "minLength": 1
                                                 },
                                                 "url": {
                                                     "type": "string",
                                                     "format": "uri"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "provider"
+                                            ]
                                         },
                                         "hasIngestKey": {
                                             "type": "boolean"
@@ -2228,14 +2215,16 @@
                                             "properties": {
                                                 "provider": {
                                                     "type": "string",
-                                                    "minLength": 1,
-                                                    "default": "loopback"
+                                                    "minLength": 1
                                                 },
                                                 "url": {
                                                     "type": "string",
                                                     "format": "uri"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "provider"
+                                            ]
                                         },
                                         "hasIngestKey": {
                                             "type": "boolean"
@@ -2587,8 +2576,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -2609,8 +2597,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -2634,8 +2621,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -3027,8 +3013,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -3049,8 +3034,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -3074,8 +3058,7 @@
                                                                     ]
                                                                 },
                                                                 "closeTrade": {
-                                                                    "type": "boolean",
-                                                                    "default": false
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -3818,8 +3801,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -3840,8 +3822,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -3865,8 +3846,7 @@
                                                                                     ]
                                                                                 },
                                                                                 "closeTrade": {
-                                                                                    "type": "boolean",
-                                                                                    "default": false
+                                                                                    "type": "boolean"
                                                                                 }
                                                                             },
                                                                             "required": [
@@ -3898,16 +3878,14 @@
                                                             "split": {
                                                                 "type": "number",
                                                                 "minimum": 0,
-                                                                "maximum": 1,
-                                                                "default": 0.8
+                                                                "maximum": 1
                                                             },
                                                             "mode": {
                                                                 "type": "string",
                                                                 "enum": [
                                                                     "debitOnApprove",
                                                                     "freezeUntilApproved"
-                                                                ],
-                                                                "default": "debitOnApprove"
+                                                                ]
                                                             },
                                                             "onUncoverable": {
                                                                 "type": "string",
@@ -3916,7 +3894,11 @@
                                                                     "autoReject"
                                                                 ]
                                                             }
-                                                        }
+                                                        },
+                                                        "required": [
+                                                            "split",
+                                                            "mode"
+                                                        ]
                                                     },
                                                     "currency": {
                                                         "type": "string",
@@ -4200,8 +4182,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4222,8 +4203,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4247,8 +4227,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4551,8 +4530,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4573,8 +4551,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4598,8 +4575,7 @@
                                                                         ]
                                                                     },
                                                                     "closeTrade": {
-                                                                        "type": "boolean",
-                                                                        "default": false
+                                                                        "type": "boolean"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -4871,8 +4847,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -4893,8 +4868,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -4918,8 +4892,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5569,8 +5542,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5591,8 +5563,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5616,8 +5587,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5899,8 +5869,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5921,8 +5890,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -5946,8 +5914,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6228,8 +6195,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6250,8 +6216,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6275,8 +6240,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6709,8 +6673,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6731,8 +6694,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -6756,8 +6718,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -10823,8 +10784,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -10845,8 +10805,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
@@ -10870,8 +10829,7 @@
                                                             ]
                                                         },
                                                         "closeTrade": {
-                                                            "type": "boolean",
-                                                            "default": false
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
