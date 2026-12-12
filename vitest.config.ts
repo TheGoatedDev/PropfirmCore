@@ -3,7 +3,8 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 const require = createRequire(import.meta.url);
 
-const exclude = [...configDefaults.exclude, "**/e2e/**"];
+// .claude/worktrees holds agent checkouts of this repo.
+const exclude = [...configDefaults.exclude, "**/e2e/**", ".claude/**"];
 
 export default defineConfig({
     resolve: { tsconfigPaths: true },
