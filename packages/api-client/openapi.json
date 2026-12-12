@@ -625,6 +625,12 @@
                                                     },
                                                     "hasBridgeKey": {
                                                         "type": "boolean"
+                                                    },
+                                                    "bridgeDisabledAt": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time",
+                                                        "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
                                                     }
                                                 },
                                                 "required": [
@@ -632,7 +638,8 @@
                                                     "name",
                                                     "bridge",
                                                     "hasIngestKey",
-                                                    "hasBridgeKey"
+                                                    "hasBridgeKey",
+                                                    "bridgeDisabledAt"
                                                 ]
                                             },
                                             "minItems": 1
@@ -1064,6 +1071,11 @@
                                                 },
                                                 "hasBridgeKey": {
                                                     "type": "boolean"
+                                                },
+                                                "bridgeDisabledAt": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "format": "date-time"
                                                 }
                                             },
                                             "required": [
@@ -1446,6 +1458,12 @@
                                                     },
                                                     "hasBridgeKey": {
                                                         "type": "boolean"
+                                                    },
+                                                    "bridgeDisabledAt": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time",
+                                                        "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
                                                     }
                                                 },
                                                 "required": [
@@ -1453,7 +1471,8 @@
                                                     "name",
                                                     "bridge",
                                                     "hasIngestKey",
-                                                    "hasBridgeKey"
+                                                    "hasBridgeKey",
+                                                    "bridgeDisabledAt"
                                                 ]
                                             },
                                             "minItems": 1
@@ -2056,6 +2075,12 @@
                                         },
                                         "hasBridgeKey": {
                                             "type": "boolean"
+                                        },
+                                        "bridgeDisabledAt": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time",
+                                            "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
                                         }
                                     },
                                     "required": [
@@ -2063,7 +2088,8 @@
                                         "name",
                                         "bridge",
                                         "hasIngestKey",
-                                        "hasBridgeKey"
+                                        "hasBridgeKey",
+                                        "bridgeDisabledAt"
                                     ]
                                 }
                             }
@@ -2131,6 +2157,153 @@
                     },
                     "415": {
                         "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/brokers/{id}/enable-bridge": {
+            "post": {
+                "operationId": "enableBridge",
+                "tags": [
+                    "Brokers"
+                ],
+                "summary": "Re-enable a Broker's bridge",
+                "description": "After 5 failed deliveries in a row the bridge is disabled and every bridge call fails. This clears it.",
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Broker with key flags.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "bridge": {
+                                            "type": "object",
+                                            "properties": {
+                                                "provider": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "default": "loopback"
+                                                },
+                                                "url": {
+                                                    "type": "string",
+                                                    "format": "uri"
+                                                }
+                                            }
+                                        },
+                                        "hasIngestKey": {
+                                            "type": "boolean"
+                                        },
+                                        "hasBridgeKey": {
+                                            "type": "boolean"
+                                        },
+                                        "bridgeDisabledAt": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time",
+                                            "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "bridge",
+                                        "hasIngestKey",
+                                        "hasBridgeKey",
+                                        "bridgeDisabledAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

@@ -18,6 +18,7 @@ type ReplaceBridgeKeyStatus200 = {
   };
   hasIngestKey: boolean;
   hasBridgeKey: boolean;
+  bridgeDisabledAt: string | null;
 }
 
 type ReplaceBridgeKeyOptions = {

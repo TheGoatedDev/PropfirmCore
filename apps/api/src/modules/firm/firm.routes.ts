@@ -32,6 +32,7 @@ export function firmView(
                 ...b,
                 hasIngestKey: s?.hasIngestKey ?? false,
                 hasBridgeKey: Boolean(s?.bridgeKey),
+                bridgeDisabledAt: s?.bridgeDisabledAt?.toISOString() ?? null,
             };
         }),
     };

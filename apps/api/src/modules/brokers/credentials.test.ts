@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type BrokerSecrets, bridgeKeyOf, hashKey } from "./credentials.ts";
+import { type BrokerSecrets, bridgeKeysOf, hashKey } from "./credentials.ts";
 
 describe("hashKey", () => {
     it("matches the Better Auth apiKey plugin: SHA-256, base64url, no padding", () => {
@@ -12,15 +12,41 @@ describe("hashKey", () => {
     });
 });
 
-describe("bridgeKeyOf", () => {
+describe("bridgeKeysOf", () => {
+    const now = new Date("2026-06-01T00:00:00Z");
+    const later = new Date("2026-06-01T12:00:00Z");
+    const earlier = new Date("2026-05-31T12:00:00Z");
     const secrets: BrokerSecrets = new Map([
         ["loopback", { hasIngestKey: true, bridgeKey: null }],
         ["mock", { hasIngestKey: true, bridgeKey: "b" }],
+        [
+            "rolling",
+            {
+                hasIngestKey: true,
+                bridgeKey: "new",
+                previousBridgeKey: "old",
+                previousUntil: later,
+            },
+        ],
+        [
+            "rolled",
+            {
+                hasIngestKey: true,
+                bridgeKey: "new",
+                previousBridgeKey: "old",
+                previousUntil: earlier,
+            },
+        ],
     ]);
 
     it("returns the Bridge key, if set", () => {
-        expect(bridgeKeyOf(secrets, "mock")).toBe("b");
-        expect(bridgeKeyOf(secrets, "loopback")).toBeUndefined();
-        expect(bridgeKeyOf(secrets, "missing")).toBeUndefined();
+        expect(bridgeKeysOf(secrets, "mock", now)).toEqual(["b"]);
+        expect(bridgeKeysOf(secrets, "loopback", now)).toEqual([]);
+        expect(bridgeKeysOf(secrets, "missing", now)).toEqual([]);
+    });
+
+    it("adds the replaced key until its overlap ends", () => {
+        expect(bridgeKeysOf(secrets, "rolling", now)).toEqual(["new", "old"]);
+        expect(bridgeKeysOf(secrets, "rolled", now)).toEqual(["new"]);
     });
 });

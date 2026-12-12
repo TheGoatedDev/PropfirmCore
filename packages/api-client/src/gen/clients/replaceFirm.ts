@@ -39,6 +39,7 @@ type ReplaceFirmResponses = {
     };
     hasIngestKey: boolean;
     hasBridgeKey: boolean;
+    bridgeDisabledAt: string | null;
   }[];
   products: {
     id: string;
@@ -132,6 +133,7 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
     };
     hasIngestKey?: boolean;
     hasBridgeKey?: boolean;
+    bridgeDisabledAt?: string | null;
   }[];
   products: {
     id?: string;

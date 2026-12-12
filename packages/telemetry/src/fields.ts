@@ -49,6 +49,17 @@ export interface EventFields {
     "app.job.queue_delay_ms": number;
     "app.job.deadline_ms": number;
 
+    // Webhook delivery attempt (one event each)
+    "app.webhook.id": string;
+    "app.webhook.event_type": string;
+    /** The Broker whose bridge endpoint this is. */
+    "app.webhook.endpoint_id": string;
+    "app.webhook.attempt": number;
+    "app.webhook.will_retry": boolean;
+    "app.webhook.response_status": number;
+    /** Since the delivery's first attempt. */
+    "app.webhook.age_ms": number;
+
     // Business
     "app.broker.id": string;
     "app.trading_account.id": string;
@@ -69,6 +80,7 @@ export interface EventFields {
     "app.idempotency.replayed": boolean;
     "app.bridge.failed_call": string;
     "app.broker.bridge_key_set": boolean;
+    "app.broker.bridge_disabled": boolean;
     "app.checkout.provider": string;
     "app.payment.count": number;
     "app.payout.count": number;

@@ -148,6 +148,13 @@
       "when": 1796480552061,
       "tag": "0020_ingest_keys_to_apikey",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797110469455,
+      "tag": "0021_broker_bridge_health",
+      "breakpoints": true
     }
   ]
 }

@@ -208,6 +208,7 @@ export const brokerWriteSchema = brokerSchema
         id: z.string().min(1).optional(),
         hasIngestKey: z.boolean().optional(),
         hasBridgeKey: z.boolean().optional(),
+        bridgeDisabledAt: z.iso.datetime().nullable().optional(),
     })
     .strict();
 
@@ -315,6 +316,12 @@ export const firmConfigWriteWireSchema = z
 export const brokerViewSchema = brokerSchema.extend({
     hasIngestKey: z.boolean(),
     hasBridgeKey: z.boolean(),
+    bridgeDisabledAt: z.iso
+        .datetime()
+        .nullable()
+        .describe(
+            "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it.",
+        ),
 });
 
 /** Firm config as an Admin reads it: brokers say whether keys are set. */

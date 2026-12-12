@@ -1,4 +1,5 @@
 import {
+    enableBridge as enableBridgeCall,
     getFirm,
     replaceBridgeKey,
     replaceFirm,
@@ -75,4 +76,8 @@ export async function setBridgeKey(
         path: { id: brokerId },
         body: { bridgeKey: key },
     });
+}
+
+export async function enableBridge(brokerId: string): Promise<void> {
+    await enableBridgeCall({ path: { id: brokerId } });
 }

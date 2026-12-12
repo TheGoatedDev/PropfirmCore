@@ -1,5 +1,11 @@
+import { brokers, createDb } from "@propfirmcore/db";
 import { putFirm } from "@propfirmcore/test-utils/firm-fixture";
-import { expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { afterAll, expect, inject, it } from "vitest";
+import { bridgeFailureLimit, bridgeHealth } from "./credentials.ts";
+
+const { db, pool } = createDb(inject("databaseUrl"));
+afterAll(() => pool.end());
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,6 +15,7 @@ type BrokerView = {
     bridge: { provider: string; url?: string };
     hasIngestKey: boolean;
     hasBridgeKey: boolean;
+    bridgeDisabledAt: string | null;
 };
 type FirmView = { brokers: BrokerView[] } & Record<string, unknown>;
 
@@ -187,4 +194,78 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
     );
     expect(denied.status).toBe(403);
     expect((await ingestGet("dev")).status).toBe(404);
+});
+
+async function row(id: string) {
+    const [r] = await db.select().from(brokers).where(eq(brokers.id, id));
+    if (!r) throw new Error("no broker row");
+    return r;
+}
+
+it("a replaced bridge key keeps signing for the overlap; clear drops both", async () => {
+    const admin = await signIn();
+    const br = await addBroker(admin, `Rolling ${Date.now()}`, {
+        provider: "webhook",
+        url: "https://bridge.example/hook",
+    });
+    const put = (bridgeKey: string | null) =>
+        call("PUT", `/brokers/${br.id}/bridge-key`, admin, { bridgeKey });
+
+    expect((await put("first")).status).toBe(200);
+    expect((await row(br.id)).bridgeKeyPrevious).toBeNull();
+
+    expect((await put("second")).status).toBe(200);
+    const rolled = await row(br.id);
+    expect(rolled.bridgeKey).toBe("second");
+    expect(rolled.bridgeKeyPrevious).toBe("first");
+    const hours =
+        ((rolled.bridgeKeyPreviousUntil?.getTime() ?? 0) - Date.now()) / 3.6e6;
+    expect(hours).toBeGreaterThan(23);
+    expect(hours).toBeLessThanOrEqual(24);
+
+    expect((await put(null)).status).toBe(200);
+    const cleared = await row(br.id);
+    expect(cleared.bridgeKey).toBeNull();
+    expect(cleared.bridgeKeyPrevious).toBeNull();
+    expect(cleared.bridgeKeyPreviousUntil).toBeNull();
+});
+
+it("failed deliveries in a row disable the bridge; an Admin re-enables it", async () => {
+    const admin = await signIn();
+    const br = await addBroker(admin, `Flaky ${Date.now()}`, {
+        provider: "webhook",
+        url: "https://bridge.example/hook",
+    });
+    const health = bridgeHealth(db, br.id);
+
+    for (let i = 1; i < bridgeFailureLimit; i++) await health.failed();
+    // A success in between starts the count again.
+    await health.succeeded();
+    expect((await row(br.id)).bridgeFailureCount).toBe(0);
+
+    for (let i = 0; i < bridgeFailureLimit; i++) await health.failed();
+    const disabled = await row(br.id);
+    expect(disabled.bridgeFailureCount).toBe(bridgeFailureLimit);
+    expect(disabled.bridgeDisabledAt).toBeInstanceOf(Date);
+
+    // The NOTIFY reloads the API's cache, so Admins see it on the Broker.
+    await expect
+        .poll(
+            async () =>
+                (await firm(admin)).brokers.find((b) => b.id === br.id)
+                    ?.bridgeDisabledAt,
+        )
+        .toBe(disabled.bridgeDisabledAt?.toISOString());
+
+    const enabled = await call(
+        "POST",
+        `/brokers/${br.id}/enable-bridge`,
+        admin,
+    );
+    expect(enabled.status).toBe(200);
+    expect(((await enabled.json()) as BrokerView).bridgeDisabledAt).toBeNull();
+    expect((await row(br.id)).bridgeFailureCount).toBe(0);
+
+    const missing = await call("POST", "/brokers/nope/enable-bridge", admin);
+    expect(missing.status).toBe(404);
 });

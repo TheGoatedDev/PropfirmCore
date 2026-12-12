@@ -10,6 +10,7 @@ Window: rolling 28 days.
 |---------|-----|--------|-------|
 | propfirmcore-api | Availability | 99.5% | Good: `http.response.status_code` < 500. Valid: every request except `/health` and `/ready`. A 4xx is good. |
 | propfirmcore-api | Latency | 95% | Non-5xx requests under the threshold of their `app.slo.class`: `interactive` 300 ms, `standard` 1 s, `heavy` 5 s. The map is in `apps/api/src/shared/slo.ts`: `interactive` for single-entity reads and `getMe`, `heavy` for `getStatsOverview`, `standard` for the rest. |
+| propfirmcore-api | Webhooks | 99% | Bridge deliveries: `webhook *` events with `app.webhook.will_retry` false (the last attempt of each delivery). Good: `app.webhook.response_status` is 2xx. |
 | propfirmcore-worker | Jobs | 99.5% | `job ingest.snapshot` and `job ingest.fills` runs. Good: the run has `app.job.age_ms` at or under `app.job.deadline_ms` (60 s), the age since the first enqueue. Finished: a run succeeds or `app.job.will_retry` is false. |
 
 ## Alerts
@@ -29,6 +30,7 @@ above the rate and the long window has 10 or more bad events.
 | api-availability-burn | [runbooks/api-availability-burn.md](runbooks/api-availability-burn.md) |
 | api-latency-burn | [runbooks/api-latency-burn.md](runbooks/api-latency-burn.md) |
 | worker-jobs-burn | [runbooks/worker-jobs-burn.md](runbooks/worker-jobs-burn.md) |
+| api-webhooks-burn | [runbooks/api-webhooks-burn.md](runbooks/api-webhooks-burn.md) |
 
 No other alerts on request paths. Queue depth, disk and certificate expiry are
 infrastructure alerts.

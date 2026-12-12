@@ -17,6 +17,7 @@ type ReplaceBridgeKeyResponses = {
   };
   hasIngestKey: boolean;
   hasBridgeKey: boolean;
+  bridgeDisabledAt: string | null;
 });
   '400': Problem;
   '401': Problem;

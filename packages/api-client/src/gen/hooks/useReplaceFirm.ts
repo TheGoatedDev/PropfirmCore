@@ -40,6 +40,7 @@ type ReplaceFirmStatus200 = {
     };
     hasIngestKey: boolean;
     hasBridgeKey: boolean;
+    bridgeDisabledAt: string | null;
   }[];
   products: {
     id: string;
@@ -113,6 +114,7 @@ type ReplaceFirmOptions = {
     };
     hasIngestKey?: boolean;
     hasBridgeKey?: boolean;
+    bridgeDisabledAt?: string | null;
   }[];
   products: {
     id?: string;

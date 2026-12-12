@@ -13,6 +13,7 @@ import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
+import { bridgeFailureLimit } from "./credentials.ts";
 
 const errors = {
     401: problem(httpDesc.unauthorized),
@@ -123,6 +124,33 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
             const { id } = c.req.valid("param");
             const { bridgeKey } = c.req.valid("json");
             orProblem(await brokers.setBridgeKey(id, bridgeKey));
+            const view = await brokers.view(id);
+            if (!view) throw new Problem(404);
+            return c.json(view, 200);
+        },
+    );
+
+    app.openapi(
+        createRoute({
+            method: "post",
+            path: "/brokers/{id}/enable-bridge",
+            operationId: "enableBridge",
+            tags: [tags.brokers],
+            summary: "Re-enable a Broker's bridge",
+            description: `After ${bridgeFailureLimit} failed deliveries in a row the bridge is disabled and every bridge call fails. This clears it.`,
+            request: { params: idParamSchema },
+            responses: {
+                200: brokerView,
+                ...errors,
+            },
+        }),
+        async (c) => {
+            const { brokers } = c.var.scope.cradle;
+            const denied = await gate(c);
+            if (denied === 401) throw new Problem(401);
+            if (denied === 403) throw new Problem(403);
+            const { id } = c.req.valid("param");
+            orProblem(await brokers.enableBridge(id));
             const view = await brokers.view(id);
             if (!view) throw new Problem(404);
             return c.json(view, 200);

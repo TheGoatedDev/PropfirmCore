@@ -5,6 +5,7 @@ import { errAsync, type ResultAsync } from "neverthrow";
 import type { Infra } from "@/container.ts";
 import { firmView } from "@/modules/firm/index.ts";
 import {
+    enableBridge,
     loadBrokerSecrets,
     revokeIngestKey,
     rotateIngestKey,
@@ -49,6 +50,11 @@ export function makeBrokers({
                 return errAsync("bridge_not_webhook" as const);
             }
             return setBridgeKey(db, id, key).map(reload);
+        },
+        enableBridge(id: string): ResultAsync<void, "not_found"> {
+            event.set({ "app.broker.id": id });
+            if (!brokerOf(firm, id)) return errAsync("not_found" as const);
+            return enableBridge(db, id).map(reload);
         },
     };
 }

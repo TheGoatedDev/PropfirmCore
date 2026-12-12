@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { apikey, brokers, type Db, type Exec } from "@propfirmcore/db";
-import { eq, sql } from "drizzle-orm";
+import { event } from "@propfirmcore/telemetry";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
 import type { Auth } from "@/shared/auth.ts";
 
@@ -9,7 +10,17 @@ export const ingestKeyPrefix = "pfc_ik_";
 export type BrokerSecret = {
     hasIngestKey: boolean;
     bridgeKey: string | null;
+    /** The key a rotation replaced, signed with until `previousUntil`. */
+    previousBridgeKey?: string | null;
+    previousUntil?: Date | null;
+    bridgeDisabledAt?: Date | null;
 };
+
+/** Failed deliveries in a row that disable a Broker's bridge. */
+export const bridgeFailureLimit = 5;
+
+/** How long a replaced Bridge key keeps signing, so bridges can roll over. */
+export const bridgeKeyOverlap = sql`interval '24 hours'`;
 
 /** brokerId -> secrets. Process-wide; reloaded on `firm_config` NOTIFY. */
 export type BrokerSecrets = Map<string, BrokerSecret>;
@@ -21,11 +32,19 @@ export function hashKey(key: string): string {
     return createHash("sha256").update(key).digest("base64url");
 }
 
-export function bridgeKeyOf(
+/** Keys to sign with: the current one, plus the replaced one while it lasts. */
+export function bridgeKeysOf(
     secrets: BrokerSecrets,
     brokerId: string,
-): string | undefined {
-    return secrets.get(brokerId)?.bridgeKey ?? undefined;
+    now = new Date(),
+): string[] {
+    const s = secrets.get(brokerId);
+    if (!s?.bridgeKey) return [];
+    const keepPrevious =
+        s.previousBridgeKey && s.previousUntil && s.previousUntil > now;
+    return keepPrevious
+        ? [s.bridgeKey, s.previousBridgeKey as string]
+        : [s.bridgeKey];
 }
 
 export async function loadBrokerSecrets(
@@ -34,7 +53,13 @@ export async function loadBrokerSecrets(
 ): Promise<BrokerSecrets> {
     const [rows, keys] = await Promise.all([
         db
-            .select({ id: brokers.id, bridgeKey: brokers.bridgeKey })
+            .select({
+                id: brokers.id,
+                bridgeKey: brokers.bridgeKey,
+                previousBridgeKey: brokers.bridgeKeyPrevious,
+                previousUntil: brokers.bridgeKeyPreviousUntil,
+                bridgeDisabledAt: brokers.bridgeDisabledAt,
+            })
             .from(brokers),
         db.selectDistinct({ id: apikey.referenceId }).from(apikey),
     ]);
@@ -44,6 +69,9 @@ export async function loadBrokerSecrets(
         into.set(r.id, {
             hasIngestKey: withKey.has(r.id),
             bridgeKey: r.bridgeKey,
+            previousBridgeKey: r.previousBridgeKey,
+            previousUntil: r.previousUntil,
+            bridgeDisabledAt: r.bridgeDisabledAt,
         });
     }
     return into;
@@ -123,9 +151,43 @@ export function setBridgeKey(
 ): ResultAsync<void, "not_found"> {
     return new ResultAsync(
         db.transaction(async (tx) => {
+            const [current] = await tx
+                .select({ bridgeKey: brokers.bridgeKey })
+                .from(brokers)
+                .where(eq(brokers.id, brokerId))
+                .for("update");
+            if (!current) return err("not_found" as const);
+            // A rotation keeps the old key signing for a while; a clear drops both.
+            const rotated =
+                key !== null &&
+                current.bridgeKey !== null &&
+                current.bridgeKey !== key;
+            await tx
+                .update(brokers)
+                .set({
+                    bridgeKey: key,
+                    bridgeKeyPrevious: rotated ? current.bridgeKey : null,
+                    bridgeKeyPreviousUntil: rotated
+                        ? sql`now() + ${bridgeKeyOverlap}`
+                        : null,
+                })
+                .where(eq(brokers.id, brokerId));
+            await tx.execute(sql`notify firm_config`);
+            return ok();
+        }),
+    );
+}
+
+/** Clear a disabled bridge: deliveries go out again. */
+export function enableBridge(
+    db: Db,
+    brokerId: string,
+): ResultAsync<void, "not_found"> {
+    return new ResultAsync(
+        db.transaction(async (tx) => {
             const rows = await tx
                 .update(brokers)
-                .set({ bridgeKey: key })
+                .set({ bridgeFailureCount: 0, bridgeDisabledAt: null })
                 .where(eq(brokers.id, brokerId))
                 .returning({ id: brokers.id });
             if (!rows.length) return err("not_found" as const);
@@ -133,4 +195,47 @@ export function setBridgeKey(
             return ok();
         }),
     );
+}
+
+/** What a webhook bridge reports after each delivery's last attempt. */
+export type BridgeHealth = {
+    succeeded(): Promise<void>;
+    failed(): Promise<void>;
+};
+
+/**
+ * Counts failed deliveries in a row on the Broker row. The one that reaches
+ * `bridgeFailureLimit` disables the bridge and NOTIFYs, so every process
+ * stops calling it and Admins see it on the Broker. Runs outside the
+ * caller's transaction, so a rollback still counts the failure.
+ */
+export function bridgeHealth(db: Db, brokerId: string): BridgeHealth {
+    return {
+        async succeeded() {
+            await db
+                .update(brokers)
+                .set({ bridgeFailureCount: 0 })
+                .where(
+                    and(
+                        eq(brokers.id, brokerId),
+                        gt(brokers.bridgeFailureCount, 0),
+                    ),
+                );
+        },
+        async failed() {
+            const next = sql`${brokers.bridgeFailureCount} + 1`;
+            const [row] = await db
+                .update(brokers)
+                .set({
+                    bridgeFailureCount: next,
+                    bridgeDisabledAt: sql`case when ${next} >= ${bridgeFailureLimit} then coalesce(${brokers.bridgeDisabledAt}, now()) else ${brokers.bridgeDisabledAt} end`,
+                })
+                .where(eq(brokers.id, brokerId))
+                .returning({ count: brokers.bridgeFailureCount });
+            if (row?.count === bridgeFailureLimit) {
+                event.set({ "app.broker.bridge_disabled": true });
+                await db.execute(sql`notify firm_config`);
+            }
+        },
+    };
 }

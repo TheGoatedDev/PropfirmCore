@@ -13,7 +13,7 @@ export const setBridgeKeyBodySchema = z.object({
         .min(1)
         .nullable()
         .describe(
-            "Bridge key, sent to the bridge as Authorization: Bearer. Null clears it.",
+            "Bridge key, the Standard Webhooks secret every bridge call is signed with. Null clears it.",
         ),
 });
 
@@ -29,19 +29,19 @@ const money = account.extend({
  * minor units of `currency`.
  */
 export const bridgeEventSchema = z.discriminatedUnion("type", [
-    z.object({ type: z.literal("account.withdraw"), data: money }),
-    z.object({ type: z.literal("account.deposit"), data: money }),
-    z.object({ type: z.literal("account.freeze"), data: account }),
-    z.object({ type: z.literal("account.unfreeze"), data: account }),
+    z.object({ type: z.literal("account.withdrawn"), data: money }),
+    z.object({ type: z.literal("account.deposited"), data: money }),
+    z.object({ type: z.literal("account.frozen"), data: account }),
+    z.object({ type: z.literal("account.unfrozen"), data: account }),
     z.object({
-        type: z.literal("account.provision"),
+        type: z.literal("account.provisioned"),
         data: account.extend({
             balance: minorUnitsSchema,
             currency: currencyCodeSchema,
         }),
     }),
     z.object({
-        type: z.literal("position.close"),
+        type: z.literal("position.closed"),
         data: account.extend({ positionId: z.string().min(1) }),
     }),
 ]);

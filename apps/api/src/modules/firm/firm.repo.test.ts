@@ -58,8 +58,27 @@ describe("firmView", () => {
             ...cfg.brokers[0],
             hasIngestKey: true,
             hasBridgeKey: false,
+            bridgeDisabledAt: null,
         });
         expect(firmView(cfg, new Map()).brokers[0]?.hasIngestKey).toBe(false);
+    });
+
+    it("shows when the bridge was disabled", () => {
+        const at = new Date("2026-06-01T00:00:00Z");
+        const view = firmView(
+            cfg,
+            new Map([
+                [
+                    "loopback",
+                    {
+                        hasIngestKey: true,
+                        bridgeKey: null,
+                        bridgeDisabledAt: at,
+                    },
+                ],
+            ]),
+        );
+        expect(view.brokers[0]?.bridgeDisabledAt).toBe(at.toISOString());
     });
 });
 
@@ -117,6 +136,10 @@ describe("assembleFirm", () => {
                 bridgeProvider: b.bridge.provider,
                 bridgeUrl: b.bridge.url ?? null,
                 bridgeKey: null,
+                bridgeKeyPrevious: null,
+                bridgeKeyPreviousUntil: null,
+                bridgeFailureCount: 0,
+                bridgeDisabledAt: null,
             })),
             products: cfg.products.map((p) => ({
                 id: p.id,

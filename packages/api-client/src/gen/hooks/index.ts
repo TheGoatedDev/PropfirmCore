@@ -10,6 +10,7 @@ export { createUserMutationKey, createUserMutationOptions, useCreateUser } from 
 export { deleteRoleMutationKey, deleteRoleMutationOptions, useDeleteRole } from './useDeleteRole'
 export { deleteUserMutationKey, deleteUserMutationOptions, useDeleteUser } from './useDeleteUser'
 export { deleteUserCallbackQueryKey, deleteUserCallbackQueryOptions, useDeleteUserCallback } from './useDeleteUserCallback'
+export { enableBridgeMutationKey, enableBridgeMutationOptions, useEnableBridge } from './useEnableBridge'
 export { failTradingAccountMutationKey, failTradingAccountMutationOptions, useFailTradingAccount } from './useFailTradingAccount'
 export { getAccessTokenMutationKey, getAccessTokenMutationOptions, useGetAccessToken } from './useGetAccessToken'
 export { getAccountInfoQueryKey, getAccountInfoQueryOptions, useGetAccountInfo } from './useGetAccountInfo'

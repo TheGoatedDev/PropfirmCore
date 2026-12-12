@@ -1,4 +1,9 @@
 import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
+import {
+    Alert,
+    AlertDescription,
+    AlertTitle,
+} from "@propfirmcore/ui/components/alert";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import {
@@ -26,6 +31,7 @@ type Row = {
     id: string;
     name: string;
     provider: string;
+    bridgeDisabled: boolean;
     ingestKey: "Set" | "Missing";
 };
 
@@ -89,6 +95,7 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                 id: b.id,
                 name: b.name,
                 provider: b.bridge.provider,
+                bridgeDisabled: Boolean(b.bridgeDisabledAt),
                 ingestKey: b.hasIngestKey
                     ? ("Set" as const)
                     : ("Missing" as const),
@@ -111,6 +118,10 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
             });
     }, [q, id, name, firm.data]);
 
+    const disabled = (firm.data?.brokers ?? []).filter(
+        (b) => b.bridgeDisabledAt,
+    );
+
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
         pagination.pageIndex * pagination.pageSize + pagination.pageSize,
@@ -120,6 +131,23 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
         <>
             {firm.isError ? (
                 <p>{errorMessage(firm.error, "Could not load firm")}</p>
+            ) : null}
+            {disabled.length ? (
+                <Alert
+                    variant="destructive"
+                    data-testid="brokers-bridge-disabled"
+                >
+                    <AlertTitle>
+                        {disabled.length === 1
+                            ? "A bridge is disabled"
+                            : `${disabled.length} bridges are disabled`}
+                    </AlertTitle>
+                    <AlertDescription>
+                        {disabled.map((b) => b.name).join(", ")}: deliveries
+                        failed too many times in a row. Bridge calls fail until
+                        you re-enable it on the broker page.
+                    </AlertDescription>
+                </Alert>
             ) : null}
             <DataTable
                 actions={actions}
@@ -137,6 +165,19 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                     col.accessor("provider", {
                         header: "Bridge",
                         enableSorting: false,
+                        cell: (c) => (
+                            <span className="flex items-center gap-2">
+                                {c.getValue()}
+                                {c.row.original.bridgeDisabled ? (
+                                    <Badge
+                                        variant="destructive"
+                                        data-testid={`broker-bridge-disabled-${c.row.original.id}`}
+                                    >
+                                        Disabled
+                                    </Badge>
+                                ) : null}
+                            </span>
+                        ),
                     }),
                     col.accessor("ingestKey", {
                         header: "Ingest key",

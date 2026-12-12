@@ -39,6 +39,7 @@ type GetFirmResponses = {
     };
     hasIngestKey: boolean;
     hasBridgeKey: boolean;
+    bridgeDisabledAt: string | null;
   }[];
   products: {
     id: string;

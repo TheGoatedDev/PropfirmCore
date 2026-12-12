@@ -40,7 +40,7 @@ describe("getBridge", () => {
                 init.body as string,
                 headers,
             ),
-        ).toMatchObject({ type: "account.freeze" });
+        ).toMatchObject({ type: "account.frozen" });
         // The key signs; it never travels.
         expect(headers).not.toHaveProperty("Authorization");
     });
@@ -53,5 +53,28 @@ describe("getBridge", () => {
         await getBridge(firm, "w", new Map())?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
         expect(init.headers).not.toHaveProperty("webhook-signature");
+    });
+
+    it("a disabled webhook bridge delivers nothing", async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal("fetch", fetchMock);
+        const bridge = getBridge(
+            firm,
+            "w",
+            new Map([
+                [
+                    "w",
+                    {
+                        hasIngestKey: false,
+                        bridgeKey: "bk",
+                        bridgeDisabledAt: new Date(),
+                    },
+                ],
+            ]),
+        );
+        await expect(bridge?.freeze(account)).rejects.toThrow(
+            "bridge disabled",
+        );
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

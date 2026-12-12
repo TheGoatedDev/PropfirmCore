@@ -21,6 +21,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { create } from "zustand";
 import {
+    enableBridge,
     revokeIngestKey,
     rotateIngestKey,
     setBridgeKey,
@@ -214,8 +215,9 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
             title="Bridge key"
             description={
                 <>
-                    Sent as <code>Authorization: Bearer</code> on every call to
-                    the bridge URL. Write-only: it is never shown again.
+                    Signs every call to the bridge URL (Standard Webhooks). A
+                    replaced key keeps signing for 24 hours so the bridge can
+                    switch over. Write-only: it is never shown again.
                 </>
             }
             fields="space-y-3"
@@ -283,10 +285,59 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
     );
 }
 
+/** Shown only when failed deliveries disabled the bridge. */
+function BridgeDisabled({
+    broker,
+    disabledAt,
+}: {
+    broker: BrokerView;
+    disabledAt: string;
+}) {
+    const setError = useUi((s) => s.setError);
+    const qc = useQueryClient();
+    const enable = useMutation({
+        mutationFn: () => enableBridge(broker.id),
+        onSuccess: () => {
+            setError(null);
+            toast.success("Bridge re-enabled");
+            void qc.invalidateQueries({ predicate: byUrl("/firm") });
+        },
+        onError: (err) => setError(errorMessage(err, "Re-enable failed")),
+    });
+    return (
+        <Alert variant="destructive" data-testid="broker-bridge-disabled">
+            <AlertTitle>Bridge disabled</AlertTitle>
+            <AlertDescription className="space-y-2">
+                <p>
+                    Deliveries failed too many times in a row, so calls to this
+                    bridge stopped on {new Date(disabledAt).toLocaleString()}.
+                    Payouts, freezes and new accounts on this broker fail until
+                    you fix the bridge and re-enable it.
+                </p>
+                <Button
+                    type="button"
+                    variant="outline"
+                    data-testid="broker-bridge-enable"
+                    disabled={enable.isPending}
+                    onClick={() => enable.mutate()}
+                >
+                    Re-enable bridge
+                </Button>
+            </AlertDescription>
+        </Alert>
+    );
+}
+
 export function BrokerCredentials({ broker }: { broker: BrokerView }) {
     return (
         // Continues the form's section list, so the first block keeps its rule.
         <div className="[&>section:first-child]:border-t [&>section:first-child]:pt-6">
+            {broker.bridgeDisabledAt ? (
+                <BridgeDisabled
+                    broker={broker}
+                    disabledAt={broker.bridgeDisabledAt}
+                />
+            ) : null}
             <IngestKey broker={broker} />
             {broker.bridge.provider === "webhook" ? (
                 <BridgeKey broker={broker} />

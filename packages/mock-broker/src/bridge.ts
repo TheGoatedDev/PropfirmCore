@@ -26,24 +26,24 @@ function actionOf(
     if (!parsed.success) return "invalid";
     const e = parsed.data;
     switch (e.type) {
-        case "account.withdraw":
-        case "account.deposit":
+        case "account.withdrawn":
+        case "account.deposited":
             return {
-                action: e.type === "account.withdraw" ? "withdraw" : "deposit",
+                action: e.type === "account.withdrawn" ? "withdraw" : "deposit",
                 accountId: e.data.accountId,
                 amount: fromMinor(e.data.amount, e.data.currency),
             };
-        case "account.freeze":
+        case "account.frozen":
             return { action: "freeze", accountId: e.data.accountId };
-        case "account.unfreeze":
+        case "account.unfrozen":
             return { action: "unfreeze", accountId: e.data.accountId };
-        case "account.provision":
+        case "account.provisioned":
             return {
                 action: "provision",
                 accountId: e.data.accountId,
                 balance: fromMinor(e.data.balance, e.data.currency),
             };
-        case "position.close":
+        case "position.closed":
             return {
                 action: "closePosition",
                 accountId: e.data.accountId,

@@ -54,7 +54,7 @@ function signed(event: object, key = "secret") {
 }
 
 const freeze = (accountId: string) => ({
-    type: "account.freeze",
+    type: "account.frozen",
     data: { accountId },
 });
 
@@ -83,7 +83,7 @@ describe("handleBridge", () => {
     it("withdraw takes minor units", () => {
         const m = books();
         const { raw, headers } = signed({
-            type: "account.withdraw",
+            type: "account.withdrawn",
             data: { accountId: "a1", amount: 240_000, currency: "USD" },
         });
         expect(handleBridge(m, "secret", headers, raw).status).toBe(204);
@@ -93,7 +93,7 @@ describe("handleBridge", () => {
     it("200 provision creates book", () => {
         const m = new Map();
         const { raw, headers } = signed({
-            type: "account.provision",
+            type: "account.provisioned",
             data: { accountId: "new", balance: 5_000_000, currency: "USD" },
         });
         const res = handleBridge(m, "secret", headers, raw);
