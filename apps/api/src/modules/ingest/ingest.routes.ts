@@ -17,6 +17,7 @@ import type { AppEnv } from "@/container.ts";
 import { getById } from "@/modules/trading-accounts/index.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
+import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { requireIngestKey } from "./ingest-key.ts";
@@ -71,6 +72,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             security: [{ ingestKey: [] }],
             request: {
                 params: idParamSchema,
+                headers: idempotencyHeaderSchema,
                 body: {
                     content: {
                         "application/json": { schema: snapshotWireSchema },
@@ -135,6 +137,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             security: [{ ingestKey: [] }],
             request: {
                 params: idParamSchema,
+                headers: idempotencyHeaderSchema,
                 body: {
                     content: {
                         "application/json": { schema: ingestFillsBodySchema },

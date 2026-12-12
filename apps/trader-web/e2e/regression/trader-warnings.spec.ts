@@ -82,7 +82,7 @@ test("trader sees warnings but not flags on their account", async ({
     const snap = await admin.post(
         `/v1/ingest/trading-accounts/${id}/snapshots`,
         {
-            headers: ingest,
+            headers: { ...ingest, "idempotency-key": crypto.randomUUID() },
             data: {
                 externalId: `s-${crypto.randomUUID()}`,
                 equity: 5_000_000,
@@ -105,7 +105,7 @@ test("trader sees warnings but not flags on their account", async ({
     );
     expect(snap.status()).toBe(202);
     const fill = await admin.post(`/v1/ingest/trading-accounts/${id}/fills`, {
-        headers: ingest,
+        headers: { ...ingest, "idempotency-key": crypto.randomUUID() },
         data: {
             fills: [
                 {

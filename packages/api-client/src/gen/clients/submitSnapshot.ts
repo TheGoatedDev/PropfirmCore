@@ -48,7 +48,9 @@ export function submitSnapshot<ThrowOnError extends boolean = true>(options: Opt
   id: string;
 });
   query?: never;
-  headers?: never;
+  headers: ({
+  'idempotency-key': string;
+});
 }), ThrowOnError>): Promise<UnwrappedResult<SubmitSnapshotResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 

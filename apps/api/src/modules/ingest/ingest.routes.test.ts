@@ -9,6 +9,12 @@ import type { Payouts } from "@/modules/payouts/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import type { IngestPublish } from "./ingest-bus.ts";
 
+// Idempotency is covered by idempotency.int.test.ts; it needs Postgres.
+vi.mock("@/shared/idempotency.ts", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/shared/idempotency.ts")>()),
+    idempotency: () => async (_c: unknown, next: () => Promise<void>) => next(),
+}));
+
 vi.mock("@/modules/trading-accounts/index.ts", async (importOriginal) => ({
     ...(await importOriginal<
         typeof import("@/modules/trading-accounts/index.ts")
@@ -114,7 +120,10 @@ function app(
     );
 }
 
-const key = { authorization: "Bearer secret" };
+const key = {
+    authorization: "Bearer secret",
+    "idempotency-key": "k1",
+};
 
 describe("ingest http", () => {
     it("404 snapshot does not publish", async () => {
@@ -243,6 +252,30 @@ describe("ingest http", () => {
         expect(publish.snapshot).toHaveBeenCalled();
     });
 
+    it.each([
+        ["snapshots", snapshot],
+        ["fills", { fills: [fill] }],
+    ])("422 %s without Idempotency-Key", async (path, body) => {
+        vi.mocked(getById).mockResolvedValue(account);
+        const publish: IngestPublish = { snapshot: vi.fn(), fills: vi.fn() };
+        const res = await app(publish).request(
+            `/v1/ingest/trading-accounts/acc_1/${path}`,
+            {
+                method: "POST",
+                headers: {
+                    authorization: "Bearer secret",
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify(body),
+            },
+        );
+        expect(res.status).toBe(422);
+        const problem = (await res.json()) as { errors: { path: string }[] };
+        expect(problem.errors.map((e) => e.path)).toContain("idempotency-key");
+        expect(publish.snapshot).not.toHaveBeenCalled();
+        expect(publish.fills).not.toHaveBeenCalled();
+    });
+
     it("404 when key is other broker", async () => {
         vi.mocked(getById).mockResolvedValue(account);
         const publish: IngestPublish = {
@@ -256,6 +289,7 @@ describe("ingest http", () => {
             method: "POST",
             headers: {
                 authorization: "Bearer other",
+                "idempotency-key": "k1",
                 "content-type": "application/json",
             },
             body: JSON.stringify(snapshot),

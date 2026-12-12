@@ -177,6 +177,7 @@ describe("api", () => {
                 headers: {
                     authorization: "Bearer secret",
                     "content-type": "application/json",
+                    // No Idempotency-Key, so the middleware skips the DB.
                 },
                 body: JSON.stringify({ equity: "lots" }),
             },
@@ -187,7 +188,7 @@ describe("api", () => {
             errors: { path: string; message: string }[];
         };
         expect(body.code).toBe("validation_failed");
-        expect(body.errors.map((e) => e.path)).toContain("equity");
+        expect(body.errors.map((e) => e.path)).toContain("idempotency-key");
     });
 
     it("unknown routes are a 404 problem", async () => {

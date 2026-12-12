@@ -34,7 +34,9 @@ type SubmitFillsOptions = {
   id: string;
 });
   query?: never;
-  headers?: never;
+  headers: ({
+  'idempotency-key': string;
+});
 }
 
 export const submitFillsMutationKey = () => [{ url: '/ingest/trading-accounts/:id/fills' }] as const
@@ -43,8 +45,8 @@ export function submitFillsMutationOptions<TContext = unknown>(config: Partial<O
   const mutationKey = submitFillsMutationKey()
   return mutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>({
     mutationKey,
-    mutationFn: async({ path, body }) => {
-      return submitFills({ ...config, path, body, throwOnError: true })
+    mutationFn: async({ path, body, headers }) => {
+      return submitFills({ ...config, path, body, headers, throwOnError: true })
     },
   })
 }

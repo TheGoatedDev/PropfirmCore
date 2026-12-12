@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "81b8021a45041b81aec2a45dcff09d96b3265a496f19edb0e61880a45a4fd235",
+      "hash": "c9b5aab445cbc965323a1fac55b60b79febe1ac9a47cfca79585455c4656978f",
       "sources": [
         "openapi.json"
       ]
@@ -334,12 +334,12 @@
       "output": "a4697cabfbcd3ad84ad9074cb623c95e7c13d652c2addf9ac220db737620c8ef"
     },
     "src/gen/clients/submitFills.ts": {
-      "source": "cde35489420f8451543347c639fc054ba528dc4891cbad4c259893069ed46227",
-      "output": "68de0af2d5fbd9daf46e9486567741e8a50b800df6024dc7730e39266b51279f"
+      "source": "cfd0db1eb4a7986be2156e487d98432085d23fb4476a8bdbe1d518e74179f3aa",
+      "output": "d13e2146157a3d63100e86b1338374b5458ecfd5068abef6e95875ae0668672f"
     },
     "src/gen/clients/submitSnapshot.ts": {
-      "source": "cff75bb2e76018a236ccd8997312c8d8ffd22c035e3c53b76ca53df1976808a4",
-      "output": "e2249612d6ea68c59bc54c862a89c27e2b67def09ffec7019fcc9522b33c09ff"
+      "source": "b6e3f6e153ae42f4b2253153a88bef1ac1a1d3187ededb6c764ea23689417489",
+      "output": "90830bf08277f39ae5b65ed3ab312294d22a5ee93b5c9dbe0b6179e8b17f4731"
     },
     "src/gen/clients/unbanUser.ts": {
       "source": "fef11b083e09651b3e966c254aad4025ce3e0351ec54f54dcc636a6375cd96e1",
@@ -638,12 +638,12 @@
       "output": "0909982fc44390df026cca1bdef64bcfe3f9172accd8125453b76ca92eef70b5"
     },
     "src/gen/hooks/useSubmitFills.ts": {
-      "source": "b6ffb059cca53e9339158bb0d4da94a6cf75a6a8253c87403f8ce2bb47fe3a70",
-      "output": "b94b35c127bfebae16aa3c3f45c185429c527f440b0bb5d361038f5985fc845a"
+      "source": "5e1935210995352d59c26dab2834e150537290f08e75c6087d7245c70bf2f4ae",
+      "output": "e55d0502188ccb141134256b01f82525a45994e162b003ce02053d7fa6329b84"
     },
     "src/gen/hooks/useSubmitSnapshot.ts": {
-      "source": "e762588ef3769aef2ab425f55ade46dcdf6a8e2c22c880f282e65cbef455ca9b",
-      "output": "76e1aa4996df0e4e2e6093492078bbf0ebe37856f1f0a8c4a9b10b45127daf72"
+      "source": "9ab927dd061f1790682dfdabc5fb3aed165bd3028ab95793a4eb7cd091a0d516",
+      "output": "a3426adaf2a7ffe75f02d6b9319eccb66ed1f7c0eb3b73648f7d14c39a1c5ff5"
     },
     "src/gen/hooks/useUnbanUser.ts": {
       "source": "8ceb595e4370c5ff5c5817cdd64152dc79561587beff71a571db13916aaa138b",

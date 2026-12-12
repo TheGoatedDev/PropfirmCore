@@ -36,7 +36,9 @@ type SubmitSnapshotOptions = {
   id: string;
 });
   query?: never;
-  headers?: never;
+  headers: ({
+  'idempotency-key': string;
+});
 }
 
 export const submitSnapshotMutationKey = () => [{ url: '/ingest/trading-accounts/:id/snapshots' }] as const
@@ -45,8 +47,8 @@ export function submitSnapshotMutationOptions<TContext = unknown>(config: Partia
   const mutationKey = submitSnapshotMutationKey()
   return mutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>({
     mutationKey,
-    mutationFn: async({ path, body }) => {
-      return submitSnapshot({ ...config, path, body, throwOnError: true })
+    mutationFn: async({ path, body, headers }) => {
+      return submitSnapshot({ ...config, path, body, headers, throwOnError: true })
     },
   })
 }

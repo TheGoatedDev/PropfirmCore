@@ -46,7 +46,9 @@ export function submitFills<ThrowOnError extends boolean = true>(options: Option
   id: string;
 });
   query?: never;
-  headers?: never;
+  headers: ({
+  'idempotency-key': string;
+});
 }), ThrowOnError>): Promise<UnwrappedResult<SubmitFillsResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 

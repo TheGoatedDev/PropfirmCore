@@ -10388,6 +10388,19 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                            "example": "8e0f2c1a-6f4b-4b8e-9a51-0c2d6d1f3e77"
+                        },
+                        "required": true,
+                        "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                        "name": "idempotency-key",
+                        "in": "header"
                     }
                 ],
                 "requestBody": {
@@ -10614,6 +10627,19 @@
                         "required": true,
                         "name": "id",
                         "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                            "example": "8e0f2c1a-6f4b-4b8e-9a51-0c2d6d1f3e77"
+                        },
+                        "required": true,
+                        "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                        "name": "idempotency-key",
+                        "in": "header"
                     }
                 ],
                 "requestBody": {

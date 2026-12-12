@@ -68,6 +68,8 @@ export async function postFill(
         client,
         throwOnError: false,
         path: { id },
+        // One fill per call, so its externalId keys the retry.
+        headers: { "idempotency-key": externalId },
         body: {
             fills: [
                 {
@@ -95,14 +97,16 @@ export async function postSnapshot(
     book: MockBook,
     ts: string,
 ): Promise<number> {
+    const externalId = nextExternalId(book);
     const { status } = await submitSnapshot({
         client,
         throwOnError: false,
         path: { id: book.account.id },
+        headers: { "idempotency-key": externalId },
         body: {
             ...snapshotToWire(
                 {
-                    externalId: nextExternalId(book),
+                    externalId,
                     equity: book.account.equity,
                     balance: book.account.balance,
                     ts,
