@@ -41,6 +41,7 @@ import {
     PageSection,
 } from "@propfirmcore/ui/components/page-section";
 import { useShowMore } from "@propfirmcore/ui/components/show-more";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import {
     Table,
@@ -160,8 +161,17 @@ export function AccountDetail({ id }: { id: string }) {
                         : resyncTradingAccountRuleset;
             await call({ path: { id } });
         },
-        onSuccess: async () => {
+        onSuccess: async (_, action) => {
             setError(null);
+            toast.success(
+                action === "pass"
+                    ? "Account passed"
+                    : action === "fail"
+                      ? "Account failed"
+                      : action === "reactivate"
+                        ? "Account reactivated"
+                        : "Ruleset resynced",
+            );
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
             });

@@ -17,6 +17,7 @@ import {
     type PaginationState,
     type SortingState,
 } from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import {
@@ -136,7 +137,8 @@ export function UsersTable({
             const call = input.banned ? banUser : unbanUser;
             await call({ path: { id: input.id } });
         },
-        onSuccess: async () => {
+        onSuccess: async (_, { banned }) => {
+            toast.success(banned ? "User banned" : "User unbanned");
             await qc.invalidateQueries({ predicate: byUrl("/users") });
         },
         onError: (error) => setError(errorMessage(error, "Ban failed")),
@@ -150,6 +152,7 @@ export function UsersTable({
             });
         },
         onSuccess: async () => {
+            toast.success("Role changed");
             await qc.invalidateQueries({ predicate: byUrl("/users") });
             await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },

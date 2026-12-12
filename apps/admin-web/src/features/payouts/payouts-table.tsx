@@ -16,6 +16,7 @@ import {
     DataTable,
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
 import {
@@ -97,7 +98,14 @@ export function PayoutsTable() {
                       : payPayout;
             await call({ path: { id: input.id }, headers: idempotent() });
         },
-        onSuccess: async () => {
+        onSuccess: async (_, { action }) => {
+            toast.success(
+                action === "approve"
+                    ? "Payout approved"
+                    : action === "reject"
+                      ? "Payout rejected"
+                      : "Payout paid",
+            );
             await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
         onError: (error) => setError(errorMessage(error, "Action failed")),

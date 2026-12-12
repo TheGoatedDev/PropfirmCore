@@ -14,6 +14,7 @@ import { Form, FormField } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
 import { Label } from "@propfirmcore/ui/components/label";
 import { SettingsSection } from "@propfirmcore/ui/components/settings";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -71,6 +72,7 @@ function IngestKey({ broker }: { broker: BrokerView }) {
         onSuccess: () => {
             setError(null);
             dismiss();
+            toast.success("Ingest key revoked");
             void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
         onError: (err) => setError(errorMessage(err, "Revoke failed")),
@@ -198,9 +200,10 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
     const value = form.watch("bridgeKey");
     const save = useMutation({
         mutationFn: (key: string | null) => setBridgeKey(broker.id, key),
-        onSuccess: () => {
+        onSuccess: (_, key) => {
             setError(null);
             form.reset({ bridgeKey: "" });
+            toast.success(key ? "Bridge key saved" : "Bridge key cleared");
             void qc.invalidateQueries({ predicate: byUrl("/firm") });
         },
         onError: (err) => setError(errorMessage(err, "Save failed")),

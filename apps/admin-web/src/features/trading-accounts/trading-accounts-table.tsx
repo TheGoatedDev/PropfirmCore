@@ -17,6 +17,7 @@ import {
     type PaginationState,
     type SortingState,
 } from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import {
@@ -146,7 +147,8 @@ export function TradingAccountsTable() {
                 body: { kycVerified: input.verified },
             });
         },
-        onSuccess: async () => {
+        onSuccess: async (_, { verified }) => {
+            toast.success(verified ? "KYC verified" : "KYC unverified");
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
             });
@@ -167,7 +169,14 @@ export function TradingAccountsTable() {
                       : reactivateTradingAccount;
             await call({ path: { id: input.id } });
         },
-        onSuccess: async () => {
+        onSuccess: async (_, { action }) => {
+            toast.success(
+                action === "pass"
+                    ? "Account passed"
+                    : action === "fail"
+                      ? "Account failed"
+                      : "Account reactivated",
+            );
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
             });

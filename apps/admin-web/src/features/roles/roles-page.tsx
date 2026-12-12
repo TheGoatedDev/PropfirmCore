@@ -38,6 +38,7 @@ import {
     FormMessage,
 } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -110,7 +111,8 @@ export function RolesPage() {
                 await createRole({ body: { name: d.name, permissions } });
             }
         },
-        onSuccess: async () => {
+        onSuccess: async (_, d) => {
+            toast.success(d.editing ? "Role saved" : "Role created");
             setDraft(null);
             await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
@@ -122,6 +124,7 @@ export function RolesPage() {
             await deleteRole({ path: { id } });
         },
         onSuccess: async () => {
+            toast.success("Role deleted");
             await qc.invalidateQueries({ predicate: byUrl("/roles") });
         },
         onError: (error) => setError(errorMessage(error, "Delete failed")),

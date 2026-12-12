@@ -15,6 +15,7 @@ import {
     DataTable,
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
 import {
@@ -94,6 +95,7 @@ export function PaymentsTable() {
             await completePayment({ path: { id }, headers: idempotent() });
         },
         onSuccess: async () => {
+            toast.success("Payment completed");
             await Promise.all([
                 qc.invalidateQueries({ predicate: byUrl("/payments") }),
                 qc.invalidateQueries({ predicate: byUrl("/trading-accounts") }),

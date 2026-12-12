@@ -16,6 +16,7 @@ import {
     FormMessage,
 } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -42,6 +43,7 @@ export function UsersPage() {
             await createUser({ body: input });
         },
         onSuccess: async () => {
+            toast.success("User created");
             setCreating(false);
             await qc.invalidateQueries({ predicate: byUrl("/users") });
             await qc.invalidateQueries({ predicate: byUrl("/roles") });

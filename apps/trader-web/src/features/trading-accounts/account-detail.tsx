@@ -44,6 +44,7 @@ import {
     PageSection,
 } from "@propfirmcore/ui/components/page-section";
 import { useShowMore } from "@propfirmcore/ui/components/show-more";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import {
     Table,
@@ -162,6 +163,7 @@ export function AccountDetail({ id }: { id: string }) {
             });
         },
         onSuccess: async () => {
+            toast.success("Payout requested");
             await Promise.all([
                 qc.invalidateQueries({
                     queryKey: listTradingAccountPayoutsQueryKey({

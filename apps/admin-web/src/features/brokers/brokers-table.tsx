@@ -7,6 +7,7 @@ import {
     DataTable,
     type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
+import { toast } from "@propfirmcore/ui/components/sonner";
 import {
     applySearch,
     type SearchPatch,
@@ -74,6 +75,7 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
         onSuccess: (data) => {
             setError(null);
             qc.setQueryData(getFirmQueryKey(), data);
+            toast.success("Broker deleted");
         },
         onError: (err) => setError(errorMessage(err, "Delete failed")),
     });
