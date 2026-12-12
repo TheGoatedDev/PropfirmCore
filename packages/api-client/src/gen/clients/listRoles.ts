@@ -31,6 +31,7 @@ type ListRolesResponses = {
   '403': Problem;
   '406': Problem;
   '422': Problem;
+  '504': Problem;
 }
 
 /**

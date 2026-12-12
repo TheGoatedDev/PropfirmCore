@@ -37,7 +37,7 @@ type GetMeQueryKey = ReturnType<typeof getMeQueryKey>
 
 export function getMeQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getMeQueryKey()
-  return queryOptions<GetMeStatus200, ResponseErrorConfig<Problem | Problem>, GetMeStatus200, typeof queryKey>({
+  return queryOptions<GetMeStatus200, ResponseErrorConfig<Problem | Problem | Problem>, GetMeStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getMe({ ...config, signal: config.signal ?? signal, throwOnError: true })
@@ -50,7 +50,7 @@ export function getMeQueryOptions(config: Partial<Omit<RequestConfig, 'path' | '
  * @summary Get the signed-in user
  */
 export function useGetMe<TData = GetMeStatus200, TQueryData = GetMeStatus200, TQueryKey extends QueryKey = GetMeQueryKey>(options: {
-  query?: Partial<QueryObserverOptions<GetMeStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetMeStatus200, ResponseErrorConfig<Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -61,7 +61,7 @@ export function useGetMe<TData = GetMeStatus200, TQueryData = GetMeStatus200, TQ
    ...getMeQueryOptions(config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

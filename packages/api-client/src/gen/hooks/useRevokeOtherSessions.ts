@@ -24,7 +24,7 @@ export const revokeOtherSessionsMutationKey = () => [{ url: '/auth/revoke-other-
 
 export function revokeOtherSessionsMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = revokeOtherSessionsMutationKey()
-  return mutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>({
+  return mutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return revokeOtherSessions({ ...config, body, throwOnError: true })
@@ -38,18 +38,18 @@ export function revokeOtherSessionsMutationOptions<TContext = unknown>(config: P
  * @summary Revoke all other sessions for the user except the current one
  */
 export function useRevokeOtherSessions<TContext>(options: {
-  mutation?: UseMutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? revokeOtherSessionsMutationKey()
 
-  const baseOptions = revokeOtherSessionsMutationOptions(config) as UseMutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>
+  const baseOptions = revokeOtherSessionsMutationOptions(config) as UseMutationOptions<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>
 
-  return useMutation<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>({
+  return useMutation<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>
+  }, queryClient) as UseMutationResult<RevokeOtherSessionsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RevokeOtherSessionsOptions, TContext>
 }

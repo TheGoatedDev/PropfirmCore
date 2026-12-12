@@ -56,6 +56,7 @@ export function createAuth(
                 "user.id": s.user.id,
                 "app.auth.method": "session",
                 "app.user.role": roleOf(s.user),
+                "app.user.created_at": new Date(s.user.createdAt).toISOString(),
             });
         }
         return s;

@@ -26,7 +26,7 @@ export const rotateIngestKeyMutationKey = () => [{ url: '/brokers/:id/rotate-ing
 
 export function rotateIngestKeyMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = rotateIngestKeyMutationKey()
-  return mutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>({
+  return mutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return rotateIngestKey({ ...config, path, throwOnError: true })
@@ -40,18 +40,18 @@ export function rotateIngestKeyMutationOptions<TContext = unknown>(config: Parti
  * @summary Rotate a Broker's Ingest key
  */
 export function useRotateIngestKey<TContext>(options: {
-  mutation?: UseMutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? rotateIngestKeyMutationKey()
 
-  const baseOptions = rotateIngestKeyMutationOptions(config) as UseMutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>
+  const baseOptions = rotateIngestKeyMutationOptions(config) as UseMutationOptions<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>
 
-  return useMutation<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>({
+  return useMutation<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>
+  }, queryClient) as UseMutationResult<RotateIngestKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RotateIngestKeyOptions, TContext>
 }

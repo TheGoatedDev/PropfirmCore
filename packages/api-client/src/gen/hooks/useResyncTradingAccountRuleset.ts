@@ -67,7 +67,7 @@ export const resyncTradingAccountRulesetMutationKey = () => [{ url: '/trading-ac
 
 export function resyncTradingAccountRulesetMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = resyncTradingAccountRulesetMutationKey()
-  return mutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>({
+  return mutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return resyncTradingAccountRuleset({ ...config, path, throwOnError: true })
@@ -80,18 +80,18 @@ export function resyncTradingAccountRulesetMutationOptions<TContext = unknown>(c
  * @summary Re-pin a trading account's ruleset
  */
 export function useResyncTradingAccountRuleset<TContext>(options: {
-  mutation?: UseMutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? resyncTradingAccountRulesetMutationKey()
 
-  const baseOptions = resyncTradingAccountRulesetMutationOptions(config) as UseMutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>
+  const baseOptions = resyncTradingAccountRulesetMutationOptions(config) as UseMutationOptions<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>
 
-  return useMutation<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>({
+  return useMutation<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>
+  }, queryClient) as UseMutationResult<ResyncTradingAccountRulesetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResyncTradingAccountRulesetOptions, TContext>
 }

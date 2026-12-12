@@ -31,7 +31,7 @@ type ResetPasswordCallbackQueryKey = ReturnType<typeof resetPasswordCallbackQuer
 
 export function resetPasswordCallbackQueryOptions({ path, query }: ResetPasswordCallbackOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = resetPasswordCallbackQueryKey({ path, query })
-  return queryOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordCallbackStatus200, typeof queryKey>({
+  return queryOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordCallbackStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return resetPasswordCallback({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
@@ -45,7 +45,7 @@ export function resetPasswordCallbackQueryOptions({ path, query }: ResetPassword
  * @summary Redirects the user to the callback URL with the token
  */
 export function useResetPasswordCallback<TData = ResetPasswordCallbackStatus200, TQueryData = ResetPasswordCallbackStatus200, TQueryKey extends QueryKey = ResetPasswordCallbackQueryKey>({ path, query }: { path: ResetPasswordCallbackOptions['path'] | (() => ResetPasswordCallbackOptions['path']); query: ResetPasswordCallbackOptions['query'] | (() => ResetPasswordCallbackOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ResetPasswordCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -57,7 +57,7 @@ export function useResetPasswordCallback<TData = ResetPasswordCallbackStatus200,
    ...resetPasswordCallbackQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

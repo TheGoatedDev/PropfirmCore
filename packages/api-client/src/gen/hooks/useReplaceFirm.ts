@@ -164,7 +164,7 @@ export const replaceFirmMutationKey = () => [{ url: '/firm' }] as const
 
 export function replaceFirmMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceFirmMutationKey()
-  return mutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>({
+  return mutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>({
     mutationKey,
     mutationFn: async({ body, headers }) => {
       return replaceFirm({ ...config, body, headers, throwOnError: true })
@@ -178,18 +178,18 @@ export function replaceFirmMutationOptions<TContext = unknown>(config: Partial<O
  * @summary Replace the Firm config
  */
 export function useReplaceFirm<TContext>(options: {
-  mutation?: UseMutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? replaceFirmMutationKey()
 
-  const baseOptions = replaceFirmMutationOptions(config) as UseMutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>
+  const baseOptions = replaceFirmMutationOptions(config) as UseMutationOptions<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>
 
-  return useMutation<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>({
+  return useMutation<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>
+  }, queryClient) as UseMutationResult<ReplaceFirmStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceFirmOptions, TContext>
 }

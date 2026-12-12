@@ -147,8 +147,8 @@ function retagAuthPath(path: string, item: PathItem, tag: string): PathItem {
 
 /**
  * Errors middleware can return on any route, documented once here: 406
- * (Accept), 415 (body media type), 422 (validation), and 409/422 from
- * Idempotency-Key on a POST.
+ * (Accept), 504 (request timeout), 415 (body media type), 422
+ * (validation), and 409/422 from Idempotency-Key on a POST.
  */
 export function withCrossCuttingErrors(
     paths: Record<string, PathItem>,
@@ -163,6 +163,9 @@ export function withCrossCuttingErrors(
             const op = value as Operation;
             const add: Record<string, unknown> = {
                 406: problemRef("Accept rules out JSON."),
+                504: problemRef(
+                    "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                ),
             };
             if (op.requestBody) {
                 add[415] = problemRef(

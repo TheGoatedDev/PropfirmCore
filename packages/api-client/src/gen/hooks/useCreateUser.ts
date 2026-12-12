@@ -34,7 +34,7 @@ export const createUserMutationKey = () => [{ url: '/users' }] as const
 
 export function createUserMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = createUserMutationKey()
-  return mutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>({
+  return mutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return createUser({ ...config, body, throwOnError: true })
@@ -47,18 +47,18 @@ export function createUserMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Create a user
  */
 export function useCreateUser<TContext>(options: {
-  mutation?: UseMutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? createUserMutationKey()
 
-  const baseOptions = createUserMutationOptions(config) as UseMutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>
+  const baseOptions = createUserMutationOptions(config) as UseMutationOptions<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>
 
-  return useMutation<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>({
+  return useMutation<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>
+  }, queryClient) as UseMutationResult<CreateUserStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateUserOptions, TContext>
 }

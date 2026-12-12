@@ -67,7 +67,7 @@ export const failTradingAccountMutationKey = () => [{ url: '/trading-accounts/:i
 
 export function failTradingAccountMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = failTradingAccountMutationKey()
-  return mutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>({
+  return mutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>({
     mutationKey,
     mutationFn: async({ path }) => {
       return failTradingAccount({ ...config, path, throwOnError: true })
@@ -80,18 +80,18 @@ export function failTradingAccountMutationOptions<TContext = unknown>(config: Pa
  * @summary Force-fail a trading account
  */
 export function useFailTradingAccount<TContext>(options: {
-  mutation?: UseMutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? failTradingAccountMutationKey()
 
-  const baseOptions = failTradingAccountMutationOptions(config) as UseMutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>
+  const baseOptions = failTradingAccountMutationOptions(config) as UseMutationOptions<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>
 
-  return useMutation<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>({
+  return useMutation<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>
+  }, queryClient) as UseMutationResult<FailTradingAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, FailTradingAccountOptions, TContext>
 }

@@ -114,8 +114,12 @@ describe("cross-cutting errors", () => {
             responses: Record<string, unknown>;
         };
         expect(Object.keys(post.responses).sort()).toEqual(
-            ["201", "406", "409", "415", "422"].sort(),
+            ["201", "406", "409", "415", "422", "504"].sort(),
         );
-        expect(Object.keys(get.responses)).toEqual(["200", "406"]);
+        expect(Object.keys(get.responses).sort()).toEqual([
+            "200",
+            "406",
+            "504",
+        ]);
     });
 });

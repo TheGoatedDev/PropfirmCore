@@ -27,7 +27,7 @@ export const getSessionPostMutationKey = () => [{ url: '/auth/get-session' }] as
 
 export function getSessionPostMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = getSessionPostMutationKey()
-  return mutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
+  return mutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return getSessionPost({ ...config, body, throwOnError: true })
@@ -41,18 +41,18 @@ export function getSessionPostMutationOptions<TContext = unknown>(config: Partia
  * @summary Get the current session
  */
 export function useGetSessionPost<TContext>(options: {
-  mutation?: UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? getSessionPostMutationKey()
 
-  const baseOptions = getSessionPostMutationOptions(config) as UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
+  const baseOptions = getSessionPostMutationOptions(config) as UseMutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
 
-  return useMutation<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
+  return useMutation<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
+  }, queryClient) as UseMutationResult<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>
 }

@@ -56,6 +56,7 @@ type ListProductsResponses = {
   '401': Problem;
   '406': Problem;
   '422': Problem;
+  '504': Problem;
 }
 
 /**

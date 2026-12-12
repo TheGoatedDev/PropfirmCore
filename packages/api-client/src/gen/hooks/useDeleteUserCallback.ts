@@ -31,7 +31,7 @@ type DeleteUserCallbackQueryKey = ReturnType<typeof deleteUserCallbackQueryKey>
 
 export function deleteUserCallbackQueryOptions({ query }: DeleteUserCallbackOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = deleteUserCallbackQueryKey({ query })
-  return queryOptions<DeleteUserCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserCallbackStatus200, typeof queryKey>({
+  return queryOptions<DeleteUserCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserCallbackStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return deleteUserCallback({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
@@ -45,7 +45,7 @@ export function deleteUserCallbackQueryOptions({ query }: DeleteUserCallbackOpti
  * @summary Callback to complete user deletion with verification token
  */
 export function useDeleteUserCallback<TData = DeleteUserCallbackStatus200, TQueryData = DeleteUserCallbackStatus200, TQueryKey extends QueryKey = DeleteUserCallbackQueryKey>({ query }: { query?: DeleteUserCallbackOptions['query'] | (() => DeleteUserCallbackOptions['query']) } = {}, options: {
-  query?: Partial<QueryObserverOptions<DeleteUserCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<DeleteUserCallbackStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -57,7 +57,7 @@ export function useDeleteUserCallback<TData = DeleteUserCallbackStatus200, TQuer
    ...deleteUserCallbackQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

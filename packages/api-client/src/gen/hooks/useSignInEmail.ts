@@ -33,7 +33,7 @@ export const signInEmailMutationKey = () => [{ url: '/auth/sign-in/email' }] as 
 
 export function signInEmailMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = signInEmailMutationKey()
-  return mutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>({
+  return mutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return signInEmail({ ...config, body, throwOnError: true })
@@ -47,18 +47,18 @@ export function signInEmailMutationOptions<TContext = unknown>(config: Partial<O
  * @summary Sign in with email and password
  */
 export function useSignInEmail<TContext>(options: {
-  mutation?: UseMutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? signInEmailMutationKey()
 
-  const baseOptions = signInEmailMutationOptions(config) as UseMutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>
+  const baseOptions = signInEmailMutationOptions(config) as UseMutationOptions<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>
 
-  return useMutation<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>({
+  return useMutation<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>
+  }, queryClient) as UseMutationResult<SignInEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignInEmailOptions, TContext>
 }

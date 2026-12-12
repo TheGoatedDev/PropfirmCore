@@ -35,7 +35,7 @@ export const replaceBridgeKeyMutationKey = () => [{ url: '/brokers/:id/bridge-ke
 
 export function replaceBridgeKeyMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceBridgeKeyMutationKey()
-  return mutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>({
+  return mutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body }) => {
       return replaceBridgeKey({ ...config, path, body, throwOnError: true })
@@ -49,18 +49,18 @@ export function replaceBridgeKeyMutationOptions<TContext = unknown>(config: Part
  * @summary Set or clear a Broker's Bridge key
  */
 export function useReplaceBridgeKey<TContext>(options: {
-  mutation?: UseMutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? replaceBridgeKeyMutationKey()
 
-  const baseOptions = replaceBridgeKeyMutationOptions(config) as UseMutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>
+  const baseOptions = replaceBridgeKeyMutationOptions(config) as UseMutationOptions<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>
 
-  return useMutation<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>({
+  return useMutation<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>
+  }, queryClient) as UseMutationResult<ReplaceBridgeKeyStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceBridgeKeyOptions, TContext>
 }

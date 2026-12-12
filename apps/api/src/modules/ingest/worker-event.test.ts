@@ -118,10 +118,25 @@ describe("worker job event", () => {
             "user.id": "u1",
         });
         expect(span.attributes["app.job.age_ms"]).toBeGreaterThanOrEqual(1_000);
+        // A redelivery has no queue delay of its own.
+        expect(span.attributes["app.job.queue_delay_ms"]).toBeUndefined();
         expect(span.links[0]?.context.traceId).toBe(publisher.traceId);
         expect(span.spanContext().traceId).not.toBe(publisher.traceId);
         expect(span.status.code).toBe(SpanStatusCode.UNSET);
         expect(m.ack).toHaveBeenCalled();
+    });
+
+    it("the first delivery carries its queue delay", async () => {
+        const m = message();
+        m.info = { ...m.info, deliveryCount: 1 };
+        await settleMessage(
+            m,
+            containerWith({ snapshot: () => okAsync({} as never) }),
+        );
+        const span = await root();
+        expect(span.attributes["app.job.queue_delay_ms"]).toBe(
+            span.attributes["app.job.age_ms"],
+        );
     });
 
     it("a throw is ERROR with will_retry and a nak", async () => {

@@ -28,7 +28,7 @@ export const requestPasswordResetMutationKey = () => [{ url: '/auth/request-pass
 
 export function requestPasswordResetMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = requestPasswordResetMutationKey()
-  return mutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>({
+  return mutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return requestPasswordReset({ ...config, body, throwOnError: true })
@@ -42,18 +42,18 @@ export function requestPasswordResetMutationOptions<TContext = unknown>(config: 
  * @summary Send a password reset email to the user
  */
 export function useRequestPasswordReset<TContext>(options: {
-  mutation?: UseMutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? requestPasswordResetMutationKey()
 
-  const baseOptions = requestPasswordResetMutationOptions(config) as UseMutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>
+  const baseOptions = requestPasswordResetMutationOptions(config) as UseMutationOptions<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>
 
-  return useMutation<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>({
+  return useMutation<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>
+  }, queryClient) as UseMutationResult<RequestPasswordResetStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RequestPasswordResetOptions, TContext>
 }

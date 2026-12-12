@@ -43,7 +43,7 @@ export const submitFillsMutationKey = () => [{ url: '/ingest/trading-accounts/:i
 
 export function submitFillsMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = submitFillsMutationKey()
-  return mutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>({
+  return mutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body, headers }) => {
       return submitFills({ ...config, path, body, headers, throwOnError: true })
@@ -56,18 +56,18 @@ export function submitFillsMutationOptions<TContext = unknown>(config: Partial<O
  * @summary Push fills
  */
 export function useSubmitFills<TContext>(options: {
-  mutation?: UseMutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? submitFillsMutationKey()
 
-  const baseOptions = submitFillsMutationOptions(config) as UseMutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>
+  const baseOptions = submitFillsMutationOptions(config) as UseMutationOptions<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>
 
-  return useMutation<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>({
+  return useMutation<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>
+  }, queryClient) as UseMutationResult<SubmitFillsStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitFillsOptions, TContext>
 }

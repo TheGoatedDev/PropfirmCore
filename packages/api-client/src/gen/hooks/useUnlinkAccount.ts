@@ -26,7 +26,7 @@ export const unlinkAccountMutationKey = () => [{ url: '/auth/unlink-account' }] 
 
 export function unlinkAccountMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = unlinkAccountMutationKey()
-  return mutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>({
+  return mutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return unlinkAccount({ ...config, body, throwOnError: true })
@@ -40,18 +40,18 @@ export function unlinkAccountMutationOptions<TContext = unknown>(config: Partial
  * @summary Unlink an account
  */
 export function useUnlinkAccount<TContext>(options: {
-  mutation?: UseMutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? unlinkAccountMutationKey()
 
-  const baseOptions = unlinkAccountMutationOptions(config) as UseMutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>
+  const baseOptions = unlinkAccountMutationOptions(config) as UseMutationOptions<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>
 
-  return useMutation<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>({
+  return useMutation<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>
+  }, queryClient) as UseMutationResult<UnlinkAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UnlinkAccountOptions, TContext>
 }

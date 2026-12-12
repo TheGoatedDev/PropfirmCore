@@ -27,6 +27,7 @@ type CreatePayoutResponses = {
   '415': Problem;
   '422': Problem;
   '502': Problem;
+  '504': Problem;
 }
 
 type CreatePayoutResponseHeaders = { '201': ({

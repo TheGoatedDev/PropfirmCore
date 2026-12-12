@@ -30,6 +30,7 @@ type GetMeResponses = {
 });
   '401': Problem;
   '406': Problem;
+  '504': Problem;
 }
 
 /**

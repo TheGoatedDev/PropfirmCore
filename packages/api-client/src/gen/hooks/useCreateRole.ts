@@ -49,7 +49,7 @@ export const createRoleMutationKey = () => [{ url: '/roles' }] as const
 
 export function createRoleMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = createRoleMutationKey()
-  return mutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>({
+  return mutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return createRole({ ...config, body, throwOnError: true })
@@ -62,18 +62,18 @@ export function createRoleMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Create a Role
  */
 export function useCreateRole<TContext>(options: {
-  mutation?: UseMutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? createRoleMutationKey()
 
-  const baseOptions = createRoleMutationOptions(config) as UseMutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>
+  const baseOptions = createRoleMutationOptions(config) as UseMutationOptions<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>
 
-  return useMutation<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>({
+  return useMutation<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>
+  }, queryClient) as UseMutationResult<CreateRoleStatus201, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CreateRoleOptions, TContext>
 }

@@ -82,6 +82,7 @@ type GetFirmResponses = {
   '401': Problem;
   '403': Problem;
   '406': Problem;
+  '504': Problem;
 }
 
 type GetFirmResponseHeaders = { '200': ({

@@ -9,7 +9,7 @@ import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tansta
 import { submitCallback } from '../clients/submitCallback'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
-type SubmitCallbackResponse = Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem
+type SubmitCallbackResponse = Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem
 
 type SubmitCallbackOptions = {
   body?: ({
@@ -32,7 +32,7 @@ export const submitCallbackMutationKey = () => [{ url: '/auth/callback/:id' }] a
 
 export function submitCallbackMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = submitCallbackMutationKey()
-  return mutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>({
+  return mutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body }) => {
       return submitCallback({ ...config, path, body, throwOnError: true })
@@ -45,18 +45,18 @@ export function submitCallbackMutationOptions<TContext = unknown>(config: Partia
  * @summary submitCallback
  */
 export function useSubmitCallback<TContext>(options: {
-  mutation?: UseMutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? submitCallbackMutationKey()
 
-  const baseOptions = submitCallbackMutationOptions(config) as UseMutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>
+  const baseOptions = submitCallbackMutationOptions(config) as UseMutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>
 
-  return useMutation<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>({
+  return useMutation<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>
+  }, queryClient) as UseMutationResult<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>
 }

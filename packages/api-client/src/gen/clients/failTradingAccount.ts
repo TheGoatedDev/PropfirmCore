@@ -58,6 +58,7 @@ type FailTradingAccountResponses = {
   '406': Problem;
   '409': Problem;
   '422': Problem;
+  '504': Problem;
 }
 
 /**

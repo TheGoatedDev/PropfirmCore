@@ -30,7 +30,7 @@ export const changeEmailMutationKey = () => [{ url: '/auth/change-email' }] as c
 
 export function changeEmailMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = changeEmailMutationKey()
-  return mutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
+  return mutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return changeEmail({ ...config, body, throwOnError: true })
@@ -43,18 +43,18 @@ export function changeEmailMutationOptions<TContext = unknown>(config: Partial<O
  * @summary changeEmail
  */
 export function useChangeEmail<TContext>(options: {
-  mutation?: UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? changeEmailMutationKey()
 
-  const baseOptions = changeEmailMutationOptions(config) as UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
+  const baseOptions = changeEmailMutationOptions(config) as UseMutationOptions<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
 
-  return useMutation<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
+  return useMutation<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
+  }, queryClient) as UseMutationResult<ChangeEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ChangeEmailOptions, TContext>
 }

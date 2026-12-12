@@ -483,7 +483,7 @@ describe("wide event", () => {
             "http.response.status_code": 401,
             "app.request.id": res.headers.get("x-request-id"),
             "app.api.operation_id": "getMe",
-            "app.slo.class": "standard",
+            "app.slo.class": "interactive",
             "app.client.platform": "web",
         });
         // Privacy: no cookies, no non-allowlisted headers.
@@ -510,6 +510,33 @@ describe("wide event", () => {
         });
         expect(res.headers.get("x-request-id")).toBe(traceId);
         expect((await roots())[0].spanContext().traceId).toBe(traceId);
+    });
+
+    it("a route outside the class map is standard", async () => {
+        await app().request("/v1/ingest/trading-accounts/a1/snapshots", {
+            method: "POST",
+            headers: { authorization: "Bearer secret" },
+        });
+        const [root] = await roots();
+        expect(root.attributes["app.slo.class"]).toBe("standard");
+    });
+
+    it("a request past the limit is a 504 problem with app.timeout", async () => {
+        const slow = {
+            ...auth,
+            handler: () =>
+                new Promise<Response>((r) =>
+                    setTimeout(() => r(new Response("late")), 50),
+                ),
+        } as unknown as Auth;
+        const res = await app({
+            auth: asValue(slow),
+            requestTimeoutMs: asValue(5),
+        }).request("/v1/auth/sign-in/email", { method: "POST" });
+        expect(res.status).toBe(504);
+        expect(((await res.json()) as { code: string }).code).toBe("timeout");
+        const [root] = await roots();
+        expect(root.attributes["app.timeout"]).toBe(true);
     });
 
     it("a 4xx carries the problem code, not ERROR status", async () => {

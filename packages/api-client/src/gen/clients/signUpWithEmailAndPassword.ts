@@ -29,6 +29,7 @@ type SignUpWithEmailAndPasswordResponses = {
   '422': Problem;
   '429': Problem;
   '500': Problem;
+  '504': Problem;
 }
 
 /**

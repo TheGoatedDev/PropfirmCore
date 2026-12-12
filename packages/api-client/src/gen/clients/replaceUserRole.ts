@@ -24,6 +24,7 @@ type ReplaceUserRoleResponses = {
   '409': Problem;
   '415': Problem;
   '422': Problem;
+  '504': Problem;
 }
 
 /**

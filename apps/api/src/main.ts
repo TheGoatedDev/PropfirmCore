@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { loadRoles } from "@propfirmcore/access/server";
 import { createDb } from "@propfirmcore/db";
-import { onShutdown, withEvent } from "@propfirmcore/telemetry";
+import { onShutdown } from "@propfirmcore/telemetry";
 import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
 import { createAppContainer, type FirmHolder } from "@/container.ts";
@@ -12,6 +12,7 @@ import { connectIngest, natsPublish } from "@/modules/ingest/index.ts";
 import { createAuth } from "@/shared/auth.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
+import { reloadJob } from "@/shared/reload-job.ts";
 
 const { db, pool, listen } = createDb(env.DATABASE_URL);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
@@ -44,26 +45,16 @@ if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
 }
 
 // A NOTIFY from replaceRole/replaceFirm: one wide event per reload run.
-async function reloadRoles() {
-    await withEvent(
-        "job roles_reload",
-        { "app.job.name": "roles_reload" },
-        () => loadRoles(db),
-    ).catch(() => undefined); // recorded on the event
-}
+const reloadRoles = () => reloadJob("roles_reload", () => loadRoles(db));
 // onlisten runs on every (re)connect: catch NOTIFYs missed while down.
 const unlistenRoles = await listen("firm_roles", reloadRoles, reloadRoles);
 await loadRoles(db);
 
 const unlistenFirm = await listen("firm_config", () =>
-    withEvent(
-        "job firm_reload",
-        { "app.job.name": "firm_reload" },
-        async () => {
-            firmHolder.current = await loadLiveFirm(db);
-            await loadBrokerSecrets(db, secrets);
-        },
-    ).catch(() => undefined),
+    reloadJob("firm_reload", async () => {
+        firmHolder.current = await loadLiveFirm(db);
+        await loadBrokerSecrets(db, secrets);
+    }),
 );
 
 const app = createApp(container);

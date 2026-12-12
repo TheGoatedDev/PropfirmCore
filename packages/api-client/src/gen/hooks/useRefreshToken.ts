@@ -35,7 +35,7 @@ export const refreshTokenMutationKey = () => [{ url: '/auth/refresh-token' }] as
 
 export function refreshTokenMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = refreshTokenMutationKey()
-  return mutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>({
+  return mutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return refreshToken({ ...config, body, throwOnError: true })
@@ -49,18 +49,18 @@ export function refreshTokenMutationOptions<TContext = unknown>(config: Partial<
  * @summary Refresh the access token using a refresh token
  */
 export function useRefreshToken<TContext>(options: {
-  mutation?: UseMutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? refreshTokenMutationKey()
 
-  const baseOptions = refreshTokenMutationOptions(config) as UseMutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>
+  const baseOptions = refreshTokenMutationOptions(config) as UseMutationOptions<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>
 
-  return useMutation<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>({
+  return useMutation<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>
+  }, queryClient) as UseMutationResult<RefreshTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, RefreshTokenOptions, TContext>
 }

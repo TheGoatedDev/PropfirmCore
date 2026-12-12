@@ -14,6 +14,7 @@ type DeleteRoleResponses = {
   '404': Problem;
   '406': Problem;
   '409': Problem;
+  '504': Problem;
 }
 
 /**

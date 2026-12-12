@@ -43,7 +43,7 @@ type ListTradingAccountPayoutsQueryKey = ReturnType<typeof listTradingAccountPay
 
 export function listTradingAccountPayoutsQueryOptions({ path, query }: ListTradingAccountPayoutsOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = listTradingAccountPayoutsQueryKey({ path, query })
-  return queryOptions<ListTradingAccountPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, ListTradingAccountPayoutsStatus200, typeof queryKey>({
+  return queryOptions<ListTradingAccountPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, ListTradingAccountPayoutsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return listTradingAccountPayouts({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
@@ -56,7 +56,7 @@ export function listTradingAccountPayoutsQueryOptions({ path, query }: ListTradi
  * @summary List a trading account's payouts
  */
 export function useListTradingAccountPayouts<TData = ListTradingAccountPayoutsStatus200, TQueryData = ListTradingAccountPayoutsStatus200, TQueryKey extends QueryKey = ListTradingAccountPayoutsQueryKey>({ path, query }: { path: ListTradingAccountPayoutsOptions['path'] | (() => ListTradingAccountPayoutsOptions['path']); query?: ListTradingAccountPayoutsOptions['query'] | (() => ListTradingAccountPayoutsOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<ListTradingAccountPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<ListTradingAccountPayoutsStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -68,7 +68,7 @@ export function useListTradingAccountPayouts<TData = ListTradingAccountPayoutsSt
    ...listTradingAccountPayoutsQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

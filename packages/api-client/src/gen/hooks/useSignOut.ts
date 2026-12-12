@@ -30,7 +30,7 @@ export const signOutMutationKey = () => [{ url: '/auth/sign-out' }] as const
 
 export function signOutMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = signOutMutationKey()
-  return mutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
+  return mutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return signOut({ ...config, body, throwOnError: true })
@@ -44,18 +44,18 @@ export function signOutMutationOptions<TContext = unknown>(config: Partial<Omit<
  * @summary Sign out the current user
  */
 export function useSignOut<TContext>(options: {
-  mutation?: UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? signOutMutationKey()
 
-  const baseOptions = signOutMutationOptions(config) as UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
+  const baseOptions = signOutMutationOptions(config) as UseMutationOptions<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
 
-  return useMutation<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
+  return useMutation<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
+  }, queryClient) as UseMutationResult<SignOutStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignOutOptions, TContext>
 }

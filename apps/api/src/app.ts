@@ -4,7 +4,9 @@ import { event } from "@propfirmcore/telemetry";
 import { Scalar } from "@scalar/hono-api-reference";
 import { sql } from "drizzle-orm";
 import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
 import { requestId } from "hono/request-id";
+import { timeout } from "hono/timeout";
 import type { AppContainer, AppEnv } from "@/container.ts";
 import { mountAuth } from "@/modules/auth/index.ts";
 import { mountBrokerCredentials } from "@/modules/brokers/index.ts";
@@ -122,6 +124,17 @@ export function createApp(container: AppContainer) {
         return c.json({ ok: true });
     });
 
+    // Outermost in /v1. The handler keeps running; Idempotency-Key retries
+    // see 409 until it finishes.
+    v1.use(
+        "*",
+        timeout(container.cradle.requestTimeoutMs, () => {
+            event.set({ "app.timeout": true });
+            return new HTTPException(504, {
+                message: "The request took too long.",
+            });
+        }),
+    );
     // Innermost on the way out: check what the handler returned.
     v1.use(
         "*",

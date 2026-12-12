@@ -32,6 +32,7 @@ type GetAccountInfoResponses = {
   '406': Problem;
   '429': Problem;
   '500': Problem;
+  '504': Problem;
 }
 
 /**

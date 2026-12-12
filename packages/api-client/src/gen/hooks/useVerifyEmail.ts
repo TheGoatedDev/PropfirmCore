@@ -32,7 +32,7 @@ type VerifyEmailQueryKey = ReturnType<typeof verifyEmailQueryKey>
 
 export function verifyEmailQueryOptions({ query }: VerifyEmailOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = verifyEmailQueryKey({ query })
-  return queryOptions<VerifyEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyEmailStatus200, typeof queryKey>({
+  return queryOptions<VerifyEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, VerifyEmailStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return verifyEmail({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
@@ -46,7 +46,7 @@ export function verifyEmailQueryOptions({ query }: VerifyEmailOptions, config: P
  * @summary Verify the email of the user
  */
 export function useVerifyEmail<TData = VerifyEmailStatus200, TQueryData = VerifyEmailStatus200, TQueryKey extends QueryKey = VerifyEmailQueryKey>({ query }: { query: VerifyEmailOptions['query'] | (() => VerifyEmailOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<VerifyEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<VerifyEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -58,7 +58,7 @@ export function useVerifyEmail<TData = VerifyEmailStatus200, TQueryData = Verify
    ...verifyEmailQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

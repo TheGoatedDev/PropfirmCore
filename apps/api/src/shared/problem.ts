@@ -45,6 +45,7 @@ const titles: Record<number, string> = {
     500: "Internal Server Error",
     502: "Bad Gateway",
     503: "Service Unavailable",
+    504: "Gateway Timeout",
 };
 
 const codes: Record<number, string> = {
@@ -63,6 +64,7 @@ const codes: Record<number, string> = {
     500: "internal_error",
     502: "bad_gateway",
     503: "unavailable",
+    504: "timeout",
 };
 
 export class Problem extends Error {

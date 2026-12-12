@@ -46,7 +46,7 @@ export const linkSocialAccountMutationKey = () => [{ url: '/auth/link-social' }]
 
 export function linkSocialAccountMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = linkSocialAccountMutationKey()
-  return mutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>({
+  return mutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return linkSocialAccount({ ...config, body, throwOnError: true })
@@ -60,18 +60,18 @@ export function linkSocialAccountMutationOptions<TContext = unknown>(config: Par
  * @summary Link a social account to the user
  */
 export function useLinkSocialAccount<TContext>(options: {
-  mutation?: UseMutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? linkSocialAccountMutationKey()
 
-  const baseOptions = linkSocialAccountMutationOptions(config) as UseMutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>
+  const baseOptions = linkSocialAccountMutationOptions(config) as UseMutationOptions<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>
 
-  return useMutation<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>({
+  return useMutation<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>
+  }, queryClient) as UseMutationResult<LinkSocialAccountStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, LinkSocialAccountOptions, TContext>
 }

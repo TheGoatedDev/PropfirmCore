@@ -28,7 +28,7 @@ export const updateUserMutationKey = () => [{ url: '/auth/update-user' }] as con
 
 export function updateUserMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateUserMutationKey()
-  return mutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>({
+  return mutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return updateUser({ ...config, body, throwOnError: true })
@@ -42,18 +42,18 @@ export function updateUserMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Update the current user
  */
 export function useUpdateUser<TContext>(options: {
-  mutation?: UseMutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? updateUserMutationKey()
 
-  const baseOptions = updateUserMutationOptions(config) as UseMutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>
+  const baseOptions = updateUserMutationOptions(config) as UseMutationOptions<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>
 
-  return useMutation<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>({
+  return useMutation<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>
+  }, queryClient) as UseMutationResult<UpdateUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, UpdateUserOptions, TContext>
 }

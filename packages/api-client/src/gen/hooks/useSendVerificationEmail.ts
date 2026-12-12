@@ -27,7 +27,7 @@ export const sendVerificationEmailMutationKey = () => [{ url: '/auth/send-verifi
 
 export function sendVerificationEmailMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = sendVerificationEmailMutationKey()
-  return mutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>({
+  return mutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return sendVerificationEmail({ ...config, body, throwOnError: true })
@@ -41,18 +41,18 @@ export function sendVerificationEmailMutationOptions<TContext = unknown>(config:
  * @summary Send a verification email to the user
  */
 export function useSendVerificationEmail<TContext>(options: {
-  mutation?: UseMutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? sendVerificationEmailMutationKey()
 
-  const baseOptions = sendVerificationEmailMutationOptions(config) as UseMutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>
+  const baseOptions = sendVerificationEmailMutationOptions(config) as UseMutationOptions<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>
 
-  return useMutation<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>({
+  return useMutation<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>
+  }, queryClient) as UseMutationResult<SendVerificationEmailStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SendVerificationEmailOptions, TContext>
 }

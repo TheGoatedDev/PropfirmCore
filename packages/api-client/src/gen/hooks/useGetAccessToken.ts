@@ -33,7 +33,7 @@ export const getAccessTokenMutationKey = () => [{ url: '/auth/get-access-token' 
 
 export function getAccessTokenMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = getAccessTokenMutationKey()
-  return mutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>({
+  return mutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return getAccessToken({ ...config, body, throwOnError: true })
@@ -47,18 +47,18 @@ export function getAccessTokenMutationOptions<TContext = unknown>(config: Partia
  * @summary Get a valid access token, doing a refresh if needed
  */
 export function useGetAccessToken<TContext>(options: {
-  mutation?: UseMutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? getAccessTokenMutationKey()
 
-  const baseOptions = getAccessTokenMutationOptions(config) as UseMutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>
+  const baseOptions = getAccessTokenMutationOptions(config) as UseMutationOptions<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>
 
-  return useMutation<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>({
+  return useMutation<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>
+  }, queryClient) as UseMutationResult<GetAccessTokenStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetAccessTokenOptions, TContext>
 }

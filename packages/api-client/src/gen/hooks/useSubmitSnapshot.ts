@@ -45,7 +45,7 @@ export const submitSnapshotMutationKey = () => [{ url: '/ingest/trading-accounts
 
 export function submitSnapshotMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = submitSnapshotMutationKey()
-  return mutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>({
+  return mutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body, headers }) => {
       return submitSnapshot({ ...config, path, body, headers, throwOnError: true })
@@ -58,18 +58,18 @@ export function submitSnapshotMutationOptions<TContext = unknown>(config: Partia
  * @summary Push an equity snapshot
  */
 export function useSubmitSnapshot<TContext>(options: {
-  mutation?: UseMutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? submitSnapshotMutationKey()
 
-  const baseOptions = submitSnapshotMutationOptions(config) as UseMutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>
+  const baseOptions = submitSnapshotMutationOptions(config) as UseMutationOptions<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>
 
-  return useMutation<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>({
+  return useMutation<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>
+  }, queryClient) as UseMutationResult<SubmitSnapshotStatus202, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitSnapshotOptions, TContext>
 }

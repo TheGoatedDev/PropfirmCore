@@ -29,7 +29,7 @@ export const replaceUserKycMutationKey = () => [{ url: '/users/:id/kyc' }] as co
 
 export function replaceUserKycMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceUserKycMutationKey()
-  return mutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>({
+  return mutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, body }) => {
       return replaceUserKyc({ ...config, path, body, throwOnError: true })
@@ -42,18 +42,18 @@ export function replaceUserKycMutationOptions<TContext = unknown>(config: Partia
  * @summary Set a User's KYC status
  */
 export function useReplaceUserKyc<TContext>(options: {
-  mutation?: UseMutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? replaceUserKycMutationKey()
 
-  const baseOptions = replaceUserKycMutationOptions(config) as UseMutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>
+  const baseOptions = replaceUserKycMutationOptions(config) as UseMutationOptions<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>
 
-  return useMutation<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>({
+  return useMutation<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>
+  }, queryClient) as UseMutationResult<ReplaceUserKycStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ReplaceUserKycOptions, TContext>
 }

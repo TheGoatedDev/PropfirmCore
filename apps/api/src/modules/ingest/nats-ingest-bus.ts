@@ -127,6 +127,10 @@ export async function settleMessage(
     container: AppContainer,
 ): Promise<void> {
     const { links, fields } = linkFrom(carrierOf(m.headers));
+    const ageMs = Math.max(
+        0,
+        Date.now() - Math.floor(m.info.timestampNanos / 1e6),
+    );
     // One wide event per run; each redelivery is a new run.
     await withEvent(
         `job ${m.subject}`,
@@ -135,10 +139,10 @@ export async function settleMessage(
             "app.job.name": m.subject,
             "app.job.id": String(m.info.streamSequence),
             "app.job.attempt": m.info.deliveryCount,
-            "app.job.age_ms": Math.max(
-                0,
-                Date.now() - Math.floor(m.info.timestampNanos / 1e6),
-            ),
+            "app.job.age_ms": ageMs,
+            ...(m.info.deliveryCount === 1
+                ? { "app.job.queue_delay_ms": ageMs }
+                : {}),
             "app.job.deadline_ms": settleDeadlineMs,
             "app.ingest.kind":
                 m.subject === ingestFillsSubject ? "fills" : "snapshot",

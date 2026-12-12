@@ -19,7 +19,7 @@ type GetCallbackOptions = {
   headers?: never;
 }
 
-type GetCallbackResponse = Problem | Problem | Problem | Problem | Problem | Problem | Problem
+type GetCallbackResponse = Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem
 
 export const getCallbackQueryKey = ({ path }: Omit<GetCallbackOptions, 'headers'>) => [{ url: '/auth/callback/:id', params: path }] as const
 
@@ -27,7 +27,7 @@ type GetCallbackQueryKey = ReturnType<typeof getCallbackQueryKey>
 
 export function getCallbackQueryOptions({ path }: GetCallbackOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getCallbackQueryKey({ path })
-  return queryOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetCallbackResponse, typeof queryKey>({
+  return queryOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetCallbackResponse, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getCallback({ ...config, path, signal: config.signal ?? signal, throwOnError: true })
@@ -40,7 +40,7 @@ export function getCallbackQueryOptions({ path }: GetCallbackOptions, config: Pa
  * @summary getCallback
  */
 export function useGetCallback<TData = GetCallbackResponse, TQueryData = GetCallbackResponse, TQueryKey extends QueryKey = GetCallbackQueryKey>({ path }: { path: GetCallbackOptions['path'] | (() => GetCallbackOptions['path']) }, options: {
-  query?: Partial<QueryObserverOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -52,7 +52,7 @@ export function useGetCallback<TData = GetCallbackResponse, TQueryData = GetCall
    ...getCallbackQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -29,7 +29,7 @@ export const deleteUserMutationKey = () => [{ url: '/auth/delete-user' }] as con
 
 export function deleteUserMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteUserMutationKey()
-  return mutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
+  return mutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return deleteUser({ ...config, body, throwOnError: true })
@@ -43,18 +43,18 @@ export function deleteUserMutationOptions<TContext = unknown>(config: Partial<Om
  * @summary Delete the user
  */
 export function useDeleteUser<TContext>(options: {
-  mutation?: UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? deleteUserMutationKey()
 
-  const baseOptions = deleteUserMutationOptions(config) as UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
+  const baseOptions = deleteUserMutationOptions(config) as UseMutationOptions<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
 
-  return useMutation<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
+  return useMutation<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
+  }, queryClient) as UseMutationResult<DeleteUserStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, DeleteUserOptions, TContext>
 }

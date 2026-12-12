@@ -50,6 +50,8 @@ export type Infra = {
     problemBaseUrl: string;
     /** A response that does not match its schema becomes a 500 (not in production). */
     strictResponses: boolean;
+    /** Past this a request gets a 504 problem and `app.timeout`. */
+    requestTimeoutMs: number;
 };
 
 const modules = {
@@ -95,6 +97,8 @@ export function createAppContainer(): AppContainer {
         corsOrigins: asValue<string[]>([]),
         problemBaseUrl: asValue(defaultProblemBase),
         strictResponses: asValue(true),
+        // Above a bridge call's worst case: 3 attempts of 5 s plus backoff.
+        requestTimeoutMs: asValue(30_000),
         ...modules,
     });
     return container;

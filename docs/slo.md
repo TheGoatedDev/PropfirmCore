@@ -9,7 +9,7 @@ Window: rolling 28 days.
 | Service | SLI | Target | Notes |
 |---------|-----|--------|-------|
 | propfirmcore-api | Availability | 99.5% | Good: `http.response.status_code` < 500. Valid: every request except `/health` and `/ready`. A 4xx is good. |
-| propfirmcore-api | Latency | 95% | Non-5xx requests under the threshold of their `app.slo.class`. Every route is `standard` (1 s) today. |
+| propfirmcore-api | Latency | 95% | Non-5xx requests under the threshold of their `app.slo.class`: `interactive` 300 ms, `standard` 1 s, `heavy` 5 s. The map is in `apps/api/src/shared/slo.ts`: `interactive` for single-entity reads and `getMe`, `heavy` for `getStatsOverview`, `standard` for the rest. |
 | propfirmcore-worker | Jobs | 99.5% | `job ingest.snapshot` and `job ingest.fills` runs. Good: the run has `app.job.age_ms` at or under `app.job.deadline_ms` (60 s), the age since the first enqueue. Finished: a run succeeds or `app.job.will_retry` is false. |
 
 ## Alerts

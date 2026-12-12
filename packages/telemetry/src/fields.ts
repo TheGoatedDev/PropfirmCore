@@ -17,6 +17,8 @@ export interface EventFields {
     "app.auth.method": "session" | "api_key";
     "app.api_key.id": string;
     "app.user.role": string;
+    /** ISO 8601 UTC. */
+    "app.user.created_at": string;
 
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;
@@ -27,6 +29,8 @@ export interface EventFields {
     // Outcome
     "error.type": string;
     "app.error.code": string;
+    /** The request ran past the server's limit and got a 504. */
+    "app.timeout": boolean;
 
     // Rollups (written by RollupSpanProcessor)
     "app.db.query_count": number;
@@ -41,6 +45,8 @@ export interface EventFields {
     "app.job.will_retry": boolean;
     /** Since the first enqueue; the same on every redelivery. */
     "app.job.age_ms": number;
+    /** Enqueue to the start of the first run; set on attempt 1 only. */
+    "app.job.queue_delay_ms": number;
     "app.job.deadline_ms": number;
 
     // Business

@@ -40,7 +40,7 @@ export const signUpWithEmailAndPasswordMutationKey = () => [{ url: '/auth/sign-u
 
 export function signUpWithEmailAndPasswordMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = signUpWithEmailAndPasswordMutationKey()
-  return mutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
+  return mutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
       return signUpWithEmailAndPassword({ ...config, body, throwOnError: true })
@@ -54,18 +54,18 @@ export function signUpWithEmailAndPasswordMutationOptions<TContext = unknown>(co
  * @summary Sign up a user using email and password
  */
 export function useSignUpWithEmailAndPassword<TContext>(options: {
-  mutation?: UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? signUpWithEmailAndPasswordMutationKey()
 
-  const baseOptions = signUpWithEmailAndPasswordMutationOptions(config) as UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
+  const baseOptions = signUpWithEmailAndPasswordMutationOptions(config) as UseMutationOptions<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
 
-  return useMutation<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
+  return useMutation<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
+  }, queryClient) as UseMutationResult<SignUpWithEmailAndPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SignUpWithEmailAndPasswordOptions, TContext>
 }

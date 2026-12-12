@@ -84,7 +84,7 @@ export const completePaymentMutationKey = () => [{ url: '/payments/:id/complete'
 
 export function completePaymentMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = completePaymentMutationKey()
-  return mutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>({
+  return mutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>({
     mutationKey,
     mutationFn: async({ path, headers }) => {
       return completePayment({ ...config, path, headers, throwOnError: true })
@@ -97,18 +97,18 @@ export function completePaymentMutationOptions<TContext = unknown>(config: Parti
  * @summary Complete a payment
  */
 export function useCompletePayment<TContext>(options: {
-  mutation?: UseMutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? completePaymentMutationKey()
 
-  const baseOptions = completePaymentMutationOptions(config) as UseMutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>
+  const baseOptions = completePaymentMutationOptions(config) as UseMutationOptions<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>
 
-  return useMutation<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>({
+  return useMutation<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>
+  }, queryClient) as UseMutationResult<CompletePaymentStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, CompletePaymentOptions, TContext>
 }

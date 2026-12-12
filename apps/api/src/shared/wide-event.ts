@@ -3,6 +3,7 @@ import { isSpanContextValid, trace } from "@opentelemetry/api";
 import { event, withRoot } from "@propfirmcore/telemetry";
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { routePath } from "hono/route";
+import { sloClassOf } from "./slo.ts";
 
 /** The request id when the client sends none: the trace id, else a UUID. */
 export function traceIdOrUuid(): string {
@@ -46,7 +47,6 @@ export function wideEvent(
         return withRoot(root, async () => {
             event.set({
                 "app.request.id": c.get("requestId"),
-                "app.slo.class": "standard",
                 "app.posthog.session_id": c.req.header("x-posthog-session-id"),
                 "app.posthog.distinct_id": c.req.header(
                     "x-posthog-distinct-id",
@@ -59,8 +59,10 @@ export function wideEvent(
             } finally {
                 // Outcome fields go on before @hono/otel ends the span.
                 const status = c.res.status;
+                const operationId = operationIdOf(c);
                 event.set({
-                    "app.api.operation_id": operationIdOf(c),
+                    "app.api.operation_id": operationId,
+                    "app.slo.class": sloClassOf(operationId),
                     ...(status >= 400 && status < 500
                         ? { "error.type": String(status) }
                         : {}),

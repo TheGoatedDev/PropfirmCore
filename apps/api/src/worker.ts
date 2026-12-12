@@ -1,5 +1,5 @@
 import { createDb } from "@propfirmcore/db";
-import { onShutdown, withEvent } from "@propfirmcore/telemetry";
+import { onShutdown } from "@propfirmcore/telemetry";
 import { asValue } from "awilix";
 import { createAppContainer, type FirmHolder } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
@@ -7,6 +7,7 @@ import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
+import { reloadJob } from "@/shared/reload-job.ts";
 
 const { db, pool, listen } = createDb(env.DATABASE_URL);
 const container = createAppContainer().register({
@@ -18,14 +19,10 @@ const container = createAppContainer().register({
 const { firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);
 const unlisten = await listen("firm_config", () =>
-    withEvent(
-        "job firm_reload",
-        { "app.job.name": "firm_reload" },
-        async () => {
-            firmHolder.current = await loadLiveFirm(db);
-            await loadBrokerSecrets(db, secrets);
-        },
-    ).catch(() => undefined),
+    reloadJob("firm_reload", async () => {
+        firmHolder.current = await loadLiveFirm(db);
+        await loadBrokerSecrets(db, secrets);
+    }),
 );
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 const worker = await runIngestWorker(nc, container);

@@ -20,6 +20,7 @@ type SubmitSnapshotResponses = {
   '415': Problem;
   '422': Problem;
   '503': Problem;
+  '504': Problem;
 }
 
 /**
