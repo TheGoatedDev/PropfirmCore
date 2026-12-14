@@ -15,22 +15,30 @@ type GetCallbackOptions = {
   path: ({
   id: string;
 });
-  query?: never;
+  query?: ({
+  code?: string;
+  error?: string;
+  device_id?: string;
+  error_description?: string;
+  state?: string;
+  user?: string;
+  iss?: string;
+});
   headers?: never;
 }
 
 type GetCallbackResponse = Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem
 
-export const getCallbackQueryKey = ({ path }: Omit<GetCallbackOptions, 'headers'>) => [{ url: '/auth/callback/:id', params: path }] as const
+export const getCallbackQueryKey = ({ path, query }: Omit<GetCallbackOptions, 'headers'>) => [{ url: '/auth/callback/:id', params: path }, ...(query ? [query] : [])] as const
 
 type GetCallbackQueryKey = ReturnType<typeof getCallbackQueryKey>
 
-export function getCallbackQueryOptions({ path }: GetCallbackOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
-  const queryKey = getCallbackQueryKey({ path })
+export function getCallbackQueryOptions({ path, query }: GetCallbackOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
+  const queryKey = getCallbackQueryKey({ path, query })
   return queryOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetCallbackResponse, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
-      return getCallback({ ...config, path, signal: config.signal ?? signal, throwOnError: true })
+      return getCallback({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true })
    },
   })
 }
@@ -39,13 +47,13 @@ export function getCallbackQueryOptions({ path }: GetCallbackOptions, config: Pa
  * `GET /auth/callback/{id}`
  * @summary getCallback
  */
-export function useGetCallback<TData = GetCallbackResponse, TQueryData = GetCallbackResponse, TQueryKey extends QueryKey = GetCallbackQueryKey>({ path }: { path: GetCallbackOptions['path'] | (() => GetCallbackOptions['path']) }, options: {
+export function useGetCallback<TData = GetCallbackResponse, TQueryData = GetCallbackResponse, TQueryKey extends QueryKey = GetCallbackQueryKey>({ path, query }: { path: GetCallbackOptions['path'] | (() => GetCallbackOptions['path']); query?: GetCallbackOptions['query'] | (() => GetCallbackOptions['query']) }, options: {
   query?: Partial<QueryObserverOptions<GetCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...resolvedOptions } = queryConfig
-  const resolvedParams = { path: typeof path === 'function' ? path() : path }
+  const resolvedParams = { path: typeof path === 'function' ? path() : path, query: typeof query === 'function' ? query() : query }
   const queryKey = resolvedOptions?.queryKey ?? getCallbackQueryKey(resolvedParams)
 
   const queryResult = useQuery({

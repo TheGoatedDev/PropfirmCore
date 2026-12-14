@@ -24,7 +24,15 @@ type SubmitCallbackOptions = {
   path: ({
   id: string;
 });
-  query?: never;
+  query?: ({
+  code?: string;
+  error?: string;
+  device_id?: string;
+  error_description?: string;
+  state?: string;
+  user?: string;
+  iss?: string;
+});
   headers?: never;
 }
 
@@ -34,8 +42,8 @@ export function submitCallbackMutationOptions<TContext = unknown>(config: Partia
   const mutationKey = submitCallbackMutationKey()
   return mutationOptions<SubmitCallbackResponse, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, SubmitCallbackOptions, TContext>({
     mutationKey,
-    mutationFn: async({ path, body }) => {
-      return submitCallback({ ...config, path, body, throwOnError: true })
+    mutationFn: async({ path, query, body }) => {
+      return submitCallback({ ...config, path, query, body, throwOnError: true })
     },
   })
 }

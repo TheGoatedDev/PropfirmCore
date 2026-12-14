@@ -32,7 +32,10 @@ type GetSessionResponses = {
 export function getSession<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path?: never;
-  query?: never;
+  query?: ({
+  disableCookieCache?: boolean;
+  disableRefresh?: boolean;
+});
   headers?: never;
 }), ThrowOnError> = {}): Promise<UnwrappedResult<GetSessionResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

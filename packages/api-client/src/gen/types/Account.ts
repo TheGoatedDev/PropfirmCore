@@ -5,7 +5,6 @@
 
 export type Account = {
   readonly id: string;
-  issuer: string;
   accountId: string;
   providerId: string;
   userId: string;

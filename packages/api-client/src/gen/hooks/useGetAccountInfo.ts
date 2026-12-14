@@ -20,7 +20,6 @@ type GetAccountInfoStatus200 = {
   account: {
     id: string;
     providerId: string;
-    issuer: string;
     accountId: string;
   };
   data: {

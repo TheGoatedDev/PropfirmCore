@@ -88,5 +88,7 @@ jobs:
                   base: origin/${{ github.base_ref }}:packages/api-client/openapi.json
                   revision: HEAD:packages/api-client/openapi.json
                   fail-on: ERR
+                  # better-auth 1.7.7+ dropped account.issuer (security fix, nothing read it).
+                  err-ignore: .github/oasdiff-err-ignore.txt
                   review: false
                   github-token: ""

@@ -27,7 +27,15 @@ export function getCallback<ThrowOnError extends boolean = true>(options: Option
   path: ({
   id: string;
 });
-  query?: never;
+  query?: ({
+  code?: string;
+  error?: string;
+  device_id?: string;
+  error_description?: string;
+  state?: string;
+  user?: string;
+  iss?: string;
+});
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<GetCallbackResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

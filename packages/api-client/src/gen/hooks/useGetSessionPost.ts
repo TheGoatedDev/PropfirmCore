@@ -19,7 +19,10 @@ type GetSessionPostStatus200 = {
 type GetSessionPostOptions = {
   body?: object;
   path?: never;
-  query?: never;
+  query?: ({
+  disableCookieCache?: boolean;
+  disableRefresh?: boolean;
+});
   headers?: never;
 }
 
@@ -29,8 +32,8 @@ export function getSessionPostMutationOptions<TContext = unknown>(config: Partia
   const mutationKey = getSessionPostMutationKey()
   return mutationOptions<GetSessionPostStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionPostOptions, TContext>({
     mutationKey,
-    mutationFn: async({ body }) => {
-      return getSessionPost({ ...config, body, throwOnError: true })
+    mutationFn: async({ query, body }) => {
+      return getSessionPost({ ...config, query, body, throwOnError: true })
     },
   })
 }

@@ -1,9 +1,4 @@
-import {
-    APIError,
-    type AuthContext,
-    type BetterAuthPlugin,
-    createLocalAccountIssuer,
-} from "better-auth";
+import { APIError, type AuthContext, type BetterAuthPlugin } from "better-auth";
 import { err, ok, type Result, ResultAsync } from "neverthrow";
 
 export const BANNED_USER = "BANNED_USER";
@@ -116,7 +111,6 @@ async function insertStaffUser(
     try {
         await ctx.internalAdapter.linkAccount({
             providerId: "credential",
-            issuer: createLocalAccountIssuer("credential"),
             accountId: user.id,
             userId: user.id,
             password,

@@ -18,7 +18,6 @@ type GetAccountInfoResponses = {
   account: {
     id: string;
     providerId: string;
-    issuer: string;
     accountId: string;
   };
   data: {

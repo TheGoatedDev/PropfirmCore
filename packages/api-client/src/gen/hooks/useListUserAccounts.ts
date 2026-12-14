@@ -15,7 +15,6 @@ type ListUserAccountsStatus200 = {
   providerId: string;
   createdAt: string;
   updatedAt: string;
-  issuer: string;
   accountId: string;
   userId: string;
   scopes: string[];
