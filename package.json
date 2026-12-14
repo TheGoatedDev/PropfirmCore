@@ -37,13 +37,15 @@
         "happy-dom": "catalog:",
         "husky": "catalog:",
         "lint-staged": "catalog:",
+        "syncpack": "catalog:",
         "turbo": "catalog:",
         "typescript": "catalog:",
         "vite": "catalog:",
         "vitest": "catalog:"
     },
     "lint-staged": {
-        "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+        "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+        "{package.json,pnpm-workspace.yaml}": "sh -c 'syncpack lint'"
     },
     "commitlint": {
         "extends": [
