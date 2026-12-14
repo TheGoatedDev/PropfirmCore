@@ -34,7 +34,9 @@ export function resetPassword<ThrowOnError extends boolean = true>(options: Opti
   token?: string;
 });
   path?: never;
-  query?: never;
+  query?: ({
+  token?: string;
+});
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<ResetPasswordResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

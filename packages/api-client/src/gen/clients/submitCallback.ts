@@ -37,7 +37,15 @@ export function submitCallback<ThrowOnError extends boolean = true>(options: Opt
   path: ({
   id: string;
 });
-  query?: never;
+  query?: ({
+  code?: string;
+  error?: string;
+  device_id?: string;
+  error_description?: string;
+  state?: string;
+  user?: string;
+  iss?: string;
+});
   headers?: never;
 }), ThrowOnError>): Promise<UnwrappedResult<SubmitCallbackResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options

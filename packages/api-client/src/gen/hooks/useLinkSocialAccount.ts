@@ -18,7 +18,7 @@ type LinkSocialAccountStatus200 = {
 type LinkSocialAccountOptions = {
   body: ({
   callbackURL?: string;
-  provider: ('apple' | 'atlassian' | 'cognito' | 'discord' | 'facebook' | 'figma' | 'github' | 'microsoft' | 'google' | 'huggingface' | 'slack' | 'spotify' | 'twitch' | 'twitter' | 'dropbox' | 'kick' | 'linear' | 'linkedin' | 'gitlab' | 'tiktok' | 'reddit' | 'roblox' | 'salesforce' | 'vk' | 'zoom' | 'notion' | 'kakao' | 'naver' | 'line' | 'paybin' | 'paypal' | 'polar' | 'railway' | 'vercel' | 'wechat') | string & {};
+  provider: ('apple' | 'atlassian' | 'cloudflare' | 'cognito' | 'discord' | 'facebook' | 'figma' | 'github' | 'microsoft' | 'google' | 'huggingface' | 'slack' | 'spotify' | 'twitch' | 'twitter' | 'dropbox' | 'kick' | 'linear' | 'linkedin' | 'gitlab' | 'tiktok' | 'reddit' | 'roblox' | 'salesforce' | 'vk' | 'zoom' | 'notion' | 'kakao' | 'naver' | 'line' | 'paybin' | 'paypal' | 'polar' | 'railway' | 'vercel' | 'wechat') | string & {};
   idToken?: {
     token: string;
     nonce?: string;

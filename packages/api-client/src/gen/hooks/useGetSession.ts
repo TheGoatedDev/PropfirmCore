@@ -12,21 +12,31 @@ import { withQueryKey } from '../.kubb/withQueryKey'
 import { getSession } from '../clients/getSession'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
+type GetSessionOptions = {
+  body?: never;
+  path?: never;
+  query?: ({
+  disableCookieCache?: boolean;
+  disableRefresh?: boolean;
+});
+  headers?: never;
+}
+
 type GetSessionStatus200 = {
   session: Session;
   user: User;
 } | null
 
-export const getSessionQueryKey = () => [{ url: '/auth/get-session' }] as const
+export const getSessionQueryKey = ({ query }: Omit<GetSessionOptions, 'headers'> = {}) => [{ url: '/auth/get-session' }, ...(query ? [query] : [])] as const
 
 type GetSessionQueryKey = ReturnType<typeof getSessionQueryKey>
 
-export function getSessionQueryOptions(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
-  const queryKey = getSessionQueryKey()
+export function getSessionQueryOptions({ query }: GetSessionOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
+  const queryKey = getSessionQueryKey({ query })
   return queryOptions<GetSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, GetSessionStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
-      return getSession({ ...config, signal: config.signal ?? signal, throwOnError: true })
+      return getSession({ ...config, query, signal: config.signal ?? signal, throwOnError: true })
    },
   })
 }
@@ -36,16 +46,17 @@ export function getSessionQueryOptions(config: Partial<Omit<RequestConfig, 'path
  * @description Get the current session
  * @summary Get the current session
  */
-export function useGetSession<TData = GetSessionStatus200, TQueryData = GetSessionStatus200, TQueryKey extends QueryKey = GetSessionQueryKey>(options: {
+export function useGetSession<TData = GetSessionStatus200, TQueryData = GetSessionStatus200, TQueryKey extends QueryKey = GetSessionQueryKey>({ query }: { query?: GetSessionOptions['query'] | (() => GetSessionOptions['query']) } = {}, options: {
   query?: Partial<QueryObserverOptions<GetSessionStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...resolvedOptions } = queryConfig
-  const queryKey = resolvedOptions?.queryKey ?? getSessionQueryKey()
+  const resolvedParams = { query: typeof query === 'function' ? query() : query }
+  const queryKey = resolvedOptions?.queryKey ?? getSessionQueryKey(resolvedParams)
 
   const queryResult = useQuery({
-   ...getSessionQueryOptions(config),
+   ...getSessionQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
   } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>> & { queryKey: TQueryKey }

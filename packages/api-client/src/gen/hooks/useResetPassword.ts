@@ -19,7 +19,9 @@ type ResetPasswordOptions = {
   token?: string;
 });
   path?: never;
-  query?: never;
+  query?: ({
+  token?: string;
+});
   headers?: never;
 }
 
@@ -29,8 +31,8 @@ export function resetPasswordMutationOptions<TContext = unknown>(config: Partial
   const mutationKey = resetPasswordMutationKey()
   return mutationOptions<ResetPasswordStatus200, ResponseErrorConfig<Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem | Problem>, ResetPasswordOptions, TContext>({
     mutationKey,
-    mutationFn: async({ body }) => {
-      return resetPassword({ ...config, body, throwOnError: true })
+    mutationFn: async({ query, body }) => {
+      return resetPassword({ ...config, query, body, throwOnError: true })
     },
   })
 }

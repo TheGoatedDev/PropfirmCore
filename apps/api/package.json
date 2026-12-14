@@ -16,6 +16,7 @@
     },
     "dependencies": {
         "@better-auth/api-key": "catalog:",
+        "@better-auth/core": "catalog:",
         "@better-auth/drizzle-adapter": "catalog:",
         "@date-fns/tz": "catalog:",
         "@hono/node-server": "catalog:",
