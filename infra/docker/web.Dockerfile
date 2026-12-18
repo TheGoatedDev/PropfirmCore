@@ -7,6 +7,9 @@ COPY apps ./apps
 ARG APP
 ARG VITE_BASE=/
 ENV VITE_BASE=$VITE_BASE
+# Shown in the app and sent with analytics; releases pass the tag.
+ARG VITE_APP_VERSION=dev
+ENV VITE_APP_VERSION=$VITE_APP_VERSION
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter "@propfirmcore/${APP}" build
 
