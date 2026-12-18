@@ -12,9 +12,8 @@
     },
     "dependencies": {
         "@propfirmcore/mock-broker": "workspace:*",
+        "@propfirmcore/telemetry": "workspace:*",
         "@t3-oss/env-core": "catalog:",
-        "pino": "catalog:",
-        "pino-pretty": "catalog:",
         "tsx": "catalog:",
         "zod": "catalog:"
     },
