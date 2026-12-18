@@ -7,6 +7,7 @@ on:
 permissions:
     contents: write
     pull-requests: write
+    actions: write
 
 concurrency:
     group: versioning
@@ -18,9 +19,20 @@ jobs:
         timeout-minutes: 10
         steps:
             # No deploy-prod.yml yet (docs/adr/0018): add the "Start production deploy"
-            # dispatch step and `actions: write` when hosting is chosen.
+            # dispatch step when hosting is chosen.
             - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
               id: release
               with:
                   config-file: release-please-config.json
                   manifest-file: .release-please-manifest.json
+
+            # --ref main: the workflow file comes from main; the tag is only what gets built.
+            - name: Publish release images
+              if: steps.release.outputs.release_created == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: >
+                  gh workflow run release-images.yml
+                  --repo "$GITHUB_REPOSITORY"
+                  --ref "$GITHUB_REF_NAME"
+                  -f tag="${{ steps.release.outputs.tag_name }}"
