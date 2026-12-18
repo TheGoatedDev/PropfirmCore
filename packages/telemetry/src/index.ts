@@ -8,5 +8,6 @@ export {
     withRoot,
 } from "./event.ts";
 export type { EventFields } from "./fields.ts";
+export { createLogger, type Logger, type LoggerOptions } from "./logger.ts";
 export { RollupSpanProcessor } from "./rollups.ts";
 export { drainAll, onShutdown } from "./shutdown.ts";

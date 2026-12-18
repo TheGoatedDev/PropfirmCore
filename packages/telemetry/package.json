@@ -13,7 +13,9 @@
     },
     "dependencies": {
         "@opentelemetry/api": "catalog:",
-        "@opentelemetry/sdk-trace": "catalog:"
+        "@opentelemetry/sdk-trace": "catalog:",
+        "pino": "catalog:",
+        "pino-pretty": "catalog:"
     },
     "devDependencies": {
         "@opentelemetry/context-async-hooks": "catalog:",

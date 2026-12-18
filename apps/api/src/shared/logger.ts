@@ -1,10 +1,7 @@
-import pino from "pino";
+import { createLogger, type Logger } from "@propfirmcore/telemetry";
 import { logEnv as env } from "./log-env.ts";
 
-const level = env.LOG_LEVEL;
-const pretty = env.NODE_ENV !== "production" && level !== "silent";
-
-export const log = pino({
-    level,
-    ...(pretty ? { transport: { target: "pino-pretty" } } : {}),
+export const log: Logger = createLogger({
+    level: env.LOG_LEVEL,
+    nodeEnv: env.NODE_ENV,
 });

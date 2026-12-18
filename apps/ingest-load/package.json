@@ -14,10 +14,9 @@
         "@propfirmcore/api-client": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/mock-broker": "workspace:*",
+        "@propfirmcore/telemetry": "workspace:*",
         "@t3-oss/env-core": "catalog:",
         "date-fns": "catalog:",
-        "pino": "catalog:",
-        "pino-pretty": "catalog:",
         "tsx": "catalog:",
         "zod": "catalog:"
     },
