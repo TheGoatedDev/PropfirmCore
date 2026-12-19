@@ -81,7 +81,7 @@ const payoutModeChoices: Choice[] = payoutModes.map((m) => ({
             : "Fills are refused while a payout is pending, then sim is withdrawn on approve.",
 }));
 
-function NumberInput({
+export function NumberInput({
     id,
     value,
     onChange,
@@ -108,7 +108,11 @@ function NumberInput({
         <div className="relative">
             <Input
                 aria-invalid={invalid || undefined}
-                className={suffix ? "pr-8 tabular-nums" : "tabular-nums"}
+                className={
+                    suffix
+                        ? `${suffix.length > 1 ? "pr-20" : "pr-8"} tabular-nums`
+                        : "tabular-nums"
+                }
                 id={id}
                 inputMode="decimal"
                 min={min}
@@ -128,7 +132,7 @@ function NumberInput({
 }
 
 /** Rule fractions are stored 0–1 (ADR 0009) and edited as percentages. */
-function PercentInput({
+export function PercentInput({
     id,
     value,
     onChange,
@@ -194,6 +198,24 @@ const renderPayoutSplit: ControllerProps<
             onChange={field.onChange}
             value={field.value}
         />
+        <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliateRate: ControllerProps<
+    ProductInput,
+    "affiliate.rate"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliate-rate">Commission rate</FormLabel>
+        <PercentInput
+            id="affiliate-rate"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+        />
+        <FormDescription>Leave empty to use the firm default.</FormDescription>
         <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
     </FormItem>
 );
@@ -629,6 +651,17 @@ export function ProductForm({
                             to Funded to configure them.
                         </p>
                     )}
+                </SettingsSection>
+
+                <SettingsSection
+                    description="What an Affiliate earns when a trader they referred buys this product. Used while the affiliates module is on."
+                    title="Affiliates"
+                >
+                    <FormField
+                        control={form.control}
+                        name="affiliate.rate"
+                        render={renderAffiliateRate}
+                    />
                 </SettingsSection>
 
                 {can("firm", "write") && (

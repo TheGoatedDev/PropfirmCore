@@ -14,6 +14,8 @@ export const meSchema = z.object({
             gate: z.enum(kycGates),
         })
         .nullable(),
+    /** The Firm's affiliates module is on. */
+    affiliates: z.boolean(),
 });
 
 export type Me = z.infer<typeof meSchema>;

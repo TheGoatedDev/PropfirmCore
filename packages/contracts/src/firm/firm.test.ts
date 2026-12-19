@@ -415,3 +415,33 @@ describe("brand", () => {
         expect(r.error?.issues[0]?.path).toEqual(["brand", "logoUrl"]);
     });
 });
+
+describe("affiliates", () => {
+    it("defaults the settings on a config without them", () => {
+        expect(parseFirmConfig(valid).affiliates).toEqual({
+            rate: 0.1,
+            cookieDays: 30,
+            windowMonths: 12,
+        });
+    });
+
+    it("refuses a rate above 1 and a zero cookie window", () => {
+        const r = firmConfigSchema.safeParse({
+            ...valid,
+            affiliates: { rate: 1.5, cookieDays: 0, windowMonths: 12 },
+        });
+        expect(r.error?.issues.map((i) => i.path)).toEqual([
+            ["affiliates", "rate"],
+            ["affiliates", "cookieDays"],
+        ]);
+    });
+
+    it("keeps a product's own rate", () => {
+        const [product] = valid.products;
+        const parsed = parseFirmConfig({
+            ...valid,
+            products: [{ ...product, affiliate: { rate: 0.2 } }],
+        });
+        expect(parsed.products[0]?.affiliate).toEqual({ rate: 0.2 });
+    });
+});

@@ -49,6 +49,9 @@ type ListProductsResponses = {
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
+    affiliate?: {
+      rate: number;
+    };
     currency: string;
   }[];
   nextCursor: string | null;

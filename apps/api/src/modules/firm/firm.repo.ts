@@ -124,6 +124,11 @@ export function assembleFirm(input: {
             currency: input.firm.checkoutCurrency,
         },
         payout: { onUncoverable: input.firm.payoutOnUncoverable },
+        affiliates: {
+            rate: input.firm.affiliatesRate,
+            cookieDays: input.firm.affiliatesCookieDays,
+            windowMonths: input.firm.affiliatesWindowMonths,
+        },
         brand: input.firm.brand,
         brokers: input.brokers.map((br) => ({
             id: br.id,
@@ -151,6 +156,9 @@ export function assembleFirm(input: {
                 name: p.name,
                 brokers: allow.get(p.id) ?? [],
                 ...(payout ? { payout } : {}),
+                ...(p.affiliateRate === null || p.affiliateRate === undefined
+                    ? {}
+                    : { affiliate: { rate: p.affiliateRate } }),
                 phases: (byProduct.get(p.id) ?? [])
                     .sort((a, b) => a.idx - b.idx)
                     .map((ph) => ({
@@ -250,6 +258,7 @@ function productValues(p: ProductWrite) {
         payoutSplit: p.payout?.split ?? null,
         payoutMode: p.payout?.mode ?? null,
         payoutOnUncoverable: p.payout?.onUncoverable ?? null,
+        affiliateRate: p.affiliate?.rate ?? null,
     };
 }
 
@@ -358,6 +367,9 @@ export async function replaceFirm(
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
+                affiliatesRate: cfg.affiliates.rate,
+                affiliatesCookieDays: cfg.affiliates.cookieDays,
+                affiliatesWindowMonths: cfg.affiliates.windowMonths,
                 brand: cfg.brand,
             })
             .onConflictDoUpdate({
@@ -373,6 +385,9 @@ export async function replaceFirm(
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
                     payoutOnUncoverable: cfg.payout.onUncoverable,
+                    affiliatesRate: cfg.affiliates.rate,
+                    affiliatesCookieDays: cfg.affiliates.cookieDays,
+                    affiliatesWindowMonths: cfg.affiliates.windowMonths,
                     brand: cfg.brand,
                 },
             });

@@ -30,6 +30,11 @@ type GetFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
+  };
   brand?: {
     logoUrl?: string;
     logoDarkUrl?: string;
@@ -130,6 +135,9 @@ type GetFirmResponses = {
       split: number;
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
+    };
+    affiliate?: {
+      rate: number;
     };
   }[];
 });

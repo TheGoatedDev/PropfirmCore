@@ -425,6 +425,9 @@
                                                 "enabled",
                                                 "gate"
                                             ]
+                                        },
+                                        "affiliates": {
+                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
@@ -433,7 +436,8 @@
                                         "role",
                                         "permissions",
                                         "kycVerified",
-                                        "kyc"
+                                        "kyc",
+                                        "affiliates"
                                     ]
                                 }
                             }
@@ -705,6 +709,36 @@
                                             },
                                             "required": [
                                                 "onUncoverable"
+                                            ]
+                                        },
+                                        "affiliates": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rate": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1
+                                                },
+                                                "cookieDays": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 365
+                                                },
+                                                "windowMonths": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 120
+                                                }
+                                            },
+                                            "default": {
+                                                "rate": 0.1,
+                                                "cookieDays": 30,
+                                                "windowMonths": 12
+                                            },
+                                            "required": [
+                                                "rate",
+                                                "cookieDays",
+                                                "windowMonths"
                                             ]
                                         },
                                         "brand": {
@@ -1172,6 +1206,19 @@
                                                             "split",
                                                             "mode"
                                                         ]
+                                                    },
+                                                    "affiliate": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "rate": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "rate"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -1361,6 +1408,36 @@
                                         },
                                         "required": [
                                             "onUncoverable"
+                                        ]
+                                    },
+                                    "affiliates": {
+                                        "type": "object",
+                                        "properties": {
+                                            "rate": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 1
+                                            },
+                                            "cookieDays": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 365
+                                            },
+                                            "windowMonths": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 120
+                                            }
+                                        },
+                                        "default": {
+                                            "rate": 0.1,
+                                            "cookieDays": 30,
+                                            "windowMonths": 12
+                                        },
+                                        "required": [
+                                            "rate",
+                                            "cookieDays",
+                                            "windowMonths"
                                         ]
                                     },
                                     "brand": {
@@ -1824,6 +1901,19 @@
                                                         "split",
                                                         "mode"
                                                     ]
+                                                },
+                                                "affiliate": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "rate": {
+                                                            "type": "number",
+                                                            "minimum": 0,
+                                                            "maximum": 1
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "rate"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -1960,6 +2050,36 @@
                                             },
                                             "required": [
                                                 "onUncoverable"
+                                            ]
+                                        },
+                                        "affiliates": {
+                                            "type": "object",
+                                            "properties": {
+                                                "rate": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1
+                                                },
+                                                "cookieDays": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 365
+                                                },
+                                                "windowMonths": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 120
+                                                }
+                                            },
+                                            "default": {
+                                                "rate": 0.1,
+                                                "cookieDays": 30,
+                                                "windowMonths": 12
+                                            },
+                                            "required": [
+                                                "rate",
+                                                "cookieDays",
+                                                "windowMonths"
                                             ]
                                         },
                                         "brand": {
@@ -2426,6 +2546,19 @@
                                                         "required": [
                                                             "split",
                                                             "mode"
+                                                        ]
+                                                    },
+                                                    "affiliate": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "rate": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "rate"
                                                         ]
                                                     }
                                                 },
@@ -5149,6 +5282,19 @@
                                                         "required": [
                                                             "split",
                                                             "mode"
+                                                        ]
+                                                    },
+                                                    "affiliate": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "rate": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "rate"
                                                         ]
                                                     },
                                                     "currency": {
@@ -12730,6 +12876,211 @@
                 }
             }
         },
+        "/affiliates/me": {
+            "get": {
+                "operationId": "getMyAffiliate",
+                "summary": "Get your Affiliate code",
+                "tags": [
+                    "Affiliates"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "You are an Affiliate.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "disabled",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "You have not opted in, or the affiliates module is off.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "joinAffiliates",
+                "summary": "Become an Affiliate",
+                "description": "Makes your referral code. Calling it again returns the same code with 200.",
+                "tags": [
+                    "Affiliates"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "You were already an Affiliate.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "disabled",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "You are now an Affiliate.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "disabled",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The affiliates module is off.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/sign-in/social": {
             "post": {
                 "tags": [
@@ -17909,6 +18260,10 @@
         {
             "name": "Ingest",
             "description": "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state."
+        },
+        {
+            "name": "Affiliates",
+            "description": "Affiliates: referral codes, Commission, adjustments and Commission payouts."
         }
     ]
 }

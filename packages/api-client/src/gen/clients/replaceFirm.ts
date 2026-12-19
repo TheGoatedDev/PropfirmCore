@@ -30,6 +30,11 @@ type ReplaceFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
+  };
   brand?: {
     logoUrl?: string;
     logoDarkUrl?: string;
@@ -131,6 +136,9 @@ type ReplaceFirmResponses = {
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
+    affiliate?: {
+      rate: number;
+    };
   }[];
 });
   '400': Problem;
@@ -176,6 +184,11 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+  };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
   };
   brand?: {
     logoUrl?: string;
@@ -277,6 +290,9 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
       split: number;
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
+    };
+    affiliate?: {
+      rate: number;
     };
   }[];
 });

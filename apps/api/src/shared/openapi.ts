@@ -47,6 +47,7 @@ export const tags = {
     users: "Users",
     roles: "Roles",
     stats: "Stats",
+    affiliates: "Affiliates",
 } as const;
 
 const tagMeta: Record<string, string> = {
@@ -67,6 +68,8 @@ const tagMeta: Record<string, string> = {
     [tags.roles]:
         "Roles: builtin and custom Permission sets. Staff grant only what they hold.",
     [tags.stats]: "Admin home figures: counts, money totals, daily activity.",
+    [tags.affiliates]:
+        "Affiliates: referral codes, Commission, adjustments and Commission payouts.",
 };
 
 const problemContent = {

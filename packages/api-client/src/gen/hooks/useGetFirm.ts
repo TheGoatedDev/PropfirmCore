@@ -32,6 +32,11 @@ type GetFirmStatus200 = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
+  };
   brand?: {
     logoUrl?: string;
     logoDarkUrl?: string;
@@ -132,6 +137,9 @@ type GetFirmStatus200 = {
       split: number;
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
+    };
+    affiliate?: {
+      rate: number;
     };
   }[];
 }

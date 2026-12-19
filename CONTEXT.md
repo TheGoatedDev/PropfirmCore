@@ -259,3 +259,47 @@ The default bridge. Applies `applyPayout` here: equity, balance, and daily start
 
 **HTTP adapter**:
 Bridge with `provider: "webhook"`. POST `{ action, accountId, amount? }` to the broker's `bridge.url`. `withdraw` and `deposit` then `applyPayout`. `freeze` and `unfreeze` do not move sim. `provision` returns `{ login, password }`. Sends the Broker's Bridge key, if set, as `Authorization: Bearer`.
+
+### Referrals
+
+**Affiliate**:
+A User who opted in to refer others. Has one Referral code. Any User may be one, Staff included. An Admin may disable an Affiliate: the code stops attributing and no new Commission accrues; the ledger stays.
+_Avoid_: partner, referrer, promoter, influencer
+
+**Referral code**:
+An Affiliate's 8-character code (Crockford base32). Fixed once made. Shared as a link with `?ref=<code>`.
+_Avoid_: promo code, coupon, discount code
+
+**Referred**:
+A User who signed up through a Referral code. First touch: the first valid code a visitor opened, within the cookie window, counts. Set at sign-up only; never changed.
+_Avoid_: referral, downline, lead
+
+**Commission window**:
+How long after sign-up a Referred User's purchases earn Commission, in months. Firm setting.
+
+**Commission rate**:
+Fraction 0 to 1 of a Payment's amount. The Product's rate, else the firm default. Copied onto the Commission when it accrues.
+
+**Commission**:
+What an Affiliate earns for one paid Payment by a Referred User inside the Commission window. At most one per Payment. Status is `accrued`, `held`, or `reversed`. Paid once a Commission payout includes it.
+_Avoid_: bonus, reward, kickback
+
+**Held**:
+A Commission whose Payment is disputed. Not payable. Back to `accrued` if the dispute is won; `reversed` if lost.
+
+**Reversed**:
+A Commission whose Payment was refunded or charged back. Counts for nothing. If it was already paid, a Clawback offsets it.
+
+**Clawback**:
+A negative ledger entry for a paid Commission whose Payment was later refunded or charged back. Offsets the next Commission payout.
+
+**Adjustment**:
+A signed ledger entry Staff add by hand, with a required note.
+_Avoid_: correction, bonus
+
+**Payable**:
+The sum of an Affiliate's unpaid ledger entries, leaving out Held and Reversed Commissions. May be negative.
+
+**Commission payout**:
+Staff marking an Affiliate's whole Payable paid, when positive. Cash leaves the firm by hand, as with a Payout. Includes every unpaid entry that counts.
+_Avoid_: affiliate payout, withdrawal

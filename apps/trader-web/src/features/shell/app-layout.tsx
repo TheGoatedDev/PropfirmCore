@@ -14,7 +14,7 @@ import {
     useMatches,
     useNavigate,
 } from "@tanstack/react-router";
-import { House, ShieldAlert } from "lucide-react";
+import { House, ShieldAlert, Users } from "lucide-react";
 import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
@@ -85,6 +85,17 @@ export function AppLayout() {
                     >
                         <SidebarItem icon={<House />}>Home</SidebarItem>
                     </Link>
+                    {me.affiliates ? (
+                        <Link
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
+                            data-testid="nav-affiliate"
+                            to="/affiliate"
+                        >
+                            <SidebarItem icon={<Users />}>
+                                Affiliate
+                            </SidebarItem>
+                        </Link>
+                    ) : null}
                 </nav>
             }
             title={name}

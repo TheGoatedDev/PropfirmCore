@@ -136,6 +136,9 @@ export function refineProduct(
     }
 }
 
+/** A Product's own Commission rate; absent means the firm default. */
+export const productAffiliateSchema = z.object({ rate: fraction });
+
 function productFieldsOf<P extends z.ZodType>(phase: P) {
     return z.object({
         id: z.string().min(1),
@@ -143,6 +146,7 @@ function productFieldsOf<P extends z.ZodType>(phase: P) {
         brokers: z.array(z.string().min(1)).min(1),
         phases: z.array(phase).min(1),
         payout: productPayoutSchema.optional(),
+        affiliate: productAffiliateSchema.optional(),
     });
 }
 
@@ -181,6 +185,24 @@ export const kycModuleSchema = z.object({
     enabled: z.boolean(),
     gate: z.enum(kycGates),
 });
+
+/**
+ * Affiliate settings, used while `modules.affiliates` is on (ADR 0032).
+ * `rate` is the default Commission rate. The referral cookie lasts
+ * `cookieDays`; a referred User earns Commission for `windowMonths`.
+ */
+export const affiliateSettingsSchema = z.object({
+    rate: fraction,
+    cookieDays: z.number().int().min(1).max(365),
+    windowMonths: z.number().int().min(1).max(120),
+});
+export type AffiliateSettings = z.infer<typeof affiliateSettingsSchema>;
+
+export const defaultAffiliateSettings: AffiliateSettings = {
+    rate: 0.1,
+    cookieDays: 30,
+    windowMonths: 12,
+};
 
 export const modulesSchema = z.object({
     affiliates: z.boolean(),
@@ -358,6 +380,7 @@ const firmFields = {
     modules: modulesSchema,
     checkout: checkoutSchema,
     payout: firmPayoutSchema,
+    affiliates: affiliateSettingsSchema.prefault(defaultAffiliateSettings),
     brand: brandSchema.superRefine(refineBrand).prefault({}),
 };
 
@@ -372,6 +395,7 @@ export const firmSettingsSchema = z.object({
     modules: modulesSchema,
     checkout: checkoutSchema,
     payout: firmPayoutSchema,
+    affiliates: affiliateSettingsSchema,
 });
 
 export const firmConfigSchema = z.object({

@@ -30,6 +30,7 @@ type GetMeStatus200 = {
     enabled: boolean;
     gate: 'payout' | 'funded';
   } | null;
+  affiliates: boolean;
 }
 
 export const getMeQueryKey = () => [{ url: '/auth/me' }] as const

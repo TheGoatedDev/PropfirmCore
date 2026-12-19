@@ -28,6 +28,7 @@ type GetMeResponses = {
     enabled: boolean;
     gate: 'payout' | 'funded';
   } | null;
+  affiliates: boolean;
 });
   '401': Problem;
   '406': Problem;

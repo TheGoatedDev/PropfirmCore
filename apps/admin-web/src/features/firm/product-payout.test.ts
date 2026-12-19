@@ -18,6 +18,17 @@ const fundedPhase = { ...evalPhase, name: "funded", kind: "funded" as const };
 const payout = { split: 0.8, mode: "debitOnApprove" as const };
 
 describe("productForSave", () => {
+    it("drops an empty Commission rate and keeps a set one", () => {
+        const base = { name: "P", brokers: ["mock"], phases: [evalPhase] };
+        expect(
+            productForSave({ ...base, affiliate: { rate: Number.NaN } })
+                .affiliate
+        ).toBeUndefined();
+        expect(
+            productForSave({ ...base, affiliate: { rate: 0.2 } }).affiliate
+        ).toEqual({ rate: 0.2 });
+    });
+
     it("drops the payout spec from an eval-only product", () => {
         const saved = productForSave({
             name: "Eval only",

@@ -2,6 +2,7 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import type { AwilixContainer, InferCradleFromResolvers } from "awilix";
 import { asFunction, asValue, createContainer, InjectionMode } from "awilix";
+import { affiliatesModule } from "@/modules/affiliates/index.ts";
 import type { BridgeOf, BrokerSecrets } from "@/modules/brokers/index.ts";
 import { brokerSecrets, brokersModule } from "@/modules/brokers/index.ts";
 import { checkoutModule } from "@/modules/checkout/index.ts";
@@ -44,6 +45,7 @@ export interface Infra {
 }
 
 const modules = {
+    ...affiliatesModule,
     ...brokersModule,
     ...checkoutModule,
     ...firmModule,

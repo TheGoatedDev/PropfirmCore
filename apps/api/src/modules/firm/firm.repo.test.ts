@@ -129,6 +129,9 @@ describe("assembleFirm", () => {
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
+                affiliatesRate: cfg.affiliates.rate,
+                affiliatesCookieDays: cfg.affiliates.cookieDays,
+                affiliatesWindowMonths: cfg.affiliates.windowMonths,
                 brand: cfg.brand,
             },
             brokers: cfg.brokers.map((b) => ({
@@ -148,6 +151,7 @@ describe("assembleFirm", () => {
                 payoutSplit: p.payout?.split ?? null,
                 payoutMode: p.payout?.mode ?? null,
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
+                affiliateRate: p.affiliate?.rate ?? null,
             })),
             productBrokers: cfg.products.flatMap((p) =>
                 p.brokers.map((brokerId) => ({

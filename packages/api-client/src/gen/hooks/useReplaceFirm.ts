@@ -31,6 +31,11 @@ type ReplaceFirmStatus200 = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
+  };
   brand?: {
     logoUrl?: string;
     logoDarkUrl?: string;
@@ -132,6 +137,9 @@ type ReplaceFirmStatus200 = {
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
+    affiliate?: {
+      rate: number;
+    };
   }[];
 }
 
@@ -157,6 +165,11 @@ type ReplaceFirmOptions = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+  };
+  affiliates?: {
+    rate: number;
+    cookieDays: number;
+    windowMonths: number;
   };
   brand?: {
     logoUrl?: string;
@@ -258,6 +271,9 @@ type ReplaceFirmOptions = {
       split: number;
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
+    };
+    affiliate?: {
+      rate: number;
     };
   }[];
 });

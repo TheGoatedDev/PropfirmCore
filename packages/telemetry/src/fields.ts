@@ -7,6 +7,8 @@
  * outside the allowlist (user-agent, content-type, content-length).
  */
 export interface EventFields {
+    "app.affiliate.code_created": boolean;
+    "app.affiliate.id": string;
     "app.api_key.id": string;
     "app.api.operation_id": string;
     "app.auth.method": "session" | "api_key";

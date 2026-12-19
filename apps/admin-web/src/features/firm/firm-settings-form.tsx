@@ -34,6 +34,7 @@ import type { ComponentProps } from "react";
 import { useCallback, useMemo } from "react";
 import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { NumberInput, PercentInput } from "@/features/firm/product-form.tsx";
 import { useCan } from "@/hooks/use-access.ts";
 
 function utcOffset(tz: string): string {
@@ -298,11 +299,79 @@ const renderModulesAffiliates: ControllerProps<
 >["render"] = ({ field }) => (
     <ModuleRow
         checked={field.value}
-        description="Stored only. No feature reads this yet."
+        description="Traders refer others with a code and earn Commission on their purchases."
         id="mod-affiliates"
         label="Affiliates"
         onCheckedChange={field.onChange}
     />
+);
+
+const renderAffiliatesRate: ControllerProps<
+    FirmSettings,
+    "affiliates.rate"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-rate">Default commission rate</FormLabel>
+        <PercentInput
+            id="affiliates-rate"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+        />
+        <FormDescription>
+            Of each purchase. A product can override it.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliatesCookieDays: ControllerProps<
+    FirmSettings,
+    "affiliates.cookieDays"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-cookie-days">
+            Referral link lasts
+        </FormLabel>
+        <NumberInput
+            id="affiliates-cookie-days"
+            invalid={fieldState.invalid}
+            min={1}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            suffix="days"
+            value={field.value}
+        />
+        <FormDescription>
+            The first link a visitor opens counts if they sign up within this.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "1–365 days" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliatesWindowMonths: ControllerProps<
+    FirmSettings,
+    "affiliates.windowMonths"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-window-months">
+            Commission window
+        </FormLabel>
+        <NumberInput
+            id="affiliates-window-months"
+            invalid={fieldState.invalid}
+            min={1}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            suffix="months"
+            value={field.value}
+        />
+        <FormDescription>
+            Purchases this long after sign-up earn Commission.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "1–120 months" : null}</FormMessage>
+    </FormItem>
 );
 
 const renderModulesMultiBrand: ControllerProps<
@@ -342,6 +411,7 @@ export function FirmSettingsForm({
     });
     const dirty = form.formState.isDirty;
     const kycOn = form.watch("modules.kyc.enabled");
+    const affiliatesOn = form.watch("modules.affiliates");
     const tz = form.watch("dailyClose.tz");
     const time = form.watch("dailyClose.time");
     const discard = useCallback(() => form.reset(settings), [form, settings]);
@@ -450,6 +520,25 @@ export function FirmSettingsForm({
                         name="modules.affiliates"
                         render={renderModulesAffiliates}
                     />
+                    {affiliatesOn ? (
+                        <>
+                            <FormField
+                                control={form.control}
+                                name="affiliates.rate"
+                                render={renderAffiliatesRate}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="affiliates.cookieDays"
+                                render={renderAffiliatesCookieDays}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="affiliates.windowMonths"
+                                render={renderAffiliatesWindowMonths}
+                            />
+                        </>
+                    ) : null}
                     <FormField
                         control={form.control}
                         name="modules.multiBrand"
