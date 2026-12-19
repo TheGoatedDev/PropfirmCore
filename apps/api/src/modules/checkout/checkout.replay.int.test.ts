@@ -129,6 +129,9 @@ describe("checkout spec conformance", () => {
                     }
                     break;
                 }
+                case "markPaid":
+                    // Commission only; the replay checks it once accrual exists.
+                    break;
                 default:
                     throw new Error(`unknown action ${action}`);
             }
