@@ -23,6 +23,7 @@ const expected = {
     not_pending: [409, "not pending"],
     not_approved: [409, "not approved"],
     already_paid: [409, "already paid"],
+    nothing_payable: [409, "The Affiliate has nothing payable."],
     not_funded: [409, "not funded"],
     not_active: [409, "Only an active trading account can be failed."],
     not_failed: [409, "Only a failed trading account can be reactivated."],

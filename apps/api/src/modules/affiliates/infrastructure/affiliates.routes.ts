@@ -2,6 +2,8 @@ import type { OpenAPIHono } from "@hono/zod-openapi";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
     affiliateMeSchema,
+    commissionEntryListSchema,
+    earningsSchema,
     referralCodeViewSchema,
     referralListSchema,
 } from "@propfirmcore/contracts/affiliates";
@@ -150,6 +152,85 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
             return c.json(
                 orProblem(
                     await affiliates.referrals(
+                        session.user.id,
+                        c.req.valid("query")
+                    )
+                ),
+                200
+            );
+        }
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/affiliates/me/earnings",
+            operationId: "getMyEarnings",
+            summary: "Get your Commission totals",
+            tags: [tags.affiliates],
+            responses: {
+                200: {
+                    description: "Totals over your Commission ledger.",
+                    content: {
+                        "application/json": { schema: earningsSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(
+                    "You have not opted in, or the affiliates module is off."
+                ),
+            },
+        }),
+        async (c) => {
+            const { auth, affiliates } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) {
+                throw new Problem(401);
+            }
+            return c.json(
+                orProblem(await affiliates.earnings(session.user.id)),
+                200
+            );
+        }
+    );
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/affiliates/me/entries",
+            operationId: "listMyCommissionEntries",
+            summary: "List your Commission ledger",
+            tags: [tags.affiliates],
+            request: { query: createdAtListQuerySchema },
+            responses: {
+                200: {
+                    description: "Commissions, Clawbacks and Adjustments.",
+                    content: {
+                        "application/json": {
+                            schema: commissionEntryListSchema,
+                        },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(
+                    "You have not opted in, or the affiliates module is off."
+                ),
+                422: problem(httpDesc.invalid),
+            },
+        }),
+        async (c) => {
+            const { auth, affiliates } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) {
+                throw new Problem(401);
+            }
+            return c.json(
+                orProblem(
+                    await affiliates.entries(
                         session.user.id,
                         c.req.valid("query")
                     )

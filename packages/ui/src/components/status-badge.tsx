@@ -39,6 +39,12 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     warn: { tone: "warning", icon: TriangleAlert },
     flag: { tone: "flag", icon: Flag },
     fail: { tone: "destructive", icon: X },
+    // Commission
+    accrued: { tone: "info", icon: CircleDot },
+    held: { tone: "flag", icon: ShieldAlert },
+    reversed: { tone: "outline", icon: Undo2 },
+    clawback: { tone: "destructive", icon: Undo2 },
+    adjustment: { tone: "outline", icon: CircleDot },
     // User
     banned: { tone: "destructive", icon: Ban },
 };

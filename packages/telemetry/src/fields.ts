@@ -23,6 +23,11 @@ export interface EventFields {
     "app.checkout.provider": string;
     "app.client.platform": string;
     "app.client.version": string;
+    "app.commission_payout.amount_minor": number;
+    "app.commission_payout.id": string;
+    "app.commission.id": string;
+    "app.commission.kind": "commission" | "clawback" | "adjustment";
+    "app.commission.status": string;
     "app.db.duration_ms": number;
 
     // Rollups (written by RollupSpanProcessor)

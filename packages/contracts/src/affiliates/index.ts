@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { cursorPageSchema } from "#/shared/index.ts";
+import {
+    currencyCodeSchema,
+    cursorPageSchema,
+    minorUnitsSchema,
+} from "#/shared/index.ts";
 
 /** 8 characters of Crockford base32: no I, L, O or U. */
 export const referralCodeAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -33,3 +37,60 @@ export const referralSchema = z.object({
 });
 
 export const referralListSchema = cursorPageSchema(referralSchema);
+
+export const commissionEntryKinds = [
+    "commission",
+    "clawback",
+    "adjustment",
+] as const;
+export const commissionStatuses = ["accrued", "held", "reversed"] as const;
+
+const money = minorUnitsSchema.describe(
+    "Signed integer minor units of `currency`."
+);
+
+/** One ledger entry. `status` is set on Commission entries only. */
+export const commissionEntrySchema = z.object({
+    id: z.string(),
+    kind: z.enum(commissionEntryKinds),
+    status: z.enum(commissionStatuses).nullable(),
+    amount: money,
+    currency: currencyCodeSchema,
+    rate: z.number().nullable(),
+    paymentId: z.string().nullable(),
+    note: z.string().nullable(),
+    /** The Commission payout that included it, once paid. */
+    payoutId: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+});
+export type CommissionEntry = z.infer<typeof commissionEntrySchema>;
+
+export const commissionEntryListSchema = cursorPageSchema(
+    commissionEntrySchema
+);
+
+/** Totals over an Affiliate's ledger, in minor units. */
+export const earningsSchema = z.object({
+    currency: currencyCodeSchema,
+    /** Unpaid accrued Commission. */
+    accrued: money,
+    /** Commission waiting on a dispute. */
+    held: money,
+    /** What a Commission payout would pay now; may be negative. */
+    payable: money,
+    /** Every Commission payout so far. */
+    paid: money,
+});
+export type Earnings = z.infer<typeof earningsSchema>;
+
+/** One word for a ledger entry: `paid` once paid, else its status or kind. */
+export function entryState(e: {
+    kind: string;
+    status: string | null;
+    payoutId: string | null;
+}): string {
+    if (e.payoutId) {
+        return "paid";
+    }
+    return e.status ?? e.kind;
+}

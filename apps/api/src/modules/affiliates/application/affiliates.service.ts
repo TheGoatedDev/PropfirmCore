@@ -11,6 +11,10 @@ import {
     insertAffiliate,
     listReferrals,
 } from "@/modules/affiliates/infrastructure/affiliates.repo.ts";
+import {
+    earningsOf,
+    listEntries,
+} from "@/modules/affiliates/infrastructure/ledger.repo.ts";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 
 // A clash needs two equal draws from 32^8; a few tries is plenty.
@@ -50,6 +54,22 @@ export function makeAffiliates({ db, firm }: Pick<Infra, "db" | "firm">) {
             return self.isErr()
                 ? err(self.error)
                 : ok(await listReferrals(db, userId, page));
+        },
+
+        /** The caller's ledger totals. */
+        async earnings(userId: string) {
+            const self = await me(userId);
+            return self.isErr()
+                ? err(self.error)
+                : ok(await earningsOf(db, userId, firm.checkout.currency));
+        },
+
+        /** The caller's ledger entries. */
+        async entries(userId: string, page: CreatedAtQuery) {
+            const self = await me(userId);
+            return self.isErr()
+                ? err(self.error)
+                : ok(await listEntries(db, userId, page));
         },
 
         /** Opt in. Idempotent: a second call returns the same code. */

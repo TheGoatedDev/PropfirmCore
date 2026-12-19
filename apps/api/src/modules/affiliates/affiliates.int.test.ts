@@ -193,3 +193,102 @@ describe("attribution", () => {
         expect(await referrals(a.who)).toHaveLength(0);
     });
 });
+
+/** A referred trader buys `productId`; an admin completes it. */
+async function referredPurchase(code: string, productId = "50k") {
+    const buyer = await signUp({ referralCode: code });
+    const buy = await call("POST", `/products/${productId}/buy`, buyer, {
+        brokerId: "loopback",
+    });
+    if (!buy.ok) {
+        throw new Error(`buy: ${buy.status}`);
+    }
+    const paymentId = (await buy.json()).payment.id as string;
+    const done = await call("POST", `/payments/${paymentId}/complete`, admin);
+    if (!done.ok) {
+        throw new Error(`complete: ${done.status}`);
+    }
+    return { buyer, paymentId };
+}
+
+async function earnings(who: string) {
+    const res = await call("GET", "/affiliates/me/earnings", who);
+    if (res.status !== 200) {
+        throw new Error(`earnings: ${res.status}`);
+    }
+    return res.json();
+}
+
+async function entries(who: string) {
+    const res = await call("GET", "/affiliates/me/entries", who);
+    return (await res.json()).data as {
+        kind: string;
+        status: string | null;
+        amount: number;
+        paymentId: string | null;
+    }[];
+}
+
+describe("commission", () => {
+    it("accrues the firm rate on a referred purchase, once", async () => {
+        const a = await newAffiliate();
+        const { paymentId } = await referredPurchase(a.code);
+        // Complete again: replays, accrues nothing more.
+        await call("POST", `/payments/${paymentId}/complete`, admin);
+        expect(await earnings(a.who)).toEqual({
+            currency: "USD",
+            accrued: 990,
+            held: 0,
+            payable: 990,
+            paid: 0,
+        });
+        const list = await entries(a.who);
+        expect(list).toHaveLength(1);
+        expect(list[0]).toMatchObject({
+            kind: "commission",
+            status: "accrued",
+            amount: 990,
+            paymentId,
+        });
+        const [ref] = await referrals(a.who);
+        expect(ref?.purchased).toBe(true);
+    });
+
+    it("reverses an unpaid Commission on refund", async () => {
+        const a = await newAffiliate();
+        const { paymentId } = await referredPurchase(a.code);
+        const refund = await call(
+            "POST",
+            `/payments/${paymentId}/refund`,
+            admin
+        );
+        expect(refund.ok).toBe(true);
+        expect((await earnings(a.who)).payable).toBe(0);
+        expect((await entries(a.who))[0]?.status).toBe("reversed");
+    });
+
+    it("earns nothing on a purchase that was not referred", async () => {
+        const a = await newAffiliate();
+        const buyer = await signUp();
+        await call("POST", "/products/50k/buy", buyer, {
+            brokerId: "loopback",
+        });
+        expect(await entries(a.who)).toHaveLength(0);
+    });
+
+    it("earns nothing while the module is off", async () => {
+        const a = await newAffiliate();
+        const buyer = await signUp({ referralCode: a.code });
+        const buy = await call("POST", "/products/50k/buy", buyer, {
+            brokerId: "loopback",
+        });
+        const paymentId = (await buy.json()).payment.id as string;
+        await setModule(false);
+        try {
+            await call("POST", `/payments/${paymentId}/complete`, admin);
+        } finally {
+            await setModule(true);
+        }
+        expect(await entries(a.who)).toHaveLength(0);
+    });
+});

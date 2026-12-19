@@ -13304,6 +13304,283 @@
                 }
             }
         },
+        "/affiliates/me/earnings": {
+            "get": {
+                "operationId": "getMyEarnings",
+                "summary": "Get your Commission totals",
+                "tags": [
+                    "Affiliates"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Totals over your Commission ledger.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
+                                        },
+                                        "accrued": {
+                                            "type": "integer",
+                                            "description": "Signed integer minor units of `currency`."
+                                        },
+                                        "held": {
+                                            "type": "integer",
+                                            "description": "Signed integer minor units of `currency`."
+                                        },
+                                        "payable": {
+                                            "type": "integer",
+                                            "description": "Signed integer minor units of `currency`."
+                                        },
+                                        "paid": {
+                                            "type": "integer",
+                                            "description": "Signed integer minor units of `currency`."
+                                        }
+                                    },
+                                    "required": [
+                                        "currency",
+                                        "accrued",
+                                        "held",
+                                        "payable",
+                                        "paid"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "You have not opted in, or the affiliates module is off.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/me/entries": {
+            "get": {
+                "operationId": "listMyCommissionEntries",
+                "summary": "List your Commission ledger",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Commissions, Clawbacks and Adjustments.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "commission",
+                                                            "clawback",
+                                                            "adjustment"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "accrued",
+                                                            "held",
+                                                            "reversed",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "amount": {
+                                                        "type": "integer",
+                                                        "description": "Signed integer minor units of `currency`."
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
+                                                    },
+                                                    "rate": {
+                                                        "type": "number",
+                                                        "nullable": true
+                                                    },
+                                                    "paymentId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "note": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "payoutId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "kind",
+                                                    "status",
+                                                    "amount",
+                                                    "currency",
+                                                    "rate",
+                                                    "paymentId",
+                                                    "note",
+                                                    "payoutId",
+                                                    "createdAt"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "You have not opted in, or the affiliates module is off.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/sign-in/social": {
             "post": {
                 "tags": [
