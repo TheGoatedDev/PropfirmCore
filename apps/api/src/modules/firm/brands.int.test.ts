@@ -153,4 +153,16 @@ test("a trader on a Brand host sees and buys only that Brand's Products", async 
         expect(await productsOf(onBeta), path).toEqual([betaProduct]);
         expect(await productsOf(onMain), path).toEqual([mainProduct]);
     }
+
+    // An account opens only on its own Brand's host, with what hangs off it.
+    const { data: betaAccounts } = (await (
+        await call("GET", "/trading-accounts", onBeta)
+    ).json()) as { data: { id: string }[] };
+    const betaAccount = betaAccounts[0].id;
+    for (const sub of ["", "/fills", "/snapshots", "/breaches"]) {
+        const path = `/trading-accounts/${betaAccount}${sub}`;
+        // biome-ignore lint/performance/noAwaitInLoops: a few reads, in order
+        expect((await call("GET", path, onBeta)).status, path).toBe(200);
+        expect((await call("GET", path, onMain)).status, path).toBe(404);
+    }
 });
