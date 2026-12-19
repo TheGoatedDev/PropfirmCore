@@ -32,6 +32,12 @@ export interface EventFields {
     /** The request ran past the server's limit and got a 504. */
     "app.timeout": boolean;
 
+    // Web server (Start): one event per page or server-fn request
+    /** Where the sign-in guard sent the visitor (the redirect Location path). */
+    "app.guard.redirect": string;
+    /** The server's in-memory Firm brand cache. */
+    "app.brand.cache": "hit" | "miss" | "error";
+
     // Rollups (written by RollupSpanProcessor)
     "app.db.query_count": number;
     "app.db.duration_ms": number;

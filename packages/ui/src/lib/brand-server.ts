@@ -1,4 +1,5 @@
 import { type BrandView, brandViewSchema } from "@propfirmcore/contracts/brand";
+import { event } from "@propfirmcore/telemetry";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -21,7 +22,16 @@ export function createBrandSource({
 }): () => Promise<BrandView | null> {
     let hit: { at: number; brand: BrandView } | undefined;
     return async () => {
-        if (hit && now() - hit.at < ttlMs) return hit.brand;
+        if (hit && now() - hit.at < ttlMs) {
+            event.set({ "app.brand.cache": "hit" });
+            return hit.brand;
+        }
+        const brand = await load();
+        event.set({ "app.brand.cache": brand ? "miss" : "error" });
+        return brand;
+    };
+
+    async function load(): Promise<BrandView | null> {
         try {
             const res = await fetch(`${url}/v1/firm/brand`, {
                 signal: AbortSignal.timeout(timeoutMs),
@@ -35,5 +45,5 @@ export function createBrandSource({
         } catch {
             return null;
         }
-    };
+    }
 }

@@ -2,6 +2,9 @@ import type { BrandView } from "@propfirmcore/contracts/brand";
 import { describe, expect, it, vi } from "vitest";
 import { createBrandSource } from "./brand-server";
 
+const set = vi.hoisted(() => vi.fn());
+vi.mock("@propfirmcore/telemetry", () => ({ event: { set } }));
+
 const acme: BrandView = {
     name: "Acme",
     logoUrl: null,
@@ -16,6 +19,23 @@ const ok = (body: unknown) =>
     vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }));
 
 describe("createBrandSource", () => {
+    it("records cache hit, miss and error on the wide event", async () => {
+        const brand = createBrandSource({ url: "http://api", fetch: ok(acme) });
+        await brand();
+        await brand();
+        await createBrandSource({
+            url: "http://api",
+            fetch: vi.fn(async () => {
+                throw new Error("down");
+            }),
+        })();
+        expect(set.mock.calls.map(([f]) => f["app.brand.cache"])).toEqual([
+            "miss",
+            "hit",
+            "error",
+        ]);
+    });
+
     it("fetches the public brand from the API", async () => {
         const fetch = ok(acme);
         const brand = createBrandSource({ url: "http://api:3000", fetch });

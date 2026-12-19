@@ -5,8 +5,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
-        "start": "node .output/server/index.mjs",
+        "build": "vite build && node ../../packages/telemetry/scripts/bundle-start.mjs .output/instrumentation.cjs",
+        "start": "node --require ./.output/instrumentation.cjs .output/server/index.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "lint": "biome check .",
         "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
@@ -14,6 +14,7 @@
     "dependencies": {
         "@hookform/resolvers": "catalog:",
         "@propfirmcore/api-client": "workspace:*",
+        "@propfirmcore/telemetry": "workspace:*",
         "@propfirmcore/contracts": "workspace:*",
         "@propfirmcore/ui": "workspace:*",
         "@tanstack/react-query": "catalog:",
