@@ -108,6 +108,7 @@ jobs:
                   revision: HEAD:packages/api-client/openapi.json
                   fail-on: ERR
                   # better-auth 1.7.7+ dropped account.issuer (security fix, nothing read it).
+                  # ADR 0031 added payment statuses and payment:refund (additive), and the webhook ack's paymentId is null for ignored events (read only by the provider).
                   err-ignore: .github/oasdiff-err-ignore.txt
                   review: false
                   github-token: ""
