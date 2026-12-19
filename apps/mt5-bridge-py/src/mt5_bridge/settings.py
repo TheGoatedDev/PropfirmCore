@@ -33,3 +33,5 @@ class Settings(BaseSettings):
 
     snapshot_interval_s: float = 5.0
     reconcile_interval_s: float = 300.0
+    # How far back the first reconcile after a start looks for missed deals.
+    reconcile_lookback_s: float = 86_400.0

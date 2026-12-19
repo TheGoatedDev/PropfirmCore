@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from contracts.models import Fill
 from opentelemetry import trace
 
-from mt5_bridge.modules.mt5.client import Mt5Client, Mt5Deal
+from mt5_bridge.modules.mt5.client import Mt5Client, Mt5Deal, Mt5User
 from mt5_bridge.telemetry import tracer
 
 from .core import CoreIngest, IngestRefused, Outcome
@@ -38,6 +38,9 @@ class Feed:
         self.now = now
         # (account id, fill) the core has not accepted yet, oldest first.
         self.pending: list[tuple[str, Fill]] = []
+        # Fill ids the core accepted since start. Reconcile counts the others as missed.
+        # shortcut: grows with every deal; cap it once one bridge sees millions a run.
+        self.sent: set[str] = set()
         self._lock = asyncio.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
 
@@ -86,6 +89,7 @@ class Feed:
                         continue
                     if outcome is Outcome.accepted:
                         sent += 1
+                        self.sent.add(fill.externalId)
                     elif outcome in (Outcome.frozen, Outcome.retry):
                         blocked.add(account_id)
                         kept.append((account_id, fill))
@@ -101,25 +105,28 @@ class Feed:
             users = await asyncio.to_thread(self.client.linked_users)
             sent = 0
             for user in users:
-                positions = await asyncio.to_thread(self.client.positions, user.login)
-                specs = [await asyncio.to_thread(self.client.symbol, p.symbol) for p in positions]
-                snap = to_snapshot(
-                    self.server,
-                    user,
-                    list(zip(positions, specs, strict=True)),
-                    self.classes,
-                    self.currency,
-                    self.now(),
-                )
-                try:
-                    outcome = await self.core.post_snapshot(user.account_id, snap)
-                except IngestRefused as err:
-                    span.record_exception(err)
-                    log.error("snapshot for %s refused: %s", user.account_id, err)
-                    continue
-                if outcome is Outcome.accepted:
+                if await self.snapshot(user) is Outcome.accepted:
                     sent += 1
             span.set_attributes({"app.snapshot.count": sent, "app.mt5.user_count": len(users)})
+
+    async def snapshot(self, user: Mt5User) -> Outcome | None:
+        """Post one user's snapshot. None when the core refused it."""
+        positions = await asyncio.to_thread(self.client.positions, user.login)
+        specs = [await asyncio.to_thread(self.client.symbol, p.symbol) for p in positions]
+        snap = to_snapshot(
+            self.server,
+            user,
+            list(zip(positions, specs, strict=True)),
+            self.classes,
+            self.currency,
+            self.now(),
+        )
+        try:
+            return await self.core.post_snapshot(user.account_id, snap)
+        except IngestRefused as err:
+            trace.get_current_span().record_exception(err)
+            log.error("snapshot for %s refused: %s", user.account_id, err)
+            return None
 
     async def run(self, interval_s: float) -> None:
         """Snapshot loop. A failed run is recorded on its span and the loop goes on."""

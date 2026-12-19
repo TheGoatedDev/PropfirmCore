@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import timedelta
 
 import httpx
 import uvicorn
@@ -15,6 +16,7 @@ from mt5_bridge.modules.ingest.mapping import SymbolClasses
 from mt5_bridge.modules.mt5.client import Mt5Client
 from mt5_bridge.modules.mt5.dev import dev_router
 from mt5_bridge.modules.mt5.fake import FakeMt5
+from mt5_bridge.modules.reconcile.service import Reconcile
 from mt5_bridge.modules.webhook.router import webhook_router
 from mt5_bridge.modules.webhook.service import Bridge, BridgeConfig
 from mt5_bridge.settings import Settings
@@ -52,33 +54,41 @@ def create_app(
     if settings.bridge_key_previous is not None:
         keys.append(settings.bridge_key_previous.get_secret_value())
 
-    feed = (
-        Feed(
+    feed: Feed | None = None
+    reconcile: Reconcile | None = None
+    if http is not None:
+        core = CoreIngest(http)
+        feed = Feed(
             client,
-            CoreIngest(http),
+            core,
             server=settings.mt5_server_id,
             currency=settings.firm_currency,
             classes=SymbolClasses.parse(settings.symbol_classes),
         )
-        if http is not None
-        else None
-    )
+        reconcile = Reconcile(
+            client, feed, core, lookback=timedelta(seconds=settings.reconcile_lookback_s)
+        )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-        if feed is None:
+        if feed is None or reconcile is None:
             yield
             return
         feed.start()
-        task = asyncio.create_task(feed.run(settings.snapshot_interval_s))
+        tasks = [
+            asyncio.create_task(feed.run(settings.snapshot_interval_s)),
+            asyncio.create_task(reconcile.run(settings.reconcile_interval_s)),
+        ]
         try:
             yield
         finally:
-            task.cancel()
+            for task in tasks:
+                task.cancel()
 
     app = FastAPI(title="PropfirmCore MT5 bridge", lifespan=lifespan)
     app.state.bridge = bridge
     app.state.feed = feed
+    app.state.reconcile = reconcile
     app.include_router(webhook_router(bridge, keys))
     if isinstance(client, FakeMt5):
         app.include_router(dev_router(client))
