@@ -199,9 +199,17 @@ export async function loadFirm(db: Db, id: string): Promise<FirmConfig> {
         throw new Error(`firm ${id} not found`);
     }
     const [brokerRows, productRows, pbRows, phaseRows] = await Promise.all([
-        db.select().from(brokers),
-        db.select().from(products),
-        db.select().from(productBrokers),
+        // Config order: an UPDATE moves a row, so heap order is not stable.
+        db.select().from(brokers).orderBy(brokers.position, brokers.id),
+        db.select().from(products).orderBy(products.position, products.id),
+        db
+            .select()
+            .from(productBrokers)
+            .orderBy(
+                productBrokers.productId,
+                productBrokers.position,
+                productBrokers.brokerId
+            ),
         db.select().from(phases),
     ]);
     return assembleFirm({
@@ -294,8 +302,8 @@ async function upsertBrokers(
     existing: Set<string>
 ): Promise<string[]> {
     const ids: string[] = [];
-    for (const br of list) {
-        const row = brokerValues(br);
+    for (const [position, br] of list.entries()) {
+        const row = { ...brokerValues(br), position };
         if (br.id && existing.has(br.id)) {
             // biome-ignore lint/performance/noAwaitInLoops: one transaction connection; ids must stay in config order
             await tx.update(brokers).set(row).where(eq(brokers.id, br.id));
@@ -324,8 +332,8 @@ async function upsertProducts(
     existing: Set<string>
 ): Promise<string[]> {
     const ids: string[] = [];
-    for (const p of list) {
-        const row = productValues(p);
+    for (const [position, p] of list.entries()) {
+        const row = { ...productValues(p), position };
         if (p.id && existing.has(p.id)) {
             // biome-ignore lint/performance/noAwaitInLoops: one transaction connection; ids must stay in config order
             await tx.update(products).set(row).where(eq(products.id, p.id));
@@ -432,9 +440,10 @@ export async function replaceFirm(
             .delete(apikey)
             .where(notInArray(apikey.referenceId, keepBrokerIds));
         const pb = cfg.products.flatMap((p, i) =>
-            p.brokers.map((brokerId) => ({
+            p.brokers.map((brokerId, position) => ({
                 productId: keepProductIds[i] ?? "",
                 brokerId,
+                position,
             }))
         );
         if (pb.length) {

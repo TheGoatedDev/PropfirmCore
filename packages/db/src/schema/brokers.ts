@@ -6,6 +6,8 @@ export const brokers = pgTable("brokers", {
         .primaryKey()
         .$defaultFn(() => createId()),
     name: text("name").notNull(),
+    /** Index in the Firm config; rows are read back in this order. */
+    position: integer("position").notNull().default(0),
     bridgeProvider: text("bridge_provider").notNull(),
     bridgeUrl: text("bridge_url"),
     bridgeKey: text("bridge_key"),

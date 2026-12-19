@@ -55,6 +55,8 @@ export const products = pgTable("products", {
         .primaryKey()
         .$defaultFn(() => createId()),
     name: text("name").notNull(),
+    /** Index in the Firm config; rows are read back in this order. */
+    position: integer("position").notNull().default(0),
     payoutSplit: doublePrecision("payout_split"),
     payoutMode: payoutModeEnum("payout_mode"),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable"),
@@ -66,6 +68,8 @@ export const productBrokers = pgTable(
     {
         productId: text("product_id").notNull(),
         brokerId: text("broker_id").notNull(),
+        /** Index in the Product's broker list. */
+        position: integer("position").notNull().default(0),
     },
     (t) => [primaryKey({ columns: [t.productId, t.brokerId] })]
 );
