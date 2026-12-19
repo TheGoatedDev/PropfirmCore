@@ -3,7 +3,9 @@ import { contrast, parseColor } from "./color.ts";
 import {
     checkContrast,
     contrastIssues,
+    contrastMessage,
     deriveTokens,
+    formatRatio,
     resolveTheme,
     themeCss,
 } from "./theme.ts";
@@ -100,5 +102,27 @@ describe("themeCss", () => {
         expect(css).toBe(
             ":root:root{--radius:0.25rem;}:root:not(.dark){--background:#fafafa;}:root.dark{--brand:#88ccff;}",
         );
+    });
+});
+
+describe("formatRatio", () => {
+    it("rounds down so a fail never reads as the minimum", () => {
+        expect(formatRatio(4.496)).toBe("4.49");
+        expect(formatRatio(2.999)).toBe("2.99");
+        expect(formatRatio(17.7)).toBe("17.70");
+    });
+
+    it("is used in the contrast message", () => {
+        expect(
+            contrastMessage({
+                fg: "foreground",
+                bg: "background",
+                mode: "light",
+                ratio: 4.496,
+                min: 4.5,
+                pass: false,
+                path: [],
+            }),
+        ).toBe("foreground on background is 4.49:1 in light mode; needs 4.5:1");
     });
 });

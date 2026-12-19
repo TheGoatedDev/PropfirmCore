@@ -2,6 +2,7 @@ import {
     type BrandToken,
     checkContrast,
     contrastMessage,
+    formatRatio,
     type ThemeMode,
 } from "@propfirmcore/contracts/brand";
 import { Badge } from "@propfirmcore/ui/components/badge";
@@ -200,7 +201,7 @@ export function ThemeEditor() {
                                         !r.pass && "text-destructive",
                                     )}
                                 >
-                                    {r.ratio.toFixed(1)}:1
+                                    {formatRatio(r.ratio)}:1
                                 </span>
                                 <span className="sr-only">
                                     {r.pass

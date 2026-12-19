@@ -222,8 +222,13 @@ export function checkContrast(input: ThemeInput): ContrastResult[] {
     return out;
 }
 
+/** Two decimals, rounded down so a fail never reads as the minimum. */
+export function formatRatio(ratio: number): string {
+    return (Math.floor(ratio * 100) / 100).toFixed(2);
+}
+
 export function contrastMessage(r: ContrastResult): string {
-    return `${r.fg} on ${r.bg} is ${r.ratio.toFixed(2)}:1 in ${r.mode} mode; needs ${r.min}:1`;
+    return `${r.fg} on ${r.bg} is ${formatRatio(r.ratio)}:1 in ${r.mode} mode; needs ${r.min}:1`;
 }
 
 /** Every pair that fails, as Zod issue inputs. */
