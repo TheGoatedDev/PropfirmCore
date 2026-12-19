@@ -9,6 +9,7 @@ import {
     useEffect,
     useState,
 } from "react";
+import { SidebarCollapsedContext } from "./app-shell";
 
 export const brandStorageKey = "firm-brand";
 
@@ -125,7 +126,19 @@ export function useDocumentTitle(page: string | undefined, suffix: string) {
 /** The Firm logo, with its dark variant under `.dark`; else a neutral mark. */
 export function BrandLogo({ className }: { className?: string }) {
     const brand = useBrand();
-    if (!brand?.logoUrl) {
+    const rail = useContext(SidebarCollapsedContext);
+    // A wordmark is unreadable in the icon rail; the favicon is the square mark.
+    if (rail && brand?.logoUrl && brand.faviconUrl) {
+        return (
+            <img
+                src={brand.faviconUrl}
+                alt={brand.name}
+                className={cn("size-8 shrink-0 object-contain", className)}
+                data-testid="brand-icon"
+            />
+        );
+    }
+    if (!brand?.logoUrl || rail) {
         return (
             <span
                 className={cn(

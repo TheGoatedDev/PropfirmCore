@@ -2,6 +2,7 @@
 import type { BrandView } from "@propfirmcore/contracts/brand";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { SidebarCollapsedContext } from "./app-shell";
 import {
     BrandLogo,
     BrandProvider,
@@ -102,6 +103,31 @@ describe("BrandLogo", () => {
         const dark = screen.getByTestId("brand-logo-dark");
         expect(light.className).toContain("dark:hidden");
         expect(dark.className).toContain("hidden dark:block");
+    });
+
+    const collapsed = (b: BrandView) =>
+        render(
+            <BrandProvider load={() => Promise.resolve(b)}>
+                <SidebarCollapsedContext.Provider value>
+                    <BrandLogo />
+                </SidebarCollapsedContext.Provider>
+            </BrandProvider>,
+        );
+
+    it("shows the favicon instead of a wide logo in the collapsed rail", async () => {
+        collapsed(acme);
+        const icon = await screen.findByTestId("brand-icon");
+        expect(icon.getAttribute("src")).toBe("/favicon.ico");
+        expect(icon.getAttribute("alt")).toBe("Acme");
+        expect(screen.queryByTestId("brand-logo")).toBeNull();
+    });
+
+    it("falls back to the neutral mark in the collapsed rail without a favicon", async () => {
+        collapsed({ ...acme, faviconUrl: null });
+        await waitFor(() =>
+            expect(screen.getByTestId("brand-mark")).toBeTruthy(),
+        );
+        expect(screen.queryByTestId("brand-logo")).toBeNull();
     });
 });
 
