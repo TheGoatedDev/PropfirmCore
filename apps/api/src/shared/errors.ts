@@ -19,7 +19,7 @@ const expected = {
     in_use: [409],
     firm_id_immutable: [409, "id is immutable"],
     unknown_id: [422],
-    kyc_required: [403, "kyc required"],
+    kyc_required: [403, "Identity verification (KYC) is needed first."],
     not_pending: [409, "not pending"],
     not_approved: [409, "not approved"],
     already_paid: [409, "already paid"],

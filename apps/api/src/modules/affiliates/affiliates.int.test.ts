@@ -494,7 +494,12 @@ describe("staff", () => {
         try {
             const res = await pay(id);
             expect(res.status).toBe(403);
-            expect((await res.json()).type).toMatch(kycRequiredType);
+            const body = await res.json();
+            expect(body.type).toMatch(kycRequiredType);
+            // Shown as is to Staff and traders.
+            expect(body.detail).toBe(
+                "Identity verification (KYC) is needed first."
+            );
         } finally {
             await patchFirm((live) => ({
                 ...live,
