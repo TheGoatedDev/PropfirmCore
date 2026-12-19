@@ -70,13 +70,17 @@ test("scopes list, create, ban, and role", async () => {
     });
     expect(denied.status).toBe(403);
 
-    const asAdmin = await fetch(`${base}/users?pageSize=100`, {
-        headers: {
-            origin: new URL(base).origin,
-            "idempotency-key": crypto.randomUUID(),
-            cookie: admin,
-        },
-    });
+    // Other files add users; search so the admin is on the first page.
+    const asAdmin = await fetch(
+        `${base}/users?pageSize=100&q=admin%40example.com`,
+        {
+            headers: {
+                origin: new URL(base).origin,
+                "idempotency-key": crypto.randomUUID(),
+                cookie: admin,
+            },
+        }
+    );
     expect(asAdmin.ok).toBe(true);
     const adminList = (await asAdmin.json()) as Listed;
     expect(adminList.data.some((u) => u.email === "admin@example.com")).toBe(

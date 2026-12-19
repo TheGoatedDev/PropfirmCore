@@ -12,6 +12,7 @@ import {
 } from "@propfirmcore/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { inject } from "vitest";
+import { newReferralCode } from "@/modules/affiliates/domain/referral-code.ts";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 
@@ -51,7 +52,7 @@ export function lifecycleFixture() {
             affiliateId = await newUser();
             await db.insert(affiliates).values({
                 userId: affiliateId,
-                code: createId().slice(0, 8).toUpperCase(),
+                code: newReferralCode(),
             });
         }
         const userId = await newUser(
