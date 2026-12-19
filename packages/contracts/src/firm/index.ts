@@ -412,7 +412,7 @@ const firmFields = {
         .describe("The faces the Firm sells under. The first is the default."),
 };
 
-/** The id an upgraded config gives its one Brand; migration 0027 uses it too. */
+/** The id an upgraded config gives its one Brand; migration 0031 uses it too. */
 export const legacyBrandId = "main";
 
 /**
