@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "start": "node .output/server/index.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "lint": "biome check .",
         "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
@@ -18,7 +19,9 @@
         "@tanstack/react-query": "catalog:",
         "@tanstack/react-query-devtools": "catalog:",
         "@tanstack/react-router": "catalog:",
+        "@tanstack/react-start": "catalog:",
         "lucide-react": "catalog:",
+        "nitro": "catalog:",
         "posthog-js": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
@@ -29,7 +32,6 @@
     "devDependencies": {
         "@propfirmcore/test-utils": "workspace:*",
         "@tailwindcss/vite": "catalog:",
-        "@tanstack/router-plugin": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@vitejs/plugin-react": "catalog:",

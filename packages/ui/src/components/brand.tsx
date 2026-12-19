@@ -216,3 +216,29 @@ export function GuestBrand({
         </div>
     );
 }
+
+/**
+ * Inline script for <head>: applies the cached brand and the user's mode
+ * before first paint, so a returning visitor sees no flash.
+ */
+export function brandScript(suffix?: string): string {
+    const title = suffix
+        ? `b.name + ${JSON.stringify(` ${suffix}`)}`
+        : "b.name";
+    return `(() => {
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem(${JSON.stringify(brandStorageKey)})); } catch (e) {}
+    var t = localStorage.getItem("vite-ui-theme") || (b && b.defaultMode) || "system";
+    var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.classList.add("dark");
+    if (b && b.theme) {
+        const d = (m) => Object.keys(m || {}).map((k) => "--" + k + ":" + m[k] + ";").join("");
+        const s = document.createElement("style");
+        s.id = ${JSON.stringify(brandStyleId)};
+        s.textContent = (b.theme.radius ? ":root:root{--radius:" + b.theme.radius + ";}" : "") +
+            ":root:not(.dark){" + d(b.theme.light) + "}" + ":root.dark{" + d(b.theme.dark) + "}";
+        document.head.append(s);
+    }
+    if (b && b.name) document.title = ${title};
+})();`;
+}
