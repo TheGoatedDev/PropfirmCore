@@ -1,5 +1,5 @@
 ---
-status: narrowed by ADR-0031
+status: narrowed by ADR-0033
 ---
 
 # The Firm brand is public Firm config

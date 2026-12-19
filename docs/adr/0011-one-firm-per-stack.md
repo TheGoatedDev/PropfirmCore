@@ -1,5 +1,5 @@
 ---
-status: superseded in part by ADR-0012, narrowed by ADR-0031
+status: superseded in part by ADR-0012, narrowed by ADR-0033
 ---
 
 # One Firm per stack
