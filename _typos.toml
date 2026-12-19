@@ -5,6 +5,8 @@ extend-ignore-re = ["\\b[0-9a-f]{16,}\\b"]
 [files]
 extend-exclude = [
     "pnpm-lock.yaml",
+    # Release Please writes it; short commit hashes read as typos.
+    "CHANGELOG.md",
     "**/routeTree.gen.ts",
     "packages/api-client/openapi.json",
     "packages/api-client/src/gen",
