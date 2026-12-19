@@ -60,10 +60,23 @@ jobs:
                   key: turbo-${{ runner.os }}-${{ github.sha }}
                   restore-keys: turbo-${{ runner.os }}-
 
+            # Apalache (quint verify) runs on Java and keeps its jar in ~/.quint.
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: "21"
+
+            - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.quint
+                  key: quint-${{ hashFiles('pnpm-lock.yaml') }}
+
             - run: pnpm install --frozen-lockfile
             - run: pnpm audit --prod --audit-level high
             - run: pnpm exec syncpack lint
             - run: pnpm turbo run lint typecheck test test:int --affected
+            # Bounded model check; runs only when packages/specs changed.
+            - run: pnpm turbo run verify --affected
 
             - name: API client and spec match the code
               run: |

@@ -1,0 +1,18 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "inputs": ["*.qnt"]
+    },
+    "test": {
+      "inputs": ["*.qnt", "package.json"]
+    },
+    "traces": {
+      "inputs": ["*.qnt", "package.json"],
+      "outputs": ["traces/**"]
+    },
+    "verify": {
+      "inputs": ["*.qnt", "package.json"]
+    }
+  }
+}
