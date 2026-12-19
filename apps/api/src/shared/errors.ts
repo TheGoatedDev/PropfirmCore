@@ -57,6 +57,10 @@ const expected = {
         "The payment for this account is disputed; payouts wait until the dispute closes.",
     ],
     refund_failed: [502, "The checkout provider refused the refund."],
+    checkout_unavailable: [
+        502,
+        "The checkout provider could not start a payment. Try again later.",
+    ],
     bridge_failed: [502, "bridge failed"],
     unknown_bridge: [500, "unknown bridge"],
     ingest_unavailable: [503],

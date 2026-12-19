@@ -50,6 +50,7 @@
     "neverthrow": "catalog:",
     "pg": "catalog:",
     "standardwebhooks": "catalog:",
+    "stripe": "catalog:",
     "tsx": "catalog:",
     "zod": "catalog:"
   },

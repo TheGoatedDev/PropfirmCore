@@ -7,6 +7,7 @@ describe("manualAdapter", () => {
             paymentId: "p1",
             userId: "u1",
             productId: "50k",
+            productName: "50k",
             amount: 99,
             currency: "usd",
         });

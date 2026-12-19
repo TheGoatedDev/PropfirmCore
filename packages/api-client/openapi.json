@@ -3531,7 +3531,7 @@
                         }
                     },
                     "502": {
-                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "description": "The broker bridge or the checkout provider failed.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

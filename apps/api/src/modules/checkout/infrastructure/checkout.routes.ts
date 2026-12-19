@@ -73,7 +73,9 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 403: problem(httpDesc.forbidden),
                 409: problem(httpDesc.stateConflict),
                 422: problem(httpDesc.invalid),
-                502: problem(httpDesc.bridgeFailed),
+                502: problem(
+                    "The broker bridge or the checkout provider failed."
+                ),
             },
         }),
         async (c) => {

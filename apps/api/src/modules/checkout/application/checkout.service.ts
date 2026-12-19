@@ -86,7 +86,14 @@ export function makeCheckout({
                         ? applyPaymentEvent(db, firm, bridgeOf, {
                               ...parsed,
                               provider,
-                          }).map(done)
+                          })
+                              .map(done)
+                              // Another deployment's payment on a shared account: not ours, no retries.
+                              .orElse((e) =>
+                                  e === "not_found"
+                                      ? okAsync(null)
+                                      : errAsync(e)
+                              )
                         : okAsync(null)
                 );
         },

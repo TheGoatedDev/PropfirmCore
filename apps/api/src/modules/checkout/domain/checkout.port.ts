@@ -6,6 +6,8 @@ export interface CreateCheckout {
     currency: string;
     paymentId: string;
     productId: string;
+    /** Shown on the provider's payment page. */
+    productName: string;
     userId: string;
 }
 
