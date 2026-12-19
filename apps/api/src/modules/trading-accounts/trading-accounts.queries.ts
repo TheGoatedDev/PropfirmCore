@@ -86,7 +86,9 @@ export async function listAccounts(
 export async function listUserAccounts(
     db: Db,
     userId: string,
-    page: CursorQuery & { status?: TradingAccountStatus }
+    page: CursorQuery & { status?: TradingAccountStatus },
+    /** When given, only accounts on these Products. */
+    productIds?: string[]
 ) {
     const rows = await db
         .select()
@@ -94,6 +96,9 @@ export async function listUserAccounts(
         .where(
             and(
                 eq(tradingAccounts.userId, userId),
+                productIds
+                    ? inArray(tradingAccounts.productId, productIds)
+                    : undefined,
                 page.status
                     ? eq(tradingAccounts.status, page.status)
                     : undefined,

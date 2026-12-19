@@ -190,7 +190,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db, firm } = c.var.scope.cradle;
+            const { auth, brand, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -199,10 +199,26 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const { id } = c.req.valid("param");
             event.set({ "app.target_user.id": id });
-            if (!canRead(actorOf(session.user), { userId: id })) {
+            const who = actorOf(session.user);
+            if (!canRead(who, { userId: id })) {
                 throw new Problem(404);
             }
-            const page = await listUserAccounts(db, id, c.req.valid("query"));
+            // A trader's own list shows this host's Brand; Staff see all.
+            const ofBrand = roleHasPermission(
+                who.role,
+                "tradingAccount",
+                "list"
+            )
+                ? undefined
+                : firm.products
+                      .filter((p) => p.brandId === brand.id)
+                      .map((p) => p.id);
+            const page = await listUserAccounts(
+                db,
+                id,
+                c.req.valid("query"),
+                ofBrand
+            );
             event.set({ "app.trading_account.count": page.data.length });
             return c.json(
                 {

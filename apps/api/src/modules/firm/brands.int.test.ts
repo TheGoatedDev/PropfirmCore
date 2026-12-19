@@ -97,6 +97,7 @@ test("a trader on a Brand host sees and buys only that Brand's Products", async 
             password: "password12",
         }
     );
+    const { user } = (await signup.clone().json()) as { user: { id: string } };
     const onBeta = { cookie: cookie(signup), "x-forwarded-host": host };
     const onMain = { cookie: cookie(signup) };
 
@@ -137,12 +138,19 @@ test("a trader on a Brand host sees and buys only that Brand's Products", async 
         expect(buy.ok).toBe(true);
     }
 
-    const productsOf = async (who: Record<string, string>) =>
-        (
-            (await (await call("GET", "/trading-accounts", who)).json()) as {
-                data: { productId: string }[];
-            }
-        ).data.map((a) => a.productId);
-    expect(await productsOf(onBeta)).toEqual([betaProduct]);
-    expect(await productsOf(onMain)).not.toContain(betaProduct);
+    // trader-web lists through /users/{id}/trading-accounts; both lists scope.
+    for (const path of [
+        "/trading-accounts",
+        `/users/${user.id}/trading-accounts`,
+    ]) {
+        const productsOf = async (who: Record<string, string>) =>
+            (
+                (await (await call("GET", path, who)).json()) as {
+                    data: { productId: string }[];
+                }
+            ).data.map((a) => a.productId);
+        // biome-ignore lint/performance/noAwaitInLoops: two lists, in order
+        expect(await productsOf(onBeta), path).toEqual([betaProduct]);
+        expect(await productsOf(onMain), path).toEqual([mainProduct]);
+    }
 });
