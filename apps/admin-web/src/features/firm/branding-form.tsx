@@ -1,12 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-    assetUrlSchema,
     type Brand,
-    brandSchema,
-    colorModes,
     deriveTokens,
     hexSchema,
-    refineBrand,
 } from "@propfirmcore/contracts/brand";
 import {
     type Choice,
@@ -23,34 +19,17 @@ import {
 import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import {
+    type BrandForm,
+    brandFormSchema,
+    fromForm,
+    toForm,
+} from "@/features/firm/branding-model.ts";
 import { ColorField } from "@/features/firm/color-field.tsx";
+import { ThemeEditor } from "@/features/firm/theme-editor.tsx";
 import { useCan } from "@/hooks/use-access.ts";
 
-const text = [
-    "logoUrl",
-    "logoDarkUrl",
-    "faviconUrl",
-    "supportEmail",
-    "color",
-] as const;
-type TextField = Exclude<(typeof text)[number], "color">;
-
-/** Blank inputs mean "unset", so each text field also takes "". */
-const blank = z.literal("");
-const formSchema = brandSchema.extend({
-    logoUrl: z.union([blank, assetUrlSchema]),
-    logoDarkUrl: z.union([blank, assetUrlSchema]),
-    faviconUrl: z.union([blank, assetUrlSchema]),
-    supportEmail: z.union([blank, z.email()]),
-    color: z.union([blank, hexSchema]),
-    defaultMode: z.enum(colorModes),
-});
-// Contrast is checked on what would be saved, so errors match the server's.
-const checkedSchema = formSchema.superRefine((v, ctx) =>
-    refineBrand(fromForm(v), ctx),
-);
-type BrandForm = z.infer<typeof formSchema>;
+type TextField = "logoUrl" | "logoDarkUrl" | "faviconUrl" | "supportEmail";
 
 const modeChoices: Choice[] = [
     {
@@ -61,19 +40,6 @@ const modeChoices: Choice[] = [
     { value: "light", label: "Light", description: "Start in light mode." },
     { value: "dark", label: "Dark", description: "Start in dark mode." },
 ];
-
-function toForm(brand: Brand): BrandForm {
-    return {
-        ...brand,
-        ...Object.fromEntries(text.map((k) => [k, brand[k] ?? ""])),
-    } as BrandForm;
-}
-
-export function fromForm(values: BrandForm): Brand {
-    const out: Record<string, unknown> = { ...values };
-    for (const k of text) if (!values[k]) delete out[k];
-    return out as Brand;
-}
 
 const fields: {
     name: TextField;
@@ -119,7 +85,7 @@ export function BrandingForm({
     const can = useCan();
     const initial = toForm(brand);
     const form = useForm<BrandForm>({
-        resolver: zodResolver(checkedSchema),
+        resolver: zodResolver(brandFormSchema),
         defaultValues: initial,
         values: initial,
         mode: "onTouched",
@@ -231,6 +197,14 @@ export function BrandingForm({
                             </FormItem>
                         )}
                     />
+                </SettingsSection>
+
+                <SettingsSection
+                    title="Theme"
+                    description="Override any surface colour for light or dark mode. Blank keeps the value shown. Status colours stay fixed so pass, fail, warn and flag read the same everywhere."
+                    fields="grid content-start gap-4"
+                >
+                    <ThemeEditor />
                 </SettingsSection>
 
                 {can("firm", "write") && (

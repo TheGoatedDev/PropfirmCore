@@ -1,6 +1,13 @@
 import { z } from "zod";
-import { colorModes, contrastIssues, resolveTheme } from "./theme.ts";
+import {
+    type BrandToken,
+    brandTokens,
+    colorModes,
+    contrastIssues,
+    resolveTheme,
+} from "./theme.ts";
 
+export * from "./color.ts";
 export * from "./theme.ts";
 
 /** https, or a same-origin path. Never `data:`, `http:` or `javascript:`. */
@@ -17,6 +24,13 @@ export function isAssetUrl(value: string): boolean {
 export const hexSchema = z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a #rrggbb colour");
+
+/** Overrides for one mode. Unknown token names are refused. */
+export const tokenMapSchema = z.strictObject(
+    Object.fromEntries(brandTokens.map((t) => [t, hexSchema.optional()])) as {
+        [K in BrandToken]: z.ZodOptional<typeof hexSchema>;
+    },
+);
 
 export const assetUrlSchema = z
     .string()
@@ -39,6 +53,21 @@ export const brandSchema = z.object({
         .enum(colorModes)
         .default("system")
         .describe("Mode before a user picks one. Their own pick wins."),
+    tokens: z
+        .object({
+            light: tokenMapSchema.optional(),
+            dark: tokenMapSchema.optional(),
+        })
+        .optional()
+        .describe(
+            "Per-mode overrides, applied after the colour. Status colours are not here.",
+        ),
+    radius: z
+        .number()
+        .min(0)
+        .max(2)
+        .optional()
+        .describe("Corner radius in rem. Default 0.625."),
 });
 
 /** Every text pair meets WCAG AA once the theme resolves. */

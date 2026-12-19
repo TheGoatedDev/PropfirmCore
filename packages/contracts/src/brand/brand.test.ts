@@ -58,3 +58,29 @@ describe("brandView", () => {
         });
     });
 });
+
+describe("brandSchema tokens", () => {
+    it("takes overrides per mode and a radius", () => {
+        const b = brandSchema.parse({
+            tokens: { dark: { background: "#101418" } },
+            radius: 0.25,
+        });
+        expect(b.tokens?.dark?.background).toBe("#101418");
+        expect(brandView("Acme", b).theme).toEqual({
+            light: {},
+            dark: { background: "#101418" },
+            radius: "0.25rem",
+        });
+    });
+
+    it("refuses a token outside the allowlist", () => {
+        const r = brandSchema.safeParse({
+            tokens: { light: { warning: "#000000" } },
+        });
+        expect(r.success).toBe(false);
+    });
+
+    it("refuses a radius out of range", () => {
+        expect(brandSchema.safeParse({ radius: 3 }).success).toBe(false);
+    });
+});
