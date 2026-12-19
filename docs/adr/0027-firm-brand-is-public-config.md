@@ -4,7 +4,7 @@ PropfirmCore is white-labelled: traders see the firm, never PropfirmCore. The ap
 
 The Brand is a `brand` object in `FirmConfig`. It is stored as one `brand` jsonb column on the `firm` row, and `PUT /v1/firm` and the config file carry it. The column defaults to `{}`, so older config files still parse. An Admin edits it on `/firm/branding` with the existing `firm:write` Permission. The name stays the Firm's `name`.
 
-`GET /v1/firm/brand` takes no session and returns only brand fields, with an ETag and `Cache-Control: no-cache`. Both apps load it at start, keep the last copy in `localStorage` so a returning visitor sees the brand at once, and set the favicon and tab title from it.
+`GET /v1/firm/brand` takes no session and returns only brand fields, with an ETag and `Cache-Control: no-cache`. The web apps' servers fetch it and render the title, favicon and tokens into the HTML shell, so even a first visit paints branded (see ADR 0028). When the API is slow or down, the shell ships neutral and the browser fetches the brand itself.
 
 Logo and favicon fields are URLs, not uploads. Each must be `https://` or a same-origin path starting with `/`. `data:`, `http:`, `javascript:` and protocol-relative URLs are refused, because the sign-in page is public.
 
@@ -14,4 +14,4 @@ An Admin may also override surface tokens per mode (`tokens.light`, `tokens.dark
 
 Saving refuses a Brand whose resolved theme fails WCAG 2.2 AA: text pairs need 4.5:1, and `primary` and `brand` on `background` need 3:1. The 422 points at `brand.color` or the token that failed. The colour maths (sRGB, OKLCH, contrast) is about 60 lines in `contracts/brand/color.ts`; a test keeps its copy of the shipped tokens in step with `globals.css`.
 
-Rejected: injecting the brand into `index.html` at serve time (the SPAs are static files behind Caddy), baking it in at build time (an Admin edit would need a rebuild), storing uploads in Postgres (a new upload route for little gain on a self-hosted stack), and a separate brand table (it would split one Firm's config across two writes).
+Rejected: a `localStorage` copy painted by an inline script (a first visit still flashed neutral), baking it in at build time (an Admin edit would need a rebuild), storing uploads in Postgres (a new upload route for little gain on a self-hosted stack), and a separate brand table (it would split one Firm's config across two writes).

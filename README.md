@@ -13,7 +13,7 @@ pnpm lint           # biome, per package through turbo
 pnpm typecheck
 pnpm test:unit
 pnpm test:int       # Testcontainers: Postgres and NATS in Docker
-pnpm test:e2e       # Playwright; not in CI yet, run before merging UI or flow changes
+pnpm test:e2e       # Playwright against the built apps; not in CI yet, run before merging UI or flow changes
 pnpm db:generate    # write a migration after a schema change
 pnpm db:migrate
 pnpm generate        # export the spec, then regenerate the Kubb client from it
@@ -28,7 +28,7 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 | `apps/api` | Hono API and NATS worker. `src/main.ts` serves HTTP, `src/worker.ts` settles ingest, `src/app.ts` builds the app, `src/container.ts` the awilix container. |
 | `apps/api/src/modules/<name>` | One folder per resource (`checkout`, `payouts`, `trading-accounts`, ...). `index.ts` registers its services and mounts its routes. |
 | `apps/api/src/shared` | Cross-module HTTP code: auth, problem+json errors, idempotency, pagination, wide event. |
-| `apps/trader-web`, `apps/admin-web` | TanStack Router SPAs. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
+| `apps/trader-web`, `apps/admin-web` | TanStack Start apps: the server renders the HTML shell with the Firm brand, pages render in the browser. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
 | `apps/mock-broker`, `apps/ingest-load` | Dev broker that streams snapshots and fills; ingest load generator. |
 | `packages/db` | Drizzle schema, client and migrations (`drizzle/`). |
 | `packages/contracts` | Zod wire schemas shared by the API and the apps, plus money conversion. |

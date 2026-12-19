@@ -1,0 +1,11 @@
+# Frontends run on TanStack Start: shell on the server, pages in the browser
+
+trader-web and admin-web were static Vite SPAs served by nginx. A static `index.html` cannot carry the Firm brand, which an Admin can change at any time. So a first visit painted the neutral look, then switched to the brand once `GET /v1/firm/brand` returned.
+
+Both apps now run on TanStack Start with Nitro's `node-server` preset. `createStart` sets `defaultSsr: false`: every page still renders in the browser, as before. Only the root route is `ssr: "data-only"`. Its loader is a server function that fetches the brand from `API_INTERNAL_URL`, and its `head()` puts the title, favicon and `<style id="firm-brand">` into the shell. The server keeps the brand in memory for 10s (`BRAND_TTL_MS`; e2e sets 0), waits at most 500ms, validates the response with `brandViewSchema`, and sends the neutral shell when anything fails. `BrandProvider` starts from the loader data and fetches in the browser only when the server sent none. A short inline script sets the `dark` class before first paint: the visitor's own pick, then the Firm `defaultMode` embedded by the server, then the OS setting.
+
+Caddy stays the single-origin edge: `/api` goes to the API, `/admin` to admin-web, the rest to trader-web. The Start servers do not proxy `/api`. Admin keeps its `/admin/` path through Vite `base` and the router `basepath`. Both images are `infra/docker/web.Dockerfile`: a `node:24-alpine` runtime running `.output/server/index.mjs` on port 3000 as `node`. In dev, Nitro is left out so the Vite `/api` proxy still works. e2e runs the built apps behind `packages/test-utils/src/edge.ts`, which routes like the Caddyfile.
+
+The sign-in guard still runs in the browser (`_app` `beforeLoad`). Running it on the server would drop the "Loading" frame and a round trip, at the cost of forwarding the session cookie; it is the planned next step.
+
+Rejected: full SSR (every page would need auditing for `window`, `localStorage`, PostHog and the session), Start SPA mode (it prerenders the shell once at build time, so it cannot carry a brand that changes), hiding the page until the brand loads (slower first paint, and a blank page when the API is down), injecting the brand from Caddy or nginx (template logic in the proxy), and a Nitro `/api` proxy (duplicates Caddy).
