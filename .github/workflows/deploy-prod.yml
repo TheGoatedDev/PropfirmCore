@@ -1,0 +1,49 @@
+name: deploy-prod
+
+# versioning.yml dispatches this with each new release tag. A release that
+# GITHUB_TOKEN creates does not fire `release: published`, so that trigger only
+# covers releases published by a person or another token. Dispatch an older tag
+# by hand to roll back. The prod environment asks its reviewer before deploying.
+on:
+    release:
+        types: [published]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: Release tag to deploy, e.g. v1.2.3
+                required: true
+                type: string
+            reason:
+                description: Why, for a manual deploy or rollback
+                required: false
+                type: string
+
+permissions:
+    contents: read
+
+concurrency:
+    group: deploy-prod
+    cancel-in-progress: false
+
+jobs:
+    images:
+        uses: ./.github/workflows/release-images.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            tag: ${{ inputs.tag || github.event.release.tag_name }}
+
+    deploy:
+        needs: images
+        uses: ./.github/workflows/_deploy.yml
+        permissions:
+            contents: read
+        secrets: inherit
+        with:
+            environment: prod
+            secret-prefix: PROD
+            url: https://propfirm.thegoated.dev
+            sha: ${{ needs.images.outputs.sha }}
+            # Production is the public demo: it resets nightly (docs/self-host.md).
+            demo-reset: enabled

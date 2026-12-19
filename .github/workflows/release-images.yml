@@ -1,12 +1,18 @@
 name: release-images
 
-# versioning.yml dispatches this from main with the new tag. A release that
-# GITHUB_TOKEN creates does not fire `release: published`, so that trigger only
-# covers releases published by a person or another token. Dispatch an older tag
-# by hand to rebuild or re-tag its images.
+# deploy-prod.yml calls this for the tag it deploys. Dispatch a tag by hand to
+# rebuild or re-tag its images without deploying.
 on:
-    release:
-        types: [published]
+    workflow_call:
+        inputs:
+            tag:
+                description: Release tag to publish, e.g. v1.2.3
+                required: true
+                type: string
+        outputs:
+            sha:
+                description: Commit the images were built from
+                value: ${{ jobs.image.outputs.sha }}
     workflow_dispatch:
         inputs:
             tag:
@@ -19,13 +25,16 @@ permissions:
     packages: write
 
 concurrency:
-    group: release-images-${{ inputs.tag || github.event.release.tag_name }}
+    group: release-images-${{ inputs.tag }}
     cancel-in-progress: false
 
 jobs:
     image:
         runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
         timeout-minutes: 30
+        # Every matrix leg checks out the same tag, so any leg's sha is the one.
+        outputs:
+            sha: ${{ steps.meta-in.outputs.sha }}
         strategy:
             fail-fast: false
             matrix:
@@ -49,7 +58,7 @@ jobs:
                       dockerfile: infra/docker/mock-broker.Dockerfile
                       build-args: ""
         env:
-            TAG: ${{ inputs.tag || github.event.release.tag_name }}
+            TAG: ${{ inputs.tag }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:

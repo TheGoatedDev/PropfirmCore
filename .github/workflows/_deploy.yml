@@ -1,0 +1,114 @@
+name: _deploy
+
+# Deploys infra/deploy/compose.yaml at one commit to a Coolify service
+# (docs/adr/0030). The job runs in the GitHub Environment, so its secrets and
+# required reviewers apply. Secrets are named <secret-prefix>_<NAME>.
+on:
+    workflow_call:
+        inputs:
+            environment:
+                description: GitHub Environment, e.g. prod
+                required: true
+                type: string
+            secret-prefix:
+                description: Prefix of the environment's secrets, e.g. PROD
+                required: true
+                type: string
+            url:
+                description: Public URL of the deployment
+                required: true
+                type: string
+            sha:
+                description: Commit to deploy; images are tagged sha-<sha>
+                required: true
+                type: string
+            demo-reset:
+                description: '"enabled" on the public demo only'
+                required: false
+                type: string
+                default: ""
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+        timeout-minutes: 20
+        environment:
+            name: ${{ inputs.environment }}
+            url: ${{ inputs.url }}
+        env:
+            COOLIFY_URL: ${{ secrets[format('{0}_COOLIFY_URL', inputs.secret-prefix)] }}
+            COOLIFY_TOKEN: ${{ secrets[format('{0}_COOLIFY_TOKEN', inputs.secret-prefix)] }}
+            SERVICE: ${{ vars.COOLIFY_SERVICE_UUID }}
+            URL: ${{ inputs.url }}
+            SHA: ${{ inputs.sha }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ inputs.sha }}
+                  persist-credentials: false
+
+            - name: Check inputs
+              run: |
+                  for v in COOLIFY_URL COOLIFY_TOKEN SERVICE; do
+                      [ -n "${!v}" ] || { echo "::error::$v is not set for ${{ inputs.environment }}"; exit 1; }
+                  done
+
+            - name: Push the compose file
+              run: |
+                  jq -n --arg compose "$(base64 -w0 infra/deploy/compose.yaml)" \
+                      '{docker_compose_raw: $compose, urls: [{name: "caddy", url: env.URL}]}' \
+                  | curl -fsS -X PATCH "$COOLIFY_URL/api/v1/services/$SERVICE" \
+                      -H "Authorization: Bearer $COOLIFY_TOKEN" \
+                      -H "Content-Type: application/json" --data @- > /dev/null
+
+            # Values come from env, not argv, so they stay out of the process list.
+            - name: Set the environment
+              env:
+                  PUBLIC_URL: ${{ inputs.url }}
+                  IMAGE_TAG: sha-${{ inputs.sha }}
+                  DEMO_RESET: ${{ inputs.demo-reset }}
+                  POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', inputs.secret-prefix)] }}
+                  NATS_TOKEN: ${{ secrets[format('{0}_NATS_TOKEN', inputs.secret-prefix)] }}
+                  BETTER_AUTH_SECRET: ${{ secrets[format('{0}_BETTER_AUTH_SECRET', inputs.secret-prefix)] }}
+                  BOOTSTRAP_ADMIN_EMAIL: ${{ secrets[format('{0}_BOOTSTRAP_ADMIN_EMAIL', inputs.secret-prefix)] }}
+                  BOOTSTRAP_ADMIN_PASSWORD: ${{ secrets[format('{0}_BOOTSTRAP_ADMIN_PASSWORD', inputs.secret-prefix)] }}
+              run: |
+                  for v in POSTGRES_PASSWORD NATS_TOKEN BETTER_AUTH_SECRET; do
+                      [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
+                  done
+                  jq -n '{data: [
+                      "PUBLIC_URL", "IMAGE_TAG", "DEMO_RESET", "POSTGRES_PASSWORD",
+                      "NATS_TOKEN", "BETTER_AUTH_SECRET", "BOOTSTRAP_ADMIN_EMAIL",
+                      "BOOTSTRAP_ADMIN_PASSWORD"
+                  ] | map({key: ., value: (env[.] // ""), is_literal: true})}' \
+                  | curl -fsS -X PATCH "$COOLIFY_URL/api/v1/services/$SERVICE/envs/bulk" \
+                      -H "Authorization: Bearer $COOLIFY_TOKEN" \
+                      -H "Content-Type: application/json" --data @- > /dev/null
+
+            # latest=true pulls the images, so the new IMAGE_TAG is fetched.
+            - name: Restart the service
+              run: |
+                  curl -fsS -X POST "$COOLIFY_URL/api/v1/services/$SERVICE/restart?latest=true" \
+                      -H "Authorization: Bearer $COOLIFY_TOKEN"
+
+            - name: Wait for the new release
+              run: |
+                  for _ in $(seq 1 90); do
+                      version=$(curl -fsS "$URL/api/health" 2>/dev/null | jq -r '.version // empty' || true)
+                      if [ "$version" = "$SHA" ] && curl -fsS -o /dev/null "$URL/api/ready"; then
+                          echo "$URL runs $SHA"
+                          exit 0
+                      fi
+                      sleep 10
+                  done
+                  echo "::error::$URL did not report $SHA within 15 minutes (last: ${version:-none})"
+                  exit 1
+
+            - name: Summary
+              if: always()
+              run: |
+                  echo "### ${{ inputs.environment }}: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+                  echo "\`sha-$SHA\` at $URL" >> "$GITHUB_STEP_SUMMARY"
