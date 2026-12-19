@@ -15,9 +15,11 @@ import {
 import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
 import type { Payouts } from "@/modules/payouts/application/payouts.service.ts";
+import { payoutsCsv } from "@/modules/payouts/infrastructure/payout-csv.ts";
 import {
     accountOwner,
     getPayout,
+    listApprovedForExport,
     listPayouts,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 import { orProblem } from "@/shared/errors.ts";
@@ -187,6 +189,47 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             );
             event.set({ "app.payout.count": page.data.length });
             return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
+        }
+    );
+
+    // Registered before /payouts/{id} so "export" is not read as an id.
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/payouts/export",
+            operationId: "exportApprovedPayouts",
+            summary: "Export approved payouts as CSV",
+            description:
+                "Every approved payout, oldest first, for the firm's bank batch. Mark each paid once the cash is sent.",
+            tags: [tags.payouts],
+            responses: {
+                200: {
+                    description: "Approved payouts. Amounts in major units.",
+                    content: { "text/csv": { schema: { type: "string" } } },
+                },
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+            },
+        }),
+        async (c) => {
+            const { auth, db } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) {
+                throw new Problem(401);
+            }
+            if (!roleHasPermission(roleOf(session.user), "payout", "pay")) {
+                throw new Problem(403);
+            }
+            const rows = await listApprovedForExport(db);
+            event.set({ "app.payout.count": rows.length });
+            const day = new Date().toISOString().slice(0, 10);
+            return c.body(payoutsCsv(rows), 200, {
+                "Content-Type": "text/csv; charset=utf-8",
+                "Content-Disposition": `attachment; filename="approved-payouts-${day}.csv"`,
+                "Cache-Control": "no-store",
+            });
         }
     );
 

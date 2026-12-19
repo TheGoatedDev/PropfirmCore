@@ -3,8 +3,9 @@ import {
     payouts,
     tradingAccountFromRow,
     tradingAccounts,
+    user,
 } from "@propfirmcore/db";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 import { byCreatedAt, toPage } from "@/shared/pagination.ts";
 
@@ -84,4 +85,22 @@ export async function accountOwner(
         .where(eq(tradingAccounts.id, tradingAccountId))
         .limit(1);
     return rows[0]?.userId;
+}
+
+/** Every approved payout with its trader's name and email, oldest first. */
+export async function listApprovedForExport(db: Db) {
+    return await db
+        .select({
+            id: payouts.id,
+            name: user.name,
+            email: user.email,
+            tradingAccountId: payouts.tradingAccountId,
+            amount: payouts.amount,
+            currency: payouts.currency,
+            createdAt: payouts.createdAt,
+        })
+        .from(payouts)
+        .innerJoin(user, eq(user.id, payouts.userId))
+        .where(eq(payouts.status, "approved"))
+        .orderBy(asc(payouts.createdAt), asc(payouts.id));
 }

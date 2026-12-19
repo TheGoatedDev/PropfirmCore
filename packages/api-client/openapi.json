@@ -8684,6 +8684,68 @@
                 }
             }
         },
+        "/payouts/export": {
+            "get": {
+                "operationId": "exportApprovedPayouts",
+                "summary": "Export approved payouts as CSV",
+                "description": "Every approved payout, oldest first, for the firm's bank batch. Mark each paid once the cash is sent.",
+                "tags": [
+                    "Payouts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Approved payouts. Amounts in major units.",
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/payouts/{id}": {
             "get": {
                 "operationId": "getPayout",

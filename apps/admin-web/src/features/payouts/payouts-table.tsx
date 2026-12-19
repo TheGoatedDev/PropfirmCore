@@ -9,6 +9,7 @@ import {
     rejectPayout,
 } from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
+import { buttonVariants } from "@propfirmcore/ui/components/button";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
@@ -30,7 +31,7 @@ import {
 } from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { Banknote, Check, SquareMousePointer, X } from "lucide-react";
+import { Banknote, Check, Download, SquareMousePointer, X } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
@@ -235,6 +236,20 @@ export function PayoutsTable() {
 
     return (
         <DataTable
+            actions={
+                can("payout", "pay") && (
+                    // A plain link: the browser saves the CSV from Content-Disposition.
+                    <a
+                        className={buttonVariants({ variant: "outline" })}
+                        data-testid="export-approved-payouts"
+                        download
+                        href="/api/v1/payouts/export"
+                    >
+                        <Download />
+                        Export approved
+                    </a>
+                )
+            }
             columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("id", { header: "ID", enableSorting: false }),

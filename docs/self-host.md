@@ -77,6 +77,14 @@ To try it locally, run `stripe listen --forward-to
 localhost:3000/v1/payment-webhooks/stripe` and use its `whsec_` with a test
 key.
 
+## Payouts
+
+PropfirmCore does not send cash. Approve a payout, send the money from your
+bank, then mark it paid. On the admin Payouts page, Export approved downloads
+a CSV of every approved payout (trader name and email, trading account,
+amount in major units, currency) for your bank batch. The export needs the
+`payout:pay` permission.
+
 ## Upgrade
 
 Set `IMAGE_TAG` to the new release and run the same `up -d --wait`. `migrate`

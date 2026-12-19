@@ -169,6 +169,19 @@ test("approve debit then net snapshot stays active", async () => {
     expect(book.dailyStartEquity).toBe(5_060_000);
     expect(book.status).toBe("active");
 
+    const exported = await fetch(`${base}/payouts/export`, {
+        headers: { cookie: admin.cookie, accept: "text/csv" },
+    });
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get("content-type")).toContain("text/csv");
+    expect(await exported.text()).toContain(
+        `${payout.id},Trader,${email},${id},2400.00,USD,`
+    );
+    const traderExport = await fetch(`${base}/payouts/export`, {
+        headers: { cookie: trader.cookie },
+    });
+    expect(traderExport.status).toBe(403);
+
     const net = await post(
         `/ingest/trading-accounts/${id}/snapshots`,
         {

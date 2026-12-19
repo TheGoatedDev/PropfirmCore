@@ -111,9 +111,10 @@ const produced = new Set([
     "application/*",
     "application/json",
     "application/problem+json",
+    "text/csv",
 ]);
 
-/** 406 when Accept names none of the JSON types every /v1 route answers in. */
+/** 406 when Accept names none of the types /v1 routes answer in (JSON, and CSV for exports). */
 export function requireAcceptableJson(): MiddlewareHandler {
     return async (c, next) => {
         const accept = c.req.header("accept");
