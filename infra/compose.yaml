@@ -112,6 +112,8 @@ services:
             dockerfile: infra/docker/web.Dockerfile
             args:
                 APP: trader-web
+        environment:
+            API_INTERNAL_URL: http://api:3000
         depends_on:
             - api
 
@@ -123,8 +125,8 @@ services:
             args:
                 APP: admin-web
                 VITE_BASE: /admin/
-                DIST_DEST: /usr/share/nginx/html/admin
-                NGINX_CONF: nginx-admin.conf
+        environment:
+            API_INTERNAL_URL: http://api:3000
         depends_on:
             - api
 

@@ -42,8 +42,6 @@ jobs:
                       build-args: |
                           APP=admin-web
                           VITE_BASE=/admin/
-                          DIST_DEST=/usr/share/nginx/html/admin
-                          NGINX_CONF=nginx-admin.conf
                     - name: mock-broker
                       dockerfile: infra/docker/mock-broker.Dockerfile
                       build-args: ""
