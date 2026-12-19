@@ -13,7 +13,7 @@ pnpm lint           # biome, per package through turbo
 pnpm typecheck
 pnpm test:unit
 pnpm test:int       # Testcontainers: Postgres and NATS in Docker
-pnpm test:e2e       # Playwright against the built apps; not in CI yet, run before merging UI or flow changes
+pnpm test:e2e       # Playwright against the built apps; CI runs it on every ready PR (e2e.yml)
 pnpm db:generate    # write a migration after a schema change
 pnpm db:migrate
 pnpm generate        # export the spec, then regenerate the Kubb client from it
