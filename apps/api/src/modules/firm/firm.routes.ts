@@ -154,8 +154,18 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 etagOf(firmService.liveView())
             );
             const body = c.req.valid("json");
+            const kyc = {
+                ...body.modules.kyc,
+                provider:
+                    body.modules.kyc.provider ??
+                    firmService.liveView().modules.kyc.provider,
+            };
             const view = orProblem(
-                await firmService.replace({ ...body, name: body.name.trim() })
+                await firmService.replace({
+                    ...body,
+                    name: body.name.trim(),
+                    modules: { ...body.modules, kyc },
+                })
             );
             c.header("ETag", etagOf(view));
             return c.json(view, 200);

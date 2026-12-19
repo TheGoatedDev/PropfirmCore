@@ -119,6 +119,28 @@ describe("KYC over HTTP", () => {
         });
     });
 
+    it("a PUT /firm without a KYC provider keeps the current one", async () => {
+        const a = await admin();
+        const res = await call("GET", "/firm", undefined, { cookie: a });
+        const live = (await res.json()) as FirmConfig;
+        const { provider: _, ...kycWithout } = live.modules.kyc;
+        const put = await putFirmWithEtag(`${base}/firm`, {
+            method: "PUT",
+            headers: {
+                origin,
+                "content-type": "application/json",
+                cookie: a,
+            },
+            body: JSON.stringify({
+                ...live,
+                modules: { ...live.modules, kyc: kycWithout },
+            }),
+        });
+        expect(put.status).toBe(200);
+        const after = (await put.json()) as FirmConfig;
+        expect(after.modules.kyc.provider).toBe(live.modules.kyc.provider);
+    });
+
     it("webhooks: unsigned is 401, unknown provider is 422", async () => {
         const unsigned = await call("POST", "/kyc-webhooks/stripe", {});
         expect(unsigned.status).toBe(401);

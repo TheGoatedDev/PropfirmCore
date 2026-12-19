@@ -389,9 +389,18 @@ export const firmConfigWriteSchema = z.object({
     products: z.array(productWriteSchema).min(1),
 });
 
-/** PUT /firm body: phase money in minor units of `checkout.currency`. */
+/** PUT /firm and seeds before ADR 0032 have no KYC provider: the server fills it. */
+const modulesInSchema = modulesSchema.extend({
+    kyc: kycModuleSchema.extend({ provider: kycProviderEnum.optional() }),
+});
+
+/**
+ * PUT /firm body: phase money in minor units of `checkout.currency`.
+ * Without `modules.kyc.provider`, the current provider stays.
+ */
 export const firmConfigWriteWireSchema = z.object({
     ...firmFields,
+    modules: modulesInSchema,
     brokers: z.array(brokerWriteSchema).min(1),
     products: z.array(productWriteWireSchema).min(1),
 });
@@ -428,6 +437,11 @@ export const firmViewWireSchema = z.object({
 /** Seed file. Without `id`, the server makes a CUID2 for a new firm. */
 export const firmSeedSchema = z.object({
     ...firmFields,
+    modules: modulesSchema.extend({
+        kyc: kycModuleSchema.extend({
+            provider: kycProviderEnum.default("manual"),
+        }),
+    }),
     id: firmIdSchema.optional(),
     brokers: z.array(brokerSeedSchema).min(1),
     products: z.array(productSchema).min(1),

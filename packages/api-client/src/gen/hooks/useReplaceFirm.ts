@@ -149,7 +149,7 @@ type ReplaceFirmOptions = {
     kyc: {
       enabled: boolean;
       gate: 'payout' | 'funded';
-      provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
+      provider?: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
     multiBrand: boolean;
   };

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "ea9ebae3619db4fb7d74fa74afdec4d7adbe372173ce15050fc94ad693f0054c",
+      "hash": "99b8bc7a46b0e36deef39ff07cd64a4f1e6963e79f4217025f3d7d2e44cf5c97",
       "sources": [
         "openapi.json"
       ]
@@ -286,8 +286,8 @@
       "output": "ac2dba74dcfeb5e5f60c98094603c905ad79b7ce69c6ce8bc208d749b1e937e0"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "68ce56e852dc9ad60e6c6a45628a59fbdada8f9bd26083bd8133ee1e90091bd6",
-      "output": "2936b3d179e6954dfe14349a6129d8ae9ca2799b5da49cc18f0fad0a886ed6e4"
+      "source": "f992d874994c366d765d8c3d4a1cffa185b76778fe0109741c8d1baef81c03b4",
+      "output": "08d556032718493714c8c171a9f73c16b8e84fa2482cb374c4b99438129be607"
     },
     "src/gen/clients/replaceKycCredentials.ts": {
       "source": "0deaa960463d5f7f764495f3a2ca14b0b91bd3c979daa7a7f6b01b7d414a29fc",
@@ -626,8 +626,8 @@
       "output": "328f8adbdd89e172681aad3ba3417f1425117b23fc61ba257e43fd8841224027"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "195c0c4ed714b00e46c54797b3f70fa2a49cd28854b413960118db16bdf4f7ed",
-      "output": "5aeebf507d5a57001a07f5e57d652cf4e9845449c9a81b1d3a2b110678c98c4f"
+      "source": "45a76a491d632f05d29c4c83a5466a465af1882a2970f36c2175ac8321f466e9",
+      "output": "dd8592bfa1f64c4e67ce542ec0d7ea33b22177250fea672ae56d80b8bf62d2ec"
     },
     "src/gen/hooks/useReplaceKycCredentials.ts": {
       "source": "23310ccf4023c7cfe2e0d0ff574d700239dfb615f1531194be3bca9c327fe872",
