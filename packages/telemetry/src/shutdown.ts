@@ -8,6 +8,7 @@ export function onShutdown(drain: () => Promise<unknown>): void {
 /** Run every drain, in registration order reversed (last opened, first closed). */
 export async function drainAll(): Promise<void> {
     for (const d of drains.reverse()) {
+        // biome-ignore lint/performance/noAwaitInLoops: drains close in reverse order, one after another
         await d().catch(() => undefined);
     }
 }

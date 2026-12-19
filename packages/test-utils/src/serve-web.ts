@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { startEdge } from "./edge.ts";
 
-const app = process.argv[2];
+const [, , app] = process.argv;
 const listen = Number(process.argv[3]);
 const api = Number(process.env.API_PORT ?? 3000);
 const web = listen + 1000;

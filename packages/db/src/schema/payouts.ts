@@ -41,4 +41,5 @@ export const payouts = pgTable(
     (t) => [index("payouts_created_at_id_idx").on(t.createdAt, t.id)]
 );
 
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<typeof payouts.$inferSelect, Payout>;

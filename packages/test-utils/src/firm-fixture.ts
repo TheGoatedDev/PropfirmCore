@@ -19,10 +19,10 @@ export async function putFirm(
     url: string,
     init: RequestInit
 ): Promise<Response> {
-    const headers = new Headers(init.headers);
-    const got = await fetch(url, { headers });
-    headers.set("if-match", got.headers.get("etag") ?? '""');
-    return fetch(url, { ...init, headers });
+    const sent = new Headers(init.headers);
+    const got = await fetch(url, { headers: sent });
+    sent.set("if-match", got.headers.get("etag") ?? '""');
+    return fetch(url, { ...init, headers: sent });
 }
 
 /**

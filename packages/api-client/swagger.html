@@ -11,14 +11,18 @@
     <body>
         <div id="swagger-ui"></div>
         <script
+            defer
             src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"
         ></script>
         <script>
         "use strict";
-        window.ui = SwaggerUIBundle({
-            url: "./openapi.json",
-            dom_id: "#swagger-ui",
-            withCredentials: true,
+        // Deferred scripts run before DOMContentLoaded.
+        window.addEventListener("DOMContentLoaded", () => {
+            window.ui = window.SwaggerUIBundle({
+                url: "./openapi.json",
+                dom_id: "#swagger-ui",
+                withCredentials: true,
+            });
         });
         </script>
     </body>

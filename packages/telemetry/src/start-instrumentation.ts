@@ -18,7 +18,7 @@ const exporting = Boolean(
 );
 
 // Built JS, CSS and the favicon: no event (Caddy can log them if needed).
-const asset = /^(\/admin)?\/(assets\/|favicon|brand\/)/u;
+const asset = /^(?:\/admin)?\/(?:assets\/|favicon|brand\/)/u;
 
 const sdk = startNodeSdk({
     logLevel: process.env.OTEL_LOG_LEVEL ?? (exporting ? "warn" : "none"),

@@ -4,8 +4,9 @@ import type { TestProject } from "vitest/node";
 import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
 
 async function waitHealth(): Promise<void> {
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 120; i += 1) {
         try {
+            // biome-ignore lint/performance/noAwaitInLoops: retry until the API answers, up to 120 tries
             const res = await fetch(`http://localhost:${apiPort}/health`);
             if (res.ok) {
                 return;
@@ -63,7 +64,7 @@ async function waitWorker(child: ChildProcess): Promise<void> {
 }
 
 function killTree(child: ChildProcess) {
-    if (child.pid == null) {
+    if (child.pid === undefined) {
         return;
     }
     try {

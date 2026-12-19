@@ -66,11 +66,13 @@ export function applyAction(book: MockBook, body: BridgeAction): void {
             return;
         case "closePosition":
             return;
+        default:
+            return;
     }
 }
 
 export function nextExternalId(book: MockBook): string {
-    book.seq++;
+    book.seq += 1;
     return `${book.account.id}-${book.seq}`;
 }
 

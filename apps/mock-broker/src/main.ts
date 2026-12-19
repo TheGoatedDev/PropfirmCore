@@ -14,16 +14,19 @@ import { log } from "./logger.ts";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function waitHealth(baseUrl: string) {
-    while (true) {
-        try {
-            const res = await fetch(`${baseUrl}/health`);
-            if (res.ok) {
-                return;
-            }
-        } catch {
-            // mill not up
-        }
+async function isHealthy(url: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${url}/health`);
+        return res.ok;
+    } catch {
+        // mill not up
+        return false;
+    }
+}
+
+async function waitHealth(url: string) {
+    // biome-ignore lint/performance/noAwaitInLoops: retry until the API answers
+    while (!(await isHealthy(url))) {
         await sleep(500);
     }
 }
@@ -102,13 +105,15 @@ server.listen(port, () => {
 
 async function tick() {
     for (const id of wantedIds) {
+        // biome-ignore lint/performance/noAwaitInLoops: seed one account at a time, in configured order
         await ensure(id);
     }
     const ts = new Date().toISOString();
     for (const book of books.values()) {
-        const id = book.account.id;
+        const { id } = book.account;
         if (!book.frozen) {
             drift(book);
+            // biome-ignore lint/performance/noAwaitInLoops: a book's fill must land before its snapshot; books go in turn
             const fillStatus = await postFill(client, book, ts);
             if (fillStatus !== 202 && fillStatus !== 409) {
                 log.warn({ id, status: fillStatus, kind: "fills" });

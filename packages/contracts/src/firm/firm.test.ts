@@ -10,6 +10,8 @@ import {
     refineFirmSettings,
 } from "./index.ts";
 
+const needs3To1 = /needs 3:1/u;
+
 // The schemas are plain shapes; an edge attaches the cross-field checks.
 const parseFirmConfig = (input: unknown) =>
     firmConfigSchema.superRefine(refineFirmConfig).parse(input);
@@ -395,7 +397,7 @@ describe("brand", () => {
         });
         expect(r.success).toBe(false);
         expect(r.error?.issues[0]?.path).toEqual(["brand", "color"]);
-        expect(r.error?.issues[0]?.message).toMatch(/needs 3:1/u);
+        expect(r.error?.issues[0]?.message).toMatch(needs3To1);
     });
 
     it("defaults to empty on a config without one", () => {

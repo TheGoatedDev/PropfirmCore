@@ -194,6 +194,22 @@ export interface ContrastResult {
 const isBrandToken = (t: Token): t is BrandToken =>
     (brandTokens as readonly string[]).includes(t);
 
+function errorPath(
+    mode: ThemeMode,
+    bg: Token,
+    fg: Token,
+    overridden: Token | undefined,
+    fromColor: boolean
+): (string | number)[] {
+    if (overridden) {
+        return ["tokens", mode, overridden];
+    }
+    if (fromColor) {
+        return ["color"];
+    }
+    return ["tokens", mode, isBrandToken(bg) ? bg : fg];
+}
+
 export function checkContrast(input: ThemeInput): ContrastResult[] {
     const theme = resolveTheme(input);
     const derived = input.color ? deriveTokens(input.color) : null;
@@ -221,11 +237,7 @@ export function checkContrast(input: ThemeInput): ContrastResult[] {
                 ratio,
                 min,
                 pass: ratio >= min,
-                path: overridden
-                    ? ["tokens", mode, overridden]
-                    : fromColor
-                      ? ["color"]
-                      : ["tokens", mode, isBrandToken(bg) ? bg : fg],
+                path: errorPath(mode, bg, fg, overridden, fromColor),
             });
         }
     }

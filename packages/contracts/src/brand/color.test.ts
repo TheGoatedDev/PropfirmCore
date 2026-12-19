@@ -8,6 +8,8 @@ import {
     toHex,
 } from "./color.ts";
 
+const hexColor = /^#[0-9a-f]{6}$/u;
+
 const rgb = (hex: string) => {
     const v = parseHex(hex);
     if (!v) {
@@ -39,7 +41,7 @@ describe("oklch", () => {
 
     it("pulls chroma in until the colour fits sRGB", () => {
         const hex = oklchToHex({ l: 0.8, c: 0.4, h: 30 });
-        expect(hex).toMatch(/^#[0-9a-f]{6}$/u);
+        expect(hex).toMatch(hexColor);
     });
 });
 

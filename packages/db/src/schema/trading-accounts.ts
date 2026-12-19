@@ -108,11 +108,14 @@ export const ruleBreaches = pgTable(
     ]
 );
 
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<typeof tradingAccounts.$inferSelect, TradingAccount>;
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<
     typeof fills.$inferSelect,
     Fill & { tradingAccountId: string }
 >;
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<
     typeof snapshots.$inferSelect,
     Snapshot & { tradingAccountId: string }

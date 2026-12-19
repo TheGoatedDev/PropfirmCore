@@ -21,21 +21,21 @@ beforeAll(() => {
     );
     trace.setGlobalTracerProvider(provider);
 });
+beforeEach(() => spans.reset());
 afterAll(() => {
     trace.disable();
     context.disable();
 });
-beforeEach(() => spans.reset());
 
 /** Stand-in for instrumentation-http: a server span around the handler. */
-async function serve(response: Response, inside = () => {}) {
+async function serve(response: Response, inside = () => undefined) {
     await tracer().startActiveSpan(
         "GET",
         { kind: SpanKind.SERVER },
         async (span) => {
             await requestEvent(async () => {
                 // A nested step, as beforeLoad or a server fn would be.
-                await tracer().startActiveSpan("child", async (c) => {
+                await tracer().startActiveSpan("child", (c) => {
                     inside();
                     c.end();
                 });

@@ -47,6 +47,8 @@ function actionOf(
                 accountId: e.data.accountId,
                 positionId: e.data.positionId,
             };
+        default:
+            return e satisfies never;
     }
 }
 

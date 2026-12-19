@@ -6,14 +6,16 @@ export interface Oklch {
     l: number;
 }
 
+const hexRe = /^#[0-9a-f]{6}$/iu;
+const oklchRe =
+    /^oklch\(\s*(?<l>[\d.]+)(?<pct>%?)\s+(?<c>[\d.]+)\s+(?<h>[\d.]+)\s*(?:\/[^)]*)?\)$/iu;
+
 export function parseHex(hex: string): Rgb | null {
-    const m = /^#([0-9a-f]{6})$/iu.exec(hex);
-    if (!m?.[1]) {
+    if (!hexRe.test(hex)) {
         return null;
     }
-    const n = Number.parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(
-        (v) => v / 255
+    return [1, 3, 5].map(
+        (i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255
     ) as Rgb;
 }
 
@@ -74,7 +76,7 @@ export function oklchToHex(c: Oklch): string {
     if (inGamut(oklchToRgb(c))) {
         return toHex(oklchToRgb(c));
     }
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 24; i += 1) {
         const mid = (lo + hi) / 2;
         if (inGamut(oklchToRgb({ ...c, c: mid }))) {
             lo = mid;
@@ -91,15 +93,12 @@ export function parseColor(value: string): Rgb | null {
     if (hex) {
         return hex;
     }
-    const m =
-        /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/[^)]*)?\)$/iu.exec(
-            value.trim()
-        );
-    if (!m) {
+    const g = oklchRe.exec(value.trim())?.groups;
+    if (!g) {
         return null;
     }
-    const l = Number(m[1]) / (m[2] ? 100 : 1);
-    return oklchToRgb({ l, c: Number(m[3]), h: Number(m[4]) }).map((v) =>
+    const l = Number(g.l) / (g.pct ? 100 : 1);
+    return oklchToRgb({ l, c: Number(g.c), h: Number(g.h) }).map((v) =>
         Math.min(1, Math.max(0, v))
     ) as Rgb;
 }

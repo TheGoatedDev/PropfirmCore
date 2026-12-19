@@ -52,6 +52,7 @@ export async function seedBooks(
 ): Promise<Map<string, MockBook>> {
     const books = new Map<string, MockBook>();
     for (const id of ids) {
+        // biome-ignore lint/performance/noAwaitInLoops: seed in order and stop at the first failure
         const book = await trySeedBook(client, id);
         if (!book) {
             throw new Error(`seed ${id}`);
@@ -69,7 +70,7 @@ export async function postFill(
     if (book.frozen) {
         return 409;
     }
-    const id = book.account.id;
+    const { id } = book.account;
     const externalId = nextExternalId(book);
     const { status } = await submitFills({
         client,

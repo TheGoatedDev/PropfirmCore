@@ -7,7 +7,7 @@ import {
     toMinor,
 } from "#/shared/index.ts";
 
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u);
+const hhmm = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
 
 const fraction = z.number().min(0).max(1);
 
@@ -189,7 +189,8 @@ export const modulesSchema = z.object({
 
 export function isTimeZone(tz: string): boolean {
     try {
-        new Intl.DateTimeFormat("en-US", { timeZone: tz });
+        // Throws a RangeError for an unknown zone.
+        new Intl.DateTimeFormat("en-US", { timeZone: tz }).format();
         return true;
     } catch {
         return false;
@@ -197,9 +198,10 @@ export function isTimeZone(tz: string): boolean {
 }
 
 const isoCurrencies = new Set(Intl.supportedValuesOf("currency"));
+const threeLetters = /^[a-z]{3}$/iu;
 
 export function isCurrency(code: string): boolean {
-    return /^[a-z]{3}$/iu.test(code) && isoCurrencies.has(code.toUpperCase());
+    return threeLetters.test(code) && isoCurrencies.has(code.toUpperCase());
 }
 
 /** `tz` is an IANA zone; `refineFirmSettings` checks it is a known one. */
@@ -239,7 +241,9 @@ export const brokerSeedSchema = brokerSchema.extend({
 });
 
 /** A CUID2 for a new firm; older firms keep their slug. Fixed once made. */
-export const firmIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/u);
+export const firmIdSchema = z
+    .string()
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
 
 /** The name is not blank, the timezone and currency are real. */
 export function refineFirmSettings(

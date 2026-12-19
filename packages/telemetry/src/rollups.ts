@@ -70,9 +70,13 @@ export class RollupSpanProcessor implements SpanProcessor {
         }
     }
 
-    async forceFlush(): Promise<void> {}
+    // biome-ignore lint/style/useThisInClassMethods: SpanProcessor interface method; rollups buffer nothing to flush
+    forceFlush(): Promise<void> {
+        return Promise.resolve();
+    }
 
-    async shutdown(): Promise<void> {
+    shutdown(): Promise<void> {
         this.rootOf.clear();
+        return Promise.resolve();
     }
 }

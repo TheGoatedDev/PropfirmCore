@@ -12,6 +12,7 @@ import {
     listTradingAccounts,
     signUpWithEmailAndPassword,
 } from "@propfirmcore/api-client";
+import type { Ruleset } from "@propfirmcore/contracts/firm";
 import {
     productFromWire,
     productViewSchema,
@@ -33,13 +34,14 @@ const originTs = "2026-01-15T16:00:00.000Z";
 const here = dirname(fileURLToPath(import.meta.url));
 const self = fileURLToPath(import.meta.url);
 const defaultProfile = resolve(here, "../profiles/default.json");
+const durationRe = /^(?<n>\d+)(?<unit>ms|s|m|h)$/u;
 
 const profileSchema = z.object({
     baseUrl: z.string().min(1),
     productId: z.string().min(1),
     accounts: z.number().int().positive(),
     rps: z.number().positive(),
-    duration: z.string().regex(/^\d+(ms|s|m|h)$/u),
+    duration: z.string().regex(durationRe),
     mix: z
         .array(
             z.object({
@@ -89,13 +91,12 @@ function flag(name: string): string | undefined {
 }
 
 function parseDuration(s: string): number {
-    const m = /^(\d+)(ms|s|m|h)$/u.exec(s);
-    if (!m) {
+    const groups = durationRe.exec(s)?.groups;
+    if (!groups) {
         throw new Error(`bad duration: ${s}`);
     }
-    const n = Number(m[1]);
     const mult = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 } as const;
-    return n * mult[m[2] as keyof typeof mult];
+    return Number(groups.n) * mult[groups.unit as keyof typeof mult];
 }
 
 function pickBehavior(mix: Profile["mix"]): Behavior {
@@ -118,7 +119,7 @@ function cookieJar() {
         },
         store(res: Response) {
             for (const raw of res.headers.getSetCookie()) {
-                const nv = raw.split(";", 1)[0];
+                const [nv] = raw.split(";", 1);
                 const eq = nv.indexOf("=");
                 if (eq > 0) {
                     bag.set(nv.slice(0, eq).trim(), nv.slice(eq + 1));
@@ -178,7 +179,7 @@ function makeClient(
 
 function shard<T>(items: T[], n: number): T[][] {
     const out: T[][] = Array.from({ length: n }, () => []);
-    for (let i = 0; i < items.length; i++) {
+    for (let i = 0; i < items.length; i += 1) {
         out[i % n].push(items[i]);
     }
     return out.filter((s) => s.length > 0);
@@ -216,8 +217,9 @@ async function runIngest(
     const busy = new Set<string>();
 
     function pick(): Book | undefined {
-        for (let n = 0; n < books.length; n++) {
-            const b = books[rr++ % books.length];
+        for (let tries = books.length; tries > 0; tries -= 1) {
+            const b = books[rr % books.length];
+            rr += 1;
             if (b && !busy.has(b.mock.account.id)) {
                 return b;
             }
@@ -235,29 +237,31 @@ async function runIngest(
             if (!book) {
                 break;
             }
-            sent++;
+            sent += 1;
             busy.add(book.mock.account.id);
-            progress.inFlight++;
+            progress.inFlight += 1;
             const step = nextStep(book);
             void send(client, book, step)
                 .then((ok) => {
                     if (ok) {
-                        progress.accepted++;
+                        progress.accepted += 1;
                     } else {
-                        progress.errors++;
+                        progress.errors += 1;
                     }
                 })
                 .catch(() => {
-                    progress.errors++;
+                    progress.errors += 1;
                 })
                 .finally(() => {
-                    progress.inFlight--;
+                    progress.inFlight -= 1;
                     busy.delete(book.mock.account.id);
                 });
         }
+        // biome-ignore lint/performance/noAwaitInLoops: pacing tick; each pass must wait before the next
         await sleep(5);
     }
     while (progress.inFlight > 0) {
+        // biome-ignore lint/performance/noAwaitInLoops: polls until in-flight sends drain
         await sleep(10);
     }
     clearInterval(ticks);
@@ -266,8 +270,8 @@ async function runIngest(
 }
 
 async function workerMain() {
-    const start = await new Promise<WorkerStart>((resolve) => {
-        process.once("message", (msg) => resolve(msg as WorkerStart));
+    const start = await new Promise<WorkerStart>((settle) => {
+        process.once("message", (msg) => settle(msg as WorkerStart));
     });
     const client = makeIngestClient(start.baseUrl, start.apiKey);
     const result = await runIngest(
@@ -289,21 +293,21 @@ function spawnWorker(payload: WorkerStart): {
         execArgv: process.execArgv,
         env: { ...process.env, INGEST_LOAD_WORKER: "1" },
     }) as unknown as {
-        on(
+        on: ((
             event: "message",
             cb: (msg: { type: string } & Progress) => void
-        ): void;
-        on(event: "exit", cb: (code: number | null) => void): void;
-        on(event: "error", cb: (err: Error) => void): void;
+        ) => void) &
+            ((event: "exit", cb: (code: number | null) => void) => void) &
+            ((event: "error", cb: (err: Error) => void) => void);
         send: (msg: WorkerStart) => boolean;
     };
-    const done = new Promise<Progress>((resolve, reject) => {
+    const done = new Promise<Progress>((settle, reject) => {
         child.on("message", (msg) => {
             progress.accepted = msg.accepted;
             progress.errors = msg.errors;
             progress.inFlight = msg.inFlight;
             if (msg.type === "done") {
-                resolve(progress);
+                settle(progress);
             }
         });
         child.on("exit", (code) => {
@@ -315,6 +319,105 @@ function spawnWorker(payload: WorkerStart): {
     });
     child.send(payload);
     return { done, progress };
+}
+
+async function pollStatus(
+    client: ClientInstance,
+    status: Record<"active" | "passed" | "failed", number>
+) {
+    const { data } = await listTradingAccounts({
+        client,
+        throwOnError: false,
+        query: { page: 1, pageSize: 100 },
+    });
+    if (!data) {
+        return;
+    }
+    status.active = 0;
+    status.passed = 0;
+    status.failed = 0;
+    for (const a of data.data) {
+        status[a.status] += 1;
+    }
+    let page = 2;
+    let seen = data.data.length;
+    while (seen < data.total) {
+        // biome-ignore lint/performance/noAwaitInLoops: pages until a short page; the total is only known as we go
+        const next = await listTradingAccounts({
+            client,
+            throwOnError: false,
+            query: { page, pageSize: 100 },
+        });
+        if (!next.data?.data.length) {
+            break;
+        }
+        for (const a of next.data.data) {
+            status[a.status] += 1;
+        }
+        seen += next.data.data.length;
+        page += 1;
+    }
+}
+
+async function buyBooks(
+    client: ClientInstance,
+    profile: Profile,
+    target: {
+        brokerId: string;
+        productId: string;
+        ruleset: Ruleset;
+        startBalance: number;
+    }
+): Promise<{ assigned: Record<Behavior, number>; books: Book[] }> {
+    const assigned: Record<Behavior, number> = {
+        passEval: 0,
+        blowMaxDd: 0,
+        blowDailyDd: 0,
+    };
+    const books: Book[] = [];
+    for (let i = 0; i < profile.accounts; i += 1) {
+        // biome-ignore lint/performance/noAwaitInLoops: buy one at a time so a failure stops before buying more
+        const bought = await buyProduct({
+            client,
+            throwOnError: false,
+            path: { id: target.productId },
+            headers: { "idempotency-key": crypto.randomUUID() },
+            body: { brokerId: target.brokerId },
+        });
+        if (bought.error || !bought.data) {
+            die(`buy failed: ${JSON.stringify(bought.error)}`);
+        }
+        const acc = z
+            .object({ id: z.string() })
+            .safeParse(bought.data.tradingAccount);
+        if (!acc.success) {
+            die("buy returned no trading account");
+        }
+        const seeded = await seedBooks(client, [acc.data.id]).catch((err) =>
+            die(String(err))
+        );
+        const mock = seeded.get(acc.data.id);
+        if (!mock) {
+            die(`seed ${acc.data.id} missing`);
+        }
+        const behavior = pickBehavior(profile.mix);
+        assigned[behavior] += 1;
+        const path: Path = planPath({
+            behavior,
+            startBalance: target.startBalance,
+            ruleset: target.ruleset,
+            originTs,
+        });
+        books.push({
+            mock,
+            behavior,
+            queue: path.steps,
+            lastEquity: path.lastEquity,
+            lastBalance: path.lastBalance,
+            lastTs: path.lastTs,
+        });
+    }
+    return { assigned, books };
 }
 
 async function main() {
@@ -359,7 +462,7 @@ async function main() {
     if (!product) {
         die(`unknown product ${profile.productId}`);
     }
-    const phase = product.phases[0];
+    const [phase] = product.phases;
     if ((phase.fee ?? 0) !== 0) {
         die(`product ${product.id} fee is not 0`);
     }
@@ -367,56 +470,13 @@ async function main() {
     if (!brokerId) {
         die(`product ${product.id} has no broker`);
     }
-    const ruleset = phase.ruleset;
-    const startBalance = phase.balance;
-
-    const assigned: Record<Behavior, number> = {
-        passEval: 0,
-        blowMaxDd: 0,
-        blowDailyDd: 0,
-    };
-    const books: Book[] = [];
-    for (let i = 0; i < profile.accounts; i++) {
-        const bought = await buyProduct({
-            client,
-            throwOnError: false,
-            path: { id: product.id },
-            headers: { "idempotency-key": crypto.randomUUID() },
-            body: { brokerId },
-        });
-        if (bought.error || !bought.data) {
-            die(`buy failed: ${JSON.stringify(bought.error)}`);
-        }
-        const acc = z
-            .object({ id: z.string() })
-            .safeParse(bought.data.tradingAccount);
-        if (!acc.success) {
-            die("buy returned no trading account");
-        }
-        const seeded = await seedBooks(client, [acc.data.id]).catch((err) =>
-            die(String(err))
-        );
-        const mock = seeded.get(acc.data.id);
-        if (!mock) {
-            die(`seed ${acc.data.id} missing`);
-        }
-        const behavior = pickBehavior(profile.mix);
-        assigned[behavior]++;
-        const path: Path = planPath({
-            behavior,
-            startBalance,
-            ruleset,
-            originTs,
-        });
-        books.push({
-            mock,
-            behavior,
-            queue: path.steps,
-            lastEquity: path.lastEquity,
-            lastBalance: path.lastBalance,
-            lastTs: path.lastTs,
-        });
-    }
+    const { ruleset } = phase;
+    const { assigned, books } = await buyBooks(client, profile, {
+        productId: product.id,
+        brokerId,
+        ruleset,
+        startBalance: phase.balance,
+    });
 
     const want = Number(flag("--workers") ?? availableParallelism());
     if (!Number.isInteger(want) || want < 1) {
@@ -427,39 +487,11 @@ async function main() {
     const rpsEach = profile.rps / slices.length;
 
     const status = { active: 0, passed: 0, failed: 0 };
-    let polling = true;
+    const stopPolling = new AbortController();
     const poll = (async () => {
-        while (polling) {
-            const { data } = await listTradingAccounts({
-                client,
-                throwOnError: false,
-                query: { page: 1, pageSize: 100 },
-            });
-            if (data) {
-                status.active = 0;
-                status.passed = 0;
-                status.failed = 0;
-                for (const a of data.data) {
-                    status[a.status]++;
-                }
-                let page = 2;
-                let seen = data.data.length;
-                while (seen < data.total) {
-                    const next = await listTradingAccounts({
-                        client,
-                        throwOnError: false,
-                        query: { page, pageSize: 100 },
-                    });
-                    if (!next.data?.data.length) {
-                        break;
-                    }
-                    for (const a of next.data.data) {
-                        status[a.status]++;
-                    }
-                    seen += next.data.data.length;
-                    page += 1;
-                }
-            }
+        while (!stopPolling.signal.aborted) {
+            // biome-ignore lint/performance/noAwaitInLoops: one status poll per second, in sequence
+            await pollStatus(client, status);
             await sleep(1000);
         }
     })();
@@ -492,7 +524,7 @@ async function main() {
 
     const results = await Promise.all(kids.map((k) => k.done));
     clearInterval(ticks);
-    polling = false;
+    stopPolling.abort();
     await poll;
 
     let accepted = 0;

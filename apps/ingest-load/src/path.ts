@@ -44,7 +44,7 @@ function snap(equity: number, ts: string): Step {
 }
 
 function lastSnapshot(steps: Step[]): Extract<Step, { kind: "snapshot" }> {
-    for (let i = steps.length - 1; i >= 0; i--) {
+    for (let i = steps.length - 1; i >= 0; i -= 1) {
         const s = steps[i];
         if (s?.kind === "snapshot") {
             return s;
@@ -64,7 +64,7 @@ export function planPath(input: {
 
     if (behavior === "passEval") {
         const days = ruleset.minTradingDays;
-        for (let i = 0; i < days; i++) {
+        for (let i = 0; i < days; i += 1) {
             const ts = addDays(originTs, i);
             steps.push({ kind: "fills", ts });
             steps.push(snap(startBalance, ts));

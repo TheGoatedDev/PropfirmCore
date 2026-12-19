@@ -11,7 +11,7 @@ export async function requestEvent<T extends { response: Response }>(
     const root = trace.getActiveSpan();
     const sc = root?.spanContext();
     if (!(root && sc && isSpanContextValid(sc))) {
-        return next();
+        return await next();
     }
     return withRoot(root, async () => {
         event.set({ "app.request.id": sc.traceId });

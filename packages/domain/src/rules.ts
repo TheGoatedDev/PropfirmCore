@@ -103,7 +103,12 @@ export const consistency: Rule = {
                 : Math.max(
                       0,
                       ...positions
-                          .filter((p) => p.closedAt && p.realizedPnl != null)
+                          .filter(
+                              (p) =>
+                                  p.closedAt &&
+                                  p.realizedPnl !== undefined &&
+                                  p.realizedPnl !== null
+                          )
                           .map((p) => p.realizedPnl ?? 0)
                   );
         if (best / total <= spec.threshold) {
@@ -163,7 +168,9 @@ export const maxLot: Rule = {
             return one("pass");
         }
         const hits = positions.filter(
-            (p) => p.closedAt == null && Math.abs(p.qty) >= spec.qty
+            (p) =>
+                (p.closedAt === null || p.closedAt === undefined) &&
+                Math.abs(p.qty) >= spec.qty
         );
         if (hits.length === 0) {
             return one("pass");

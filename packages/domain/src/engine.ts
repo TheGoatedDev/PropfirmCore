@@ -192,7 +192,8 @@ export function settle(
         existing.filter((e) => e.severity === "warn").length +
         breaches.filter((b) => b.severity === "warn").length;
     if (
-        account.ruleset.maxWarnings != null &&
+        account.ruleset.maxWarnings !== undefined &&
+        account.ruleset.maxWarnings !== null &&
         warnCount >= account.ruleset.maxWarnings
     ) {
         failed = true;

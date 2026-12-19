@@ -30,7 +30,7 @@ export function configureApiClient(options: {
             ...(options.version ? { "X-Client-Version": options.version } : {}),
         },
     });
-    const link = options.link;
+    const { link } = options;
     if (!link) {
         return;
     }
@@ -88,7 +88,7 @@ export function errorMessage(error: unknown, fallback: string): string {
 /** Matches cached queries whose generated key starts with `url`. */
 export function byUrl(url: string) {
     return ({ queryKey }: { queryKey: readonly unknown[] }) => {
-        const head = queryKey[0];
+        const [head] = queryKey;
         return (
             typeof head === "object" &&
             head !== null &&
@@ -111,6 +111,7 @@ export async function fetchAll<T>(
     const rows: T[] = [];
     let cursor: string | undefined;
     do {
+        // biome-ignore lint/performance/noAwaitInLoops: each page's cursor comes from the one before
         const next = await page(cursor);
         rows.push(...next.data);
         cursor = next.nextCursor ?? undefined;

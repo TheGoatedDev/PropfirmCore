@@ -11,8 +11,8 @@ import {
     isStaff,
     within,
 } from "#/index.ts";
-import type { AccessDb } from "./index.ts";
-import { loadRoles, permissionsFor, roleHasPermission } from "./index.ts";
+import type { AccessDb } from "./role-cache.ts";
+import { loadRoles, permissionsFor, roleHasPermission } from "./role-cache.ts";
 
 export interface Actor {
     id: string;
