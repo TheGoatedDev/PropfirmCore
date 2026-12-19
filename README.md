@@ -19,6 +19,8 @@ pnpm db:migrate
 pnpm generate        # export the spec, then regenerate the Kubb client from it
 ```
 
+Traces: `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 docker compose -f infra/compose.yaml --profile app --profile ui --profile o11y up -d --build`, then open Jaeger at http://localhost:16686. The API, worker and both web servers export; without the variable nothing is exported.
+
 Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADMIN_PORT` move the test ports when 3000, 5173 or 5174 are busy.
 
 ## Layout

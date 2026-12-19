@@ -68,6 +68,8 @@ services:
             CORS_ORIGINS: http://localhost
             BOOTSTRAP_ADMIN_EMAIL: admin@example.com
             BOOTSTRAP_ADMIN_PASSWORD: changeme
+            # Set to http://jaeger:4318 with the o11y profile to see traces.
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -89,6 +91,8 @@ services:
             NATS_TOKEN: dev
             BETTER_AUTH_SECRET: change-me-to-a-long-random-string
             FIRM_CONFIG_PATH: /app/packages/config/firm.example.json
+            # Set to http://jaeger:4318 with the o11y profile to see traces.
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -112,8 +116,12 @@ services:
             dockerfile: infra/docker/web.Dockerfile
             args:
                 APP: trader-web
+                GIT_SHA: ${GIT_SHA:-dev}
+                DEPLOY_ENV: local
         environment:
             API_INTERNAL_URL: http://api:3000
+            # Set to http://jaeger:4318 with the o11y profile to see traces.
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
         depends_on:
             - api
 
@@ -125,10 +133,22 @@ services:
             args:
                 APP: admin-web
                 VITE_BASE: /admin/
+                GIT_SHA: ${GIT_SHA:-dev}
+                DEPLOY_ENV: local
         environment:
             API_INTERNAL_URL: http://api:3000
+            # Set to http://jaeger:4318 with the o11y profile to see traces.
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
         depends_on:
             - api
+
+    # Local trace viewer: http://localhost:16686, OTLP/HTTP on :4318.
+    jaeger:
+        profiles: ["o11y"]
+        image: jaegertracing/jaeger:2.13.0
+        ports:
+            - "16686:16686"
+            - "4318:4318"
 
 volumes:
     pgdata:
