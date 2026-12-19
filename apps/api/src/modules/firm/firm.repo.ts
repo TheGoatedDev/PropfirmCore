@@ -123,7 +123,10 @@ export function assembleFirm(input: {
             provider: input.firm.checkoutProvider,
             currency: input.firm.checkoutCurrency,
         },
-        payout: { onUncoverable: input.firm.payoutOnUncoverable },
+        payout: {
+            ...input.firm.payoutSettings,
+            onUncoverable: input.firm.payoutOnUncoverable,
+        },
         brand: input.firm.brand,
         brokers: input.brokers.map((br) => ({
             id: br.id,
@@ -343,6 +346,7 @@ export async function replaceFirm(
     cfg: FirmConfigWrite,
     keys: SeedKeys = new Map()
 ): Promise<void> {
+    const { onUncoverable, ...payoutSettings } = cfg.payout;
     await db.transaction(async (tx) => {
         await tx
             .insert(firms)
@@ -357,7 +361,8 @@ export async function replaceFirm(
                 modulesMultiBrand: cfg.modules.multiBrand,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
-                payoutOnUncoverable: cfg.payout.onUncoverable,
+                payoutOnUncoverable: onUncoverable,
+                payoutSettings,
                 brand: cfg.brand,
             })
             .onConflictDoUpdate({
@@ -372,7 +377,8 @@ export async function replaceFirm(
                     modulesMultiBrand: cfg.modules.multiBrand,
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
-                    payoutOnUncoverable: cfg.payout.onUncoverable,
+                    payoutOnUncoverable: onUncoverable,
+                    payoutSettings,
                     brand: cfg.brand,
                 },
             });

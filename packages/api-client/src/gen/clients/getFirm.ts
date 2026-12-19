@@ -29,6 +29,12 @@ type GetFirmResponses = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    rails?: {
+      bank?: 'webhook' | 'wise';
+      crypto?: 'webhook' | 'usdc';
+    };
+    webhookUrl?: string;
+    chain?: 'base' | 'ethereum' | 'polygon' | 'arbitrum';
     destinationHoldHours?: number;
   };
   brand?: {

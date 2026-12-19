@@ -359,7 +359,8 @@
                                                             "list",
                                                             "approve",
                                                             "reject",
-                                                            "pay"
+                                                            "pay",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 },
@@ -701,6 +702,41 @@
                                                         "failApprove",
                                                         "autoReject"
                                                     ]
+                                                },
+                                                "rails": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "bank": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "webhook",
+                                                                "wise"
+                                                            ]
+                                                        },
+                                                        "crypto": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "webhook",
+                                                                "usdc"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "description": "Rail per destination kind. A kind without one is paid by hand."
+                                                },
+                                                "webhookUrl": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "description": "The firm's payer service, for the webhook rail. Sends are POSTed here; status is GET <url>/<key>."
+                                                },
+                                                "chain": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "base",
+                                                        "ethereum",
+                                                        "polygon",
+                                                        "arbitrum"
+                                                    ],
+                                                    "description": "Chain for USDC payouts. Default base."
                                                 },
                                                 "destinationHoldHours": {
                                                     "type": "integer",
@@ -1364,6 +1400,41 @@
                                                     "autoReject"
                                                 ]
                                             },
+                                            "rails": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "bank": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "webhook",
+                                                            "wise"
+                                                        ]
+                                                    },
+                                                    "crypto": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "webhook",
+                                                            "usdc"
+                                                        ]
+                                                    }
+                                                },
+                                                "description": "Rail per destination kind. A kind without one is paid by hand."
+                                            },
+                                            "webhookUrl": {
+                                                "type": "string",
+                                                "format": "uri",
+                                                "description": "The firm's payer service, for the webhook rail. Sends are POSTed here; status is GET <url>/<key>."
+                                            },
+                                            "chain": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "base",
+                                                    "ethereum",
+                                                    "polygon",
+                                                    "arbitrum"
+                                                ],
+                                                "description": "Chain for USDC payouts. Default base."
+                                            },
                                             "destinationHoldHours": {
                                                 "type": "integer",
                                                 "minimum": 0,
@@ -1968,6 +2039,41 @@
                                                         "failApprove",
                                                         "autoReject"
                                                     ]
+                                                },
+                                                "rails": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "bank": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "webhook",
+                                                                "wise"
+                                                            ]
+                                                        },
+                                                        "crypto": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "webhook",
+                                                                "usdc"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "description": "Rail per destination kind. A kind without one is paid by hand."
+                                                },
+                                                "webhookUrl": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "description": "The firm's payer service, for the webhook rail. Sends are POSTed here; status is GET <url>/<key>."
+                                                },
+                                                "chain": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "base",
+                                                        "ethereum",
+                                                        "polygon",
+                                                        "arbitrum"
+                                                    ],
+                                                    "description": "Chain for USDC payouts. Default base."
                                                 },
                                                 "destinationHoldHours": {
                                                     "type": "integer",
@@ -8217,6 +8323,7 @@
                                             "enum": [
                                                 "pending",
                                                 "approved",
+                                                "sending",
                                                 "rejected",
                                                 "paid"
                                             ]
@@ -8233,6 +8340,36 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "rail": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc",
+                                                null
+                                            ],
+                                            "description": "Set on pay; null when paid by hand."
+                                        },
+                                        "providerRef": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                        },
+                                        "attempt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "Sends tried. Each retry after a failure is a new attempt."
+                                        },
+                                        "sendingSince": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time"
+                                        },
+                                        "needsAttention": {
+                                            "type": "boolean",
+                                            "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                         },
                                         "destination": {
                                             "type": "object",
@@ -8272,6 +8409,11 @@
                                         "status",
                                         "reason",
                                         "createdAt",
+                                        "rail",
+                                        "providerRef",
+                                        "attempt",
+                                        "sendingSince",
+                                        "needsAttention",
                                         "destination",
                                         "traderName"
                                     ]
@@ -8472,6 +8614,7 @@
                                                         "enum": [
                                                             "pending",
                                                             "approved",
+                                                            "sending",
                                                             "rejected",
                                                             "paid"
                                                         ]
@@ -8488,6 +8631,36 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "rail": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "webhook",
+                                                            "wise",
+                                                            "usdc",
+                                                            null
+                                                        ],
+                                                        "description": "Set on pay; null when paid by hand."
+                                                    },
+                                                    "providerRef": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                                    },
+                                                    "attempt": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "description": "Sends tried. Each retry after a failure is a new attempt."
+                                                    },
+                                                    "sendingSince": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time"
+                                                    },
+                                                    "needsAttention": {
+                                                        "type": "boolean",
+                                                        "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                                     },
                                                     "destination": {
                                                         "type": "object",
@@ -8527,6 +8700,11 @@
                                                     "status",
                                                     "reason",
                                                     "createdAt",
+                                                    "rail",
+                                                    "providerRef",
+                                                    "attempt",
+                                                    "sendingSince",
+                                                    "needsAttention",
                                                     "destination",
                                                     "traderName"
                                                 ]
@@ -8681,6 +8859,7 @@
                                                         "enum": [
                                                             "pending",
                                                             "approved",
+                                                            "sending",
                                                             "rejected",
                                                             "paid"
                                                         ]
@@ -8697,6 +8876,36 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "rail": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "webhook",
+                                                            "wise",
+                                                            "usdc",
+                                                            null
+                                                        ],
+                                                        "description": "Set on pay; null when paid by hand."
+                                                    },
+                                                    "providerRef": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                                    },
+                                                    "attempt": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "description": "Sends tried. Each retry after a failure is a new attempt."
+                                                    },
+                                                    "sendingSince": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time"
+                                                    },
+                                                    "needsAttention": {
+                                                        "type": "boolean",
+                                                        "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                                     },
                                                     "destination": {
                                                         "type": "object",
@@ -8736,6 +8945,11 @@
                                                     "status",
                                                     "reason",
                                                     "createdAt",
+                                                    "rail",
+                                                    "providerRef",
+                                                    "attempt",
+                                                    "sendingSince",
+                                                    "needsAttention",
                                                     "destination",
                                                     "traderName"
                                                 ]
@@ -8801,7 +9015,7 @@
             "get": {
                 "operationId": "exportApprovedPayouts",
                 "summary": "Export approved payouts as CSV",
-                "description": "Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
+                "description": "Every approved payout the firm pays by hand (no rail for its destination kind), oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
                 "tags": [
                     "Payouts"
                 ],
@@ -8923,6 +9137,7 @@
                                             "enum": [
                                                 "pending",
                                                 "approved",
+                                                "sending",
                                                 "rejected",
                                                 "paid"
                                             ]
@@ -8939,6 +9154,36 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "rail": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc",
+                                                null
+                                            ],
+                                            "description": "Set on pay; null when paid by hand."
+                                        },
+                                        "providerRef": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                        },
+                                        "attempt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "Sends tried. Each retry after a failure is a new attempt."
+                                        },
+                                        "sendingSince": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time"
+                                        },
+                                        "needsAttention": {
+                                            "type": "boolean",
+                                            "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                         },
                                         "destination": {
                                             "type": "object",
@@ -8978,6 +9223,11 @@
                                         "status",
                                         "reason",
                                         "createdAt",
+                                        "rail",
+                                        "providerRef",
+                                        "attempt",
+                                        "sendingSince",
+                                        "needsAttention",
                                         "destination",
                                         "traderName"
                                     ]
@@ -9095,6 +9345,7 @@
                                             "enum": [
                                                 "pending",
                                                 "approved",
+                                                "sending",
                                                 "rejected",
                                                 "paid"
                                             ]
@@ -9111,6 +9362,36 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "rail": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc",
+                                                null
+                                            ],
+                                            "description": "Set on pay; null when paid by hand."
+                                        },
+                                        "providerRef": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                        },
+                                        "attempt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "Sends tried. Each retry after a failure is a new attempt."
+                                        },
+                                        "sendingSince": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time"
+                                        },
+                                        "needsAttention": {
+                                            "type": "boolean",
+                                            "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                         },
                                         "destination": {
                                             "type": "object",
@@ -9150,6 +9431,11 @@
                                         "status",
                                         "reason",
                                         "createdAt",
+                                        "rail",
+                                        "providerRef",
+                                        "attempt",
+                                        "sendingSince",
+                                        "needsAttention",
                                         "destination",
                                         "traderName"
                                     ]
@@ -9307,6 +9593,7 @@
                                             "enum": [
                                                 "pending",
                                                 "approved",
+                                                "sending",
                                                 "rejected",
                                                 "paid"
                                             ]
@@ -9323,6 +9610,36 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "rail": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc",
+                                                null
+                                            ],
+                                            "description": "Set on pay; null when paid by hand."
+                                        },
+                                        "providerRef": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                        },
+                                        "attempt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "Sends tried. Each retry after a failure is a new attempt."
+                                        },
+                                        "sendingSince": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time"
+                                        },
+                                        "needsAttention": {
+                                            "type": "boolean",
+                                            "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                         },
                                         "destination": {
                                             "type": "object",
@@ -9362,6 +9679,11 @@
                                         "status",
                                         "reason",
                                         "createdAt",
+                                        "rail",
+                                        "providerRef",
+                                        "attempt",
+                                        "sendingSince",
+                                        "needsAttention",
                                         "destination",
                                         "traderName"
                                     ]
@@ -9519,6 +9841,7 @@
                                             "enum": [
                                                 "pending",
                                                 "approved",
+                                                "sending",
                                                 "rejected",
                                                 "paid"
                                             ]
@@ -9535,6 +9858,36 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "rail": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc",
+                                                null
+                                            ],
+                                            "description": "Set on pay; null when paid by hand."
+                                        },
+                                        "providerRef": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+                                        },
+                                        "attempt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "Sends tried. Each retry after a failure is a new attempt."
+                                        },
+                                        "sendingSince": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time"
+                                        },
+                                        "needsAttention": {
+                                            "type": "boolean",
+                                            "description": "Sending for 72 hours with no answer from the rail. Check the rail by hand."
                                         },
                                         "destination": {
                                             "type": "object",
@@ -9574,6 +9927,11 @@
                                         "status",
                                         "reason",
                                         "createdAt",
+                                        "rail",
+                                        "providerRef",
+                                        "attempt",
+                                        "sendingSince",
+                                        "needsAttention",
                                         "destination",
                                         "traderName"
                                     ]
@@ -10347,6 +10705,377 @@
                     },
                     "406": {
                         "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-webhooks/{rail}": {
+            "post": {
+                "operationId": "receivePayoutRailWebhook",
+                "summary": "Receive a payout rail callback",
+                "description": "Called by the rail, not by clients. Its adapter verifies the signature; the report then applies once, and only to the payout's current attempt.",
+                "tags": [
+                    "Payouts"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "webhook",
+                                "wise",
+                                "usdc"
+                            ]
+                        },
+                        "required": true,
+                        "name": "rail",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Applied, already applied, or not an event we act on.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "enum": [
+                                                true
+                                            ]
+                                        },
+                                        "payoutId": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "ok",
+                                        "payoutId"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The signature did not verify.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-rails/credentials": {
+            "get": {
+                "operationId": "listPayoutRailCredentials",
+                "summary": "Which payout rails have credentials",
+                "description": "Never returns the secrets: only whether each is set and its last 4 characters.",
+                "tags": [
+                    "Payouts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One row per rail with credentials.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "rail": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "webhook",
+                                                            "wise",
+                                                            "usdc"
+                                                        ]
+                                                    },
+                                                    "set": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "last4": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "rail",
+                                                    "set",
+                                                    "last4",
+                                                    "updatedAt"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-rails/{rail}/credentials": {
+            "put": {
+                "operationId": "replacePayoutRailCredentials",
+                "summary": "Set a payout rail's credentials",
+                "description": "webhook: { signingSecret }. wise: { apiToken, profileId, webhookPublicKey }. usdc: { apiKey, entitySecret, walletId }. Stored encrypted with DATA_ENCRYPTION_KEY.",
+                "tags": [
+                    "Payouts"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "webhook",
+                                "wise",
+                                "usdc"
+                            ]
+                        },
+                        "required": true,
+                        "name": "rail",
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Saved.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "rail": {
+                                            "type": "string",
+                                            "enum": [
+                                                "webhook",
+                                                "wise",
+                                                "usdc"
+                                            ]
+                                        },
+                                        "set": {
+                                            "type": "boolean"
+                                        },
+                                        "last4": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "rail",
+                                        "set",
+                                        "last4",
+                                        "updatedAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "DATA_ENCRYPTION_KEY is not set.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -11515,7 +12244,8 @@
                                                                         "list",
                                                                         "approve",
                                                                         "reject",
-                                                                        "pay"
+                                                                        "pay",
+                                                                        "credentials"
                                                                     ]
                                                                 }
                                                             },
@@ -11713,7 +12443,8 @@
                                                         "list",
                                                         "approve",
                                                         "reject",
-                                                        "pay"
+                                                        "pay",
+                                                        "credentials"
                                                     ]
                                                 }
                                             },
@@ -11850,7 +12581,8 @@
                                                             "list",
                                                             "approve",
                                                             "reject",
-                                                            "pay"
+                                                            "pay",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 },
@@ -12086,7 +12818,8 @@
                                                             "list",
                                                             "approve",
                                                             "reject",
-                                                            "pay"
+                                                            "pay",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 },
@@ -12280,7 +13013,8 @@
                                                         "list",
                                                         "approve",
                                                         "reject",
-                                                        "pay"
+                                                        "pay",
+                                                        "credentials"
                                                     ]
                                                 }
                                             },
@@ -12408,7 +13142,8 @@
                                                             "list",
                                                             "approve",
                                                             "reject",
-                                                            "pay"
+                                                            "pay",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 },

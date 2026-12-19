@@ -65,9 +65,15 @@ export interface EventFields {
     "app.payment.status_from": string;
     "app.payout_destination.id": string;
     "app.payout_destination.kind": "bank" | "crypto";
+    "app.payout_rail.event_duplicate": boolean;
+    "app.payout_rail.event_type": string;
+    "app.payout.attempt": number;
     "app.payout.count": number;
     "app.payout.id": string;
+    "app.payout.provider_ref": string;
+    "app.payout.rail": string;
     "app.payout.reason": string;
+    "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
     "app.posthog.distinct_id": string;
 

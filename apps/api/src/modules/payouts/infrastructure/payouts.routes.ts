@@ -29,6 +29,7 @@ import {
     listPayouts,
     payoutExtras,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
+import { railFor } from "@/modules/payouts/infrastructure/rails/index.ts";
 import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
@@ -44,6 +45,7 @@ function payoutOut(p: Payout, extras: Map<string, PayoutExtras>): PayoutOut {
         amount: toMinor(p.amount, p.currency),
         currency: p.currency.toUpperCase(),
         createdAt: p.createdAt.toISOString(),
+        sendingSince: p.sendingSince?.toISOString() ?? null,
         destination: extras.get(p.id)?.destination ?? null,
         traderName: extras.get(p.id)?.traderName ?? "",
     };
@@ -219,7 +221,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             operationId: "exportApprovedPayouts",
             summary: "Export approved payouts as CSV",
             description:
-                "Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
+                "Every approved payout the firm pays by hand (no rail for its destination kind), oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
             tags: [tags.payouts],
             responses: {
                 200: {
@@ -244,8 +246,11 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             if (!roleHasPermission(roleOf(session.user), "payout", "pay")) {
                 throw new Problem(403);
             }
-            const rows = await listApprovedForExport(db);
-            const { dataKey } = c.var.scope.cradle;
+            const { dataKey, firm } = c.var.scope.cradle;
+            // A payout whose destination has a rail is sent by Pay, not the bank batch.
+            const rows = (await listApprovedForExport(db)).filter(
+                (r) => !(r.kind && railFor(firm, r.kind))
+            );
             if (rows.some((r) => r.details) && !dataKey) {
                 throw toProblem("destinations_unavailable");
             }

@@ -28,9 +28,14 @@ type ListPayoutsStatus200 = {
     tradingAccountId: string;
     amount: number;
     currency: string;
-    status: 'pending' | 'approved' | 'rejected' | 'paid';
+    status: 'pending' | 'approved' | 'sending' | 'rejected' | 'paid';
     reason: ('uncoverable' | 'admin') | null;
     createdAt: string;
+    rail: ('webhook' | 'wise' | 'usdc') | null;
+    providerRef: string | null;
+    attempt: number;
+    sendingSince: string | null;
+    needsAttention: boolean;
     destination: {
       kind: 'bank' | 'crypto';
       label: string;

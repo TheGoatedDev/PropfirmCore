@@ -1,0 +1,1 @@
+ALTER TABLE "firm" ADD COLUMN "payout_settings" jsonb DEFAULT '{}'::jsonb NOT NULL;

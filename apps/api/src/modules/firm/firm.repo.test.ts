@@ -114,24 +114,40 @@ describe("unknownIds", () => {
     });
 });
 
+const railed = {
+    ...cfg,
+    payout: {
+        ...cfg.payout,
+        rails: { bank: "webhook" as const, crypto: "usdc" as const },
+        webhookUrl: "https://payer.example.com/payouts",
+        chain: "base" as const,
+        destinationHoldHours: 48,
+    },
+};
+
 describe("assembleFirm", () => {
-    it("roundtrips example seed", () => {
+    it.each([
+        ["example seed", cfg],
+        ["payout rails", railed],
+    ])("roundtrips %s", (_, seed) => {
+        const { onUncoverable, ...payoutSettings } = seed.payout;
         const assembled = assembleFirm({
             firm: {
-                id: cfg.id,
-                name: cfg.name,
-                dailyCloseTz: cfg.dailyClose.tz,
-                dailyCloseTime: cfg.dailyClose.time,
-                modulesAffiliates: cfg.modules.affiliates,
-                modulesKyc: cfg.modules.kyc.enabled,
-                modulesKycGate: cfg.modules.kyc.gate,
-                modulesMultiBrand: cfg.modules.multiBrand,
-                checkoutProvider: cfg.checkout.provider,
-                checkoutCurrency: cfg.checkout.currency,
-                payoutOnUncoverable: cfg.payout.onUncoverable,
-                brand: cfg.brand,
+                id: seed.id,
+                name: seed.name,
+                dailyCloseTz: seed.dailyClose.tz,
+                dailyCloseTime: seed.dailyClose.time,
+                modulesAffiliates: seed.modules.affiliates,
+                modulesKyc: seed.modules.kyc.enabled,
+                modulesKycGate: seed.modules.kyc.gate,
+                modulesMultiBrand: seed.modules.multiBrand,
+                checkoutProvider: seed.checkout.provider,
+                checkoutCurrency: seed.checkout.currency,
+                payoutOnUncoverable: onUncoverable,
+                payoutSettings,
+                brand: seed.brand,
             },
-            brokers: cfg.brokers.map((b) => ({
+            brokers: seed.brokers.map((b) => ({
                 id: b.id,
                 name: b.name,
                 bridgeProvider: b.bridge.provider,
@@ -142,20 +158,20 @@ describe("assembleFirm", () => {
                 bridgeFailureCount: 0,
                 bridgeDisabledAt: null,
             })),
-            products: cfg.products.map((p) => ({
+            products: seed.products.map((p) => ({
                 id: p.id,
                 name: p.name,
                 payoutSplit: p.payout?.split ?? null,
                 payoutMode: p.payout?.mode ?? null,
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
             })),
-            productBrokers: cfg.products.flatMap((p) =>
+            productBrokers: seed.products.flatMap((p) =>
                 p.brokers.map((brokerId) => ({
                     productId: p.id,
                     brokerId,
                 }))
             ),
-            phases: cfg.products.flatMap((p) =>
+            phases: seed.products.flatMap((p) =>
                 p.phases.map((ph, idx) => ({
                     productId: p.id,
                     idx,
@@ -174,6 +190,6 @@ describe("assembleFirm", () => {
                 }))
             ),
         });
-        expect(assembled).toEqual(cfg);
+        expect(assembled).toEqual(seed);
     });
 });

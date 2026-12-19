@@ -6,7 +6,7 @@ export const catalog = {
     role: ["write"],
     payment: ["complete", "refund", "read", "list"],
     tradingAccount: ["read", "list", "fail", "pass", "resync", "reactivate"],
-    payout: ["read", "list", "approve", "reject", "pay"],
+    payout: ["read", "list", "approve", "reject", "pay", "credentials"],
     firm: ["read", "write"],
     broker: ["credentials"],
     checkout: ["credentials"],

@@ -75,8 +75,34 @@ export const productPayoutSchema = z.object({
     onUncoverable: onUncoverableSchema.optional(),
 });
 
+export const payoutChains = [
+    "base",
+    "ethereum",
+    "polygon",
+    "arbitrum",
+] as const;
+
 export const firmPayoutSchema = z.object({
     onUncoverable: onUncoverableSchema,
+    rails: z
+        .object({
+            bank: z.enum(["webhook", "wise"]).optional(),
+            crypto: z.enum(["webhook", "usdc"]).optional(),
+        })
+        .optional()
+        .describe(
+            "Rail per destination kind. A kind without one is paid by hand."
+        ),
+    webhookUrl: z
+        .url()
+        .optional()
+        .describe(
+            "The firm's payer service, for the webhook rail. Sends are POSTed here; status is GET <url>/<key>."
+        ),
+    chain: z
+        .enum(payoutChains)
+        .optional()
+        .describe("Chain for USDC payouts. Default base."),
     destinationHoldHours: z
         .number()
         .int()
@@ -274,9 +300,24 @@ export function refineFirmSettings(
         name: string;
         dailyClose: { tz: string };
         checkout: { currency: string };
+        payout?: {
+            rails?: { bank?: string; crypto?: string };
+            webhookUrl?: string;
+        };
     },
     ctx: z.RefinementCtx
 ) {
+    const rails = val.payout?.rails;
+    if (
+        (rails?.bank === "webhook" || rails?.crypto === "webhook") &&
+        !val.payout?.webhookUrl
+    ) {
+        ctx.addIssue({
+            code: "custom",
+            message: "The webhook rail needs the payer service URL",
+            path: ["payout", "webhookUrl"],
+        });
+    }
     if (!val.name.trim()) {
         ctx.addIssue({
             code: "custom",

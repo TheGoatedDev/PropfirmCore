@@ -36,6 +36,10 @@ async function rejectIn(
     if (payout.status === "paid") {
         return err("already_paid" as const);
     }
+    // The rail may still pay it: reject only once it reports back as failed.
+    if (payout.status === "sending") {
+        return err("payout_sending" as const);
+    }
     if (payout.status === "rejected") {
         const account = await loadAccount(tx, payout.tradingAccountId);
         return ok({ payout, tradingAccount: account });

@@ -38,6 +38,11 @@ const expected = {
         "Set this provider's keys before the Firm switches to it.",
         "checkout.provider",
     ],
+    rail_credentials_missing: [
+        422,
+        "Set this rail's credentials before the Firm switches to it.",
+        "payout.rails",
+    ],
     // The signature or proof did not check out.
     payment_not_verified: [401],
     idempotency_key_reused: [
@@ -69,6 +74,15 @@ const expected = {
         "Payout destinations need SMTP_URL and DATA_ENCRYPTION_KEY on the server.",
     ],
     mail_failed: [502, "The confirmation email could not be sent. Try again."],
+    payout_sending: [
+        409,
+        "The rail is sending this payout. Wait for it to report; a failure puts it back to approved.",
+    ],
+    rail_not_ready: [
+        409,
+        "This destination's rail has no credentials, or DATA_ENCRYPTION_KEY is not set.",
+    ],
+    rail_refused: [502, "The rail refused the payout. It is back to approved."],
     destination_not_usable: [
         409,
         "Pick a confirmed payout destination that is past its hold.",

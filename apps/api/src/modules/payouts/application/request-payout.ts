@@ -115,6 +115,11 @@ async function requestIn(
         status: "pending",
         reason: null,
         createdAt: new Date(),
+        rail: null,
+        providerRef: null,
+        attempt: 0,
+        sendingSince: null,
+        needsAttention: false,
     };
     await tx.insert(payouts).values(payout);
     if (destination) {

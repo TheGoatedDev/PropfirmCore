@@ -1,6 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { BrandInput } from "@propfirmcore/contracts/brand";
-import type { Ruleset } from "@propfirmcore/contracts/firm";
+import type { FirmPayout, Ruleset } from "@propfirmcore/contracts/firm";
 import {
     kycGates,
     onUncoverablePolicies,
@@ -40,6 +40,11 @@ export const firms = pgTable("firm", {
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable").notNull(),
+    // The rest of FirmConfig.payout: rails, webhookUrl, chain, hold hours.
+    payoutSettings: jsonb("payout_settings")
+        .$type<Omit<FirmPayout, "onUncoverable">>()
+        .notNull()
+        .default({}),
     brand: jsonb("brand").$type<BrandInput>().notNull().default({}),
 });
 

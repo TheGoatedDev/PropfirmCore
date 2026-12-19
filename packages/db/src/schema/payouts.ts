@@ -2,12 +2,15 @@ import { createId } from "@paralleldrive/cuid2";
 import type { Payout } from "@propfirmcore/contracts/payouts";
 import {
     destinationKinds,
+    payoutRails,
     payoutReasons,
     payoutStatuses,
 } from "@propfirmcore/contracts/payouts";
 import {
+    boolean,
     doublePrecision,
     index,
+    integer,
     pgEnum,
     pgTable,
     text,
@@ -61,6 +64,8 @@ export const payoutDestinations = pgTable(
     ]
 );
 
+export const payoutRailEnum = pgEnum("payout_rail", payoutRails);
+
 export const payoutStatusEnum = pgEnum("payout_status", payoutStatuses);
 export const payoutReasonEnum = pgEnum("payout_reason", payoutReasons);
 
@@ -84,8 +89,19 @@ export const payouts = pgTable(
         createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
             .notNull()
             .defaultNow(),
+        rail: payoutRailEnum("rail"),
+        providerRef: text("provider_ref"),
+        attempt: integer("attempt").notNull().default(0),
+        sendingSince: timestamp("sending_since", {
+            withTimezone: true,
+            precision: 3,
+        }),
+        needsAttention: boolean("needs_attention").notNull().default(false),
     },
-    (t) => [index("payouts_created_at_id_idx").on(t.createdAt, t.id)]
+    (t) => [
+        index("payouts_created_at_id_idx").on(t.createdAt, t.id),
+        index("payouts_sending_idx").on(t.status, t.sendingSince),
+    ]
 );
 
 // biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
@@ -109,4 +125,26 @@ export const payoutDestinationCopies = pgTable("payout_destination_copies", {
     label: text("label").notNull(),
     details: text("details").notNull(),
     providerRef: text("provider_ref"),
+});
+
+/** Rail secrets (API keys, signing secrets), AES-256-GCM sealed JSON. */
+export const payoutRailCredentials = pgTable("payout_rail_credentials", {
+    rail: payoutRailEnum("rail").primaryKey(),
+    secret: text("secret").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+        .notNull()
+        .defaultNow(),
+});
+
+/** Rail events seen, so a retried callback or a reconcile poll applies once. */
+export const payoutRailEvents = pgTable("payout_rail_events", {
+    eventId: text("event_id").primaryKey(),
+    payoutId: text("payout_id")
+        .notNull()
+        .references(() => payouts.id),
+    attempt: integer("attempt").notNull(),
+    outcome: text("outcome").notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+        .notNull()
+        .defaultNow(),
 });

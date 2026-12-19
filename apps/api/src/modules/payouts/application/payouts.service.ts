@@ -1,9 +1,10 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
+import { applyRailReport } from "@/modules/payouts/application/apply-rail-event.ts";
 import { approvePayout } from "@/modules/payouts/application/approve-payout.ts";
 import { fillsFrozenForAccount } from "@/modules/payouts/application/fills-frozen.ts";
-import { markPayoutPaid } from "@/modules/payouts/application/mark-payout-paid.ts";
+import { payPayout } from "@/modules/payouts/application/pay-payout.ts";
 import { rejectPayout } from "@/modules/payouts/application/reject-payout.ts";
 import type { RequestPayoutInput } from "@/modules/payouts/application/request-payout.ts";
 import { requestPayout } from "@/modules/payouts/application/request-payout.ts";
@@ -12,7 +13,8 @@ export function makePayouts({
     db,
     firm,
     bridgeOf,
-}: Pick<Infra, "db" | "firm" | "bridgeOf">) {
+    dataKey,
+}: Pick<Infra, "db" | "firm" | "bridgeOf" | "dataKey">) {
     return {
         request: (input: RequestPayoutInput) => {
             event.set({ "app.trading_account.id": input.tradingAccountId });
@@ -28,8 +30,10 @@ export function makePayouts({
         },
         markPaid: (id: string) => {
             event.set({ "app.payout.id": id });
-            return markPayoutPaid(db, firm, id);
+            return payPayout(db, firm, dataKey, id);
         },
+        railReport: (report: Parameters<typeof applyRailReport>[1]) =>
+            applyRailReport(db, report),
         fillsFrozen: (account: TradingAccount) =>
             fillsFrozenForAccount(db, firm, account),
     };

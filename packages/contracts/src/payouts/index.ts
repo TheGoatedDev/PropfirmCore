@@ -8,9 +8,14 @@ import {
 export const payoutStatuses = [
     "pending",
     "approved",
+    "sending",
     "rejected",
     "paid",
 ] as const;
+
+/** Cash rails. A destination kind with no rail is paid by hand. */
+export const payoutRails = ["webhook", "wise", "usdc"] as const;
+export const payoutRailSchema = z.enum(payoutRails);
 export const payoutReasons = ["uncoverable", "admin"] as const;
 
 export const payoutStatusSchema = z.enum(payoutStatuses);
@@ -32,6 +37,26 @@ export const payoutSchema = z.object({
     status: payoutStatusSchema,
     reason: payoutReasonSchema.nullable(),
     createdAt: z.date(),
+    rail: payoutRailSchema
+        .nullable()
+        .describe("Set on pay; null when paid by hand."),
+    providerRef: z
+        .string()
+        .nullable()
+        .describe(
+            "The rail's id for the transfer, such as a Wise transfer id or a tx hash."
+        ),
+    attempt: z
+        .number()
+        .int()
+        .min(0)
+        .describe("Sends tried. Each retry after a failure is a new attempt."),
+    sendingSince: z.date().nullable(),
+    needsAttention: z
+        .boolean()
+        .describe(
+            "Sending for 72 hours with no answer from the rail. Check the rail by hand."
+        ),
 });
 
 /** A payout on the wire: money in integer minor units. */
@@ -39,6 +64,7 @@ export const payoutOutSchema = payoutSchema.extend({
     amount: minorUnitsSchema.positive(),
     currency: currencyCodeSchema,
     createdAt: z.iso.datetime(),
+    sendingSince: z.iso.datetime().nullable(),
     destination: payoutDestinationViewSchema.nullable(),
     traderName: z
         .string()
@@ -62,6 +88,7 @@ export const requestPayoutBodySchema = z.object({
         ),
 });
 
+export type PayoutRail = z.infer<typeof payoutRailSchema>;
 export type PayoutStatus = z.infer<typeof payoutStatusSchema>;
 export type PayoutReason = z.infer<typeof payoutReasonSchema>;
 export type Payout = z.infer<typeof payoutSchema>;

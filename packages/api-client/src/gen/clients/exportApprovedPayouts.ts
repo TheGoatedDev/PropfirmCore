@@ -18,7 +18,7 @@ type ExportApprovedPayoutsResponses = {
 
 /**
  * `GET /payouts/export`
- * @description Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.
+ * @description Every approved payout the firm pays by hand (no rail for its destination kind), oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.
  * @summary Export approved payouts as CSV
  */
 export function exportApprovedPayouts<ThrowOnError extends boolean = true>(options: Options<({
