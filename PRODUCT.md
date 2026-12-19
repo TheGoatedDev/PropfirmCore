@@ -39,7 +39,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 - Checkout: the `manual` adapter only. No card processor is integrated.
 - Currency is a single firm-level setting. Times use date-fns (`@date-fns/tz`) and the firm timezone.
 - Modules: `kyc` (gate on `payout` or `funded`; provider `manual`, Stripe Identity, Sumsub, Veriff or Didit, see ADR 0032) and `affiliates`. A Firm sells under one or more Brands, picked by Host; each Product belongs to one (ADR 0033).
-- Firm branding: an Admin sets the Brand on `/firm/branding` (logo, dark logo, favicon, support email, brand colour, default mode, surface token overrides per mode, corner radius). Status colours are not editable. Both apps and the signed-out pages show it, and tab titles read `<page> · <Firm>` (trader) and `<page> · <Firm> Admin` (admin). See ADR 0027.
+- Firm branding: an Admin adds Brands and sets each one on `/firm/branding` (name, hosts, listed, logo, dark logo, favicon, support email, brand colour, default mode, surface token overrides per mode, corner radius). Status colours are not editable. Both apps and the signed-out pages show it, and tab titles read `<page> · <Brand>` (trader) and `<page> · <Brand> Admin` (admin, the default Brand). A Brand named apart from the Firm shows "by <Firm>". See ADR 0027 and ADR 0033.
 - Stack: React, Vite, TanStack Router and Query, Tailwind v4 and shadcn on `@base-ui/react`, all shared through `packages/ui`.
 
 ## Brand Commitments
