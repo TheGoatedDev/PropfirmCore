@@ -23,12 +23,14 @@ import { log } from "@/shared/logger.ts";
 
 type Nc = Awaited<ReturnType<typeof connect>>;
 
+const alreadyExists = /already (?:in use|exists)/iu;
+
 async function ignoreExists(p: Promise<unknown>) {
     try {
         await p;
     } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        if (!/already (in use|exists)/iu.test(msg)) {
+        if (!alreadyExists.test(msg)) {
             throw e;
         }
     }
@@ -124,6 +126,18 @@ export type SettleMsg = Pick<
     "subject" | "data" | "headers" | "info" | "ack" | "nak"
 >;
 
+async function settleBySubject(
+    settle: AppContainer["cradle"]["settle"],
+    m: SettleMsg
+) {
+    if (m.subject === ingestSnapshotSubject) {
+        return await settle.snapshot(decodeSnapshot(m.data));
+    }
+    if (m.subject === ingestFillsSubject) {
+        return await settle.fills(decodeFills(m.data));
+    }
+}
+
 /** One settle run: one wide event, acked on success, nak'd on a throw. */
 export async function settleMessage(
     m: SettleMsg,
@@ -153,12 +167,7 @@ export async function settleMessage(
         async () => {
             try {
                 const { settle } = container.createScope().cradle;
-                const result =
-                    m.subject === ingestSnapshotSubject
-                        ? await settle.snapshot(decodeSnapshot(m.data))
-                        : m.subject === ingestFillsSubject
-                          ? await settle.fills(decodeFills(m.data))
-                          : undefined;
+                const result = await settleBySubject(settle, m);
                 // Expected failures are acked, not retried, as before.
                 if (result?.isErr()) {
                     event.set({ "app.error.code": result.error });

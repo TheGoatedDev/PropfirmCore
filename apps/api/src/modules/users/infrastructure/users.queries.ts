@@ -1,6 +1,7 @@
 import type { Actor } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
 import { user } from "@propfirmcore/db";
+import type { SQL } from "drizzle-orm";
 import { and, asc, count, eq, ilike, or } from "drizzle-orm";
 import { listScope, userOut } from "@/modules/users/domain/scope.ts";
 import { orderOf } from "@/shared/pagination.ts";
@@ -31,7 +32,7 @@ export async function listUsers(
         return { data: [], total: 0 };
     }
 
-    const parts = [];
+    const parts: (SQL | undefined)[] = [];
     const q = input.q?.trim();
     if (q) {
         const pattern = `%${q}%`;

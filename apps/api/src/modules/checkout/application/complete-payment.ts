@@ -54,7 +54,7 @@ async function complete(
         .from(payments)
         .where(eq(payments.id, paymentId))
         .limit(1);
-    const payment = rows[0];
+    const [payment] = rows;
     if (!payment) {
         return err("not_found" as const);
     }

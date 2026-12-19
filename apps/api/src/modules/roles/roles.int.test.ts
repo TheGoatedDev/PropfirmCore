@@ -2,6 +2,8 @@ import { createDb, firmRoles, user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, inject, it as test } from "vitest";
 
+const cuid2Pattern = /^[a-z0-9]{24,}$/u;
+
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const { db, pool } = createDb(inject("databaseUrl"));
 
@@ -14,7 +16,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body: unknown,
     headers: Record<string, string> = {}
@@ -38,13 +40,15 @@ async function signUp(prefix: string) {
         email,
         password: "password12",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     const { user: u } = (await res.json()) as { user: { id: string } };
     return { id: u.id, email, session: cookie(res) };
 }
 
 async function until(check: () => Promise<boolean>) {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 40; i += 1) {
+        // biome-ignore lint/performance/noAwaitInLoops: polling; each check waits for the previous one
         if (await check()) {
             return;
         }
@@ -81,7 +85,7 @@ test("a custom Role grants its Permissions after NOTIFY", async () => {
     await until(async () => (await listUsers()).status === 403);
 });
 
-async function call(
+function call(
     method: string,
     path: string,
     session: string,
@@ -103,6 +107,7 @@ async function call(
 
 async function signIn(email: string, password: string) {
     const res = await post("/auth/sign-in/email", { email, password });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     return cookie(res);
 }
@@ -137,7 +142,7 @@ test("Role CRUD keeps Staff within their own Role", async () => {
     expect(created.status).toBe(201);
     const lead1 = (await created.json()) as RoleOut & { id: string };
     // New Roles get a CUID2 id; the URL uses it, not the name.
-    expect(lead1.id).toMatch(/^[a-z0-9]{24,}$/u);
+    expect(lead1.id).toMatch(cuid2Pattern);
     expect(created.headers.get("location")).toBe(`/v1/roles/${lead1.id}`);
     expect(lead1.permissions).toEqual({
         user: ["list"],
@@ -145,17 +150,14 @@ test("Role CRUD keeps Staff within their own Role", async () => {
         payout: ["read", "list", "approve"],
     });
 
-    for (const [name, status] of [
-        ["admin", 409],
-        ["support-lead", 409],
-        ["Bad Name", 422],
-    ] as const) {
-        const res = await call("POST", "/roles", admin, {
-            name,
-            permissions: {},
-        });
-        expect(res.status).toBe(status);
-    }
+    const refused = await Promise.all(
+        ["admin", "support-lead", "Bad Name"].map(
+            async (name) =>
+                (await call("POST", "/roles", admin, { name, permissions: {} }))
+                    .status
+        )
+    );
+    expect(refused).toEqual([409, 409, 422]);
     expect(
         (
             await call("POST", "/roles", admin, {
@@ -292,9 +294,12 @@ test("Role CRUD keeps Staff within their own Role", async () => {
     ).toBe(204);
 
     await setRole(lead.id, "trader");
-    for (const name of ["support-lead", "finance"]) {
-        expect(
-            (await call("DELETE", `/roles/${await idOf(name)}`, admin)).status
-        ).toBe(204);
-    }
+    const deleted = await Promise.all(
+        ["support-lead", "finance"].map(
+            async (name) =>
+                (await call("DELETE", `/roles/${await idOf(name)}`, admin))
+                    .status
+        )
+    );
+    expect(deleted).toEqual([204, 204]);
 });

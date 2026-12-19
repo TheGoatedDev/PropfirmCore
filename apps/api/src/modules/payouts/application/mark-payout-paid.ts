@@ -24,7 +24,7 @@ export function markPayoutPaid(
                 .from(payouts)
                 .where(eq(payouts.id, payoutId))
                 .limit(1);
-            const payout = rows[0];
+            const [payout] = rows;
             if (!payout) {
                 return err("not_found" as const);
             }

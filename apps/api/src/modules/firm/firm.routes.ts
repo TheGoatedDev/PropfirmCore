@@ -10,7 +10,7 @@ import {
 } from "@propfirmcore/contracts/firm";
 import type { AppEnv } from "@/container.ts";
 import type { BrokerSecrets } from "@/modules/brokers/index.ts";
-import { brokerSecrets } from "@/modules/brokers/index.ts";
+import { brokerSecrets, brokerView } from "@/modules/brokers/index.ts";
 import { orProblem } from "@/shared/errors.ts";
 import {
     etagHeader,
@@ -29,15 +29,7 @@ export function firmView(
 ): FirmView {
     return {
         ...firm,
-        brokers: firm.brokers.map((b) => {
-            const s = secrets.get(b.id);
-            return {
-                ...b,
-                hasIngestKey: s?.hasIngestKey ?? false,
-                hasBridgeKey: Boolean(s?.bridgeKey),
-                bridgeDisabledAt: s?.bridgeDisabledAt?.toISOString() ?? null,
-            };
-        }),
+        brokers: firm.brokers.map((b) => brokerView(b, secrets)),
     };
 }
 

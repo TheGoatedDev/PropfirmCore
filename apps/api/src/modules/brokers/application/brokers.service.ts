@@ -11,7 +11,7 @@ import {
     rotateIngestKey,
     setBridgeKey,
 } from "@/modules/brokers/infrastructure/credentials.ts";
-import { firmView } from "@/modules/firm/index.ts";
+import { brokerView } from "./broker-view.ts";
 
 /** Broker credentials; every write reloads this process's key cache. */
 export function makeBrokers({
@@ -27,7 +27,8 @@ export function makeBrokers({
     return {
         async view(id: string): Promise<BrokerView | undefined> {
             await loadBrokerSecrets(db, secrets);
-            return firmView(firm, secrets).brokers.find((b) => b.id === id);
+            const broker = firm.brokers.find((b) => b.id === id);
+            return broker && brokerView(broker, secrets);
         },
         rotateIngestKey(id: string): ResultAsync<string, "not_found"> {
             event.set({ "app.broker.id": id });

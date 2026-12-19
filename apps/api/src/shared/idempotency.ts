@@ -22,6 +22,17 @@ const kept = ["content-type", "location"];
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
+function keptHeaders(res: Response): Record<string, string> {
+    const headers: Record<string, string> = {};
+    for (const name of kept) {
+        const v = res.headers.get(name);
+        if (v) {
+            headers[name] = v;
+        }
+    }
+    return headers;
+}
+
 /**
  * Stores the first response to a POST carrying Idempotency-Key and replays
  * it on retry. Routes that require the header say so in their schema.
@@ -105,13 +116,7 @@ export function idempotency(): MiddlewareHandler<{
             await deps.db.delete(idempotencyKeys).where(where);
             return;
         }
-        const headers: Record<string, string> = {};
-        for (const name of kept) {
-            const v = c.res.headers.get(name);
-            if (v) {
-                headers[name] = v;
-            }
-        }
+        const headers = keptHeaders(c.res);
         await deps.db
             .update(idempotencyKeys)
             .set({

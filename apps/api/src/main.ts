@@ -23,8 +23,8 @@ const container = createAppContainer().register({
     firmHolder: asValue<FirmHolder>({
         current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
     }),
-    auth: asFunction(({ db }) =>
-        createAuth(db, {
+    auth: asFunction(({ db: scopedDb }) =>
+        createAuth(scopedDb, {
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
             trustedOrigins: env.CORS_ORIGINS,

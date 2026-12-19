@@ -24,6 +24,8 @@ import { createApp } from "./app.ts";
 import type { Cradle } from "./container.ts";
 import { createAppContainer } from "./container.ts";
 
+const camelCaseId = /^[a-z]+[A-Za-z]*$/u;
+
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
     api: {
@@ -77,9 +79,7 @@ describe("api", () => {
         expect((await up.request("/ready")).status).toBe(200);
         const down = app({
             db: asValue({
-                execute: async () => {
-                    throw new Error("down");
-                },
+                execute: () => Promise.reject(new Error("down")),
             } as unknown as Db),
         });
         expect((await down.request("/ready")).status).toBe(503);
@@ -142,10 +142,10 @@ describe("api", () => {
 
     it("415 for a JSON route sent another Content-Type", async () => {
         const url = "/v1/ingest/trading-accounts/acc_1/snapshots";
-        const auth = { authorization: "Bearer secret" };
+        const bearer = { authorization: "Bearer secret" };
         const text = await app().request(url, {
             method: "POST",
-            headers: { ...auth, "content-type": "text/plain" },
+            headers: { ...bearer, "content-type": "text/plain" },
             body: "{}",
         });
         expect(text.status).toBe(415);
@@ -155,7 +155,7 @@ describe("api", () => {
         const none = await app().request(url, {
             method: "POST",
             // A Blob without a type sends no Content-Type.
-            headers: { ...auth, "content-length": "2" },
+            headers: { ...bearer, "content-length": "2" },
             body: new Blob(["{}"]),
         });
         expect(none.status).toBe(415);
@@ -238,7 +238,7 @@ describe("api", () => {
             }
             for (const [method, op] of Object.entries(item)) {
                 const where = `${method} ${path}`;
-                expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/u);
+                expect(op.operationId, where).toMatch(camelCaseId);
                 expect(op.summary, where).toBeTruthy();
                 expect(op.tags, where).toHaveLength(1);
                 const errors = Object.entries(op.responses).filter(
@@ -350,16 +350,17 @@ describe("api", () => {
         });
         expect(html.status).toBe(406);
         expect((await html.json()).code).toBe("not_acceptable");
-        for (const accept of [
-            "application/json",
-            "*/*",
-            "text/html, */*;q=0.1",
-        ]) {
-            const res = await app().request("/v1/auth/me", {
-                headers: { accept },
-            });
-            expect(res.status).toBe(401);
-        }
+        const statuses = await Promise.all(
+            ["application/json", "*/*", "text/html, */*;q=0.1"].map(
+                async (accept) =>
+                    (
+                        await app().request("/v1/auth/me", {
+                            headers: { accept },
+                        })
+                    ).status
+            )
+        );
+        expect(statuses).toEqual([401, 401, 401]);
     });
 
     it("old webhook path is gone", async () => {
@@ -468,12 +469,12 @@ describe("wide event", () => {
         propagation.setGlobalPropagator(new W3CTraceContextPropagator());
         trace.setGlobalTracerProvider(provider);
     });
+    beforeEach(() => spans.reset());
     afterAll(() => {
         trace.disable();
         propagation.disable();
         context.disable();
     });
-    beforeEach(() => spans.reset());
 
     it("emits one root event with the baseline fields", async () => {
         const res = await app().request("/v1/auth/me", {

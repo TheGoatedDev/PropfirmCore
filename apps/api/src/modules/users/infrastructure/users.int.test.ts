@@ -9,7 +9,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
@@ -34,6 +34,7 @@ async function signIn(email: string) {
         email,
         password: "changeme",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     return cookie(res);
 }
@@ -170,16 +171,11 @@ test("scopes list, create, ban, and role", async () => {
     expect(dup.status).toBe(409);
 });
 
-async function put(path: string, body: unknown, session: string) {
+function put(path: string, body: unknown, session: string) {
     return post(path, body, { cookie: session });
 }
 
-async function send(
-    method: string,
-    path: string,
-    body: unknown,
-    session: string
-) {
+function send(method: string, path: string, body: unknown, session: string) {
     return post(path, body, { cookie: session }, method);
 }
 
@@ -190,6 +186,7 @@ async function signUpAs(prefix: string) {
         email,
         password: "password12",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     const { user } = (await res.json()) as { user: { id: string } };
     return { id: user.id, email };
@@ -360,6 +357,7 @@ test("refuses to leave no unbanned Admin", async () => {
             continue;
         }
         expect(
+            // biome-ignore lint/performance/noAwaitInLoops: one ban at a time; concurrent bans race the last-Admin guard under test
             (await put(`/users/${u.id}/ban`, undefined, rootSession)).ok
         ).toBe(true);
     }
@@ -378,12 +376,11 @@ test("refuses to leave no unbanned Admin", async () => {
         ).status
     ).toBe(409);
 
-    for (const u of others.data) {
-        if (u.id === adminId) {
-            continue;
-        }
-        await put(`/users/${u.id}/unban`, undefined, admin);
-    }
+    await Promise.all(
+        others.data
+            .filter((u) => u.id !== adminId)
+            .map((u) => put(`/users/${u.id}/unban`, undefined, admin))
+    );
 });
 
 test("concurrent bans cannot remove the last two Admins", async () => {
@@ -456,6 +453,7 @@ test("concurrent bans cannot remove the last two Admins", async () => {
         ).json()) as Listed
     ).data.filter((u) => u.id !== adminId && u.id !== second.id);
     for (const u of others) {
+        // biome-ignore lint/performance/noAwaitInLoops: one ban at a time; concurrent bans race the last-Admin guard
         expect((await put(`/users/${u.id}/ban`, undefined, admin)).ok).toBe(
             true
         );
@@ -467,7 +465,9 @@ test("concurrent bans cannot remove the last two Admins", async () => {
     ]).then((rs) => rs.map((r) => r.status).sort());
     expect(statuses).toEqual([200, 409]);
 
-    for (const id of [adminId, second.id, ...others.map((u) => u.id)]) {
-        await put(`/users/${id}/unban`, undefined, rootA.session);
-    }
+    await Promise.all(
+        [adminId, second.id, ...others.map((u) => u.id)].map((id) =>
+            put(`/users/${id}/unban`, undefined, rootA.session)
+        )
+    );
 });

@@ -3,10 +3,11 @@ import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@/container.ts";
 import { Problem } from "@/shared/problem.ts";
 
+const bearerPattern = /^Bearer\s+(?<key>\S+)$/iu;
+
 /** The key from `Authorization: Bearer <key>`. */
 export function bearerKey(header: string | undefined): string | undefined {
-    const m = header?.match(/^Bearer\s+(\S+)$/iu);
-    return m?.[1];
+    return header?.match(bearerPattern)?.groups?.key;
 }
 
 /** A Broker's Ingest key, checked by the Better Auth apiKey plugin. */

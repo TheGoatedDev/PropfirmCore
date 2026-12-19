@@ -68,19 +68,30 @@ const codes: Record<number, string> = {
 };
 
 export class Problem extends Error {
+    readonly status: ContentfulStatusCode;
+    readonly code: string;
+    readonly detail?: string;
+    readonly errors?: { path: string; message: string }[];
+
     constructor(
-        readonly status: ContentfulStatusCode,
-        readonly code: string = codes[status] ?? "error",
-        readonly detail?: string,
-        readonly errors?: { path: string; message: string }[]
+        status: ContentfulStatusCode,
+        code: string = codes[status] ?? "error",
+        detail?: string,
+        errors?: { path: string; message: string }[]
     ) {
         super(detail ?? code);
+        this.status = status;
+        this.code = code;
+        this.detail = detail;
+        this.errors = errors;
     }
 }
 
+const trailingSlash = /\/$/u;
+
 /** Dereferenceable problem type: broker bridges are third-party consumers. */
 export function problemType(base: string, code: string): string {
-    return `${base.replace(/\/$/u, "")}/problems/${code.replaceAll("_", "-")}`;
+    return `${base.replace(trailingSlash, "")}/problems/${code.replaceAll("_", "-")}`;
 }
 
 /** Set per request from the container; a default keeps tests and probes working. */
@@ -162,9 +173,11 @@ export function defaultHook(
     }
     const issues =
         (
-            result.error as {
-                issues?: { path: PropertyKey[]; message: string }[];
-            }
+            result.error as
+                | {
+                      issues?: { path: PropertyKey[]; message: string }[];
+                  }
+                | undefined
         )?.issues ?? [];
     return problemResponse(
         c,

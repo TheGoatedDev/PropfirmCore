@@ -6,13 +6,15 @@ import {
     hashKey,
 } from "@/modules/brokers/infrastructure/credentials.ts";
 
+const sha256Base64Url = /^[\w-]{43}$/u;
+
 describe("hashKey", () => {
     it("matches the Better Auth apiKey plugin: SHA-256, base64url, no padding", () => {
         const hex = createHash("sha256").update("dev").digest("hex");
         expect(hashKey("dev")).toBe(
             Buffer.from(hex, "hex").toString("base64url")
         );
-        expect(hashKey("dev")).toMatch(/^[\w-]{43}$/u);
+        expect(hashKey("dev")).toMatch(sha256Base64Url);
     });
 });
 

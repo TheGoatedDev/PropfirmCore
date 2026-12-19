@@ -11,7 +11,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {}
@@ -96,7 +96,7 @@ test("freeze refuses fills until approve then withdraws", {
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };
     };
-    const id = tradingAccount.id;
+    const { id } = tradingAccount;
 
     const snap = await post(
         `/ingest/trading-accounts/${id}/snapshots`,

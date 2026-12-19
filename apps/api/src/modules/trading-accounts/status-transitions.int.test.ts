@@ -9,7 +9,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {}
@@ -34,6 +34,7 @@ async function openAccount(admin: string): Promise<string> {
         email: `st${Date.now()}${Math.random()}@example.com`,
         password: "password12",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(signup.ok).toBe(true);
     const trader = cookie(signup);
     const { data: products } = (await (
@@ -58,6 +59,7 @@ async function openAccount(admin: string): Promise<string> {
     const done = await post(`/payments/${payment.id}/complete`, undefined, {
         cookie: admin,
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };

@@ -3,7 +3,7 @@ import { lt } from "drizzle-orm";
 import { afterAll, expect, inject, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
-const origin = new URL(base).origin;
+const { origin } = new URL(base);
 
 const { db, pool } = createDb(inject("databaseUrl"));
 afterAll(() => pool.end());

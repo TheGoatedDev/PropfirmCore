@@ -33,11 +33,14 @@ export interface WebhookTarget {
 }
 
 class DeliveryError extends Error {
+    readonly retry: boolean;
+
     constructor(
         message: string,
-        readonly retry: boolean
+        { retry, cause }: { retry: boolean; cause?: unknown }
     ) {
-        super(message);
+        super(message, { cause });
+        this.retry = retry;
     }
 }
 
@@ -62,8 +65,9 @@ export async function deliver(
     const { links, fields } = linkFrom(injectLink());
     const started = Date.now();
     let last: unknown;
-    for (let n = 1; n <= attempts; n++) {
+    for (let n = 1; n <= attempts; n += 1) {
         if (n > 1) {
+            // biome-ignore lint/performance/noAwaitInLoops: retry backoff must wait between attempts
             await sleep(250 * 2 ** (n - 2));
         }
         const outcome = await withEvent(
@@ -108,7 +112,7 @@ export async function deliver(
                     wideEvent.set({ "app.webhook.will_retry": n < attempts });
                     throw new DeliveryError(
                         err instanceof Error ? err.message : String(err),
-                        true
+                        { retry: true, cause: err }
                     );
                 }
                 wideEvent.set({ "app.webhook.response_status": res.status });
@@ -120,7 +124,7 @@ export async function deliver(
                 wideEvent.set({
                     "app.webhook.will_retry": retry && n < attempts,
                 });
-                throw new DeliveryError(`bridge ${res.status}`, retry);
+                throw new DeliveryError(`bridge ${res.status}`, { retry });
             },
             links
         ).catch((err: unknown) => err);
@@ -213,12 +217,12 @@ export function createWebhookBridge(target: WebhookTarget): Bridge {
 
 /** A bridge an Admin must re-enable: every call fails without a delivery. */
 export function disabledBridge(brokerId: string): Bridge {
-    const refuse = async (): Promise<never> => {
+    const refuse = (): Promise<never> => {
         wideEvent.set({
             "app.broker.id": brokerId,
             "app.broker.bridge_disabled": true,
         });
-        throw new Error("bridge disabled");
+        return Promise.reject(new Error("bridge disabled"));
     };
     return {
         withdraw: refuse,

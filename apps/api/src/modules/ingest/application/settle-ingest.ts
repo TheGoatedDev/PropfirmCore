@@ -90,6 +90,7 @@ async function runCloses(
             continue;
         }
         seen.add(c.positionId);
+        // biome-ignore lint/performance/noAwaitInLoops: one bridge call at a time; a failure stops the remaining closes
         await bridge.closePosition(account, c.positionId);
     }
 }
@@ -151,7 +152,7 @@ async function settleSnapshot(
                 .where(eq(tradingAccounts.id, id))
                 .for("update")
                 .limit(1);
-            const row = rows[0];
+            const [row] = rows;
             if (!row) {
                 return err("not_found" as const);
             }
@@ -249,7 +250,7 @@ async function settleFills(
                 .where(eq(tradingAccounts.id, id))
                 .for("update")
                 .limit(1);
-            const row = rows[0];
+            const [row] = rows;
             if (!row) {
                 return err("not_found" as const);
             }

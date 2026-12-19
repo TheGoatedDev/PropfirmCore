@@ -14,7 +14,7 @@ import {
     firmSeedSchema,
     refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
-import type { Db } from "@propfirmcore/db";
+import type { Db, Tx } from "@propfirmcore/db";
 import {
     apikey,
     brokers,
@@ -134,7 +134,9 @@ export function assembleFirm(input: {
         })),
         products: input.products.map((p) => {
             const payout =
-                p.payoutSplit != null && p.payoutMode
+                p.payoutSplit !== null &&
+                p.payoutSplit !== undefined &&
+                p.payoutMode
                     ? {
                           split: p.payoutSplit,
                           mode: p.payoutMode,
@@ -154,13 +156,16 @@ export function assembleFirm(input: {
                         name: ph.name,
                         kind: ph.kind,
                         balance: ph.balance,
-                        ...(ph.fee == null ? {} : { fee: ph.fee }),
+                        ...(ph.fee === null || ph.fee === undefined
+                            ? {}
+                            : { fee: ph.fee }),
                         ruleset: {
                             profitTarget: ph.profitTarget,
                             maxDrawdown: ph.maxDrawdown,
                             dailyDrawdown: ph.dailyDrawdown,
                             minTradingDays: ph.minTradingDays,
-                            ...(ph.maxWarnings == null
+                            ...(ph.maxWarnings === null ||
+                            ph.maxWarnings === undefined
                                 ? {}
                                 : { maxWarnings: ph.maxWarnings }),
                             ...(ph.consistency
@@ -272,6 +277,66 @@ export function seedKeys(seed: FirmSeed): SeedKeys {
     return out;
 }
 
+/** Upserts each Broker in order; returns their ids in `cfg.brokers` order. */
+async function upsertBrokers(
+    tx: Tx,
+    list: FirmConfigWrite["brokers"],
+    existing: Set<string>
+): Promise<string[]> {
+    const ids: string[] = [];
+    for (const br of list) {
+        const row = brokerValues(br);
+        if (br.id && existing.has(br.id)) {
+            // biome-ignore lint/performance/noAwaitInLoops: one transaction connection; ids must stay in config order
+            await tx.update(brokers).set(row).where(eq(brokers.id, br.id));
+            ids.push(br.id);
+        } else if (br.id) {
+            await tx.insert(brokers).values({ id: br.id, ...row });
+            ids.push(br.id);
+        } else {
+            const [inserted] = await tx
+                .insert(brokers)
+                .values(row)
+                .returning({ id: brokers.id });
+            if (!inserted) {
+                throw new Error("broker insert returned no id");
+            }
+            ids.push(inserted.id);
+        }
+    }
+    return ids;
+}
+
+/** Upserts each Product in order; returns their ids in `cfg.products` order. */
+async function upsertProducts(
+    tx: Tx,
+    list: FirmConfigWrite["products"],
+    existing: Set<string>
+): Promise<string[]> {
+    const ids: string[] = [];
+    for (const p of list) {
+        const row = productValues(p);
+        if (p.id && existing.has(p.id)) {
+            // biome-ignore lint/performance/noAwaitInLoops: one transaction connection; ids must stay in config order
+            await tx.update(products).set(row).where(eq(products.id, p.id));
+            ids.push(p.id);
+        } else if (p.id) {
+            await tx.insert(products).values({ id: p.id, ...row });
+            ids.push(p.id);
+        } else {
+            const [inserted] = await tx
+                .insert(products)
+                .values(row)
+                .returning({ id: products.id });
+            if (!inserted) {
+                throw new Error("product insert returned no id");
+            }
+            ids.push(inserted.id);
+        }
+    }
+    return ids;
+}
+
 export async function replaceFirm(
     db: Db,
     cfg: FirmConfigWrite,
@@ -318,27 +383,13 @@ export async function replaceFirm(
                 (r) => r.id
             )
         );
-        const keepBrokerIds: string[] = [];
-        for (const br of cfg.brokers) {
-            const row = brokerValues(br);
-            if (br.id && existingBrokers.has(br.id)) {
-                await tx.update(brokers).set(row).where(eq(brokers.id, br.id));
-                keepBrokerIds.push(br.id);
-            } else if (br.id) {
-                await tx.insert(brokers).values({ id: br.id, ...row });
-                keepBrokerIds.push(br.id);
-            } else {
-                const [inserted] = await tx
-                    .insert(brokers)
-                    .values(row)
-                    .returning({ id: brokers.id });
-                if (!inserted) {
-                    throw new Error("broker insert returned no id");
-                }
-                keepBrokerIds.push(inserted.id);
-            }
-        }
+        const keepBrokerIds = await upsertBrokers(
+            tx,
+            cfg.brokers,
+            existingBrokers
+        );
         for (const [id, k] of keys) {
+            // biome-ignore lint/performance/noAwaitInLoops: one transaction connection runs one query at a time
             await tx
                 .update(brokers)
                 .set({ bridgeKey: k.bridgeKey })
@@ -347,27 +398,14 @@ export async function replaceFirm(
                 await putIngestKey(tx, id, k.ingestKey);
             }
         }
-        const keepProductIds: string[] = [];
-        for (const p of cfg.products) {
-            const row = productValues(p);
-            if (p.id && existingProducts.has(p.id)) {
-                await tx.update(products).set(row).where(eq(products.id, p.id));
-                keepProductIds.push(p.id);
-            } else if (p.id) {
-                await tx.insert(products).values({ id: p.id, ...row });
-                keepProductIds.push(p.id);
-            } else {
-                const [inserted] = await tx
-                    .insert(products)
-                    .values(row)
-                    .returning({ id: products.id });
-                if (!inserted) {
-                    throw new Error("product insert returned no id");
-                }
-                keepProductIds.push(inserted.id);
-            }
-        }
+        const keepProductIds = await upsertProducts(
+            tx,
+            cfg.products,
+            existingProducts
+        );
+        // biome-ignore lint/suspicious/noDrizzleDeleteWithoutWhere: full rebuild of phases from cfg inside the transaction
         await tx.delete(phases);
+        // biome-ignore lint/suspicious/noDrizzleDeleteWithoutWhere: full rebuild of product-Broker links from cfg inside the transaction
         await tx.delete(productBrokers);
         await tx
             .delete(products)

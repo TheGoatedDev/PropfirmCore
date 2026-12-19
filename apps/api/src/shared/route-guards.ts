@@ -14,7 +14,8 @@ const toRegExp = (path: string) =>
         `^${path
             .replace(/[.+?^${}()|[\]\\]/gu, "\\$&")
             .replace(/:\w+/gu, "[^/]+")
-            .replace(/\*/gu, ".*")}$`
+            .replace(/\*/gu, ".*")}$`,
+        "u"
     );
 
 /** Methods some handler answers on `path`; middleware (ALL) does not count. */
@@ -69,7 +70,7 @@ export function requireDeclaredMediaType(
                 return d.type === "route" && content
                     ? [
                           [
-                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`,
+                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(?<name>\w+)\}/gu, ":$<name>")}`,
                               Object.keys(content),
                           ] as const,
                       ]
@@ -81,7 +82,7 @@ export function requireDeclaredMediaType(
             .at(-1);
         const types = route && accepts.get(`${c.req.method} ${route.path}`);
         if (!types) {
-            return next();
+            return await next();
         }
         const type = c.req
             .header("content-type")
@@ -101,7 +102,7 @@ export function requireDeclaredMediaType(
                 `Send the body as ${types.join(" or ")}.`
             );
         }
-        return next();
+        return await next();
     };
 }
 
@@ -117,7 +118,7 @@ export function requireAcceptableJson(): MiddlewareHandler {
     return async (c, next) => {
         const accept = c.req.header("accept");
         if (!accept?.trim()) {
-            return next();
+            return await next();
         }
         const ok = accept.split(",").some((range) => {
             const [type, ...params] = range.split(";").map((s) => s.trim());
@@ -128,7 +129,7 @@ export function requireAcceptableJson(): MiddlewareHandler {
             );
         });
         if (ok) {
-            return next();
+            return await next();
         }
         return problemResponse(
             c,
@@ -166,7 +167,7 @@ export function validateResponses(
                 if (d.type !== "route") {
                     return [];
                 }
-                const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`;
+                const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(?<name>\w+)\}/gu, ":$<name>")}`;
                 return Object.entries(d.route.responses).flatMap(
                     ([status, r]) => {
                         const schema = (

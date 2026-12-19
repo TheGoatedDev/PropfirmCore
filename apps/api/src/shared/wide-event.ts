@@ -23,7 +23,7 @@ export function operationIds(
                 d.type === "route" && d.route.operationId
                     ? [
                           [
-                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`,
+                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(?<name>\w+)\}/gu, ":$<name>")}`,
                               d.route.operationId,
                           ] as const,
                       ]
@@ -44,9 +44,9 @@ export function wideEvent(
     return async (c, next) => {
         const root = trace.getActiveSpan();
         if (!root) {
-            return next();
+            return await next();
         }
-        return withRoot(root, async () => {
+        return await withRoot(root, async () => {
             event.set({
                 "app.request.id": c.get("requestId"),
                 "app.posthog.session_id": c.req.header("x-posthog-session-id"),
@@ -60,7 +60,7 @@ export function wideEvent(
                 await next();
             } finally {
                 // Outcome fields go on before @hono/otel ends the span.
-                const status = c.res.status;
+                const { status } = c.res;
                 const operationId = operationIdOf(c);
                 event.set({
                     "app.api.operation_id": operationId,

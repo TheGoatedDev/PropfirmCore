@@ -16,7 +16,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body: unknown,
     headers: Record<string, string> = {}
@@ -33,7 +33,7 @@ async function post(
     });
 }
 
-async function signIn(email: string, password: string) {
+function signIn(email: string, password: string) {
     return post("/auth/sign-in/email", { email, password });
 }
 
@@ -68,11 +68,9 @@ test("sign-up cannot pick a Role", async () => {
         password: "password12",
         role: "admin",
     });
-    if (res.ok) {
-        expect((await me(cookie(res))).role).toBe("trader");
-    } else {
-        expect(res.status).toBe(400);
-    }
+    // Either the field is refused (400) or ignored (the user is a trader).
+    const outcome = res.ok ? (await me(cookie(res))).role : res.status;
+    expect(["trader", 400]).toContain(outcome);
 });
 
 test("staff-created users sign in; banned users cannot", async () => {
@@ -123,9 +121,11 @@ test("bootstrap restores an Admin when none is unbanned", async () => {
     expect(row).toEqual({ role: "admin", banned: false });
     expect((await signIn("admin@example.com", "changeme")).ok).toBe(true);
 
-    for (const { id } of before) {
-        await db.update(user).set({ banned: false }).where(eq(user.id, id));
-    }
+    await Promise.all(
+        before.map(({ id }) =>
+            db.update(user).set({ banned: false }).where(eq(user.id, id))
+        )
+    );
 });
 
 test("bootstrap never promotes a non-Admin who owns the email", async () => {
@@ -159,9 +159,11 @@ test("bootstrap never promotes a non-Admin who owns the email", async () => {
             .where(eq(user.email, squatter));
         expect(row?.role).toBe("trader");
     } finally {
-        for (const { id } of before) {
-            await db.update(user).set({ banned: false }).where(eq(user.id, id));
-        }
+        await Promise.all(
+            before.map(({ id }) =>
+                db.update(user).set({ banned: false }).where(eq(user.id, id))
+            )
+        );
     }
 });
 
@@ -239,8 +241,10 @@ test("two processes bootstrapping at once both start", async () => {
             .update(user)
             .set({ banned: true })
             .where(eq(user.email, email));
-        for (const { id } of before) {
-            await db.update(user).set({ banned: false }).where(eq(user.id, id));
-        }
+        await Promise.all(
+            before.map(({ id }) =>
+                db.update(user).set({ banned: false }).where(eq(user.id, id))
+            )
+        );
     }
 });

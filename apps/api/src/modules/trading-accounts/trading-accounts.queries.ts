@@ -12,6 +12,7 @@ import {
     tradingAccounts,
     user,
 } from "@propfirmcore/db";
+import type { SQL } from "drizzle-orm";
 import { and, asc, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import type { CursorQuery } from "@/shared/pagination.ts";
 import { afterCursor, orderOf, toPage } from "@/shared/pagination.ts";
@@ -39,7 +40,7 @@ export async function listAccounts(
         status?: TradingAccountStatus;
     }
 ): Promise<{ data: TradingAccount[]; total: number }> {
-    const parts = [];
+    const parts: (SQL | undefined)[] = [];
     if (!roleHasPermission(input.who.role, "tradingAccount", "list")) {
         parts.push(eq(tradingAccounts.userId, input.who.id));
     }

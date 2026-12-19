@@ -1,7 +1,7 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Payout } from "@propfirmcore/contracts/payouts";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
-import type { Db } from "@propfirmcore/db";
+import type { Db, Tx } from "@propfirmcore/db";
 import {
     payouts,
     tradingAccounts,
@@ -9,6 +9,7 @@ import {
 } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
+import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import type {
@@ -21,6 +22,96 @@ import {
     lockPayout,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
+/** Reject inside the transaction that holds the payout row lock. */
+async function rejectIn(
+    tx: Tx,
+    firm: FirmConfig,
+    bridgeOf: BridgeOf,
+    payoutId: string
+): Promise<Result<PayoutDone, PayoutError>> {
+    const payout = await lockPayout(tx, payoutId);
+    if (!payout) {
+        return err("not_found" as const);
+    }
+    if (payout.status === "paid") {
+        return err("already_paid" as const);
+    }
+    if (payout.status === "rejected") {
+        const account = await loadAccount(tx, payout.tradingAccountId);
+        return ok({ payout, tradingAccount: account });
+    }
+    if (payout.status === "pending") {
+        const account = await loadAccount(tx, payout.tradingAccountId, true);
+        if (!account) {
+            return err("not_found" as const);
+        }
+        const spec = productPayout(firm, account.productId);
+        if (spec?.mode === "freezeUntilApproved") {
+            const bridge = bridgeOf(account.brokerId);
+            if (!bridge) {
+                return err("unknown_bridge" as const);
+            }
+            try {
+                await bridge.unfreeze(account);
+            } catch (cause) {
+                event.exception(cause);
+                return err("bridge_failed" as const);
+            }
+        }
+        const next: Payout = {
+            ...payout,
+            status: "rejected",
+            reason: "admin",
+        };
+        await tx
+            .update(payouts)
+            .set({ status: "rejected", reason: "admin" })
+            .where(eq(payouts.id, payoutId));
+        event.set({
+            "app.payout.id": payoutId,
+            "app.trading_account.id": payout.tradingAccountId,
+            "app.payout.status": "rejected",
+            "app.payout.reason": "admin",
+        });
+        return ok({ payout: next, tradingAccount: account });
+    }
+    const account = await loadAccount(tx, payout.tradingAccountId, true);
+    if (!account) {
+        return err("not_found" as const);
+    }
+    const bridge = bridgeOf(account.brokerId);
+    if (!bridge) {
+        return err("unknown_bridge" as const);
+    }
+    let nextAccount: TradingAccount;
+    try {
+        nextAccount = await bridge.deposit(account, payout.amount);
+    } catch (cause) {
+        event.exception(cause);
+        return err("bridge_failed" as const);
+    }
+    const next: Payout = {
+        ...payout,
+        status: "rejected",
+        reason: "admin",
+    };
+    await tx
+        .update(payouts)
+        .set({ status: "rejected", reason: "admin" })
+        .where(eq(payouts.id, payoutId));
+    await tx
+        .update(tradingAccounts)
+        .set(tradingAccountToRow(nextAccount))
+        .where(eq(tradingAccounts.id, account.id));
+    event.set({
+        "app.payout.id": payoutId,
+        "app.trading_account.id": payout.tradingAccountId,
+        "app.payout.status": "rejected",
+        "app.payout.reason": "admin",
+    });
+    return ok({ payout: next, tradingAccount: nextAccount });
+}
+
 export function rejectPayout(
     db: Db,
     firm: FirmConfig,
@@ -29,96 +120,6 @@ export function rejectPayout(
 ): ResultAsync<PayoutDone, PayoutError> {
     // ponytail: row lock held during bridge HTTP, outbox/NAK if payout volume hurts
     return new ResultAsync(
-        db.transaction(async (tx) => {
-            const payout = await lockPayout(tx, payoutId);
-            if (!payout) {
-                return err("not_found" as const);
-            }
-            if (payout.status === "paid") {
-                return err("already_paid" as const);
-            }
-            if (payout.status === "rejected") {
-                const account = await loadAccount(tx, payout.tradingAccountId);
-                return ok({ payout, tradingAccount: account });
-            }
-            if (payout.status === "pending") {
-                const account = await loadAccount(
-                    tx,
-                    payout.tradingAccountId,
-                    true
-                );
-                if (!account) {
-                    return err("not_found" as const);
-                }
-                const spec = productPayout(firm, account.productId);
-                if (spec?.mode === "freezeUntilApproved") {
-                    const bridge = bridgeOf(account.brokerId);
-                    if (!bridge) {
-                        return err("unknown_bridge" as const);
-                    }
-                    try {
-                        await bridge.unfreeze(account);
-                    } catch (cause) {
-                        event.exception(cause);
-                        return err("bridge_failed" as const);
-                    }
-                }
-                const next: Payout = {
-                    ...payout,
-                    status: "rejected",
-                    reason: "admin",
-                };
-                await tx
-                    .update(payouts)
-                    .set({ status: "rejected", reason: "admin" })
-                    .where(eq(payouts.id, payoutId));
-                event.set({
-                    "app.payout.id": payoutId,
-                    "app.trading_account.id": payout.tradingAccountId,
-                    "app.payout.status": "rejected",
-                    "app.payout.reason": "admin",
-                });
-                return ok({ payout: next, tradingAccount: account });
-            }
-            const account = await loadAccount(
-                tx,
-                payout.tradingAccountId,
-                true
-            );
-            if (!account) {
-                return err("not_found" as const);
-            }
-            const bridge = bridgeOf(account.brokerId);
-            if (!bridge) {
-                return err("unknown_bridge" as const);
-            }
-            let nextAccount: TradingAccount;
-            try {
-                nextAccount = await bridge.deposit(account, payout.amount);
-            } catch (cause) {
-                event.exception(cause);
-                return err("bridge_failed" as const);
-            }
-            const next: Payout = {
-                ...payout,
-                status: "rejected",
-                reason: "admin",
-            };
-            await tx
-                .update(payouts)
-                .set({ status: "rejected", reason: "admin" })
-                .where(eq(payouts.id, payoutId));
-            await tx
-                .update(tradingAccounts)
-                .set(tradingAccountToRow(nextAccount))
-                .where(eq(tradingAccounts.id, account.id));
-            event.set({
-                "app.payout.id": payoutId,
-                "app.trading_account.id": payout.tradingAccountId,
-                "app.payout.status": "rejected",
-                "app.payout.reason": "admin",
-            });
-            return ok({ payout: next, tradingAccount: nextAccount });
-        })
+        db.transaction((tx) => rejectIn(tx, firm, bridgeOf, payoutId))
     );
 }

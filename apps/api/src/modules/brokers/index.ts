@@ -3,6 +3,7 @@ import { makeBridgeOf } from "./application/bridges.ts";
 import { makeBrokers } from "./application/brokers.service.ts";
 
 export type { BridgeOf } from "./application/bridges.ts";
+export { brokerView } from "./application/broker-view.ts";
 export type { Brokers } from "./application/brokers.service.ts";
 export type { Bridge } from "./domain/bridge.port.ts";
 export { mountBrokerCredentials } from "./infrastructure/brokers.routes.ts";

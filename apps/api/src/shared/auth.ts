@@ -48,7 +48,7 @@ export function createAuth(
         ],
     });
     // Every route resolves its session here: put the actor on the wide event.
-    const getSession = auth.api.getSession;
+    const { getSession } = auth.api;
     auth.api.getSession = (async (...args: Parameters<typeof getSession>) => {
         const s = await getSession(...args);
         if (s && typeof s === "object" && "user" in s && s.user) {

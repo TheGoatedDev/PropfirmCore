@@ -9,7 +9,7 @@ export function makeStats({ db, firm }: Pick<Infra, "db" | "firm">) {
         /** Admin home figures, money in minor units of the firm currency. */
         async overview() {
             const stats = await statsOverview(db, firm.dailyClose.tz);
-            const currency = firm.checkout.currency;
+            const { currency } = firm.checkout;
             const minor = <K extends string>(buckets: Buckets<K>) => {
                 const out = { ...buckets };
                 for (const k of Object.keys(out) as K[]) {

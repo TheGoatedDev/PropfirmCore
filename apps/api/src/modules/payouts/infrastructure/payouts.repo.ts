@@ -35,7 +35,7 @@ export async function lockPayout(db: Exec, id: string) {
 }
 
 export async function loadOpen(db: Exec, tradingAccountId: string) {
-    return db
+    return await db
         .select()
         .from(payouts)
         .where(eq(payouts.tradingAccountId, tradingAccountId));

@@ -52,10 +52,12 @@ const httpCodes: Record<string, { status: number; detail: string }> = {
     not_ready: { status: 503, detail: "A dependency is down. Retry later." },
 };
 
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
 /** GET /problems/:code: the page a problem `type` URI points at. */
 export function problemPage(c: Context): Response {
     const slug = c.req.param("code") ?? "";
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/u.test(slug)) {
+    if (!slugPattern.test(slug)) {
         return c.notFound() as Response;
     }
     const code = slug.replaceAll("-", "_");

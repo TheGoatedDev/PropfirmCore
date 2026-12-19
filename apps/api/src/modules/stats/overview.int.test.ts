@@ -9,7 +9,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {}

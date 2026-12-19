@@ -1,5 +1,7 @@
 import { expect, it as test } from "vitest";
 
+const currencyCode = /^[A-Z]{3}$/u;
+
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
@@ -9,7 +11,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {}
@@ -113,13 +115,22 @@ test("lists trading accounts with page and q", async () => {
         password: "password12",
     });
     expect(other.ok).toBe(true);
-    for (const path of ["", "/fills", "/snapshots", "/breaches", "/payouts"]) {
-        const res = await fetch(
-            `${base}/trading-accounts/${tradingAccount.id}${path}`,
-            { headers: { cookie: cookie(other) } }
-        );
-        expect(res.status, path).toBe(404);
-    }
+    const paths = ["", "/fills", "/snapshots", "/breaches", "/payouts"];
+    const statuses = await Promise.all(
+        paths.map(
+            async (path) =>
+                [
+                    path,
+                    (
+                        await fetch(
+                            `${base}/trading-accounts/${tradingAccount.id}${path}`,
+                            { headers: { cookie: cookie(other) } }
+                        )
+                    ).status,
+                ] as const
+        )
+    );
+    expect(statuses).toEqual(paths.map((path) => [path, 404]));
     const payment = await fetch(`${base}/payments/${bought.payment.id}`, {
         headers: { cookie: cookie(other) },
     });
@@ -138,7 +149,7 @@ test("lists trading accounts with page and q", async () => {
         nextCursor: string | null;
     };
     expect(ownPage.data.map((a) => a.id)).toEqual([tradingAccount.id]);
-    expect(ownPage.data[0]?.currency).toMatch(/^[A-Z]{3}$/u);
+    expect(ownPage.data[0]?.currency).toMatch(currencyCode);
     expect(ownPage.nextCursor).toBeNull();
     const theirs = await fetch(`${base}/users/${me.id}/trading-accounts`, {
         headers: { cookie: cookie(other) },

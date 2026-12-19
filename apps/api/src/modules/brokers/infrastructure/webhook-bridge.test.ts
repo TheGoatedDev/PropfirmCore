@@ -22,6 +22,8 @@ import {
     disabledBridge,
 } from "@/modules/brokers/infrastructure/webhook-bridge.ts";
 
+const webhookIdPattern = /^msg_/u;
+
 const account: TradingAccount = {
     id: "a1",
     userId: "u1",
@@ -107,7 +109,7 @@ describe("webhookBridge", () => {
             type: "account.deposited",
             data: { accountId: "a1", amount: 240_000, currency: "USD" },
         });
-        expect(call.headers["webhook-id"]).toMatch(/^msg_/u);
+        expect(call.headers["webhook-id"]).toMatch(webhookIdPattern);
         expect(call.headers["webhook-signature"]).toBeUndefined();
     });
 
@@ -230,14 +232,14 @@ describe("webhook delivery health and events", () => {
         );
         trace.setGlobalTracerProvider(provider);
     });
-    afterAll(() => {
-        trace.disable();
-        context.disable();
-    });
     beforeEach(() => spans.reset());
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.useRealTimers();
+    });
+    afterAll(() => {
+        trace.disable();
+        context.disable();
     });
 
     it("signs with both keys during a rotation overlap", async () => {
@@ -294,7 +296,9 @@ describe("webhook delivery health and events", () => {
             { "app.webhook.attempt": 2, "app.webhook.will_retry": true },
             { "app.webhook.attempt": 3, "app.webhook.will_retry": false },
         ]);
-        expect(events[0]?.attributes["app.webhook.id"]).toMatch(/^msg_/u);
+        expect(events[0]?.attributes["app.webhook.id"]).toMatch(
+            webhookIdPattern
+        );
         expect(events[2]?.attributes["app.webhook.age_ms"]).toBeGreaterThan(0);
         expect(
             events.every((e) => e.status.code === SpanStatusCode.ERROR)

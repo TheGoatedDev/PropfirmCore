@@ -5,6 +5,8 @@ import {
 } from "@propfirmcore/test-utils/firm-fixture";
 import { expect, it as test } from "vitest";
 
+const kycRequiredType = /\/problems\/kyc-required$/u;
+
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
@@ -14,7 +16,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
@@ -34,7 +36,7 @@ async function post(
     });
 }
 
-async function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
+function putFirm(cookieHeader: string, body: unknown): Promise<Response> {
     return putFirmWithEtag(`${base}/firm`, {
         method: "PUT",
         headers: {
@@ -51,6 +53,7 @@ async function getFirm(cookieHeader: string): Promise<FirmConfig> {
     const res = await fetch(`${base}/firm`, {
         headers: { cookie: cookieHeader },
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.status).toBe(200);
     return (await res.json()) as FirmConfig;
 }
@@ -139,7 +142,7 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
         const { tradingAccount } = (await done.json()) as {
             tradingAccount: { id: string };
         };
-        const id = tradingAccount.id;
+        const { id } = tradingAccount;
         const ingest = { Authorization: "Bearer dev" };
 
         const snap = await post(
@@ -230,7 +233,7 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
             "application/problem+json"
         );
         expect(await blocked.json()).toMatchObject({
-            type: expect.stringMatching(/\/problems\/kyc-required$/u),
+            type: expect.stringMatching(kycRequiredType),
             status: 403,
             code: "kyc_required",
         });

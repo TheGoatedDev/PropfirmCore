@@ -11,11 +11,13 @@ import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, problemBody } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 
+const validationPart = /^\[(?:body|query)\.?(?<path>[^\]]*)\] (?<msg>.*)$/su;
+
 /** better-call's "[body.email] Invalid email; [body.x] …" as errors[]. */
 export function validationErrors(message = "") {
     return message
         .split("; ")
-        .map((part) => part.match(/^\[(?:body|query)\.?([^\]]*)\] (.*)$/su))
+        .map((part) => part.match(validationPart))
         .filter((m) => m !== null)
         .map(([, path, msg]) => ({ path: path ?? "", message: msg ?? "" }));
 }

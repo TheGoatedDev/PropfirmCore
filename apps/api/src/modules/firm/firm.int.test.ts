@@ -6,6 +6,9 @@ import {
 import { expect, it as test } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
+const etagPattern = /^"[0-9a-f]+"$/u;
+const contrastMessage = /needs 3:1/u;
+
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
 function cookie(res: Response): string {
@@ -15,7 +18,7 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {}
@@ -240,7 +243,7 @@ test("PUT /firm needs the current ETag as If-Match", async () => {
     };
     const got = await fetch(`${base}/firm`, { headers });
     const etag = got.headers.get("etag");
-    expect(etag).toMatch(/^"[0-9a-f]+"$/u);
+    expect(etag).toMatch(etagPattern);
     const live = await got.json();
 
     const missing = await fetch(`${base}/firm`, {
@@ -297,7 +300,7 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
 
     const pub = await fetch(`${base}/firm/brand`);
     expect(pub.status).toBe(200);
-    expect(pub.headers.get("etag")).toMatch(/^"[0-9a-f]+"$/u);
+    expect(pub.headers.get("etag")).toMatch(etagPattern);
     expect(pub.headers.get("cache-control")).toBe("no-cache");
     const body = (await pub.json()) as Record<string, unknown>;
     expect(body).toMatchObject({ name: live.name, ...brand });
@@ -325,7 +328,7 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
         errors: { path: string; message: string }[];
     };
     expect(problem.errors[0]?.path).toBe("brand.color");
-    expect(problem.errors[0]?.message).toMatch(/needs 3:1/u);
+    expect(problem.errors[0]?.message).toMatch(contrastMessage);
 
     const colored = await fetch(`${base}/firm`, {
         method: "PUT",

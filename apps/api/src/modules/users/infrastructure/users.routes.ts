@@ -22,6 +22,12 @@ import { listUsersQuerySchema } from "@/shared/pagination.ts";
 import { Problem, problem } from "@/shared/problem.ts";
 import { actorOf } from "@/shared/session.ts";
 
+// The ?banned query string as a filter; anything else means no filter.
+const bannedFilter = new Map([
+    ["true", true],
+    ["false", false],
+]);
+
 export function mountUsers(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
@@ -63,12 +69,7 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
                 q: query.q,
                 sort: query.sort,
                 role: query.role,
-                banned:
-                    query.banned === "true"
-                        ? true
-                        : query.banned === "false"
-                          ? false
-                          : undefined,
+                banned: bannedFilter.get(query.banned ?? ""),
             });
             event.set({ "app.user.count": listed.data.length });
             return c.json(listed, 200);

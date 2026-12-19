@@ -84,6 +84,7 @@ function containerWith(settle: Partial<Settle>) {
 async function root() {
     await provider.forceFlush();
     const all = spans.getFinishedSpans();
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(all).toHaveLength(1);
     return all[0];
 }
@@ -96,12 +97,12 @@ describe("worker job event", () => {
         propagation.setGlobalPropagator(new W3CTraceContextPropagator());
         trace.setGlobalTracerProvider(provider);
     });
+    beforeEach(() => spans.reset());
     afterAll(() => {
         trace.disable();
         propagation.disable();
         context.disable();
     });
-    beforeEach(() => spans.reset());
 
     it("one root event per run, linked to the request that enqueued it", async () => {
         const m = message();

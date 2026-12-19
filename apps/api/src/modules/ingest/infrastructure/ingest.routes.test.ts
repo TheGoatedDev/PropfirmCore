@@ -30,14 +30,16 @@ const auth = {
     api: {
         getSession: async () => null,
         // The apiKey plugin: "secret" is loopback's Ingest key, "other" mock's.
-        verifyApiKey: async ({ body }: { body: { key: string } }) => {
+        verifyApiKey: ({ body }: { body: { key: string } }) => {
             const broker = { secret: "loopback", other: "mock" }[body.key];
-            return broker
-                ? {
-                      valid: true,
-                      key: { id: `key_${broker}`, referenceId: broker },
-                  }
-                : { valid: false, key: null };
+            return Promise.resolve(
+                broker
+                    ? {
+                          valid: true,
+                          key: { id: `key_${broker}`, referenceId: broker },
+                      }
+                    : { valid: false, key: null }
+            );
         },
         generateOpenAPISchema: async () => ({
             paths: { "/sign-in/email": { post: {} } },
@@ -301,9 +303,7 @@ describe("ingest http", () => {
     it("503 when publish throws", async () => {
         vi.mocked(getById).mockResolvedValue(account);
         const publish: IngestPublish = {
-            snapshot: async () => {
-                throw new Error("down");
-            },
+            snapshot: () => Promise.reject(new Error("down")),
             fills: vi.fn(),
         };
         const res = await app(publish).request(

@@ -54,7 +54,7 @@ export function startCheckout(
         ) {
             return err("kyc_required" as const);
         }
-        const provider = firm.checkout.provider;
+        const { provider } = firm.checkout;
         const adapter = getAdapter(provider);
         if (!adapter) {
             return err("unknown_provider" as const);

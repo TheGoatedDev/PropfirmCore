@@ -98,10 +98,12 @@ const pathVerbs = new Set([
     "link",
 ]);
 
+const authPrefix = /^\/auth/u;
+
 /** camelCase verbNoun from method + path: POST /revoke-session → revokeSession. */
 export function deriveOperationId(method: string, path: string): string {
     const words = path
-        .replace(/^\/auth/u, "")
+        .replace(authPrefix, "")
         .split("/")
         .filter((s) => s && !s.startsWith("{"))
         .flatMap((s) => s.split("-"));
