@@ -731,6 +731,182 @@
                                                     ],
                                                     "default": "system",
                                                     "description": "Mode before a user picks one. Their own pick wins."
+                                                },
+                                                "tokens": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "light": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "background": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "border": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "input": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "ring": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                }
+                                                            },
+                                                            "additionalProperties": false
+                                                        },
+                                                        "dark": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "background": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "border": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "input": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "ring": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                }
+                                                            },
+                                                            "additionalProperties": false
+                                                        }
+                                                    },
+                                                    "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                                },
+                                                "radius": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 2,
+                                                    "description": "Corner radius in rem. Default 0.625."
                                                 }
                                             },
                                             "default": {}
@@ -1210,6 +1386,182 @@
                                                 ],
                                                 "default": "system",
                                                 "description": "Mode before a user picks one. Their own pick wins."
+                                            },
+                                            "tokens": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "light": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "background": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "card": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "card-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "popover": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "popover-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "primary": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "primary-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "secondary": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "secondary-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "muted": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "muted-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "accent": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "accent-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "brand": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "brand-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "border": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "input": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "ring": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    },
+                                                    "dark": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "background": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "card": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "card-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "popover": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "popover-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "primary": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "primary-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "secondary": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "secondary-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "muted": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "muted-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "accent": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "accent-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "brand": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "brand-foreground": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "border": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "input": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            },
+                                                            "ring": {
+                                                                "type": "string",
+                                                                "pattern": "^#[0-9a-fA-F]{6}$"
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                            },
+                                            "radius": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 2,
+                                                "description": "Corner radius in rem. Default 0.625."
                                             }
                                         },
                                         "default": {}
@@ -1632,6 +1984,182 @@
                                                     ],
                                                     "default": "system",
                                                     "description": "Mode before a user picks one. Their own pick wins."
+                                                },
+                                                "tokens": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "light": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "background": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "border": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "input": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "ring": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                }
+                                                            },
+                                                            "additionalProperties": false
+                                                        },
+                                                        "dark": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "background": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "card-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "popover-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "primary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "secondary-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "muted-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "accent-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "brand-foreground": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "border": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "input": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                },
+                                                                "ring": {
+                                                                    "type": "string",
+                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                }
+                                                            },
+                                                            "additionalProperties": false
+                                                        }
+                                                    },
+                                                    "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                                },
+                                                "radius": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 2,
+                                                    "description": "Corner radius in rem. Default 0.625."
                                                 }
                                             },
                                             "default": {}

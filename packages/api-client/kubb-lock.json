@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "ad428be7b3c9d4e0f2af34541a295ab4af49d9190f502793951982aa7b70594c",
+      "hash": "6e00c001711fa62dd843e7cc01cf7dcc3228ca8ddc06646bf0e117a4fa9ecca5",
       "sources": [
         "openapi.json"
       ]
@@ -130,8 +130,8 @@
       "output": "576e40de2ad5ac5b76aff2b3801eaf0c18aef5420e31f105161b32a1d6ce1a43"
     },
     "src/gen/clients/getFirm.ts": {
-      "source": "213ceff56f4f837756977267722ec8719d0baacfd1873fcf1f2ae3305a055934",
-      "output": "4e58e447e1c102a41666a3316510c7d51a2f69415d5e62d0f40157e3114a15ed"
+      "source": "6b29ad5364aa13d60aa285e6b604acc8cb07d97103289a1c24b54714ecb9b620",
+      "output": "adb80bb71d61c3850a635c69e10f80fb5b8f0073dda58d3d598453919281f090"
     },
     "src/gen/clients/getFirmBrand.ts": {
       "source": "dec7ce2b5d8cf881a25861d743c29daf691db18ae610617969802dc93528cf34",
@@ -266,8 +266,8 @@
       "output": "7c30a7986fdb7160b1465e469e518c5532098f8ed9922e0ab5ae06405fb443a0"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "638ed397e03abe517112d243ff9ce976c435bcdbb0c308b3c890b7c5e4363a18",
-      "output": "fa8d4d40e39c15b7481a6008455c0581fe6244b1c5baeca695af6d8a1e87754b"
+      "source": "3d07e46706a1fa3198342620c32b8f43935932d2485f0200b9305a9539155230",
+      "output": "3f4cfc0459ca18e0cd78be52994e0c8ba54b89953eab6da740a749f8e3119d21"
     },
     "src/gen/clients/replaceRole.ts": {
       "source": "a4aa675cf99db8d723bc38c5e73ba9aa2fafeef647c2fa7b243115d292a53aa0",
@@ -446,8 +446,8 @@
       "output": "13c959bbb8535d0d477acb41b9df3629e9b107f522553e816856c54337e7f044"
     },
     "src/gen/hooks/useGetFirm.ts": {
-      "source": "7277c4f9f9d2133b16d6523c5ea5d409d4b71298783344654fd0f233b9615916",
-      "output": "0452a615c204b7ff64e8f03036129f49da82db2beb9aa300ad1545517d073524"
+      "source": "6ff3d83ec1e8ebab6ad7955ee5912280f6f1ed138ffd00798fc3692e8867c481",
+      "output": "be31935948569c659e4d873857cecf2b763954eab1cc8a2fc89325f668097e4b"
     },
     "src/gen/hooks/useGetFirmBrand.ts": {
       "source": "944c4b46341607ab94fa18cb2edd14c2d1ec5266a29561879173e80dc4c0f221",
@@ -578,8 +578,8 @@
       "output": "626cba741ff4eece639270eb50f57e16288ce7bc4b4939ea7ace7617cfcd0279"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "022a3797df350c2ae663acd0030a40e4d1f9554c20c580f12bd024e65a22b391",
-      "output": "a94de7a648d6c17a5b00a3f564a82cd1fcd8b0f58edfd4e594dacda205af8570"
+      "source": "1e3af50983ee5c245f88ca9806787b74cbc01ba485a5c821327996c30e1f1288",
+      "output": "afc9ee116a517eb9676537574da94252439a0673a9980506e394b8335b1303e7"
     },
     "src/gen/hooks/useReplaceRole.ts": {
       "source": "d43745c0e1790555ea426a3b2bf778b2c5bcb4d666f2958fbc5fd65b7dec3f07",
