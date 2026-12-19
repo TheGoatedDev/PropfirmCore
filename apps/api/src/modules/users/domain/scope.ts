@@ -12,6 +12,7 @@ import type {
 } from "@propfirmcore/contracts/kyc";
 import type { Result } from "neverthrow";
 import { err, ok } from "neverthrow";
+import { kycDashboardUrl } from "@/modules/kyc/infrastructure/kyc-dashboard.ts";
 
 export interface UserRow {
     banned: boolean;
@@ -40,6 +41,7 @@ export function userOut(row: UserRow) {
         kycLastError: row.kycLastError,
         kycProvider: row.kycProvider as KycProvider | null,
         kycProviderRef: row.kycProviderRef,
+        kycDashboardUrl: kycDashboardUrl(row.kycProvider, row.kycProviderRef),
     };
 }
 

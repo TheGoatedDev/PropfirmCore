@@ -20,6 +20,7 @@ type ListUsersResponses = {
     kycLastError: ('document_unreadable' | 'document_expired' | 'document_unsupported' | 'selfie_mismatch' | 'other') | null;
     kycProvider: ('manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit') | null;
     kycProviderRef: string | null;
+    kycDashboardUrl: string | null;
   }[];
   total: number;
 });

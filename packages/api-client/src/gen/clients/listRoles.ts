@@ -22,7 +22,7 @@ type ListRolesResponses = {
       firm?: ('read' | 'write')[];
       broker?: 'credentials'[];
       checkout?: 'credentials'[];
-      kyc?: 'write'[];
+      kyc?: ('write' | 'credentials')[];
     };
     userCount: number;
   }[];

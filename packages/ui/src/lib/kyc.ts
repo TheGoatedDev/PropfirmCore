@@ -1,4 +1,8 @@
-import type { KycError, KycStatus } from "@propfirmcore/contracts/kyc";
+import type {
+    KycError,
+    KycProvider,
+    KycStatus,
+} from "@propfirmcore/contracts/kyc";
 
 export const kycStatusLabel: Record<KycStatus, string> = {
     none: "Not verified",
@@ -15,4 +19,12 @@ export const kycErrorCopy: Record<KycError, string> = {
     document_unsupported: "That document type is not accepted.",
     selfie_mismatch: "Your selfie did not match the document.",
     other: "Verification did not complete.",
+};
+
+export const kycProviderLabel: Record<KycProvider, string> = {
+    manual: "Manual",
+    stripe: "Stripe Identity",
+    sumsub: "Sumsub",
+    veriff: "Veriff",
+    didit: "Didit",
 };

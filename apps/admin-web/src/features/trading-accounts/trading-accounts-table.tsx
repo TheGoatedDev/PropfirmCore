@@ -260,7 +260,7 @@ export function TradingAccountsTable() {
                     }),
             },
             {
-                label: row.kycVerified ? "Unverify" : "Verify",
+                label: row.kycVerified ? "Mark unverified" : "Mark verified",
                 icon: <BadgeCheck />,
                 testId: `kyc-verify-${row.userId}`,
                 hidden: !can("kyc", "write"),

@@ -90,7 +90,10 @@ export function AppLayout() {
             title={name}
             user={me}
         >
-            <KycBanner me={me} />
+            {/* The return page shows the check itself. */}
+            {matches.some((m) => m.routeId === "/_app/kyc/return") ? null : (
+                <KycBanner />
+            )}
             <Outlet />
         </AppShell>
     );

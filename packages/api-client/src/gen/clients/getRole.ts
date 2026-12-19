@@ -21,7 +21,7 @@ type GetRoleResponses = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
   };
   userCount: number;
 });

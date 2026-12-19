@@ -23,7 +23,7 @@ type GetMeStatus200 = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
   };
   kycVerified: boolean;
   kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';

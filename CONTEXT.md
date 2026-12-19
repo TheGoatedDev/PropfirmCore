@@ -37,6 +37,14 @@ _Avoid_: suspended, disabled, blocked
 The Firm's check that a User is verified. Off = no check.
 _Avoid_: identity, verification, AML, onboarding
 
+**KYC status**:
+Where a User is in KYC: none, pending, requires input, verified, rejected. Only an admin changes verified or rejected (one exception: an expired document reported by the provider).
+_Avoid_: KYC state, verification status
+
+**KYC provider**:
+Who checks documents for the Firm: manual (staff, off-platform) or a hosted service (Stripe Identity, Sumsub, Veriff, Didit). We keep only the status and the provider's reference, never document data.
+_Avoid_: KYC vendor, IDV
+
 **KYC gate**:
 When KYC is on: `payout` blocks sending cash; `funded` also blocks entering a funded phase.
 _Avoid_: KYC mode, KYC stage

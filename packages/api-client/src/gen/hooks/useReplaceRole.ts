@@ -22,7 +22,7 @@ type ReplaceRoleStatus200 = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
   };
   userCount: number;
 }
@@ -38,7 +38,7 @@ type ReplaceRoleOptions = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
   };
 });
   path: ({
