@@ -32,7 +32,7 @@ export const referralCodeViewSchema = z.object({
 /** A User who signed up through your code. No name or email. */
 export const referralSchema = z.object({
     joinedAt: z.iso.datetime(),
-    /** They hold a paid Payment. */
+    /** They paid for a purchase, even if it was refunded later. */
     purchased: z.boolean(),
 });
 

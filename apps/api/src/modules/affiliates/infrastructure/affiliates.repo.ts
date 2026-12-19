@@ -62,6 +62,9 @@ export async function activeAffiliateByCode(
 }
 
 /** Users referred by `affiliateId`, by sign-up time. */
+/** Statuses a Payment only reaches by being paid first. */
+const everPaid = ["paid", "disputed", "refunded", "charged_back"] as const;
+
 export async function listReferrals(
     db: Db,
     affiliateId: string,
@@ -82,7 +85,7 @@ export async function listReferrals(
                     .where(
                         and(
                             eq(payments.userId, user.id),
-                            inArray(payments.status, ["paid", "disputed"])
+                            inArray(payments.status, everPaid)
                         )
                     )
             ),

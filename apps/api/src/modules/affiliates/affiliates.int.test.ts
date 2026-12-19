@@ -266,6 +266,9 @@ describe("commission", () => {
         expect(refund.ok).toBe(true);
         expect((await earnings(a.who)).payable).toBe(0);
         expect((await entries(a.who))[0]?.status).toBe("reversed");
+        // A refunded purchase was still bought.
+        const [ref] = await referrals(a.who);
+        expect(ref?.purchased).toBe(true);
     });
 
     it("earns nothing on a purchase that was not referred", async () => {
