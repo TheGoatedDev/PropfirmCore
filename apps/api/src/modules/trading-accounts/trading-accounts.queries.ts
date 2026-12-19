@@ -35,6 +35,8 @@ export async function listAccounts(
     db: Db,
     input: {
         who: { id: string; role: string };
+        /** Without the list Permission, only accounts on these Products. */
+        ownProductIds?: string[];
         page: number;
         pageSize: number;
         q?: string;
@@ -45,6 +47,9 @@ export async function listAccounts(
     const parts: (SQL | undefined)[] = [];
     if (!roleHasPermission(input.who.role, "tradingAccount", "list")) {
         parts.push(eq(tradingAccounts.userId, input.who.id));
+        if (input.ownProductIds) {
+            parts.push(inArray(tradingAccounts.productId, input.ownProductIds));
+        }
     }
     const q = input.q?.trim();
     if (q) {

@@ -67,7 +67,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             request: { query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Challenge products this firm sells.",
+                    description: "Products the Brand on this host sells.",
                     content: {
                         "application/json": { schema: productListSchema },
                     },
@@ -77,14 +77,15 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, firm } = c.var.scope.cradle;
+            const { auth, brand, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) {
                 throw new Problem(401);
             }
-            const products = firm.products.map((p) => ({
+            const ofBrand = firm.products.filter((p) => p.brandId === brand.id);
+            const products = ofBrand.map((p) => ({
                 ...productToWire(p, firm.checkout.currency),
                 currency: firm.checkout.currency.toUpperCase(),
                 brokers: p.brokers.map((id) => ({
@@ -121,7 +122,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db, firm } = c.var.scope.cradle;
+            const { auth, brand, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -133,6 +134,10 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const listed = await listAccounts(db, {
                 who,
                 ...query,
+                // A trader's own list shows this host's Brand; Staff see all.
+                ownProductIds: firm.products
+                    .filter((p) => p.brandId === brand.id)
+                    .map((p) => p.id),
             });
             event.set({ "app.trading_account.count": listed.data.length });
             const wire = (a: (typeof listed.data)[number]) =>

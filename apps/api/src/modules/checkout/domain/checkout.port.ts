@@ -8,6 +8,8 @@ export interface CreateCheckout {
     productId: string;
     /** Shown on the provider's payment page. */
     productName: string;
+    /** A Brand host to send the trader back to; null uses the trader URL. */
+    returnHost?: string | null;
     userId: string;
 }
 

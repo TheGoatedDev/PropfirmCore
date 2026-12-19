@@ -38,7 +38,13 @@ const EVENT_TYPE: Record<number, PaymentEventType> = {
 };
 
 const f = lifecycleFixture();
-const checkout = makeCheckout({ db: f.db, firm: f.firm, bridgeOf: f.bridgeOf });
+const checkout = makeCheckout({
+    db: f.db,
+    firm: f.firm,
+    bridgeOf: f.bridgeOf,
+    brand: f.firm.brands[0],
+    host: null,
+});
 const product = f.firm.products.find((p) => p.id === "50k");
 const fundedPhase = product?.phases.findIndex((p) => p.kind === "funded") ?? -1;
 

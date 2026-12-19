@@ -5140,7 +5140,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Challenge products this firm sells.",
+                        "description": "Products the Brand on this host sells.",
                         "content": {
                             "application/json": {
                                 "schema": {
