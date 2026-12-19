@@ -13,11 +13,13 @@ pnpm lint           # biome, per package through turbo
 pnpm typecheck
 pnpm test:unit
 pnpm test:int       # Testcontainers: Postgres and NATS in Docker
-pnpm test:e2e       # Playwright; not in CI yet, run before merging UI or flow changes
+pnpm test:e2e       # Playwright against the built apps; CI runs it on every ready PR (e2e.yml)
 pnpm db:generate    # write a migration after a schema change
 pnpm db:migrate
 pnpm generate        # export the spec, then regenerate the Kubb client from it
 ```
+
+Traces: `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 docker compose -f infra/compose.yaml --profile app --profile ui --profile o11y up -d --build`, then open Jaeger at http://localhost:16686. The API, worker and both web servers export; without the variable nothing is exported.
 
 Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADMIN_PORT` move the test ports when 3000, 5173 or 5174 are busy.
 
@@ -28,7 +30,7 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 | `apps/api` | Hono API and NATS worker. `src/main.ts` serves HTTP, `src/worker.ts` settles ingest, `src/app.ts` builds the app, `src/container.ts` the awilix container. |
 | `apps/api/src/modules/<name>` | One folder per resource (`checkout`, `payouts`, `trading-accounts`, ...). `index.ts` registers its services and mounts its routes. |
 | `apps/api/src/shared` | Cross-module HTTP code: auth, problem+json errors, idempotency, pagination, wide event. |
-| `apps/trader-web`, `apps/admin-web` | TanStack Router SPAs. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
+| `apps/trader-web`, `apps/admin-web` | TanStack Start apps: the server renders the HTML shell with the Firm brand, pages render in the browser. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
 | `apps/mock-broker`, `apps/ingest-load` | Dev broker that streams snapshots and fills; ingest load generator. |
 | `packages/db` | Drizzle schema, client and migrations (`drizzle/`). |
 | `packages/contracts` | Zod wire schemas shared by the API and the apps, plus money conversion. |

@@ -30,6 +30,59 @@ type ReplaceFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
+    tokens?: {
+      light?: {
+        background?: string;
+        foreground?: string;
+        card?: string;
+        'card-foreground'?: string;
+        popover?: string;
+        'popover-foreground'?: string;
+        primary?: string;
+        'primary-foreground'?: string;
+        secondary?: string;
+        'secondary-foreground'?: string;
+        muted?: string;
+        'muted-foreground'?: string;
+        accent?: string;
+        'accent-foreground'?: string;
+        brand?: string;
+        'brand-foreground'?: string;
+        border?: string;
+        input?: string;
+        ring?: string;
+      };
+      dark?: {
+        background?: string;
+        foreground?: string;
+        card?: string;
+        'card-foreground'?: string;
+        popover?: string;
+        'popover-foreground'?: string;
+        primary?: string;
+        'primary-foreground'?: string;
+        secondary?: string;
+        'secondary-foreground'?: string;
+        muted?: string;
+        'muted-foreground'?: string;
+        accent?: string;
+        'accent-foreground'?: string;
+        brand?: string;
+        'brand-foreground'?: string;
+        border?: string;
+        input?: string;
+        ring?: string;
+      };
+    };
+    radius?: number;
+  };
   brokers: {
     id: string;
     name: string;
@@ -123,6 +176,59 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+  };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
+    tokens?: {
+      light?: {
+        background?: string;
+        foreground?: string;
+        card?: string;
+        'card-foreground'?: string;
+        popover?: string;
+        'popover-foreground'?: string;
+        primary?: string;
+        'primary-foreground'?: string;
+        secondary?: string;
+        'secondary-foreground'?: string;
+        muted?: string;
+        'muted-foreground'?: string;
+        accent?: string;
+        'accent-foreground'?: string;
+        brand?: string;
+        'brand-foreground'?: string;
+        border?: string;
+        input?: string;
+        ring?: string;
+      };
+      dark?: {
+        background?: string;
+        foreground?: string;
+        card?: string;
+        'card-foreground'?: string;
+        popover?: string;
+        'popover-foreground'?: string;
+        primary?: string;
+        'primary-foreground'?: string;
+        secondary?: string;
+        'secondary-foreground'?: string;
+        muted?: string;
+        'muted-foreground'?: string;
+        accent?: string;
+        'accent-foreground'?: string;
+        brand?: string;
+        'brand-foreground'?: string;
+        border?: string;
+        input?: string;
+        ring?: string;
+      };
+    };
+    radius?: number;
   };
   brokers: {
     id?: string;

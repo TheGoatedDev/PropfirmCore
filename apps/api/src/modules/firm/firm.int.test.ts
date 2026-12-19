@@ -267,3 +267,86 @@ it("PUT /firm needs the current ETag as If-Match", async () => {
     expect(ok.status).toBe(200);
     expect(ok.headers.get("etag")).toBe(etag);
 });
+
+it("GET /firm/brand is public and sends only brand fields", async () => {
+    const signin = await post("/auth/sign-in/email", {
+        email: "admin@example.com",
+        password: "changeme",
+    });
+    const headers = {
+        origin: new URL(base).origin,
+        "content-type": "application/json",
+        cookie: cookie(signin),
+    };
+    const got = await fetch(`${base}/firm`, { headers });
+    const etag = got.headers.get("etag") ?? "";
+    const live = (await got.json()) as { name: string; brand: object };
+
+    const brand = {
+        logoUrl: "https://cdn.example.com/logo.svg",
+        logoDarkUrl: "/brand/logo-dark.svg",
+        faviconUrl: "/brand/favicon.ico",
+        supportEmail: "help@example.com",
+    };
+    const put = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": etag },
+        body: JSON.stringify({ ...live, brand }),
+    });
+    expect(put.status).toBe(200);
+
+    const pub = await fetch(`${base}/firm/brand`);
+    expect(pub.status).toBe(200);
+    expect(pub.headers.get("etag")).toMatch(/^"[0-9a-f]+"$/);
+    expect(pub.headers.get("cache-control")).toBe("no-cache");
+    const body = (await pub.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ name: live.name, ...brand });
+    for (const key of ["brokers", "products", "checkout", "modules", "id"]) {
+        expect(body).not.toHaveProperty(key);
+    }
+
+    const unsafe = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
+        body: JSON.stringify({
+            ...live,
+            brand: { logoUrl: "javascript:alert(1)" },
+        }),
+    });
+    expect(unsafe.status).toBe(422);
+
+    const unreadable = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
+        body: JSON.stringify({ ...live, brand: { color: "#fff59d" } }),
+    });
+    expect(unreadable.status).toBe(422);
+    const problem = (await unreadable.json()) as {
+        errors: { path: string; message: string }[];
+    };
+    expect(problem.errors[0]?.path).toBe("brand.color");
+    expect(problem.errors[0]?.message).toMatch(/needs 3:1/);
+
+    const colored = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
+        body: JSON.stringify({
+            ...live,
+            brand: { ...brand, color: "#e11d48", defaultMode: "dark" },
+        }),
+    });
+    expect(colored.status).toBe(200);
+    const themed = (await (await fetch(`${base}/firm/brand`)).json()) as {
+        defaultMode: string;
+        theme: { light: Record<string, string> };
+    };
+    expect(themed.defaultMode).toBe("dark");
+    expect(themed.theme.light.brand).toBe("#e11d48");
+
+    const restored = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": colored.headers.get("etag") ?? "" },
+        body: JSON.stringify(live),
+    });
+    expect(restored.status).toBe(200);
+});

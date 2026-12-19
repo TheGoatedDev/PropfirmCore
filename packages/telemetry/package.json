@@ -13,6 +13,10 @@
     },
     "dependencies": {
         "@opentelemetry/api": "catalog:",
+        "@opentelemetry/exporter-trace-otlp-proto": "catalog:",
+        "@opentelemetry/instrumentation-http": "catalog:",
+        "@opentelemetry/instrumentation-undici": "catalog:",
+        "@opentelemetry/sdk-node": "catalog:",
         "@opentelemetry/sdk-trace": "catalog:",
         "pino": "catalog:",
         "pino-pretty": "catalog:"
@@ -21,6 +25,7 @@
         "@opentelemetry/context-async-hooks": "catalog:",
         "@opentelemetry/core": "catalog:",
         "@types/node": "catalog:",
+        "esbuild": "catalog:",
         "typescript": "catalog:"
     }
 }

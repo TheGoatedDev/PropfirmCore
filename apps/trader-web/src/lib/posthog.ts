@@ -2,7 +2,11 @@ import type { ClientLink } from "@propfirmcore/api-client";
 import posthog from "posthog-js";
 
 // Unset in dev and tests: PostHog stays off and nothing is sent.
-const key = import.meta.env.VITE_POSTHOG_KEY;
+// Browser only: Start also imports this module on the server.
+const key =
+    typeof window === "undefined"
+        ? undefined
+        : import.meta.env.VITE_POSTHOG_KEY;
 if (key) {
     posthog.init(key, {
         api_host:

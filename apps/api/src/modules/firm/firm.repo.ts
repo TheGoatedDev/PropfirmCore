@@ -123,6 +123,7 @@ export function assembleFirm(input: {
             currency: input.firm.checkoutCurrency,
         },
         payout: { onUncoverable: input.firm.payoutOnUncoverable },
+        brand: input.firm.brand,
         brokers: input.brokers.map((br) => ({
             id: br.id,
             name: br.name,
@@ -287,6 +288,7 @@ export async function replaceFirm(
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
+                brand: cfg.brand,
             })
             .onConflictDoUpdate({
                 target: firms.id,
@@ -301,6 +303,7 @@ export async function replaceFirm(
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
                     payoutOnUncoverable: cfg.payout.onUncoverable,
+                    brand: cfg.brand,
                 },
             });
         const existingBrokers = new Set(

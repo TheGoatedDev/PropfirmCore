@@ -2,6 +2,11 @@ import { hasPermission } from "@propfirmcore/access";
 import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
 import type { Action, Resource } from "@propfirmcore/contracts/roles";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
+import {
+    BrandLogo,
+    useBrand,
+    useDocumentTitle,
+} from "@propfirmcore/ui/components/brand";
 import { useQueryClient } from "@tanstack/react-query";
 import {
     getRouteApi,
@@ -17,6 +22,7 @@ import {
     House,
     Landmark,
     Package,
+    Palette,
     ShieldCheck,
     Users,
     Wallet,
@@ -34,6 +40,16 @@ export function AppLayout() {
     const matches = useMatches();
     const can = <R extends Resource>(resource: R, action: Action<R>) =>
         hasPermission(me.permissions, resource, action);
+    const brand = useBrand();
+    const name = brand ? `${brand.name} Admin` : "Admin";
+    const crumbs = matches
+        .filter((m) => m.staticData.crumb)
+        .map((m) => ({
+            label: m.staticData.crumb ?? "",
+            to: m.pathname,
+        }));
+
+    useDocumentTitle(crumbs.at(-1)?.label, name);
 
     async function handleSignOut() {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
@@ -48,19 +64,19 @@ export function AppLayout() {
 
     return (
         <AppShell
-            title="Admin"
+            title={name}
             user={me}
             error={error}
             onSignOut={() => void handleSignOut()}
             logo={
                 <Link
                     to="/"
-                    className="flex items-center gap-2 text-lg font-semibold"
+                    className="flex min-w-0 items-center gap-2 text-lg font-semibold"
                 >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-                        <Building2 className="size-5" />
+                    <BrandLogo />
+                    <span className="shrink-0">
+                        {brand?.logoUrl ? "Admin" : name}
                     </span>
-                    <span>Admin</span>
                 </Link>
             }
             sidebar={
@@ -76,10 +92,22 @@ export function AppLayout() {
                     {can("firm", "read") && (
                         <Link
                             to="/firm"
+                            activeOptions={{ exact: true }}
                             className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
                             data-testid="nav-firm"
                         >
                             <SidebarItem icon={<Building2 />}>Firm</SidebarItem>
+                        </Link>
+                    )}
+                    {can("firm", "read") && (
+                        <Link
+                            to="/firm/branding"
+                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            data-testid="nav-branding"
+                        >
+                            <SidebarItem icon={<Palette />}>
+                                Branding
+                            </SidebarItem>
                         </Link>
                     )}
                     {can("firm", "read") && (
@@ -153,12 +181,7 @@ export function AppLayout() {
                     </Link>
                 </nav>
             }
-            crumbs={matches
-                .filter((m) => m.staticData.crumb)
-                .map((m) => ({
-                    label: m.staticData.crumb ?? "",
-                    to: m.pathname,
-                }))}
+            crumbs={crumbs}
             onCrumb={(to) => void navigate({ to })}
         >
             <Outlet />

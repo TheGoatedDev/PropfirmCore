@@ -1,0 +1,1 @@
+ALTER TABLE "firm" ADD COLUMN "brand" jsonb DEFAULT '{}'::jsonb NOT NULL;

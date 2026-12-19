@@ -15,8 +15,10 @@
         "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
     },
     "dependencies": {
+        "@propfirmcore/telemetry": "workspace:*",
         "@base-ui/react": "catalog:",
         "@hookform/resolvers": "catalog:",
+        "@propfirmcore/contracts": "workspace:*",
         "@tanstack/charts": "catalog:",
         "@tanstack/react-table": "catalog:",
         "class-variance-authority": "catalog:",

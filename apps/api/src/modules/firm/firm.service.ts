@@ -1,3 +1,4 @@
+import { brandView } from "@propfirmcore/contracts/brand";
 import { firmFromWire, firmToWire } from "@propfirmcore/contracts/firm";
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
@@ -16,6 +17,10 @@ export function makeFirm({
         /** The Firm config this request saw, on the wire. */
         view() {
             return firmToWire(firmView(firm, secrets));
+        },
+        /** Public brand fields only. */
+        brand() {
+            return brandView(firm.name, firm.brand);
         },
         /** The live config now, which If-Match is checked against. */
         liveView() {

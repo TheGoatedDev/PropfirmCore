@@ -10,6 +10,10 @@ Eval, then funded, then payout split. Fits a challenge mill or a retail prop fir
 The business that sells products on this stack. One per stack.
 _Avoid_: tenant, organization, brand, mill
 
+**Brand**:
+How the Firm looks to everyone, signed in or not: name, logos, favicon, support email, brand colour, default mode, surface colours, corner radius. Public. One per Firm. Never changes status colours.
+_Avoid_: theme, skin, white label, tenant
+
 **User**:
 A login identity. May own many trading accounts, or none.
 

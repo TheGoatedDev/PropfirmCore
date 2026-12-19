@@ -27,6 +27,10 @@ test("trader buys, admin completes", async ({ browser }) => {
     await admin.getByTestId("sign-in-submit").click();
     await expect(admin.getByTestId("home-heading")).toBeVisible();
     await admin.getByTestId("nav-payments").click();
+    // Routes load lazily: wait for the page before using its filter.
+    await expect(
+        admin.getByRole("navigation", { name: "breadcrumb" }),
+    ).toContainText("Payments");
     await admin.getByTestId("table-filter").fill(paymentId ?? "");
     const completed = admin.waitForResponse(
         (r) => r.url().includes("/complete") && r.ok(),

@@ -8,8 +8,13 @@ import {
     traderUrl,
 } from "@propfirmcore/test-utils/ports";
 
-/** The SPAs proxy /api to the test API, wherever it listens. */
-const webEnv = { API_PORT: apiPort };
+/**
+ * Built apps behind a local stand-in for Caddy, as in production. BRAND_TTL_MS
+ * 0: a brand an admin saves shows on the next page load.
+ */
+const webEnv = { API_PORT: apiPort, BRAND_TTL_MS: "0" };
+const serveWeb = (app: string, port: string) =>
+    `node --experimental-strip-types packages/test-utils/src/serve-web.ts ${app} ${port}`;
 
 export default defineConfig({
     fullyParallel: false,
@@ -44,16 +49,18 @@ export default defineConfig({
             timeout: 120_000,
         },
         {
-            command: "pnpm --filter @propfirmcore/trader-web dev",
+            command: serveWeb("trader-web", traderPort),
             url: traderUrl,
-            env: { ...webEnv, TRADER_WEB_PORT: traderPort },
+            env: webEnv,
             reuseExistingServer: false,
+            timeout: 180_000,
         },
         {
-            command: "pnpm --filter @propfirmcore/admin-web dev",
+            command: serveWeb("admin-web", adminPort),
             url: adminUrl,
-            env: { ...webEnv, ADMIN_WEB_PORT: adminPort },
+            env: webEnv,
             reuseExistingServer: false,
+            timeout: 180_000,
         },
     ],
 });

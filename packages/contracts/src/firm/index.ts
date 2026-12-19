@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brandSchema, refineBrand } from "#/brand/index.ts";
 import {
     currencyCodeSchema,
     fromMinor,
@@ -337,6 +338,7 @@ const firmFields = {
     modules: modulesSchema,
     checkout: checkoutSchema,
     payout: firmPayoutSchema,
+    brand: brandSchema.superRefine(refineBrand).prefault({}),
 };
 
 /**

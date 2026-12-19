@@ -13,6 +13,8 @@ export const testAppEnv = {
     CORS_ORIGINS: `${traderUrl},${adminUrl}`,
     BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
     BOOTSTRAP_ADMIN_PASSWORD: "changeme",
+    // Specs expect the loopback broker; a shell or act run with .env loaded points at the mock one.
+    FIRM_CONFIG_PATH: "@propfirmcore/config/firm.example.json",
 };
 
 export type Infra = {

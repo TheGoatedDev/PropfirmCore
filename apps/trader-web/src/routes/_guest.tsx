@@ -1,13 +1,15 @@
 import { getMeQueryKey } from "@propfirmcore/api-client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { GuestLayout } from "@/features/auth/guest-layout.tsx";
-import { fetchMe } from "@/lib/api.ts";
+import { loadMe } from "@/lib/api.ts";
 
 export const Route = createFileRoute("/_guest")({
+    // Runs on the server for the first request: redirects before any HTML.
+    ssr: "data-only",
     beforeLoad: async ({ context }) => {
         const me = await context.queryClient.query({
             queryKey: getMeQueryKey(),
-            queryFn: fetchMe,
+            queryFn: loadMe,
             staleTime: "static",
         });
         if (me) throw redirect({ to: "/" });

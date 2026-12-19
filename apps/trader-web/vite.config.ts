@@ -1,11 +1,19 @@
 import tailwindcss from "@tailwindcss/vite";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
     resolve: { tsconfigPaths: true },
-    plugins: [tanstackRouter({ target: "react" }), react(), tailwindcss()],
+    // React's plugin must come after Start's.
+    // Nitro only for the build: in dev its handler answers /api before the proxy.
+    plugins: [
+        tanstackStart(),
+        command === "build" && nitro(),
+        react(),
+        tailwindcss(),
+    ],
     server: {
         port: Number(process.env.TRADER_WEB_PORT ?? 5173),
         proxy: {
@@ -15,4 +23,4 @@ export default defineConfig({
             },
         },
     },
-});
+}));

@@ -60,7 +60,7 @@ function SaveBar({
     testId?: string;
 }) {
     return (
-        <div className="sticky bottom-0 -mx-6 mt-2 flex items-center justify-end gap-3 border-t bg-background/85 px-6 py-3 backdrop-blur-md">
+        <div className="sticky bottom-0 -mx-6 mt-2 flex items-center justify-end gap-3 border-t bg-background px-6 py-3">
             <FormMessage className="mr-auto">{error}</FormMessage>
             <span className="text-sm text-muted-foreground" aria-live="polite">
                 {dirty ? "Unsaved changes" : "All changes saved"}

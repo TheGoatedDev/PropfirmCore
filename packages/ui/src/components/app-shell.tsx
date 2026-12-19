@@ -29,7 +29,8 @@ import {
 
 export type Crumb = { label: string; to: string };
 
-const SidebarCollapsedContext = createContext(false);
+/** True while the sidebar is the icon rail. */
+export const SidebarCollapsedContext = createContext(false);
 
 export function SidebarItem({
     icon,
@@ -123,7 +124,9 @@ export function AppShell({
                             collapsed && "[&_a>span:last-child]:hidden",
                         )}
                     >
-                        {brand}
+                        <SidebarCollapsedContext.Provider value={collapsed}>
+                            {brand}
+                        </SidebarCollapsedContext.Provider>
                     </div>
                     <SidebarCollapsedContext.Provider value={collapsed}>
                         <TooltipProvider delay={0}>

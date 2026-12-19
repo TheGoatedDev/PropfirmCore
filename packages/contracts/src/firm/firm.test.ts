@@ -386,3 +386,30 @@ describe("parseFirmConfig", () => {
         expect(parseFirmConfig(JSON.parse(json)).name).toBe("Acme");
     });
 });
+
+describe("brand", () => {
+    it("refuses a brand colour that fails contrast, at brand.color", () => {
+        const r = firmConfigSchema.safeParse({
+            ...valid,
+            brand: { color: "#fff59d" },
+        });
+        expect(r.success).toBe(false);
+        expect(r.error?.issues[0]?.path).toEqual(["brand", "color"]);
+        expect(r.error?.issues[0]?.message).toMatch(/needs 3:1/);
+    });
+
+    it("defaults to empty on a config without one", () => {
+        expect(parseFirmConfig(valid).brand).toEqual({
+            defaultMode: "system",
+        });
+    });
+
+    it("rejects an unsafe logo URL", () => {
+        const r = firmConfigSchema.safeParse({
+            ...valid,
+            brand: { logoUrl: "http://example.com/x.png" },
+        });
+        expect(r.success).toBe(false);
+        expect(r.error?.issues[0]?.path).toEqual(["brand", "logoUrl"]);
+    });
+});

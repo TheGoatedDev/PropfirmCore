@@ -9,7 +9,8 @@
         "./infra": "./src/infra.ts",
         "./firm-fixture": "./src/firm-fixture.ts",
         "./vitest-global-setup": "./src/vitest-global-setup.ts",
-        "./start-api-worker": "./src/start-api-worker.ts"
+        "./start-api-worker": "./src/start-api-worker.ts",
+        "./edge": "./src/edge.ts"
     },
     "scripts": {
         "typecheck": "tsc --noEmit -p tsconfig.json",

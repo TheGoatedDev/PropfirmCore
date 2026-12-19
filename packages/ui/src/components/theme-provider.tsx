@@ -5,6 +5,7 @@ import {
     useEffect,
     useState,
 } from "react";
+import { useBrand } from "./brand";
 
 type Theme = "dark" | "light" | "system";
 
@@ -28,26 +29,31 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({
     children,
-    defaultTheme = "system",
+    defaultTheme,
     storageKey = "vite-ui-theme",
 }: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(
-        () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
+    const brand = useBrand();
+    // The user's own pick wins; until then follow the Firm's default mode.
+    const [stored, setStored] = useState<Theme | null>(
+        () => localStorage.getItem(storageKey) as Theme | null,
     );
+    const theme = stored ?? defaultTheme ?? brand?.defaultMode ?? "system";
 
     useEffect(() => {
         const root = window.document.documentElement;
         root.classList.remove("light", "dark");
-        if (theme === "system") {
-            const systemTheme = window.matchMedia(
-                "(prefers-color-scheme: dark)",
-            ).matches
-                ? "dark"
-                : "light";
-            root.classList.add(systemTheme);
+        if (theme !== "system") {
+            root.classList.add(theme);
             return;
         }
-        root.classList.add(theme);
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            root.classList.toggle("dark", media.matches);
+            root.classList.toggle("light", !media.matches);
+        };
+        apply();
+        media.addEventListener("change", apply);
+        return () => media.removeEventListener("change", apply);
     }, [theme]);
 
     return (
@@ -56,7 +62,7 @@ export function ThemeProvider({
                 theme,
                 setTheme: (next) => {
                     localStorage.setItem(storageKey, next);
-                    setTheme(next);
+                    setStored(next);
                 },
             }}
         >
