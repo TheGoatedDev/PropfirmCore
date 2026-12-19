@@ -6,12 +6,37 @@
         <title>Admin</title>
         <script>
             (() => {
-                var t = localStorage.getItem("vite-ui-theme") || "system";
+                // Before first paint: the last Firm brand (see BrandProvider)
+                // and the user's mode, so a returning visitor sees no flash.
+                var b = null;
+                try {
+                    b = JSON.parse(localStorage.getItem("firm-brand"));
+                } catch (e) {}
+                var t =
+                    localStorage.getItem("vite-ui-theme") ||
+                    (b && b.defaultMode) ||
+                    "system";
                 var dark =
                     t === "dark" ||
                     (t === "system" &&
                         matchMedia("(prefers-color-scheme: dark)").matches);
                 if (dark) document.documentElement.classList.add("dark");
+                if (b && b.theme) {
+                    const d = (m) =>
+                        Object.keys(m || {})
+                            .map((k) => "--" + k + ":" + m[k] + ";")
+                            .join("");
+                    const s = document.createElement("style");
+                    s.id = "firm-brand";
+                    s.textContent =
+                        (b.theme.radius
+                            ? ":root:root{--radius:" + b.theme.radius + ";}"
+                            : "") +
+                        ":root:not(.dark){" + d(b.theme.light) + "}" +
+                        ":root.dark{" + d(b.theme.dark) + "}";
+                    document.head.append(s);
+                }
+                if (b && b.name) document.title = b.name + " Admin";
             })();
         </script>
     </head>

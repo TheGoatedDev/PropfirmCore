@@ -35,6 +35,8 @@ type ReplaceFirmResponses = {
     logoDarkUrl?: string;
     faviconUrl?: string;
     supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
   };
   brokers: {
     id: string;
@@ -135,6 +137,8 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
     logoDarkUrl?: string;
     faviconUrl?: string;
     supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
   };
   brokers: {
     id?: string;

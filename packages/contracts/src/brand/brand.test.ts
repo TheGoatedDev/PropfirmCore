@@ -23,8 +23,13 @@ describe("isAssetUrl", () => {
 });
 
 describe("brandSchema", () => {
-    it("is empty by default", () => {
-        expect(brandSchema.parse({})).toEqual({});
+    it("defaults to system mode and nothing else", () => {
+        expect(brandSchema.parse({})).toEqual({ defaultMode: "system" });
+    });
+
+    it("rejects a colour that is not #rrggbb", () => {
+        expect(brandSchema.safeParse({ color: "red" }).success).toBe(false);
+        expect(brandSchema.safeParse({ color: "#e11d48" }).success).toBe(true);
     });
 
     it("names the bad field", () => {
@@ -42,12 +47,14 @@ describe("brandSchema", () => {
 
 describe("brandView", () => {
     it("sends nulls for unset fields", () => {
-        expect(brandView("Acme", {})).toEqual({
+        expect(brandView("Acme", { defaultMode: "system" })).toEqual({
             name: "Acme",
             logoUrl: null,
             logoDarkUrl: null,
             faviconUrl: null,
             supportEmail: null,
+            defaultMode: "system",
+            theme: { light: {}, dark: {}, radius: null },
         });
     });
 });

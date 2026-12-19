@@ -16,6 +16,16 @@ type GetFirmBrandStatus200 = {
   logoDarkUrl: string | null;
   faviconUrl: string | null;
   supportEmail: string | null;
+  defaultMode: 'light' | 'dark' | 'system';
+  theme: {
+    light: {
+      [key: string]: string;
+    };
+    dark: {
+      [key: string]: string;
+    };
+    radius: string | null;
+  };
 }
 
 export const getFirmBrandQueryKey = () => [{ url: '/firm/brand' }] as const

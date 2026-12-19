@@ -36,6 +36,8 @@ type ReplaceFirmStatus200 = {
     logoDarkUrl?: string;
     faviconUrl?: string;
     supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
   };
   brokers: {
     id: string;
@@ -116,6 +118,8 @@ type ReplaceFirmOptions = {
     logoDarkUrl?: string;
     faviconUrl?: string;
     supportEmail?: string;
+    color?: string;
+    defaultMode?: 'light' | 'dark' | 'system';
   };
   brokers: {
     id?: string;

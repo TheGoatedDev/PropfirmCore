@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "3a574e68ee8498d25714d8f1bc4c808258334793baf0bf4c40ee89f35bf4d291",
+      "hash": "ad428be7b3c9d4e0f2af34541a295ab4af49d9190f502793951982aa7b70594c",
       "sources": [
         "openapi.json"
       ]
@@ -130,12 +130,12 @@
       "output": "576e40de2ad5ac5b76aff2b3801eaf0c18aef5420e31f105161b32a1d6ce1a43"
     },
     "src/gen/clients/getFirm.ts": {
-      "source": "aa0fe65bee799608fbde0d58c32f76217388aea1b3690497c6f3d62abaa26169",
-      "output": "d4b2aee039f118b66ca244b878cc0c822548c4acc9f8e301057f33fe2e680141"
+      "source": "213ceff56f4f837756977267722ec8719d0baacfd1873fcf1f2ae3305a055934",
+      "output": "4e58e447e1c102a41666a3316510c7d51a2f69415d5e62d0f40157e3114a15ed"
     },
     "src/gen/clients/getFirmBrand.ts": {
-      "source": "ea64909f7564d26a77c82f8ed17ad4d96aaae4ff94dfb97a7cfefa9ed7c69489",
-      "output": "cadf4321a3f566d5c08701e247d470be04972b100e33cccfb83a7acad7ccd3ba"
+      "source": "dec7ce2b5d8cf881a25861d743c29daf691db18ae610617969802dc93528cf34",
+      "output": "e5930c70b546170cc9824a7629249c5888ce7c259e0a0a77e92729503a18b891"
     },
     "src/gen/clients/getIngestTradingAccount.ts": {
       "source": "aeaf4321cfc9743ad39aff9e416805c147ce1d0578247e8ab09d4c024d0137b4",
@@ -266,8 +266,8 @@
       "output": "7c30a7986fdb7160b1465e469e518c5532098f8ed9922e0ab5ae06405fb443a0"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "0b412c33ef0e45f606e60473b6467ad6d3f9131f2c8c1cc6e877bab5326214ea",
-      "output": "1963d92a73da02cdb4f434a658fe67b96bdbba51835eff29ffba071e62ab3051"
+      "source": "638ed397e03abe517112d243ff9ce976c435bcdbb0c308b3c890b7c5e4363a18",
+      "output": "fa8d4d40e39c15b7481a6008455c0581fe6244b1c5baeca695af6d8a1e87754b"
     },
     "src/gen/clients/replaceRole.ts": {
       "source": "a4aa675cf99db8d723bc38c5e73ba9aa2fafeef647c2fa7b243115d292a53aa0",
@@ -446,12 +446,12 @@
       "output": "13c959bbb8535d0d477acb41b9df3629e9b107f522553e816856c54337e7f044"
     },
     "src/gen/hooks/useGetFirm.ts": {
-      "source": "c8055daf70e7a6230085548bd27bd41e6b65f4b2d9ab78db86ed340b549b3467",
-      "output": "8b937e356c72809cb860a00da934048d00aedb2d7fd06fbba2a1daa86d47144d"
+      "source": "7277c4f9f9d2133b16d6523c5ea5d409d4b71298783344654fd0f233b9615916",
+      "output": "0452a615c204b7ff64e8f03036129f49da82db2beb9aa300ad1545517d073524"
     },
     "src/gen/hooks/useGetFirmBrand.ts": {
-      "source": "42b823d6a5ce63bf4354b78290f84f34817b73b97a6a77ecd708524879e8e083",
-      "output": "76aca40a540ec98232c88929d299e0ae342603164b76416fa9c1994ee408d2db"
+      "source": "944c4b46341607ab94fa18cb2edd14c2d1ec5266a29561879173e80dc4c0f221",
+      "output": "c11aa2ad8fd36aaeed044ec3317493f2339188fba551afc9ccd4ee483c014dfc"
     },
     "src/gen/hooks/useGetIngestTradingAccount.ts": {
       "source": "59e23fbee97d99983d855df566f1cc5502c83d3d10f84212d2b06ea076be1415",
@@ -578,8 +578,8 @@
       "output": "626cba741ff4eece639270eb50f57e16288ce7bc4b4939ea7ace7617cfcd0279"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "5fd587a108208fded2a4c9e663c54787eb4b10035b94e00218db36d064497b19",
-      "output": "ff152d7d0783d9a01b7b27252093a50c24390570ad40ce0d7edb3cfad37f7ca5"
+      "source": "022a3797df350c2ae663acd0030a40e4d1f9554c20c580f12bd024e65a22b391",
+      "output": "a94de7a648d6c17a5b00a3f564a82cd1fcd8b0f58edfd4e594dacda205af8570"
     },
     "src/gen/hooks/useReplaceRole.ts": {
       "source": "d43745c0e1790555ea426a3b2bf778b2c5bcb4d666f2958fbc5fd65b7dec3f07",

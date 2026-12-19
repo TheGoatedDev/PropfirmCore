@@ -13,7 +13,7 @@ function renderForm(onSave = vi.fn()) {
     render(
         <BrandingForm
             name="Acme"
-            brand={{ supportEmail: "help@acme.test" }}
+            brand={{ supportEmail: "help@acme.test", defaultMode: "system" }}
             onSave={onSave}
             saving={false}
         />,
@@ -33,6 +33,7 @@ describe("BrandingForm", () => {
         expect(onSave).toHaveBeenCalledWith({
             logoUrl: "https://cdn.acme.test/logo.svg",
             supportEmail: "help@acme.test",
+            defaultMode: "system",
         });
     });
 
@@ -48,6 +49,30 @@ describe("BrandingForm", () => {
             ),
         ).toBeTruthy();
         expect(logo.getAttribute("aria-invalid")).toBe("true");
+        expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("saves a brand colour and default mode", async () => {
+        const onSave = renderForm();
+        await userEvent.type(screen.getByTestId("brand-color"), "#e11d48");
+        await userEvent.click(screen.getByTestId("choice-dark"));
+        await userEvent.click(screen.getByTestId("brand-save"));
+
+        expect(onSave).toHaveBeenCalledWith({
+            supportEmail: "help@acme.test",
+            color: "#e11d48",
+            defaultMode: "dark",
+        });
+    });
+
+    it("blocks a colour that fails contrast and says why", async () => {
+        const onSave = renderForm();
+        await userEvent.type(screen.getByTestId("brand-color"), "#fff59d");
+        await userEvent.click(screen.getByTestId("brand-save"));
+
+        expect(
+            (await screen.findByTestId("brand-color-error")).textContent,
+        ).toMatch(/on background is .* in light mode; needs 3:1/);
         expect(onSave).not.toHaveBeenCalled();
     });
 });

@@ -11,7 +11,7 @@ The business that sells products on this stack. One per stack.
 _Avoid_: tenant, organization, brand, mill
 
 **Brand**:
-How the Firm looks to everyone, signed in or not: name, logos, favicon, support email. Public. One per Firm.
+How the Firm looks to everyone, signed in or not: name, logos, favicon, support email, brand colour, default mode. Public. One per Firm. Never changes status colours.
 _Avoid_: theme, skin, white label, tenant
 
 **User**:

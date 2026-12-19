@@ -1,4 +1,4 @@
-import type { BrandView } from "@propfirmcore/contracts/brand";
+import { type BrandView, themeCss } from "@propfirmcore/contracts/brand";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { Building2 } from "lucide-react";
 import {
@@ -38,6 +38,19 @@ function setFavicon(href: string | null) {
     link.href = href;
 }
 
+export const brandStyleId = "firm-brand";
+
+/** Writes the Firm's tokens into one style tag over the shipped theme. */
+export function applyTheme(theme: BrandView["theme"]) {
+    let style = document.getElementById(brandStyleId);
+    if (!style) {
+        style = document.createElement("style");
+        style.id = brandStyleId;
+        document.head.append(style);
+    }
+    style.textContent = themeCss(theme);
+}
+
 /**
  * Loads the Firm brand and applies the favicon. Starts from the last copy in
  * localStorage, so a returning visitor sees the brand at once.
@@ -75,7 +88,9 @@ export function BrandProvider({
     }, [load, setBrand]);
 
     useEffect(() => {
-        if (brand) setFavicon(brand.faviconUrl);
+        if (!brand) return;
+        setFavicon(brand.faviconUrl);
+        applyTheme(brand.theme);
     }, [brand]);
 
     return (

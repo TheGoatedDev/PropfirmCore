@@ -14,6 +14,16 @@ type GetFirmBrandResponses = {
   logoDarkUrl: string | null;
   faviconUrl: string | null;
   supportEmail: string | null;
+  defaultMode: 'light' | 'dark' | 'system';
+  theme: {
+    light: {
+      [key: string]: string;
+    };
+    dark: {
+      [key: string]: string;
+    };
+    radius: string | null;
+  };
 });
   '406': Problem;
   '504': Problem;

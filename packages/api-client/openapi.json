@@ -504,6 +504,41 @@
                                         "supportEmail": {
                                             "type": "string",
                                             "nullable": true
+                                        },
+                                        "defaultMode": {
+                                            "type": "string",
+                                            "enum": [
+                                                "light",
+                                                "dark",
+                                                "system"
+                                            ]
+                                        },
+                                        "theme": {
+                                            "type": "object",
+                                            "properties": {
+                                                "light": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "dark": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "radius": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "required": [
+                                                "light",
+                                                "dark",
+                                                "radius"
+                                            ],
+                                            "description": "CSS custom properties (without --) over the shipped theme, per mode."
                                         }
                                     },
                                     "required": [
@@ -511,7 +546,9 @@
                                         "logoUrl",
                                         "logoDarkUrl",
                                         "faviconUrl",
-                                        "supportEmail"
+                                        "supportEmail",
+                                        "defaultMode",
+                                        "theme"
                                     ]
                                 }
                             }
@@ -679,6 +716,21 @@
                                                 "supportEmail": {
                                                     "type": "string",
                                                     "format": "email"
+                                                },
+                                                "color": {
+                                                    "type": "string",
+                                                    "pattern": "^#[0-9a-fA-F]{6}$",
+                                                    "description": "Brand colour. Brand, primary and ring derive from it in both modes."
+                                                },
+                                                "defaultMode": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "light",
+                                                        "dark",
+                                                        "system"
+                                                    ],
+                                                    "default": "system",
+                                                    "description": "Mode before a user picks one. Their own pick wins."
                                                 }
                                             },
                                             "default": {}
@@ -1143,6 +1195,21 @@
                                             "supportEmail": {
                                                 "type": "string",
                                                 "format": "email"
+                                            },
+                                            "color": {
+                                                "type": "string",
+                                                "pattern": "^#[0-9a-fA-F]{6}$",
+                                                "description": "Brand colour. Brand, primary and ring derive from it in both modes."
+                                            },
+                                            "defaultMode": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "light",
+                                                    "dark",
+                                                    "system"
+                                                ],
+                                                "default": "system",
+                                                "description": "Mode before a user picks one. Their own pick wins."
                                             }
                                         },
                                         "default": {}
@@ -1550,6 +1617,21 @@
                                                 "supportEmail": {
                                                     "type": "string",
                                                     "format": "email"
+                                                },
+                                                "color": {
+                                                    "type": "string",
+                                                    "pattern": "^#[0-9a-fA-F]{6}$",
+                                                    "description": "Brand colour. Brand, primary and ring derive from it in both modes."
+                                                },
+                                                "defaultMode": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "light",
+                                                        "dark",
+                                                        "system"
+                                                    ],
+                                                    "default": "system",
+                                                    "description": "Mode before a user picks one. Their own pick wins."
                                                 }
                                             },
                                             "default": {}

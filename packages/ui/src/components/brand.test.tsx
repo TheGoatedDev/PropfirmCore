@@ -6,10 +6,12 @@ import {
     BrandLogo,
     BrandProvider,
     brandStorageKey,
+    brandStyleId,
     documentTitle,
     GuestBrand,
     useBrand,
 } from "./brand";
+import { ThemeProvider, useTheme } from "./theme-provider";
 
 const acme: BrandView = {
     name: "Acme",
@@ -17,6 +19,8 @@ const acme: BrandView = {
     logoDarkUrl: null,
     faviconUrl: "/favicon.ico",
     supportEmail: null,
+    defaultMode: "system",
+    theme: { light: {}, dark: {}, radius: null },
 };
 
 beforeEach(() => localStorage.clear());
@@ -98,6 +102,62 @@ describe("BrandLogo", () => {
         const dark = screen.getByTestId("brand-logo-dark");
         expect(light.className).toContain("dark:hidden");
         expect(dark.className).toContain("hidden dark:block");
+    });
+});
+
+describe("theme", () => {
+    it("writes the Firm tokens into one style tag", async () => {
+        render(
+            <BrandProvider
+                load={() =>
+                    Promise.resolve({
+                        ...acme,
+                        theme: {
+                            light: { brand: "#e11d48" },
+                            dark: { brand: "#ff8fa3" },
+                            radius: null,
+                        },
+                    })
+                }
+            >
+                <Name />
+            </BrandProvider>,
+        );
+        await waitFor(() =>
+            expect(document.getElementById(brandStyleId)?.textContent).toBe(
+                ":root:not(.dark){--brand:#e11d48;}:root.dark{--brand:#ff8fa3;}",
+            ),
+        );
+    });
+
+    function Mode() {
+        return <span data-testid="mode">{useTheme().theme}</span>;
+    }
+    const dark = () =>
+        render(
+            <BrandProvider
+                load={() => Promise.resolve({ ...acme, defaultMode: "dark" })}
+            >
+                <ThemeProvider>
+                    <Mode />
+                </ThemeProvider>
+            </BrandProvider>,
+        );
+
+    it("follows the Firm default mode until the user picks", async () => {
+        dark();
+        await waitFor(() =>
+            expect(screen.getByTestId("mode").textContent).toBe("dark"),
+        );
+        expect(document.documentElement.classList.contains("dark")).toBe(true);
+    });
+
+    it("keeps the user's own pick over the Firm default", async () => {
+        localStorage.setItem("vite-ui-theme", "light");
+        dark();
+        await screen.findByTestId("mode");
+        await new Promise((r) => setTimeout(r, 0));
+        expect(screen.getByTestId("mode").textContent).toBe("light");
     });
 });
 
