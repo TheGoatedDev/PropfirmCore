@@ -29,6 +29,8 @@ export const env = createEnv({
         FIRM_CONFIG_PATH: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),
+        /** Only on the public demo: allows `demo:reset` and shows the demo notice. */
+        DEMO_RESET: z.literal("enabled").optional(),
     },
     runtimeEnv: process.env,
     emptyStringAsUndefined: true,

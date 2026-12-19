@@ -8,6 +8,7 @@
         "dev:worker": "tsx watch --env-file=../../.env.example --import ./src/instrumentation.ts src/worker.ts",
         "start": "tsx --import ./src/instrumentation.ts src/main.ts",
         "start:worker": "tsx --import ./src/instrumentation.ts src/worker.ts",
+        "demo:reset": "tsx --import ./src/instrumentation.ts src/demo/reset.ts",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "openapi": "tsx src/export-openapi.ts",
         "lint": "biome check .",

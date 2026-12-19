@@ -1,5 +1,7 @@
 # Deploy pipeline waits for a hosting choice
 
+Superseded for production by ADR 0030. Review environments and UAT are still deferred.
+
 The pipeline standard has review environments on a `deploy-review` label, an optional UAT, production deploys by tag from `versioning.yml`, and reusable `_deploy.yml` and `_teardown.yml`. All of them need a deploy target, and hosting is not chosen.
 
 For now the repo has only `ci.yml` (PR checks), `versioning.yml` (Release Please, tags `v1.2.3`) and `release-images.yml`, which `versioning.yml` dispatches on each release to push the api, trader-web, admin-web and mock-broker images to `ghcr.io` (amd64; tags `1.2.3`, `1.2`, `sha-<sha>`, and `latest` for the newest release). `_deploy.yml` can pull those images by `sha-<sha>` when hosting is chosen. There is no `deploy-review.yml`, `deploy-uat.yml`, `deploy-prod.yml`, `_deploy.yml` or `_teardown.yml`, and `versioning.yml` does not dispatch a production deploy.
