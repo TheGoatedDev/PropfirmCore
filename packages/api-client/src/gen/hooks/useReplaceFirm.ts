@@ -23,7 +23,6 @@ type ReplaceFirmStatus200 = {
       gate: 'payout' | 'funded';
       provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
@@ -151,7 +150,6 @@ type ReplaceFirmOptions = {
       gate: 'payout' | 'funded';
       provider?: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';

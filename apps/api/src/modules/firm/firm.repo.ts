@@ -119,7 +119,6 @@ export function assembleFirm(input: {
                 gate: input.firm.modulesKycGate,
                 provider: input.firm.modulesKycProvider as KycProvider,
             },
-            multiBrand: input.firm.modulesMultiBrand,
         },
         checkout: {
             provider: input.firm.checkoutProvider,
@@ -357,7 +356,6 @@ export async function replaceFirm(
                 modulesKyc: cfg.modules.kyc.enabled,
                 modulesKycGate: cfg.modules.kyc.gate,
                 modulesKycProvider: cfg.modules.kyc.provider,
-                modulesMultiBrand: cfg.modules.multiBrand,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
@@ -373,7 +371,6 @@ export async function replaceFirm(
                     modulesKyc: cfg.modules.kyc.enabled,
                     modulesKycGate: cfg.modules.kyc.gate,
                     modulesKycProvider: cfg.modules.kyc.provider,
-                    modulesMultiBrand: cfg.modules.multiBrand,
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
                     payoutOnUncoverable: cfg.payout.onUncoverable,

@@ -22,7 +22,6 @@ type ReplaceFirmResponses = {
       gate: 'payout' | 'funded';
       provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
@@ -170,7 +169,6 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
       gate: 'payout' | 'funded';
       provider?: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';

@@ -29,7 +29,6 @@ const valid = {
             gate: "payout" as const,
             provider: "manual" as const,
         },
-        multiBrand: false,
     },
     checkout: { provider: "manual" as const, currency: "USD" },
     payout: { onUncoverable: "failApprove" as const },

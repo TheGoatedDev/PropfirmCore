@@ -39,7 +39,6 @@ export const firms = pgTable("firm", {
     modulesKycProvider: text("modules_kyc_provider")
         .notNull()
         .default("manual"),
-    modulesMultiBrand: boolean("modules_multi_brand").notNull(),
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable").notNull(),

@@ -702,15 +702,11 @@
                                                         "gate",
                                                         "provider"
                                                     ]
-                                                },
-                                                "multiBrand": {
-                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
                                                 "affiliates",
-                                                "kyc",
-                                                "multiBrand"
+                                                "kyc"
                                             ]
                                         },
                                         "checkout": {
@@ -1369,15 +1365,11 @@
                                                     "enabled",
                                                     "gate"
                                                 ]
-                                            },
-                                            "multiBrand": {
-                                                "type": "boolean"
                                             }
                                         },
                                         "required": [
                                             "affiliates",
-                                            "kyc",
-                                            "multiBrand"
+                                            "kyc"
                                         ]
                                     },
                                     "checkout": {
@@ -1978,15 +1970,11 @@
                                                         "gate",
                                                         "provider"
                                                     ]
-                                                },
-                                                "multiBrand": {
-                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
                                                 "affiliates",
-                                                "kyc",
-                                                "multiBrand"
+                                                "kyc"
                                             ]
                                         },
                                         "checkout": {

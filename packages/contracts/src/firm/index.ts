@@ -188,7 +188,6 @@ export const kycModuleSchema = z.object({
 export const modulesSchema = z.object({
     affiliates: z.boolean(),
     kyc: kycModuleSchema,
-    multiBrand: z.boolean(),
 });
 
 export function isTimeZone(tz: string): boolean {

@@ -126,7 +126,6 @@ describe("assembleFirm", () => {
                 modulesKyc: cfg.modules.kyc.enabled,
                 modulesKycGate: cfg.modules.kyc.gate,
                 modulesKycProvider: cfg.modules.kyc.provider,
-                modulesMultiBrand: cfg.modules.multiBrand,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,

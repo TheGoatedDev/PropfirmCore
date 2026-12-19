@@ -14,7 +14,6 @@ const off = {
             gate: "payout" as const,
             provider: "manual" as const,
         },
-        multiBrand: false,
     },
 };
 
@@ -26,7 +25,6 @@ const payout = {
             gate: "payout" as const,
             provider: "manual" as const,
         },
-        multiBrand: false,
     },
 };
 
@@ -38,7 +36,6 @@ const funded = {
             gate: "funded" as const,
             provider: "manual" as const,
         },
-        multiBrand: false,
     },
 };
 

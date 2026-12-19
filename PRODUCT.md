@@ -38,7 +38,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 - Bridges: `loopback` and `webhook` only. An MT5 adapter is a future target, and no platform-specific integration exists yet.
 - Checkout: the `manual` adapter only. No card processor is integrated.
 - Currency is a single firm-level setting. Times use date-fns (`@date-fns/tz`) and the firm timezone.
-- Modules: `kyc` (gate on `payout` or `funded`; provider `manual`, Stripe Identity, Sumsub, Veriff or Didit, see ADR 0032), `affiliates`, and `multiBrand` (a flag only, unimplemented).
+- Modules: `kyc` (gate on `payout` or `funded`; provider `manual`, Stripe Identity, Sumsub, Veriff or Didit, see ADR 0032) and `affiliates`. A firm with two brands runs two stacks (ADR 0011).
 - Firm branding: an Admin sets the Brand on `/firm/branding` (logo, dark logo, favicon, support email, brand colour, default mode, surface token overrides per mode, corner radius). Status colours are not editable. Both apps and the signed-out pages show it, and tab titles read `<page> · <Firm>` (trader) and `<page> · <Firm> Admin` (admin). See ADR 0027.
 - Stack: React, Vite, TanStack Router and Query, Tailwind v4 and shadcn on `@base-ui/react`, all shared through `packages/ui`.
 

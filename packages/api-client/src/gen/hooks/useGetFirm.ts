@@ -24,7 +24,6 @@ type GetFirmStatus200 = {
       gate: 'payout' | 'funded';
       provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
