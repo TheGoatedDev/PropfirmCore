@@ -33,7 +33,7 @@ function ChoiceGroup({
             {choices.map((c) => (
                 <label
                     key={c.value}
-                    className="flex cursor-pointer gap-3 rounded-lg border border-input p-3 text-sm transition-colors has-data-checked:border-brand has-data-checked:bg-brand/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                    className="group flex cursor-pointer gap-3 rounded-lg border border-input p-3 text-sm transition-colors has-data-checked:border-brand has-data-checked:bg-brand/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
                 >
                     <Radio.Root
                         value={c.value}
@@ -45,7 +45,7 @@ function ChoiceGroup({
                     <span className="space-y-0.5">
                         <span className="block font-medium">{c.label}</span>
                         {c.description ? (
-                            <span className="block text-muted-foreground">
+                            <span className="block text-muted-foreground group-has-data-checked:text-foreground/75">
                                 {c.description}
                             </span>
                         ) : null}
