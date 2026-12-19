@@ -24,6 +24,8 @@ import { createApp } from "./app.ts";
 import type { Cradle } from "./container.ts";
 import { createAppContainer } from "./container.ts";
 
+const specPattern = /"pattern":"(?<p>(?:[^"\\]|\\.)*)"/gu;
+const flagSuffix = /\/[a-z]+$/u;
 const camelCaseId = /^[a-z]+[A-Za-z]*$/u;
 
 const auth = {
@@ -257,6 +259,16 @@ describe("api", () => {
             }
         }
         expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("documents patterns as bare regex sources, without flags", async () => {
+        const text = await (await app().request("/openapi.json")).text();
+        const patterns = [...text.matchAll(specPattern)].map(
+            (m) => JSON.parse(`"${m.groups?.p ?? ""}"`) as string
+        );
+        expect(patterns.length).toBeGreaterThan(0);
+        // Zod leaks a regex's flags into the source as "/u"; clients then reject the pattern.
+        expect(patterns.filter((p) => flagSuffix.test(p))).toEqual([]);
     });
 
     it("CORS allows only listed origins, with credentials", async () => {

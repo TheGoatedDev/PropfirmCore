@@ -7,7 +7,8 @@ import {
     toMinor,
 } from "#/shared/index.ts";
 
-const hhmm = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
+// biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+const hhmm = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 
 const fraction = z.number().min(0).max(1);
 
@@ -216,7 +217,8 @@ export const checkoutProviders = ["manual"] as const;
 /** `currency` in either case on write; `refineFirmSettings` checks ISO 4217. */
 export const checkoutSchema = z.object({
     provider: z.enum(checkoutProviders),
-    currency: z.string().regex(/^[A-Za-z]{3}$/u),
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    currency: z.string().regex(/^[A-Za-z]{3}$/),
 });
 
 export const brokerSchema = z.object({
@@ -243,7 +245,8 @@ export const brokerSeedSchema = brokerSchema.extend({
 /** A CUID2 for a new firm; older firms keep their slug. Fixed once made. */
 export const firmIdSchema = z
     .string()
-    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
 
 /** The name is not blank, the timezone and currency are real. */
 export function refineFirmSettings(

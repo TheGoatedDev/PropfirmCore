@@ -34,7 +34,8 @@ export const permissionsSchema = z.strictObject(
 
 export const roleNameSchema = z
     .string()
-    .regex(/^[a-z][a-z0-9-]{1,31}$/u, "lowercase letters, digits, dashes");
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    .regex(/^[a-z][a-z0-9-]{1,31}$/, "lowercase letters, digits, dashes");
 
 export const roleSchema = z.object({
     /** CUID2; builtin Roles and Roles from before ids use their name. */

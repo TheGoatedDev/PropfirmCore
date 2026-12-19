@@ -27,7 +27,8 @@ export function isAssetUrl(value: string): boolean {
 
 export const hexSchema = z
     .string()
-    .regex(/^#[0-9a-fA-F]{6}$/u, "Use a #rrggbb colour");
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    .regex(/^#[0-9a-fA-F]{6}$/, "Use a #rrggbb colour");
 
 /** Overrides for one mode. Unknown token names are refused. */
 export const tokenMapSchema = z.strictObject(

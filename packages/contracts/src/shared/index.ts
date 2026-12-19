@@ -32,7 +32,8 @@ export interface CursorPage<T> {
 /** ISO 4217 code on the wire, upper case: `USD`. */
 export const currencyCodeSchema = z
     .string()
-    .regex(/^[A-Z]{3}$/u)
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    .regex(/^[A-Z]{3}$/)
     .describe("ISO 4217 currency code.");
 
 /** Money on the wire: integer minor units of `currency` (cents for USD). */
