@@ -26,6 +26,7 @@
     "@opentelemetry/core": "catalog:",
     "@types/node": "catalog:",
     "esbuild": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

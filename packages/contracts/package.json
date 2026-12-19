@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@propfirmcore/config": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

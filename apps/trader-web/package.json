@@ -32,6 +32,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@propfirmcore/test-utils": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
@@ -40,6 +41,7 @@
     "@vitejs/plugin-react": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -24,6 +24,7 @@
     "@kubb/plugin-react-query": "catalog:",
     "@kubb/plugin-ts": "catalog:",
     "kubb": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

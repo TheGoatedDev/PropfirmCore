@@ -58,6 +58,7 @@
     "@propfirmcore/test-utils": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
