@@ -13,11 +13,13 @@ import {
     firmConfigSchema,
     firmSeedSchema,
     refineFirmConfig,
+    upgradeFirmInput,
 } from "@propfirmcore/contracts/firm";
 import type { KycProvider } from "@propfirmcore/contracts/kyc";
 import type { Db, Tx } from "@propfirmcore/db";
 import {
     apikey,
+    brands,
     brokers,
     firms,
     payments,
@@ -42,7 +44,9 @@ export function parseFirmConfig(input: unknown): FirmConfig {
 }
 
 export function loadFirmFromPath(path: string): FirmConfig {
-    return parseFirmConfig(JSON.parse(readFileSync(path, "utf8")) as unknown);
+    return parseFirmConfig(
+        upgradeFirmInput(JSON.parse(readFileSync(path, "utf8")) as unknown)
+    );
 }
 
 /** An absolute path, or a package specifier such as `@propfirmcore/config/firm.mock.json`. */
@@ -88,6 +92,7 @@ export function unknownIds(
 
 export function assembleFirm(input: {
     firm: typeof firms.$inferSelect;
+    brands: (typeof brands.$inferSelect)[];
     brokers: (typeof brokers.$inferSelect)[];
     products: (typeof products.$inferSelect)[];
     productBrokers: (typeof productBrokers.$inferSelect)[];
@@ -125,7 +130,15 @@ export function assembleFirm(input: {
             currency: input.firm.checkoutCurrency,
         },
         payout: { onUncoverable: input.firm.payoutOnUncoverable },
-        brand: input.firm.brand,
+        brands: [...input.brands]
+            .sort((a, b) => a.position - b.position)
+            .map((b) => ({
+                ...b.brand,
+                id: b.id,
+                name: b.name,
+                hosts: b.hosts,
+                listed: b.listed,
+            })),
         brokers: input.brokers.map((br) => ({
             id: br.id,
             name: br.name,
@@ -150,6 +163,7 @@ export function assembleFirm(input: {
             return {
                 id: p.id,
                 name: p.name,
+                brandId: p.brandId,
                 brokers: allow.get(p.id) ?? [],
                 ...(payout ? { payout } : {}),
                 phases: (byProduct.get(p.id) ?? [])
@@ -191,14 +205,17 @@ export async function loadFirm(db: Db, id: string): Promise<FirmConfig> {
     if (!row) {
         throw new Error(`firm ${id} not found`);
     }
-    const [brokerRows, productRows, pbRows, phaseRows] = await Promise.all([
-        db.select().from(brokers),
-        db.select().from(products),
-        db.select().from(productBrokers),
-        db.select().from(phases),
-    ]);
+    const [brandRows, brokerRows, productRows, pbRows, phaseRows] =
+        await Promise.all([
+            db.select().from(brands),
+            db.select().from(brokers),
+            db.select().from(products),
+            db.select().from(productBrokers),
+            db.select().from(phases),
+        ]);
     return assembleFirm({
         firm: row,
+        brands: brandRows,
         brokers: brokerRows,
         products: productRows,
         productBrokers: pbRows,
@@ -248,6 +265,7 @@ function brokerValues(br: BrokerWrite) {
 function productValues(p: ProductWrite) {
     return {
         name: p.name,
+        brandId: p.brandId,
         payoutSplit: p.payout?.split ?? null,
         payoutMode: p.payout?.mode ?? null,
         payoutOnUncoverable: p.payout?.onUncoverable ?? null,
@@ -359,7 +377,6 @@ export async function replaceFirm(
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
-                brand: cfg.brand,
             })
             .onConflictDoUpdate({
                 target: firms.id,
@@ -374,9 +391,17 @@ export async function replaceFirm(
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
                     payoutOnUncoverable: cfg.payout.onUncoverable,
-                    brand: cfg.brand,
                 },
             });
+        for (const [position, b] of cfg.brands.entries()) {
+            const { id, name, hosts, listed, ...look } = b;
+            const row = { position, name, hosts, listed, brand: look };
+            // biome-ignore lint/performance/noAwaitInLoops: one transaction connection runs one query at a time
+            await tx
+                .insert(brands)
+                .values({ id, ...row })
+                .onConflictDoUpdate({ target: brands.id, set: row });
+        }
         const existingBrokers = new Set(
             (await tx.select({ id: brokers.id }).from(brokers)).map((r) => r.id)
         );
@@ -413,6 +438,13 @@ export async function replaceFirm(
             .delete(products)
             .where(notInArray(products.id, keepProductIds));
         await tx.delete(brokers).where(notInArray(brokers.id, keepBrokerIds));
+        // After products: a Brand still named by a product cannot go (FK).
+        await tx.delete(brands).where(
+            notInArray(
+                brands.id,
+                cfg.brands.map((b) => b.id)
+            )
+        );
         // A removed Broker's Ingest key stops working with it.
         await tx
             .delete(apikey)
@@ -459,7 +491,11 @@ export async function ensureFirm(
         throw new Error(`expected 1 firm, got ${rows.length}`);
     }
     const seed: FirmSeed = firmSeedInput.parse(
-        JSON.parse(readFileSync(defaultFirmPath(fromEnv), "utf8")) as unknown
+        upgradeFirmInput(
+            JSON.parse(
+                readFileSync(defaultFirmPath(fromEnv), "utf8")
+            ) as unknown
+        )
     );
     if (rows.length === 1) {
         const [product] = await db

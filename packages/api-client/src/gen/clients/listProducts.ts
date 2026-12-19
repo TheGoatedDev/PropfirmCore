@@ -12,6 +12,7 @@ type ListProductsResponses = {
   data: {
     id: string;
     name: string;
+    brandId: string;
     brokers: {
       id: string;
       name: string;

@@ -20,7 +20,7 @@ export function makeFirm({
         },
         /** Public brand fields only. */
         brand() {
-            return brandView(firm.name, firm.brand);
+            return brandView(firm.name, firm.brands[0], firm.brands);
         },
         /** The live config now, which If-Match is checked against. */
         liveView() {

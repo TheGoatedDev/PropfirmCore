@@ -14,7 +14,7 @@ function renderForm(onSave = vi.fn()) {
         <ProductForm
             brokers={[{ id: "b1", name: "Broker one" }]}
             onSave={onSave}
-            product={emptyProduct()}
+            product={emptyProduct("main")}
             saving={false}
         />
     );

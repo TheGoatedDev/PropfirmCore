@@ -1,3 +1,7 @@
+---
+status: narrowed by ADR-0031
+---
+
 # The Firm brand is public Firm config
 
 PropfirmCore is white-labelled: traders see the firm, never PropfirmCore. The apps need the firm's name, logos and favicon before anyone signs in, so the sign-in page can show them. `GET /v1/firm` needs `firm:read`, so it cannot serve them.

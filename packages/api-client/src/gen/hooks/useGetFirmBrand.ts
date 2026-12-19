@@ -12,6 +12,11 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 
 type GetFirmBrandStatus200 = {
   name: string;
+  firmName: string | null;
+  siblings: {
+    name: string;
+    url: string;
+  }[];
   logoUrl: string | null;
   logoDarkUrl: string | null;
   faviconUrl: string | null;

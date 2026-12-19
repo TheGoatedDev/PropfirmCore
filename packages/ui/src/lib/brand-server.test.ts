@@ -7,6 +7,8 @@ vi.mock("@propfirmcore/telemetry", () => ({ event: { set } }));
 
 const acme: BrandView = {
     name: "Acme",
+    firmName: null,
+    siblings: [],
     logoUrl: null,
     logoDarkUrl: null,
     faviconUrl: null,

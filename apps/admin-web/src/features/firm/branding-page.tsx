@@ -14,12 +14,26 @@ export function BrandingPage() {
     const qc = useQueryClient();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
+        // shortcut: edits the default Brand only, until the Brand picker lands.
         mutationFn: (brand: Brand) =>
-            saveFirmSlice((current) => ({ ...current, brand })),
+            saveFirmSlice((current) => ({
+                ...current,
+                brands: current.brands.map((b, i) =>
+                    i === 0
+                        ? {
+                              ...brand,
+                              id: b.id,
+                              name: b.name,
+                              hosts: b.hosts,
+                              listed: b.listed,
+                          }
+                        : b
+                ),
+            })),
         onSuccess: (data: FirmView) => {
             setError(null);
             qc.setQueryData(getFirmQueryKey(), data);
-            setBrand(brandView(data.name, data.brand));
+            setBrand(brandView(data.name, data.brands[0], data.brands));
         },
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
@@ -33,7 +47,7 @@ export function BrandingPage() {
 
     return (
         <BrandingForm
-            brand={firm.data.brand}
+            brand={firm.data.brands[0]}
             name={firm.data.name}
             onSave={save.mutate}
             saving={save.isPending}

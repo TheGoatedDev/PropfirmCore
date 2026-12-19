@@ -17,6 +17,8 @@ import { ThemeProvider, useTheme } from "./theme-provider";
 
 const acme: BrandView = {
     name: "Acme",
+    firmName: null,
+    siblings: [],
     logoUrl: "https://cdn.example.com/logo.svg",
     logoDarkUrl: null,
     faviconUrl: "/favicon.ico",

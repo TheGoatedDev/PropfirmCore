@@ -30,7 +30,7 @@ type ReplaceFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
-  brand?: {
+  brands: {
     logoUrl?: string;
     logoDarkUrl?: string;
     faviconUrl?: string;
@@ -82,7 +82,11 @@ type ReplaceFirmResponses = {
       };
     };
     radius?: number;
-  };
+    id: string;
+    name: string;
+    hosts?: string[];
+    listed?: boolean;
+  }[];
   brokers: {
     id: string;
     name: string;
@@ -97,6 +101,7 @@ type ReplaceFirmResponses = {
   products: {
     id: string;
     name: string;
+    brandId: string;
     brokers: string[];
     phases: {
       name: string;
@@ -177,7 +182,7 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
-  brand?: {
+  brands: {
     logoUrl?: string;
     logoDarkUrl?: string;
     faviconUrl?: string;
@@ -229,7 +234,11 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
       };
     };
     radius?: number;
-  };
+    id: string;
+    name: string;
+    hosts?: string[];
+    listed?: boolean;
+  }[];
   brokers: {
     id?: string;
     name: string;
@@ -244,6 +253,7 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   products: {
     id?: string;
     name: string;
+    brandId: string;
     brokers: string[];
     phases: {
       name: string;

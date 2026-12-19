@@ -17,7 +17,7 @@ export function FirmPage() {
         mutationFn: (settings: FirmSettings) =>
             saveFirmSlice((current) => ({
                 ...settings,
-                brand: current.brand,
+                brands: current.brands,
                 brokers: current.brokers,
                 products: current.products,
             })),

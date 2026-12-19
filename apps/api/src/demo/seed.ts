@@ -88,6 +88,7 @@ export async function seedDemo(opts: {
                     ...firm.products,
                     {
                         name: weekendName,
+                        brandId: "main",
                         brokers: ["loopback"],
                         phases: [
                             {

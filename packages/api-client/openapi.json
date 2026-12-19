@@ -530,6 +530,30 @@
                                         "name": {
                                             "type": "string"
                                         },
+                                        "firmName": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "The Firm behind the Brand. Null when the names match."
+                                        },
+                                        "siblings": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "url"
+                                                ]
+                                            },
+                                            "description": "The Firm's other listed Brands."
+                                        },
                                         "logoUrl": {
                                             "type": "string",
                                             "nullable": true
@@ -584,6 +608,8 @@
                                     },
                                     "required": [
                                         "name",
+                                        "firmName",
+                                        "siblings",
                                         "logoUrl",
                                         "logoDarkUrl",
                                         "faviconUrl",
@@ -745,7 +771,713 @@
                                                 "onUncoverable"
                                             ]
                                         },
-                                        "brand": {
+                                        "brands": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "logoUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048,
+                                                        "description": "Logo on light surfaces."
+                                                    },
+                                                    "logoDarkUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048,
+                                                        "description": "Logo in dark mode. Falls back to logoUrl."
+                                                    },
+                                                    "faviconUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048
+                                                    },
+                                                    "supportEmail": {
+                                                        "type": "string",
+                                                        "format": "email"
+                                                    },
+                                                    "color": {
+                                                        "type": "string",
+                                                        "pattern": "^#[0-9a-fA-F]{6}$",
+                                                        "description": "Brand colour. Brand, primary and ring derive from it in both modes."
+                                                    },
+                                                    "defaultMode": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "light",
+                                                            "dark",
+                                                            "system"
+                                                        ],
+                                                        "default": "system",
+                                                        "description": "Mode before a user picks one. Their own pick wins."
+                                                    },
+                                                    "tokens": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "light": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "background": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "border": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "input": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "ring": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": false
+                                                            },
+                                                            "dark": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "background": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "border": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "input": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "ring": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": false
+                                                            }
+                                                        },
+                                                        "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                                    },
+                                                    "radius": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "maximum": 2,
+                                                        "description": "Corner radius in rem. Default 0.625."
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "maxLength": 40,
+                                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                                                        "description": "Fixed once made. Products point at it."
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "maxLength": 80
+                                                    },
+                                                    "hosts": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "maxLength": 253,
+                                                            "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$"
+                                                        },
+                                                        "maxItems": 20,
+                                                        "default": [],
+                                                        "description": "Hosts that show this Brand. An unknown host shows the default Brand."
+                                                    },
+                                                    "listed": {
+                                                        "type": "boolean",
+                                                        "default": false,
+                                                        "description": "Shown in the footer of the Firm's other Brands."
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name"
+                                                ]
+                                            },
+                                            "minItems": 1,
+                                            "description": "The faces the Firm sells under. The first is the default."
+                                        },
+                                        "brokers": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "bridge": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "provider": {
+                                                                "type": "string",
+                                                                "minLength": 1
+                                                            },
+                                                            "url": {
+                                                                "type": "string",
+                                                                "format": "uri"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "provider"
+                                                        ]
+                                                    },
+                                                    "hasIngestKey": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "hasBridgeKey": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "bridgeDisabledAt": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time",
+                                                        "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "bridge",
+                                                    "hasIngestKey",
+                                                    "hasBridgeKey",
+                                                    "bridgeDisabledAt"
+                                                ]
+                                            },
+                                            "minItems": 1
+                                        },
+                                        "products": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "brandId": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "description": "The Brand that sells it."
+                                                    },
+                                                    "brokers": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "minLength": 1
+                                                        },
+                                                        "minItems": 1
+                                                    },
+                                                    "phases": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "kind": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "eval",
+                                                                        "funded"
+                                                                    ]
+                                                                },
+                                                                "balance": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0,
+                                                                    "exclusiveMinimum": true,
+                                                                    "description": "Integer minor units of the currency, such as cents."
+                                                                },
+                                                                "fee": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0,
+                                                                    "description": "Integer minor units of the currency, such as cents."
+                                                                },
+                                                                "ruleset": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "profitTarget": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "maxDrawdown": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "dailyDrawdown": {
+                                                                            "type": "number",
+                                                                            "minimum": 0,
+                                                                            "maximum": 1
+                                                                        },
+                                                                        "minTradingDays": {
+                                                                            "type": "integer",
+                                                                            "minimum": 0
+                                                                        },
+                                                                        "maxWarnings": {
+                                                                            "type": "integer",
+                                                                            "minimum": 0,
+                                                                            "exclusiveMinimum": true
+                                                                        },
+                                                                        "consistency": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "mode": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "bestDay",
+                                                                                        "bestTrade"
+                                                                                    ]
+                                                                                },
+                                                                                "threshold": {
+                                                                                    "type": "number",
+                                                                                    "minimum": 0,
+                                                                                    "maximum": 1
+                                                                                },
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "mode",
+                                                                                "threshold",
+                                                                                "onBreach"
+                                                                            ]
+                                                                        },
+                                                                        "weekend": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "onBreach"
+                                                                            ]
+                                                                        },
+                                                                        "maxLot": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "qty": {
+                                                                                    "type": "number",
+                                                                                    "minimum": 0,
+                                                                                    "exclusiveMinimum": true
+                                                                                },
+                                                                                "onBreach": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "fail",
+                                                                                        "warn",
+                                                                                        "flag"
+                                                                                    ]
+                                                                                },
+                                                                                "closeTrade": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "qty",
+                                                                                "onBreach"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "profitTarget",
+                                                                        "maxDrawdown",
+                                                                        "dailyDrawdown",
+                                                                        "minTradingDays"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "kind",
+                                                                "balance",
+                                                                "ruleset"
+                                                            ]
+                                                        },
+                                                        "minItems": 1
+                                                    },
+                                                    "payout": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "split": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "maximum": 1
+                                                            },
+                                                            "mode": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "debitOnApprove",
+                                                                    "freezeUntilApproved"
+                                                                ]
+                                                            },
+                                                            "onUncoverable": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "failApprove",
+                                                                    "autoReject"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "split",
+                                                            "mode"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "brandId",
+                                                    "brokers",
+                                                    "phases"
+                                                ]
+                                            },
+                                            "minItems": 1
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "dailyClose",
+                                        "modules",
+                                        "checkout",
+                                        "payout",
+                                        "brands",
+                                        "brokers",
+                                        "products"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "replaceFirm",
+                "summary": "Replace the Firm config",
+                "tags": [
+                    "Firm"
+                ],
+                "description": "Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.",
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "description": "The ETag from the last GET. Required.",
+                            "example": "\"3f2a9c0e5b7d41a8\""
+                        },
+                        "required": false,
+                        "description": "The ETag from the last GET. Required.",
+                        "name": "if-match",
+                        "in": "header"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                    },
+                                    "dailyClose": {
+                                        "type": "object",
+                                        "properties": {
+                                            "tz": {
+                                                "type": "string",
+                                                "minLength": 1
+                                            },
+                                            "time": {
+                                                "type": "string",
+                                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                            }
+                                        },
+                                        "required": [
+                                            "tz",
+                                            "time"
+                                        ]
+                                    },
+                                    "modules": {
+                                        "type": "object",
+                                        "properties": {
+                                            "affiliates": {
+                                                "type": "boolean"
+                                            },
+                                            "kyc": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "enabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "gate": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "payout",
+                                                            "funded"
+                                                        ]
+                                                    },
+                                                    "provider": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manual",
+                                                            "stripe",
+                                                            "sumsub",
+                                                            "veriff",
+                                                            "didit"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "enabled",
+                                                    "gate"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "affiliates",
+                                            "kyc"
+                                        ]
+                                    },
+                                    "checkout": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "manual",
+                                                    "stripe"
+                                                ]
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z]{3}$"
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "currency"
+                                        ]
+                                    },
+                                    "payout": {
+                                        "type": "object",
+                                        "properties": {
+                                            "onUncoverable": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "failApprove",
+                                                    "autoReject"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "onUncoverable"
+                                        ]
+                                    },
+                                    "brands": {
+                                        "type": "array",
+                                        "items": {
                                             "type": "object",
                                             "properties": {
                                                 "logoUrl": {
@@ -956,671 +1688,42 @@
                                                     "minimum": 0,
                                                     "maximum": 2,
                                                     "description": "Corner radius in rem. Default 0.625."
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "maxLength": 40,
+                                                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                                                    "description": "Fixed once made. Products point at it."
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 80
+                                                },
+                                                "hosts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "maxLength": 253,
+                                                        "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$"
+                                                    },
+                                                    "maxItems": 20,
+                                                    "default": [],
+                                                    "description": "Hosts that show this Brand. An unknown host shows the default Brand."
+                                                },
+                                                "listed": {
+                                                    "type": "boolean",
+                                                    "default": false,
+                                                    "description": "Shown in the footer of the Firm's other Brands."
                                                 }
                                             },
-                                            "default": {}
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ]
                                         },
-                                        "brokers": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string",
-                                                        "minLength": 1
-                                                    },
-                                                    "name": {
-                                                        "type": "string",
-                                                        "minLength": 1
-                                                    },
-                                                    "bridge": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "provider": {
-                                                                "type": "string",
-                                                                "minLength": 1
-                                                            },
-                                                            "url": {
-                                                                "type": "string",
-                                                                "format": "uri"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "provider"
-                                                        ]
-                                                    },
-                                                    "hasIngestKey": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "hasBridgeKey": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "bridgeDisabledAt": {
-                                                        "type": "string",
-                                                        "nullable": true,
-                                                        "format": "date-time",
-                                                        "description": "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "name",
-                                                    "bridge",
-                                                    "hasIngestKey",
-                                                    "hasBridgeKey",
-                                                    "bridgeDisabledAt"
-                                                ]
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "products": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string",
-                                                        "minLength": 1
-                                                    },
-                                                    "name": {
-                                                        "type": "string",
-                                                        "minLength": 1
-                                                    },
-                                                    "brokers": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string",
-                                                            "minLength": 1
-                                                        },
-                                                        "minItems": 1
-                                                    },
-                                                    "phases": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "name": {
-                                                                    "type": "string",
-                                                                    "minLength": 1
-                                                                },
-                                                                "kind": {
-                                                                    "type": "string",
-                                                                    "enum": [
-                                                                        "eval",
-                                                                        "funded"
-                                                                    ]
-                                                                },
-                                                                "balance": {
-                                                                    "type": "integer",
-                                                                    "minimum": 0,
-                                                                    "exclusiveMinimum": true,
-                                                                    "description": "Integer minor units of the currency, such as cents."
-                                                                },
-                                                                "fee": {
-                                                                    "type": "integer",
-                                                                    "minimum": 0,
-                                                                    "description": "Integer minor units of the currency, such as cents."
-                                                                },
-                                                                "ruleset": {
-                                                                    "type": "object",
-                                                                    "properties": {
-                                                                        "profitTarget": {
-                                                                            "type": "number",
-                                                                            "minimum": 0,
-                                                                            "maximum": 1
-                                                                        },
-                                                                        "maxDrawdown": {
-                                                                            "type": "number",
-                                                                            "minimum": 0,
-                                                                            "maximum": 1
-                                                                        },
-                                                                        "dailyDrawdown": {
-                                                                            "type": "number",
-                                                                            "minimum": 0,
-                                                                            "maximum": 1
-                                                                        },
-                                                                        "minTradingDays": {
-                                                                            "type": "integer",
-                                                                            "minimum": 0
-                                                                        },
-                                                                        "maxWarnings": {
-                                                                            "type": "integer",
-                                                                            "minimum": 0,
-                                                                            "exclusiveMinimum": true
-                                                                        },
-                                                                        "consistency": {
-                                                                            "type": "object",
-                                                                            "properties": {
-                                                                                "mode": {
-                                                                                    "type": "string",
-                                                                                    "enum": [
-                                                                                        "bestDay",
-                                                                                        "bestTrade"
-                                                                                    ]
-                                                                                },
-                                                                                "threshold": {
-                                                                                    "type": "number",
-                                                                                    "minimum": 0,
-                                                                                    "maximum": 1
-                                                                                },
-                                                                                "onBreach": {
-                                                                                    "type": "string",
-                                                                                    "enum": [
-                                                                                        "fail",
-                                                                                        "warn",
-                                                                                        "flag"
-                                                                                    ]
-                                                                                },
-                                                                                "closeTrade": {
-                                                                                    "type": "boolean"
-                                                                                }
-                                                                            },
-                                                                            "required": [
-                                                                                "mode",
-                                                                                "threshold",
-                                                                                "onBreach"
-                                                                            ]
-                                                                        },
-                                                                        "weekend": {
-                                                                            "type": "object",
-                                                                            "properties": {
-                                                                                "onBreach": {
-                                                                                    "type": "string",
-                                                                                    "enum": [
-                                                                                        "fail",
-                                                                                        "warn",
-                                                                                        "flag"
-                                                                                    ]
-                                                                                },
-                                                                                "closeTrade": {
-                                                                                    "type": "boolean"
-                                                                                }
-                                                                            },
-                                                                            "required": [
-                                                                                "onBreach"
-                                                                            ]
-                                                                        },
-                                                                        "maxLot": {
-                                                                            "type": "object",
-                                                                            "properties": {
-                                                                                "qty": {
-                                                                                    "type": "number",
-                                                                                    "minimum": 0,
-                                                                                    "exclusiveMinimum": true
-                                                                                },
-                                                                                "onBreach": {
-                                                                                    "type": "string",
-                                                                                    "enum": [
-                                                                                        "fail",
-                                                                                        "warn",
-                                                                                        "flag"
-                                                                                    ]
-                                                                                },
-                                                                                "closeTrade": {
-                                                                                    "type": "boolean"
-                                                                                }
-                                                                            },
-                                                                            "required": [
-                                                                                "qty",
-                                                                                "onBreach"
-                                                                            ]
-                                                                        }
-                                                                    },
-                                                                    "required": [
-                                                                        "profitTarget",
-                                                                        "maxDrawdown",
-                                                                        "dailyDrawdown",
-                                                                        "minTradingDays"
-                                                                    ]
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "name",
-                                                                "kind",
-                                                                "balance",
-                                                                "ruleset"
-                                                            ]
-                                                        },
-                                                        "minItems": 1
-                                                    },
-                                                    "payout": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "split": {
-                                                                "type": "number",
-                                                                "minimum": 0,
-                                                                "maximum": 1
-                                                            },
-                                                            "mode": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "debitOnApprove",
-                                                                    "freezeUntilApproved"
-                                                                ]
-                                                            },
-                                                            "onUncoverable": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "failApprove",
-                                                                    "autoReject"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "split",
-                                                            "mode"
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "name",
-                                                    "brokers",
-                                                    "phases"
-                                                ]
-                                            },
-                                            "minItems": 1
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "name",
-                                        "dailyClose",
-                                        "modules",
-                                        "checkout",
-                                        "payout",
-                                        "brokers",
-                                        "products"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "You are not signed in, or the API key is missing or wrong.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "You do not have permission to do this.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "406": {
-                        "description": "Accept rules out JSON.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    },
-                    "504": {
-                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Problem"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "operationId": "replaceFirm",
-                "summary": "Replace the Firm config",
-                "tags": [
-                    "Firm"
-                ],
-                "description": "Send the ETag from GET /firm as If-Match, so a concurrent edit is not overwritten.",
-                "parameters": [
-                    {
-                        "schema": {
-                            "type": "string",
-                            "description": "The ETag from the last GET. Required.",
-                            "example": "\"3f2a9c0e5b7d41a8\""
-                        },
-                        "required": false,
-                        "description": "The ETag from the last GET. Required.",
-                        "name": "if-match",
-                        "in": "header"
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {
-                                        "type": "string",
-                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                                    },
-                                    "name": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 80
-                                    },
-                                    "dailyClose": {
-                                        "type": "object",
-                                        "properties": {
-                                            "tz": {
-                                                "type": "string",
-                                                "minLength": 1
-                                            },
-                                            "time": {
-                                                "type": "string",
-                                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
-                                            }
-                                        },
-                                        "required": [
-                                            "tz",
-                                            "time"
-                                        ]
-                                    },
-                                    "modules": {
-                                        "type": "object",
-                                        "properties": {
-                                            "affiliates": {
-                                                "type": "boolean"
-                                            },
-                                            "kyc": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "enabled": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "gate": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "payout",
-                                                            "funded"
-                                                        ]
-                                                    },
-                                                    "provider": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "manual",
-                                                            "stripe",
-                                                            "sumsub",
-                                                            "veriff",
-                                                            "didit"
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "enabled",
-                                                    "gate"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "affiliates",
-                                            "kyc"
-                                        ]
-                                    },
-                                    "checkout": {
-                                        "type": "object",
-                                        "properties": {
-                                            "provider": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "manual",
-                                                    "stripe"
-                                                ]
-                                            },
-                                            "currency": {
-                                                "type": "string",
-                                                "pattern": "^[A-Za-z]{3}$"
-                                            }
-                                        },
-                                        "required": [
-                                            "provider",
-                                            "currency"
-                                        ]
-                                    },
-                                    "payout": {
-                                        "type": "object",
-                                        "properties": {
-                                            "onUncoverable": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "failApprove",
-                                                    "autoReject"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "onUncoverable"
-                                        ]
-                                    },
-                                    "brand": {
-                                        "type": "object",
-                                        "properties": {
-                                            "logoUrl": {
-                                                "type": "string",
-                                                "maxLength": 2048,
-                                                "description": "Logo on light surfaces."
-                                            },
-                                            "logoDarkUrl": {
-                                                "type": "string",
-                                                "maxLength": 2048,
-                                                "description": "Logo in dark mode. Falls back to logoUrl."
-                                            },
-                                            "faviconUrl": {
-                                                "type": "string",
-                                                "maxLength": 2048
-                                            },
-                                            "supportEmail": {
-                                                "type": "string",
-                                                "format": "email"
-                                            },
-                                            "color": {
-                                                "type": "string",
-                                                "pattern": "^#[0-9a-fA-F]{6}$",
-                                                "description": "Brand colour. Brand, primary and ring derive from it in both modes."
-                                            },
-                                            "defaultMode": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "light",
-                                                    "dark",
-                                                    "system"
-                                                ],
-                                                "default": "system",
-                                                "description": "Mode before a user picks one. Their own pick wins."
-                                            },
-                                            "tokens": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "light": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "background": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "card": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "card-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "popover": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "popover-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "primary": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "primary-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "secondary": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "secondary-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "muted": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "muted-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "accent": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "accent-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "brand": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "brand-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "border": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "input": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "ring": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            }
-                                                        },
-                                                        "additionalProperties": false
-                                                    },
-                                                    "dark": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "background": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "card": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "card-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "popover": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "popover-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "primary": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "primary-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "secondary": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "secondary-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "muted": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "muted-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "accent": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "accent-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "brand": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "brand-foreground": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "border": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "input": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            },
-                                                            "ring": {
-                                                                "type": "string",
-                                                                "pattern": "^#[0-9a-fA-F]{6}$"
-                                                            }
-                                                        },
-                                                        "additionalProperties": false
-                                                    }
-                                                },
-                                                "description": "Per-mode overrides, applied after the colour. Status colours are not here."
-                                            },
-                                            "radius": {
-                                                "type": "number",
-                                                "minimum": 0,
-                                                "maximum": 2,
-                                                "description": "Corner radius in rem. Default 0.625."
-                                            }
-                                        },
-                                        "default": {}
+                                        "minItems": 1,
+                                        "description": "The faces the Firm sells under. The first is the default."
                                     },
                                     "brokers": {
                                         "type": "array",
@@ -1683,6 +1786,11 @@
                                                 "name": {
                                                     "type": "string",
                                                     "minLength": 1
+                                                },
+                                                "brandId": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "description": "The Brand that sells it."
                                                 },
                                                 "brokers": {
                                                     "type": "array",
@@ -1872,6 +1980,7 @@
                                             },
                                             "required": [
                                                 "name",
+                                                "brandId",
                                                 "brokers",
                                                 "phases"
                                             ]
@@ -1886,6 +1995,7 @@
                                     "modules",
                                     "checkout",
                                     "payout",
+                                    "brands",
                                     "brokers",
                                     "products"
                                 ]
@@ -2013,220 +2123,255 @@
                                                 "onUncoverable"
                                             ]
                                         },
-                                        "brand": {
-                                            "type": "object",
-                                            "properties": {
-                                                "logoUrl": {
-                                                    "type": "string",
-                                                    "maxLength": 2048,
-                                                    "description": "Logo on light surfaces."
-                                                },
-                                                "logoDarkUrl": {
-                                                    "type": "string",
-                                                    "maxLength": 2048,
-                                                    "description": "Logo in dark mode. Falls back to logoUrl."
-                                                },
-                                                "faviconUrl": {
-                                                    "type": "string",
-                                                    "maxLength": 2048
-                                                },
-                                                "supportEmail": {
-                                                    "type": "string",
-                                                    "format": "email"
-                                                },
-                                                "color": {
-                                                    "type": "string",
-                                                    "pattern": "^#[0-9a-fA-F]{6}$",
-                                                    "description": "Brand colour. Brand, primary and ring derive from it in both modes."
-                                                },
-                                                "defaultMode": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "light",
-                                                        "dark",
-                                                        "system"
-                                                    ],
-                                                    "default": "system",
-                                                    "description": "Mode before a user picks one. Their own pick wins."
-                                                },
-                                                "tokens": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "light": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "background": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "card": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "card-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "popover": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "popover-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "primary": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "primary-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "secondary": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "secondary-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "muted": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "muted-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "accent": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "accent-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "brand": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "brand-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "border": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "input": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "ring": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                }
-                                                            },
-                                                            "additionalProperties": false
-                                                        },
-                                                        "dark": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "background": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "card": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "card-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "popover": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "popover-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "primary": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "primary-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "secondary": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "secondary-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "muted": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "muted-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "accent": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "accent-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "brand": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "brand-foreground": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "border": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "input": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                },
-                                                                "ring": {
-                                                                    "type": "string",
-                                                                    "pattern": "^#[0-9a-fA-F]{6}$"
-                                                                }
-                                                            },
-                                                            "additionalProperties": false
-                                                        }
+                                        "brands": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "logoUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048,
+                                                        "description": "Logo on light surfaces."
                                                     },
-                                                    "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                                    "logoDarkUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048,
+                                                        "description": "Logo in dark mode. Falls back to logoUrl."
+                                                    },
+                                                    "faviconUrl": {
+                                                        "type": "string",
+                                                        "maxLength": 2048
+                                                    },
+                                                    "supportEmail": {
+                                                        "type": "string",
+                                                        "format": "email"
+                                                    },
+                                                    "color": {
+                                                        "type": "string",
+                                                        "pattern": "^#[0-9a-fA-F]{6}$",
+                                                        "description": "Brand colour. Brand, primary and ring derive from it in both modes."
+                                                    },
+                                                    "defaultMode": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "light",
+                                                            "dark",
+                                                            "system"
+                                                        ],
+                                                        "default": "system",
+                                                        "description": "Mode before a user picks one. Their own pick wins."
+                                                    },
+                                                    "tokens": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "light": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "background": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "border": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "input": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "ring": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": false
+                                                            },
+                                                            "dark": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "background": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "card-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "popover-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "primary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "secondary-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "muted-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "accent-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "brand-foreground": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "border": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "input": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    },
+                                                                    "ring": {
+                                                                        "type": "string",
+                                                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": false
+                                                            }
+                                                        },
+                                                        "description": "Per-mode overrides, applied after the colour. Status colours are not here."
+                                                    },
+                                                    "radius": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "maximum": 2,
+                                                        "description": "Corner radius in rem. Default 0.625."
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "maxLength": 40,
+                                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+                                                        "description": "Fixed once made. Products point at it."
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "maxLength": 80
+                                                    },
+                                                    "hosts": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "maxLength": 253,
+                                                            "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$"
+                                                        },
+                                                        "maxItems": 20,
+                                                        "default": [],
+                                                        "description": "Hosts that show this Brand. An unknown host shows the default Brand."
+                                                    },
+                                                    "listed": {
+                                                        "type": "boolean",
+                                                        "default": false,
+                                                        "description": "Shown in the footer of the Firm's other Brands."
+                                                    }
                                                 },
-                                                "radius": {
-                                                    "type": "number",
-                                                    "minimum": 0,
-                                                    "maximum": 2,
-                                                    "description": "Corner radius in rem. Default 0.625."
-                                                }
+                                                "required": [
+                                                    "id",
+                                                    "name"
+                                                ]
                                             },
-                                            "default": {}
+                                            "minItems": 1,
+                                            "description": "The faces the Firm sells under. The first is the default."
                                         },
                                         "brokers": {
                                             "type": "array",
@@ -2293,6 +2438,11 @@
                                                     "name": {
                                                         "type": "string",
                                                         "minLength": 1
+                                                    },
+                                                    "brandId": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "description": "The Brand that sells it."
                                                     },
                                                     "brokers": {
                                                         "type": "array",
@@ -2483,6 +2633,7 @@
                                                 "required": [
                                                     "id",
                                                     "name",
+                                                    "brandId",
                                                     "brokers",
                                                     "phases"
                                                 ]
@@ -2497,6 +2648,7 @@
                                         "modules",
                                         "checkout",
                                         "payout",
+                                        "brands",
                                         "brokers",
                                         "products"
                                     ]
@@ -5007,6 +5159,11 @@
                                                         "type": "string",
                                                         "minLength": 1
                                                     },
+                                                    "brandId": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "description": "The Brand that sells it."
+                                                    },
                                                     "brokers": {
                                                         "type": "array",
                                                         "items": {
@@ -5211,6 +5368,7 @@
                                                 "required": [
                                                     "id",
                                                     "name",
+                                                    "brandId",
                                                     "brokers",
                                                     "phases",
                                                     "currency"

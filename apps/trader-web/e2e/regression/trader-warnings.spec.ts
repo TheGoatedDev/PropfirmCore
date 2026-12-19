@@ -26,6 +26,7 @@ test("trader sees warnings but not flags on their account", async ({
                 ...live.products,
                 {
                     name,
+                    brandId: "main",
                     brokers: ["loopback"],
                     phases: [
                         {

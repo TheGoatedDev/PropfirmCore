@@ -55,9 +55,10 @@ function emptyPhase(): ProductWrite["phases"][0] {
     };
 }
 
-export function emptyProduct(): ProductWrite {
+export function emptyProduct(brandId: string): ProductWrite {
     return {
         name: "",
+        brandId,
         brokers: [],
         phases: [emptyPhase()],
     };

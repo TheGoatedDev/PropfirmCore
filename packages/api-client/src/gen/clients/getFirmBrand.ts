@@ -10,6 +10,11 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 type GetFirmBrandResponses = {
   '200': ({
   name: string;
+  firmName: string | null;
+  siblings: {
+    name: string;
+    url: string;
+  }[];
   logoUrl: string | null;
   logoDarkUrl: string | null;
   faviconUrl: string | null;

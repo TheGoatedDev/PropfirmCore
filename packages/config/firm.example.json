@@ -8,6 +8,7 @@
   },
   "checkout": { "provider": "manual", "currency": "USD" },
   "payout": { "onUncoverable": "failApprove" },
+  "brands": [{ "id": "main", "name": "Acme" }],
   "brokers": [
     {
       "id": "loopback",
@@ -20,6 +21,7 @@
     {
       "id": "50k",
       "name": "50k one-step",
+      "brandId": "main",
       "brokers": ["loopback"],
       "payout": { "split": 0.8, "mode": "debitOnApprove" },
       "phases": [
@@ -51,6 +53,7 @@
     {
       "id": "50k-freeze",
       "name": "50k freeze until approved",
+      "brandId": "main",
       "brokers": ["loopback"],
       "payout": { "split": 0.8, "mode": "freezeUntilApproved" },
       "phases": [
@@ -82,6 +85,7 @@
     {
       "id": "load",
       "name": "load eval",
+      "brandId": "main",
       "brokers": ["loopback"],
       "phases": [
         {
