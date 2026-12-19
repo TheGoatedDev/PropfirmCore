@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     type Brand,
+    defaultTokens,
     deriveTokens,
     hexSchema,
 } from "@propfirmcore/contracts/brand";
@@ -20,6 +21,7 @@ import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { useForm } from "react-hook-form";
 import {
+    asHex,
     type BrandForm,
     brandFormSchema,
     fromForm,
@@ -151,6 +153,10 @@ export function BrandingForm({
                                 <ColorField
                                     id="brand-color"
                                     testId="brand-color"
+                                    placeholder={
+                                        asHex(defaultTokens.light.brand) ??
+                                        undefined
+                                    }
                                     value={field.value}
                                     onChange={(v) =>
                                         form.setValue("color", v, {

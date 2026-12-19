@@ -59,7 +59,7 @@ export function AppLayout() {
             logo={
                 <Link
                     to="/"
-                    className="flex items-center gap-2 text-lg font-semibold"
+                    className="flex min-w-0 items-center gap-2 text-lg font-semibold"
                 >
                     <BrandLogo />
                     <span className={brand?.logoUrl ? "sr-only" : undefined}>

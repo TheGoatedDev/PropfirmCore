@@ -139,9 +139,10 @@ export function BrandLogo({ className }: { className?: string }) {
         );
     }
     const dark = brand.logoDarkUrl;
-    const img = "h-8 w-auto max-w-40 shrink-0 object-contain";
+    // Shrinks to fit beside a label such as "Admin"; never wider than 10rem.
+    const img = "h-8 w-auto max-w-full min-w-0 object-contain object-left";
     return (
-        <span className={cn("flex shrink-0 items-center", className)}>
+        <span className={cn("flex min-w-0 max-w-40 items-center", className)}>
             <img
                 src={brand.logoUrl}
                 alt={brand.name}

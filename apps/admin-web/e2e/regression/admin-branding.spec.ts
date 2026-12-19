@@ -35,6 +35,20 @@ test("admin brands the firm; signed-out trader sees it", async ({
     await admin.getByTestId("brand-color").fill("#e11d48");
     await save(admin);
 
+    // A wide logo must not push the "Admin" label out of the sidebar.
+    await admin.evaluate(() => {
+        const img = document.querySelector<HTMLImageElement>(
+            "[data-testid=brand-logo]",
+        );
+        if (img) img.style.width = "400px";
+    });
+    const label = admin.locator("#app-sidebar a span", { hasText: "Admin" });
+    const side = await admin.locator("#app-sidebar").boundingBox();
+    const box = await label.boundingBox();
+    expect(box && side && box.x + box.width).toBeLessThanOrEqual(
+        (side?.x ?? 0) + (side?.width ?? 0),
+    );
+
     const trader = await browser.newPage();
     await trader.goto(`${traderUrl}/signin`);
     await expect(trader.getByTestId("support-email")).toContainText(
