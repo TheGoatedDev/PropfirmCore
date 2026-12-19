@@ -176,6 +176,13 @@
       "when": 1797713650579,
       "tag": "0024_payment_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797714708013,
+      "tag": "0025_checkout_credentials",
+      "breakpoints": true
     }
   ]
 }

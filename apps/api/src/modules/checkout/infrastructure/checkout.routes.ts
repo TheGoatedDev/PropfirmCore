@@ -4,7 +4,9 @@ import { roleHasPermission } from "@propfirmcore/access/server";
 import type { Payment, PaymentOut } from "@propfirmcore/contracts/checkout";
 import {
     buyProductBodySchema,
+    checkoutCredentialsViewSchema,
     checkoutStartedSchema,
+    credentialProviders,
     paymentCompletedSchema,
     paymentListSchema,
     paymentOutSchema,
@@ -12,8 +14,11 @@ import {
     paymentWebhookParamSchema,
     paymentWebhookReceivedSchema,
 } from "@propfirmcore/contracts/checkout";
+import { stripeCredentialsSchema } from "@propfirmcore/contracts/firm";
 import { idParamSchema, toMinor } from "@propfirmcore/contracts/shared";
 import { tradingAccountToWire } from "@propfirmcore/contracts/trading-accounts";
+import type { Context } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
@@ -340,6 +345,86 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 },
                 200
             );
+        }
+    );
+
+    async function credentialsGate(c: Context<AppEnv>) {
+        const session = await c.var.scope.cradle.auth.api.getSession({
+            headers: c.req.raw.headers,
+        });
+        if (!session) {
+            throw new Problem(401);
+        }
+        if (
+            !roleHasPermission(roleOf(session.user), "checkout", "credentials")
+        ) {
+            throw new Problem(403);
+        }
+    }
+    const credentialsList = {
+        description: "Each provider that takes keys, and whether they are set.",
+        content: {
+            "application/json": {
+                schema: z.array(checkoutCredentialsViewSchema),
+            },
+        },
+    };
+
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/checkout/credentials",
+            operationId: "listCheckoutCredentials",
+            summary: "List checkout provider keys",
+            description:
+                "Whether each provider's keys are set, with the secret key's mode and last 4 characters. Never the keys.",
+            tags: [tags.payments],
+            responses: {
+                200: credentialsList,
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+            },
+        }),
+        async (c) => {
+            await credentialsGate(c);
+            return c.json(c.var.scope.cradle.checkout.credentials(), 200);
+        }
+    );
+
+    app.openapi(
+        createRoute({
+            method: "put",
+            path: "/checkout/credentials/{provider}",
+            operationId: "replaceCheckoutCredentials",
+            summary: "Set a checkout provider's keys",
+            description:
+                "Replaces the provider's secret key and webhook signing secret. Every API process uses them within moments.",
+            tags: [tags.payments],
+            request: {
+                params: z.object({ provider: z.enum(credentialProviders) }),
+                body: {
+                    content: {
+                        "application/json": { schema: stripeCredentialsSchema },
+                    },
+                    required: true,
+                },
+            },
+            responses: {
+                200: credentialsList,
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                422: problem(httpDesc.invalid),
+            },
+        }),
+        async (c) => {
+            await credentialsGate(c);
+            const { provider } = c.req.valid("param");
+            const view = await c.var.scope.cradle.checkout.setCredentials(
+                provider,
+                c.req.valid("json")
+            );
+            return c.json(view, 200);
         }
     );
 }

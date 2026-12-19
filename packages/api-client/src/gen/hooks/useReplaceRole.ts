@@ -21,6 +21,7 @@ type ReplaceRoleStatus200 = {
     payout?: ('read' | 'list' | 'approve' | 'reject' | 'pay')[];
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
+    checkout?: 'credentials'[];
     kyc?: 'write'[];
   };
   userCount: number;
@@ -36,6 +37,7 @@ type ReplaceRoleOptions = {
     payout?: ('read' | 'list' | 'approve' | 'reject' | 'pay')[];
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
+    checkout?: 'credentials'[];
     kyc?: 'write'[];
   };
 });

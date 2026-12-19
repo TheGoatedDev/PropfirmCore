@@ -382,6 +382,15 @@
                                                         ]
                                                     }
                                                 },
+                                                "checkout": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
                                                 "kyc": {
                                                     "type": "array",
                                                     "items": {
@@ -668,7 +677,8 @@
                                                 "provider": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "manual"
+                                                        "manual",
+                                                        "stripe"
                                                     ]
                                                 },
                                                 "currency": {
@@ -1324,7 +1334,8 @@
                                             "provider": {
                                                 "type": "string",
                                                 "enum": [
-                                                    "manual"
+                                                    "manual",
+                                                    "stripe"
                                                 ]
                                             },
                                             "currency": {
@@ -1921,7 +1932,8 @@
                                                 "provider": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "manual"
+                                                        "manual",
+                                                        "stripe"
                                                     ]
                                                 },
                                                 "currency": {
@@ -4615,6 +4627,264 @@
                     },
                     "502": {
                         "description": "The checkout provider refused the refund.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/checkout/credentials": {
+            "get": {
+                "operationId": "listCheckoutCredentials",
+                "summary": "List checkout provider keys",
+                "description": "Whether each provider's keys are set, with the secret key's mode and last 4 characters. Never the keys.",
+                "tags": [
+                    "Payments"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Each provider that takes keys, and whether they are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "secretKeyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "secretKeyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/checkout/credentials/{provider}": {
+            "put": {
+                "operationId": "replaceCheckoutCredentials",
+                "summary": "Set a checkout provider's keys",
+                "description": "Replaces the provider's secret key and webhook signing secret. Every API process uses them within moments.",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "stripe"
+                            ]
+                        },
+                        "required": true,
+                        "name": "provider",
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "secretKey": {
+                                        "type": "string",
+                                        "pattern": "^(?:sk|rk)_(?:test|live)_[A-Za-z0-9]+$"
+                                    },
+                                    "webhookSecret": {
+                                        "type": "string",
+                                        "pattern": "^whsec_[A-Za-z0-9+/=]+$"
+                                    }
+                                },
+                                "required": [
+                                    "secretKey",
+                                    "webhookSecret"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Each provider that takes keys, and whether they are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "secretKeyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "secretKeyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -10259,6 +10529,15 @@
                                                                     ]
                                                                 }
                                                             },
+                                                            "checkout": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "credentials"
+                                                                    ]
+                                                                }
+                                                            },
                                                             "kyc": {
                                                                 "type": "array",
                                                                 "items": {
@@ -10448,6 +10727,15 @@
                                                     ]
                                                 }
                                             },
+                                            "checkout": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "credentials"
+                                                    ]
+                                                }
+                                            },
                                             "kyc": {
                                                 "type": "array",
                                                 "items": {
@@ -10568,6 +10856,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
@@ -10803,6 +11100,15 @@
                                                         ]
                                                     }
                                                 },
+                                                "checkout": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
                                                 "kyc": {
                                                     "type": "array",
                                                     "items": {
@@ -10988,6 +11294,15 @@
                                                     ]
                                                 }
                                             },
+                                            "checkout": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "credentials"
+                                                    ]
+                                                }
+                                            },
                                             "kyc": {
                                                 "type": "array",
                                                 "items": {
@@ -11099,6 +11414,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",

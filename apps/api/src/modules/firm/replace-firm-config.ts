@@ -3,6 +3,10 @@ import type { Db } from "@propfirmcore/db";
 import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
 import {
+    hasCheckoutCredentials,
+    needsCredentials,
+} from "@/modules/checkout/infrastructure/checkout-credentials.ts";
+import {
     loadFirm,
     missingInUse,
     replaceFirm,
@@ -12,6 +16,7 @@ import {
 
 export type ReplaceFirmError =
     | "firm_id_immutable"
+    | "checkout_credentials_missing"
     | {
           code: "unknown_id" | "in_use";
           detail: string;
@@ -45,6 +50,14 @@ async function replace(
                 message: `unknown id: ${u}`,
             })),
         });
+    }
+    const { provider } = body.checkout;
+    if (
+        provider !== current.checkout.provider &&
+        needsCredentials(provider) &&
+        !(await hasCheckoutCredentials(db, provider))
+    ) {
+        return err("checkout_credentials_missing");
     }
     const stuck = missingInUse(body, await usedIds(db));
     if (stuck.length) {

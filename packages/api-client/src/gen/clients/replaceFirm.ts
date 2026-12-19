@@ -24,7 +24,7 @@ type ReplaceFirmResponses = {
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {
@@ -171,7 +171,7 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {

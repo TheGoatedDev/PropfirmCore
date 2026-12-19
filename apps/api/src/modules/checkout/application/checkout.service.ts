@@ -1,3 +1,5 @@
+import type { CredentialProvider } from "@propfirmcore/contracts/checkout";
+import type { StripeCredentials } from "@propfirmcore/contracts/firm";
 import { event } from "@propfirmcore/telemetry";
 import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import type { Infra } from "@/container.ts";
@@ -10,6 +12,11 @@ import {
     listPayments,
 } from "@/modules/checkout/infrastructure/checkout.repo.ts";
 import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
+import {
+    credentialsView,
+    loadCheckoutSecrets,
+    putCheckoutCredentials,
+} from "@/modules/checkout/infrastructure/checkout-credentials.ts";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 
 function done<T extends Partial<PaymentDone>>(result: T): T {
@@ -85,6 +92,19 @@ export function makeCheckout({
         },
         refund(paymentId: string) {
             return refundPayment(db, firm, bridgeOf, paymentId).map(done);
+        },
+        credentials() {
+            return credentialsView();
+        },
+        /** This process uses the new keys at once; others on the NOTIFY. */
+        async setCredentials(
+            provider: CredentialProvider,
+            keys: StripeCredentials
+        ) {
+            event.set({ "app.checkout.provider": provider });
+            await putCheckoutCredentials(db, provider, keys);
+            await loadCheckoutSecrets(db);
+            return credentialsView();
         },
         async get(id: string) {
             event.set({ "app.payment.id": id });

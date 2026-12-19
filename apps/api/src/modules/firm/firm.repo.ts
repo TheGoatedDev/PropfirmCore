@@ -27,6 +27,7 @@ import {
 } from "@propfirmcore/db";
 import { eq, notInArray, sql } from "drizzle-orm";
 import { ingestKeyPrefix, putIngestKey } from "@/modules/brokers/index.ts";
+import { putCheckoutCredentials } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
 import { log } from "@/shared/logger.ts";
 
 const require = createRequire(import.meta.url);
@@ -468,7 +469,10 @@ export async function ensureFirm(
             return loadFirm(db, rows[0].id);
         }
     }
-    const { brokers: seedBrokers, ...rest } = seed;
+    const { brokers: seedBrokers, checkoutCredentials, ...rest } = seed;
+    if (checkoutCredentials?.stripe) {
+        await putCheckoutCredentials(db, "stripe", checkoutCredentials.stripe);
+    }
     // A seed without an id gets a CUID2; an existing firm keeps its id.
     const id = rows[0]?.id ?? seed.id ?? createId();
     await replaceFirm(

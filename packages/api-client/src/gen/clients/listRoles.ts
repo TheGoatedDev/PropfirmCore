@@ -21,6 +21,7 @@ type ListRolesResponses = {
       payout?: ('read' | 'list' | 'approve' | 'reject' | 'pay')[];
       firm?: ('read' | 'write')[];
       broker?: 'credentials'[];
+      checkout?: 'credentials'[];
       kyc?: 'write'[];
     };
     userCount: number;

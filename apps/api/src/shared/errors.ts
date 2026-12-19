@@ -33,6 +33,11 @@ const expected = {
     unknown_product: [422, "unknown product", "productId"],
     unknown_broker: [422, "unknown broker", "brokerId"],
     unknown_provider: [422, "unknown provider", "provider"],
+    checkout_credentials_missing: [
+        422,
+        "Set this provider's keys before the Firm switches to it.",
+        "checkout.provider",
+    ],
     // The signature or proof did not check out.
     payment_not_verified: [401],
     idempotency_key_reused: [

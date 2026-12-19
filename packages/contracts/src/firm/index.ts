@@ -212,7 +212,18 @@ export const dailyCloseSchema = z.object({
 });
 
 /** Checkout adapters the server ships. Add here when an adapter lands. */
-export const checkoutProviders = ["manual"] as const;
+export const checkoutProviders = ["manual", "stripe"] as const;
+
+/** Stripe keys: a secret or restricted key, and the endpoint's signing secret. */
+export const stripeCredentialsSchema = z
+    .object({
+        // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+        secretKey: z.string().regex(/^(?:sk|rk)_(?:test|live)_[A-Za-z0-9]+$/),
+        // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+        webhookSecret: z.string().regex(/^whsec_[A-Za-z0-9+/=]+$/),
+    })
+    .strict();
+export type StripeCredentials = z.infer<typeof stripeCredentialsSchema>;
 
 /** `currency` in either case on write; `refineFirmSettings` checks ISO 4217. */
 export const checkoutSchema = z.object({
@@ -417,6 +428,10 @@ export const firmSeedSchema = z.object({
     id: firmIdSchema.optional(),
     brokers: z.array(brokerSeedSchema).min(1),
     products: z.array(productSchema).min(1),
+    /** Checkout provider keys; stored on their own row, never in config. */
+    checkoutCredentials: z
+        .object({ stripe: stripeCredentialsSchema.optional() })
+        .optional(),
 });
 
 export type OnBreach = (typeof onBreachModes)[number];

@@ -72,3 +72,19 @@ export const paymentRefundedSchema = z.object({
 
 export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentOut = z.infer<typeof paymentOutSchema>;
+
+/** Providers whose API keys an Admin sets with PUT /checkout/credentials/{provider}. */
+export const credentialProviders = ["stripe"] as const;
+export type CredentialProvider = (typeof credentialProviders)[number];
+
+/** What an Admin reads back: whether keys are set, never the keys. */
+export const checkoutCredentialsViewSchema = z.object({
+    provider: z.enum(credentialProviders),
+    set: z.boolean(),
+    /** `test` or `live`, from the secret key's prefix. */
+    mode: z.enum(["test", "live"]).nullable(),
+    secretKeyLast4: z.string().nullable(),
+});
+export type CheckoutCredentialsView = z.infer<
+    typeof checkoutCredentialsViewSchema
+>;

@@ -71,3 +71,13 @@ export const paymentEvents = pgTable(
     },
     (t) => [primaryKey({ columns: [t.provider, t.eventId] })]
 );
+
+/** A checkout provider's API keys, one row per provider (ADR 0031). Never in Firm config. */
+export const checkoutCredentials = pgTable("checkout_credentials", {
+    provider: text("provider").primaryKey(),
+    secretKey: text("secret_key").notNull(),
+    webhookSecret: text("webhook_secret").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+        .notNull()
+        .defaultNow(),
+});
