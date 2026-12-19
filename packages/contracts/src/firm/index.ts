@@ -363,7 +363,8 @@ export function refineBrandRefs(
         if (!ids.has(p.brandId)) {
             ctx.addIssue({
                 code: "custom",
-                message: "unknown brand",
+                message:
+                    "no such Brand; move or delete its products before removing a Brand",
                 path: ["products", pi, "brandId"],
             });
         }

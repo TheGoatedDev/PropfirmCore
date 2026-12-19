@@ -11,6 +11,7 @@ vi.mock("@propfirmcore/api-client", async (original) => ({
 }));
 
 const hostClash = /^host is already on another Brand$/u;
+const stillHasProducts = /move or delete its products/u;
 
 const live = {
     id: "acme",
@@ -88,6 +89,15 @@ describe("saveFirmSlice", () => {
             ),
         }));
         await expect(save).rejects.toThrow(hostClash);
+        expect(replaceFirm).not.toHaveBeenCalled();
+    });
+
+    it("says why a Brand with Products cannot be removed", async () => {
+        const save = saveFirmSlice((firm) => ({
+            ...firm,
+            brands: firm.brands.filter((b) => b.id !== "main"),
+        }));
+        await expect(save).rejects.toThrow(stillHasProducts);
         expect(replaceFirm).not.toHaveBeenCalled();
     });
 });
