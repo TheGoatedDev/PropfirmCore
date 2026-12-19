@@ -24,7 +24,11 @@ const valid = {
     dailyClose: { tz: "America/New_York", time: "17:00" },
     modules: {
         affiliates: false,
-        kyc: { enabled: false, gate: "payout" as const },
+        kyc: {
+            enabled: false,
+            gate: "payout" as const,
+            provider: "manual" as const,
+        },
         multiBrand: false,
     },
     checkout: { provider: "manual" as const, currency: "USD" },

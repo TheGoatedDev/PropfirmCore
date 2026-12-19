@@ -8,6 +8,7 @@ import {
     replaceUserRole,
     unbanUser,
 } from "@propfirmcore/api-client";
+import type { KycAdminView } from "@propfirmcore/contracts/kyc";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
@@ -40,6 +41,7 @@ import { Ban } from "lucide-react";
 import type { ChangeEvent, MouseEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
+import { KycStatus } from "@/features/kyc/kyc-status.tsx";
 import { nextUserSort } from "@/features/users/users-sort.ts";
 import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
@@ -47,7 +49,7 @@ import { fetchRoles } from "@/lib/api.ts";
 
 type Updater<T> = T | ((old: T) => T);
 
-interface User {
+interface User extends KycAdminView {
     banned: boolean;
     createdAt: string;
     email: string;
@@ -361,6 +363,11 @@ export function UsersTable({
                         row.original.banned ? (
                             <StatusBadge status="banned">Banned</StatusBadge>
                         ) : null,
+                }),
+                col.accessor("kycStatus", {
+                    enableSorting: false,
+                    header: "KYC",
+                    cell: ({ row }) => <KycStatus kyc={row.original} />,
                 }),
                 col.accessor("createdAt", {
                     header: ({ column }) => (

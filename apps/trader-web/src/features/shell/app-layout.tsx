@@ -1,5 +1,4 @@
 import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
-import { Alert, AlertTitle } from "@propfirmcore/ui/components/alert";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
 import {
     BrandLogo,
@@ -14,8 +13,9 @@ import {
     useMatches,
     useNavigate,
 } from "@tanstack/react-router";
-import { House, ShieldAlert } from "lucide-react";
+import { House } from "lucide-react";
 import { useCallback } from "react";
+import { KycBanner } from "@/features/kyc/kyc-banner.tsx";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -90,12 +90,7 @@ export function AppLayout() {
             title={name}
             user={me}
         >
-            {me.kyc && !me.kycVerified ? (
-                <Alert data-testid="kyc-banner" variant="warning">
-                    <ShieldAlert aria-hidden />
-                    <AlertTitle>KYC required</AlertTitle>
-                </Alert>
-            ) : null}
+            <KycBanner me={me} />
             <Outlet />
         </AppShell>
     );

@@ -12,6 +12,7 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ReplaceUserKycStatus200 = {
   id: string;
   kycVerified: boolean;
+  kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
 }
 
 type ReplaceUserKycOptions = {

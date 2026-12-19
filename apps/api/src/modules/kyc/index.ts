@@ -7,6 +7,7 @@ export {
     kycBlocksFundedEntry,
     kycBlocksInstantFunded,
     kycForMe,
+    kycOf,
     kycVerifiedOf,
 } from "./kyc.ts";
 

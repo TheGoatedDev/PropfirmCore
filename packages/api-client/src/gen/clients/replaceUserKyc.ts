@@ -11,6 +11,7 @@ type ReplaceUserKycResponses = {
   '200': ({
   id: string;
   kycVerified: boolean;
+  kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
 });
   '400': Problem;
   '401': Problem;

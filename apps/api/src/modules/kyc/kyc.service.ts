@@ -7,7 +7,7 @@ export function makeKyc({ db }: Pick<Infra, "db">) {
         setVerified: (userId: string, verified: boolean) => {
             event.set({
                 "app.target_user.id": userId,
-                "app.kyc.verified": verified,
+                "app.kyc.status": verified ? "verified" : "none",
             });
             return setKycVerified(db, userId, verified);
         },

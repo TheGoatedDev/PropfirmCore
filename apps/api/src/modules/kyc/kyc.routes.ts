@@ -56,8 +56,8 @@ export function mountKyc(app: OpenAPIHono<AppEnv>) {
             }
             const { id } = c.req.valid("param");
             const { kycVerified } = c.req.valid("json");
-            orProblem(await kyc.setVerified(id, kycVerified));
-            return c.json({ id, kycVerified }, 200);
+            const kycStatus = orProblem(await kyc.setVerified(id, kycVerified));
+            return c.json({ id, kycVerified, kycStatus }, 200);
         }
     );
 }

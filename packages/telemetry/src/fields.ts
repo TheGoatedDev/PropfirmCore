@@ -53,7 +53,7 @@ export interface EventFields {
     /** Enqueue to the start of the first run; set on attempt 1 only. */
     "app.job.queue_delay_ms": number;
     "app.job.will_retry": boolean;
-    "app.kyc.verified": boolean;
+    "app.kyc.status": string;
     "app.payment.count": number;
     "app.payment.event_duplicate": boolean;
     "app.payment.event_id": string;

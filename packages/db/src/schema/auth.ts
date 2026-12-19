@@ -1,13 +1,18 @@
 import { createId } from "@paralleldrive/cuid2";
+import { kycErrors, kycStatuses } from "@propfirmcore/contracts/kyc";
 import {
     boolean,
     index,
     integer,
+    pgEnum,
     pgTable,
     text,
     timestamp,
     uniqueIndex,
 } from "drizzle-orm/pg-core";
+
+export const kycStatusEnum = pgEnum("kyc_status", kycStatuses);
+export const kycErrorEnum = pgEnum("kyc_error", kycErrors);
 
 export const user = pgTable("user", {
     id: text("id")
@@ -23,7 +28,15 @@ export const user = pgTable("user", {
         .$onUpdate(() => new Date())
         .notNull(),
     role: text("role").default("trader").notNull(),
-    kycVerified: boolean("kyc_verified").default(false).notNull(),
+    kycStatus: kycStatusEnum("kyc_status").default("none").notNull(),
+    /** Provider of the current session; null after an admin override. */
+    kycProvider: text("kyc_provider"),
+    /** Provider's session or applicant id; webhooks must match it. */
+    kycProviderRef: text("kyc_provider_ref"),
+    /** Last start; provider events dated before it are stale. */
+    kycStartedAt: timestamp("kyc_started_at", { withTimezone: true }),
+    kycLastError: kycErrorEnum("kyc_last_error"),
+    kycUpdatedAt: timestamp("kyc_updated_at", { withTimezone: true }),
     banned: boolean("banned").default(false).notNull(),
 });
 

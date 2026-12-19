@@ -14,6 +14,7 @@ import {
     firmSeedSchema,
     refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
+import type { KycProvider } from "@propfirmcore/contracts/kyc";
 import type { Db, Tx } from "@propfirmcore/db";
 import {
     apikey,
@@ -116,6 +117,7 @@ export function assembleFirm(input: {
             kyc: {
                 enabled: input.firm.modulesKyc,
                 gate: input.firm.modulesKycGate,
+                provider: input.firm.modulesKycProvider as KycProvider,
             },
             multiBrand: input.firm.modulesMultiBrand,
         },
@@ -354,6 +356,7 @@ export async function replaceFirm(
                 modulesAffiliates: cfg.modules.affiliates,
                 modulesKyc: cfg.modules.kyc.enabled,
                 modulesKycGate: cfg.modules.kyc.gate,
+                modulesKycProvider: cfg.modules.kyc.provider,
                 modulesMultiBrand: cfg.modules.multiBrand,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
@@ -369,6 +372,7 @@ export async function replaceFirm(
                     modulesAffiliates: cfg.modules.affiliates,
                     modulesKyc: cfg.modules.kyc.enabled,
                     modulesKycGate: cfg.modules.kyc.gate,
+                    modulesKycProvider: cfg.modules.kyc.provider,
                     modulesMultiBrand: cfg.modules.multiBrand,
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,

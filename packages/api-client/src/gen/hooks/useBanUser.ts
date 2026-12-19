@@ -16,6 +16,10 @@ type BanUserStatus200 = {
   role: string;
   banned: boolean;
   createdAt: string;
+  kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
+  kycLastError: ('document_unreadable' | 'document_expired' | 'document_unsupported' | 'selfie_mismatch' | 'other') | null;
+  kycProvider: ('manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit') | null;
+  kycProviderRef: string | null;
 }
 
 type BanUserOptions = {

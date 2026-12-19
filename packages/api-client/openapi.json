@@ -50,11 +50,6 @@
                         "type": "boolean",
                         "default": false,
                         "readOnly": true
-                    },
-                    "kycVerified": {
-                        "type": "boolean",
-                        "default": false,
-                        "readOnly": true
                     }
                 },
                 "required": [
@@ -406,6 +401,28 @@
                                         "kycVerified": {
                                             "type": "boolean"
                                         },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
                                         "kyc": {
                                             "type": "object",
                                             "nullable": true,
@@ -419,11 +436,22 @@
                                                         "payout",
                                                         "funded"
                                                     ]
+                                                },
+                                                "provider": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "manual",
+                                                        "stripe",
+                                                        "sumsub",
+                                                        "veriff",
+                                                        "didit"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "enabled",
-                                                "gate"
+                                                "gate",
+                                                "provider"
                                             ]
                                         }
                                     },
@@ -433,6 +461,8 @@
                                         "role",
                                         "permissions",
                                         "kycVerified",
+                                        "kycStatus",
+                                        "kycLastError",
                                         "kyc"
                                     ]
                                 }
@@ -654,11 +684,22 @@
                                                                 "payout",
                                                                 "funded"
                                                             ]
+                                                        },
+                                                        "provider": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "manual",
+                                                                "stripe",
+                                                                "sumsub",
+                                                                "veriff",
+                                                                "didit"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "enabled",
-                                                        "gate"
+                                                        "gate",
+                                                        "provider"
                                                     ]
                                                 },
                                                 "multiBrand": {
@@ -1311,11 +1352,22 @@
                                                             "payout",
                                                             "funded"
                                                         ]
+                                                    },
+                                                    "provider": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manual",
+                                                            "stripe",
+                                                            "sumsub",
+                                                            "veriff",
+                                                            "didit"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
                                                     "enabled",
-                                                    "gate"
+                                                    "gate",
+                                                    "provider"
                                                 ]
                                             },
                                             "multiBrand": {
@@ -1909,11 +1961,22 @@
                                                                 "payout",
                                                                 "funded"
                                                             ]
+                                                        },
+                                                        "provider": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "manual",
+                                                                "stripe",
+                                                                "sumsub",
+                                                                "veriff",
+                                                                "didit"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "enabled",
-                                                        "gate"
+                                                        "gate",
+                                                        "provider"
                                                     ]
                                                 },
                                                 "multiBrand": {
@@ -5511,6 +5574,55 @@
                                                     },
                                                     "kycVerified": {
                                                         "type": "boolean"
+                                                    },
+                                                    "kyc": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "kycStatus": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "none",
+                                                                    "pending",
+                                                                    "requires_input",
+                                                                    "verified",
+                                                                    "rejected"
+                                                                ]
+                                                            },
+                                                            "kycLastError": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "enum": [
+                                                                    "document_unreadable",
+                                                                    "document_expired",
+                                                                    "document_unsupported",
+                                                                    "selfie_mismatch",
+                                                                    "other",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "kycProvider": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "enum": [
+                                                                    "manual",
+                                                                    "stripe",
+                                                                    "sumsub",
+                                                                    "veriff",
+                                                                    "didit",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "kycProviderRef": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kycStatus",
+                                                            "kycLastError",
+                                                            "kycProvider",
+                                                            "kycProviderRef"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -6176,6 +6288,55 @@
                                         },
                                         "kycVerified": {
                                             "type": "boolean"
+                                        },
+                                        "kyc": {
+                                            "type": "object",
+                                            "properties": {
+                                                "kycStatus": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "none",
+                                                        "pending",
+                                                        "requires_input",
+                                                        "verified",
+                                                        "rejected"
+                                                    ]
+                                                },
+                                                "kycLastError": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "enum": [
+                                                        "document_unreadable",
+                                                        "document_expired",
+                                                        "document_unsupported",
+                                                        "selfie_mismatch",
+                                                        "other",
+                                                        null
+                                                    ]
+                                                },
+                                                "kycProvider": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "enum": [
+                                                        "manual",
+                                                        "stripe",
+                                                        "sumsub",
+                                                        "veriff",
+                                                        "didit",
+                                                        null
+                                                    ]
+                                                },
+                                                "kycProviderRef": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "required": [
+                                                "kycStatus",
+                                                "kycLastError",
+                                                "kycProvider",
+                                                "kycProviderRef"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -9408,11 +9569,22 @@
                                         },
                                         "kycVerified": {
                                             "type": "boolean"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
                                         }
                                     },
                                     "required": [
                                         "id",
-                                        "kycVerified"
+                                        "kycVerified",
+                                        "kycStatus"
                                     ]
                                 }
                             }
@@ -9606,6 +9778,44 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "kycStatus": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "none",
+                                                            "pending",
+                                                            "requires_input",
+                                                            "verified",
+                                                            "rejected"
+                                                        ]
+                                                    },
+                                                    "kycLastError": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "document_unreadable",
+                                                            "document_expired",
+                                                            "document_unsupported",
+                                                            "selfie_mismatch",
+                                                            "other",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "kycProvider": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "manual",
+                                                            "stripe",
+                                                            "sumsub",
+                                                            "veriff",
+                                                            "didit",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "kycProviderRef": {
+                                                        "type": "string",
+                                                        "nullable": true
                                                     }
                                                 },
                                                 "required": [
@@ -9614,7 +9824,11 @@
                                                     "name",
                                                     "role",
                                                     "banned",
-                                                    "createdAt"
+                                                    "createdAt",
+                                                    "kycStatus",
+                                                    "kycLastError",
+                                                    "kycProvider",
+                                                    "kycProviderRef"
                                                 ]
                                             }
                                         },
@@ -9756,6 +9970,44 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -9764,7 +10016,11 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef"
                                     ]
                                 }
                             }
@@ -9897,6 +10153,44 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -9905,7 +10199,11 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef"
                                     ]
                                 }
                             }
@@ -10008,6 +10306,44 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -10016,7 +10352,11 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef"
                                     ]
                                 }
                             }
@@ -10139,6 +10479,44 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -10147,7 +10525,11 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef"
                                     ]
                                 }
                             }
@@ -10289,6 +10671,44 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -10297,7 +10717,11 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef"
                                     ]
                                 }
                             }

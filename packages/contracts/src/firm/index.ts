@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { brandSchema, refineBrand } from "#/brand/index.ts";
+import { kycProviderEnum } from "#/kyc/index.ts";
 import {
     currencyCodeSchema,
     fromMinor,
@@ -180,6 +181,8 @@ export const kycGates = ["payout", "funded"] as const;
 export const kycModuleSchema = z.object({
     enabled: z.boolean(),
     gate: z.enum(kycGates),
+    /** Who checks documents. `manual`: staff, off-platform. */
+    provider: kycProviderEnum,
 });
 
 export const modulesSchema = z.object({

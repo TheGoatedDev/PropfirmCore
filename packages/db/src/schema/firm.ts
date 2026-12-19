@@ -36,6 +36,9 @@ export const firms = pgTable("firm", {
     modulesAffiliates: boolean("modules_affiliates").notNull(),
     modulesKyc: boolean("modules_kyc").notNull(),
     modulesKycGate: kycGateEnum("modules_kyc_gate").notNull().default("payout"),
+    modulesKycProvider: text("modules_kyc_provider")
+        .notNull()
+        .default("manual"),
     modulesMultiBrand: boolean("modules_multi_brand").notNull(),
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),

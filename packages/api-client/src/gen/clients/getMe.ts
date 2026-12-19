@@ -24,9 +24,12 @@ type GetMeResponses = {
     kyc?: 'write'[];
   };
   kycVerified: boolean;
+  kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
+  kycLastError: ('document_unreadable' | 'document_expired' | 'document_unsupported' | 'selfie_mismatch' | 'other') | null;
   kyc: {
     enabled: boolean;
     gate: 'payout' | 'funded';
+    provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
   } | null;
 });
   '401': Problem;

@@ -91,6 +91,7 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
         kyc: unknown;
     };
     expect(offWho.kycVerified).toBe(false);
+    expect(offWho).toMatchObject({ kycStatus: "none", kycLastError: null });
     expect(offWho.kyc).toBeNull();
 
     // Build on the live config: other files add products this must keep.
@@ -99,7 +100,11 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
         ...live,
         modules: {
             ...live.modules,
-            kyc: { enabled: true, gate: "payout" as const },
+            kyc: {
+                enabled: true,
+                gate: "payout" as const,
+                provider: "manual" as const,
+            },
         },
     };
     try {
@@ -116,7 +121,11 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
             kycVerified: boolean;
             kyc: { enabled: boolean; gate: string } | null;
         };
-        expect(onWho.kyc).toEqual({ enabled: true, gate: "payout" });
+        expect(onWho.kyc).toEqual({
+            enabled: true,
+            gate: "payout",
+            provider: "manual",
+        });
 
         const forbidden = await post(
             `/users/${offWho.id}/kyc`,
@@ -250,9 +259,35 @@ test("kyc payout gate blocks cash until admin verifies", async () => {
             headers: { cookie: admin },
         });
         const listed = (await staffList.json()) as {
-            data: { id: string; kycVerified?: boolean }[];
+            data: {
+                id: string;
+                kycVerified?: boolean;
+                kyc?: { kycStatus: string };
+            }[];
         };
-        expect(listed.data.find((a) => a.id === id)?.kycVerified).toBe(true);
+        const row = listed.data.find((a) => a.id === id);
+        expect(row?.kycVerified).toBe(true);
+        expect(row?.kyc?.kycStatus).toBe("verified");
+
+        const meVerified = await fetch(`${base}/auth/me`, {
+            headers: { cookie: trader },
+        });
+        expect(await meVerified.json()).toMatchObject({
+            kycVerified: true,
+            kycStatus: "verified",
+            kycLastError: null,
+        });
+
+        const users = await fetch(
+            `${base}/users?q=${encodeURIComponent(email)}`,
+            { headers: { cookie: admin } }
+        );
+        const usersBody = (await users.json()) as {
+            data: { email: string; kycStatus: string }[];
+        };
+        expect(usersBody.data.find((u) => u.email === email)?.kycStatus).toBe(
+            "verified"
+        );
 
         const okReq = await post(
             `/trading-accounts/${id}/payouts`,

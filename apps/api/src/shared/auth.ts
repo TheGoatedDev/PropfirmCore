@@ -23,16 +23,6 @@ export function createAuth(
         }),
         advanced: { database: { generateId: () => createId() } },
         emailAndPassword: { enabled: true },
-        user: {
-            additionalFields: {
-                kycVerified: {
-                    type: "boolean",
-                    required: false,
-                    defaultValue: false,
-                    input: false,
-                },
-            },
-        },
         trustedOrigins: opts.trustedOrigins ?? [],
         plugins: [
             firmAccess(),
