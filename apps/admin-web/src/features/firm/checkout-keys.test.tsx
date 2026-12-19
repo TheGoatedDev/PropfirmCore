@@ -58,6 +58,7 @@ describe("CheckoutKeys", () => {
         expect(
             (await screen.findByTestId("stripe-keys-status")).textContent
         ).toContain("Not set");
+        expect(screen.getAllByText("Not set")).toHaveLength(1);
 
         await paste("stripe-secret-key", "sk_test_51abcwxyz");
         await paste("stripe-webhook-secret", "whsec_abc");

@@ -103,7 +103,7 @@ export function CheckoutKeys() {
     const stripe = creds.data?.find((c) => c.provider === "stripe");
     const status = stripe?.set
         ? `${stripe.mode === "live" ? "Live" : "Test"} key ending ${stripe.secretKeyLast4}`
-        : "Not set";
+        : "Card payments stay off until both keys are saved.";
 
     return (
         <Form {...form}>
