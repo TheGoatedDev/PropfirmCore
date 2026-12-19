@@ -86,6 +86,30 @@ To try it locally, run `stripe listen --forward-to
 localhost:3000/v1/payment-webhooks/stripe` and use its `whsec_` with a test
 key.
 
+## MetaTrader 5 broker
+
+The MT5 bridge connects a firm's MT5 server through the Manager API, which
+runs on Windows only. Run it on a Windows Server 2022 host that can reach
+the MT5 server:
+
+1. In the admin app, add a Broker with the webhook bridge and set its URL to
+   the bridge, e.g. `https://mt5-bridge.example.com/`. Set a Bridge key and
+   rotate the Ingest key; copy both.
+2. Make a manager account on the MT5 server with rights to add users, change
+   balances, edit rights and close positions.
+3. Run `ghcr.io/<owner>/propfirmcore-mt5-bridge:<version>` with:
+   `CORE_URL` (the API's public URL), `INGEST_KEY`, `BRIDGE_KEY`,
+   `FIRM_CURRENCY`, `MT5_SERVER` (host:port), `MT5_LOGIN`, `MT5_PASSWORD`,
+   `MT5_GROUP` (e.g. `real\prop`), and optionally `MT5_LEVERAGE` (100),
+   `MT5_SERVER_ID` (`mt5`), `SYMBOL_CLASSES` (e.g. `Crypto\=crypto,Indices\=futures`).
+   Run it with `--check-config` first: it connects and checks the group's
+   currency.
+4. Put the bridge behind HTTPS on port 4100.
+
+Traders who buy a product on that Broker get an MT5 login. The bridge is
+not deployed by the compose file. Decisions are in ADR 0032. Locally,
+`MT5_CLIENT=fake` runs it on an in-memory MT5 with a `/dev` API.
+
 ## Upgrade
 
 Set `IMAGE_TAG` to the new release and run the same `up -d --wait`. `migrate`
