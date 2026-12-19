@@ -6,29 +6,42 @@
 >
     <title id="title">PropfirmCore</title>
     <rect fill="#14161a" height="128" rx="28" width="128" />
-    <!-- profit target: the line an eval has to cross -->
+    <!-- profit target -->
     <path
-        d="M24 46h80"
+        d="M24 36h56"
         stroke="#f4f4f5"
-        stroke-dasharray="2 10"
+        stroke-dasharray="0 12"
         stroke-linecap="round"
         stroke-opacity=".35"
-        stroke-width="4"
+        stroke-width="6"
     />
-    <!-- equity curve: eval phase climbing to the target -->
-    <path
-        d="M24 92l18-14 14 8 20-26 14 6 14-26"
+    <!-- eval candles: wicks and bodies share one stroke -->
+    <g
         fill="none"
         stroke="#f4f4f5"
         stroke-linecap="round"
         stroke-linejoin="round"
         stroke-width="6"
-    />
-    <!-- passed: funded -->
-    <circle cx="104" cy="40" fill="#22c55e" r="7" />
+    >
+        <path d="M31 66v26M53 56v26M75 46v26" />
+        <rect fill="#f4f4f5" height="14" rx="2" width="8" x="27" y="72" />
+        <rect fill="#f4f4f5" height="14" rx="2" width="8" x="49" y="62" />
+        <rect fill="#f4f4f5" height="14" rx="2" width="8" x="71" y="52" />
+    </g>
+    <!-- funded candle: breaks the target -->
+    <g
+        fill="#22c55e"
+        stroke="#22c55e"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="6"
+    >
+        <path d="M97 22v40" />
+        <rect height="28" rx="2" width="8" x="93" y="28" />
+    </g>
     <!-- baseline -->
     <path
-        d="M24 108h80"
+        d="M24 106h80"
         stroke="#22c55e"
         stroke-linecap="round"
         stroke-width="6"

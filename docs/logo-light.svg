@@ -1,0 +1,49 @@
+<svg
+    aria-labelledby="title"
+    role="img"
+    viewBox="0 0 128 128"
+    xmlns="http://www.w3.org/2000/svg"
+>
+    <title id="title">PropfirmCore</title>
+    <rect fill="#f4f4f5" height="128" rx="28" width="128" />
+    <!-- profit target -->
+    <path
+        d="M24 36h56"
+        stroke="#14161a"
+        stroke-dasharray="0 12"
+        stroke-linecap="round"
+        stroke-opacity=".3"
+        stroke-width="6"
+    />
+    <!-- eval candles: wicks and bodies share one stroke -->
+    <g
+        fill="none"
+        stroke="#14161a"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="6"
+    >
+        <path d="M31 66v26M53 56v26M75 46v26" />
+        <rect fill="#14161a" height="14" rx="2" width="8" x="27" y="72" />
+        <rect fill="#14161a" height="14" rx="2" width="8" x="49" y="62" />
+        <rect fill="#14161a" height="14" rx="2" width="8" x="71" y="52" />
+    </g>
+    <!-- funded candle: breaks the target -->
+    <g
+        fill="#22c55e"
+        stroke="#22c55e"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="6"
+    >
+        <path d="M97 22v40" />
+        <rect height="28" rx="2" width="8" x="93" y="28" />
+    </g>
+    <!-- baseline -->
+    <path
+        d="M24 106h80"
+        stroke="#22c55e"
+        stroke-linecap="round"
+        stroke-width="6"
+    />
+</svg>
