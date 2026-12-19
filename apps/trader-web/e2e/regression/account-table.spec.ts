@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { traderUrl } from "@propfirmcore/test-utils/ports";
 
+const QUERY_PARAM = /[?&]q=active/u;
+
 test("account table shows empty chrome and writes q", async ({ page }) => {
     const email = `t${crypto.randomUUID()}@example.com`;
     await page.goto(`${traderUrl}/signup`);
@@ -15,5 +17,5 @@ test("account table shows empty chrome and writes q", async ({ page }) => {
     await expect(page.getByTestId("table-empty")).toBeVisible();
 
     await page.getByTestId("table-filter").fill("active");
-    await expect(page).toHaveURL(/[?&]q=active/u);
+    await expect(page).toHaveURL(QUERY_PARAM);
 });

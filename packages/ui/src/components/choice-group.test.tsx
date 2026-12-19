@@ -5,6 +5,8 @@ import { ChoiceGroup } from "./choice-group";
 
 afterEach(cleanup);
 
+const noop = () => undefined;
+
 test("gives the selected card's description stronger text on the brand tint", () => {
     // Muted text on the brand tint fell to 4.21:1; foreground/75 stays above 4.5:1 for any brand.
     render(
@@ -13,7 +15,7 @@ test("gives the selected card's description stronger text on the brand tint", ()
                 { value: "a", label: "A", description: "First" },
                 { value: "b", label: "B", description: "Second" },
             ]}
-            onValueChange={() => {}}
+            onValueChange={noop}
             value="a"
         />
     );

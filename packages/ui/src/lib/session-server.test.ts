@@ -52,7 +52,7 @@ describe("fetchServerSession", () => {
         try {
             const fetch = vi.fn(
                 (_: string, init?: RequestInit) =>
-                    new Promise<Response>((_, reject) =>
+                    new Promise<Response>((_resolve, reject) =>
                         init?.signal?.addEventListener("abort", () =>
                             reject(new Error("aborted"))
                         )

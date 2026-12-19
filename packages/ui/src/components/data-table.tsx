@@ -41,10 +41,34 @@ import {
     Filter,
     Search,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { useCallback } from "react";
 
-export type { ColumnFiltersState, PaginationState, SortingState };
-export { type DataTableFeatures, features };
+export {
+    type DataTableFeatures,
+    features,
+} from "@propfirmcore/ui/lib/data-table-features";
+export type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+} from "@tanstack/react-table";
+
+const sortIcons = { asc: ArrowUp, desc: ArrowDown, none: ArrowUpDown };
+const sortLabels = {
+    asc: "sorted ascending",
+    desc: "sorted descending",
+    none: "sortable",
+};
+const ariaSorts = {
+    asc: "ascending",
+    desc: "descending",
+    none: "none",
+} as const;
+
+function stopPropagation(event: { stopPropagation: () => void }) {
+    event.stopPropagation();
+}
 
 export type DataTableFilterMeta =
     | { variant: "text" }
@@ -71,26 +95,16 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
     column: Column<DataTableFeatures, TData, TValue>;
     title: string;
 }) {
+    const toggleSorting = useCallback(() => column.toggleSorting(), [column]);
     if (!column.getCanSort()) {
         return title;
     }
-    const sorted = column.getIsSorted();
-    const Icon =
-        sorted === "asc"
-            ? ArrowUp
-            : sorted === "desc"
-              ? ArrowDown
-              : ArrowUpDown;
+    const sorted = column.getIsSorted() || "none";
+    const Icon = sortIcons[sorted];
     return (
         <Button
-            aria-label={`${title}, ${
-                sorted === "asc"
-                    ? "sorted ascending"
-                    : sorted === "desc"
-                      ? "sorted descending"
-                      : "sortable"
-            }`}
-            onClick={() => column.toggleSorting()}
+            aria-label={`${title}, ${sortLabels[sorted]}`}
+            onClick={toggleSorting}
             variant="ghost"
         >
             {title}
@@ -104,6 +118,11 @@ function ColumnFilterControl<TData extends RowData>({
 }: {
     column: Column<DataTableFeatures, TData, unknown>;
 }) {
+    const onChange = useCallback(
+        (event: { target: { value: string } }) =>
+            column.setFilterValue(event.target.value || undefined),
+        [column]
+    );
     const meta = filterMeta(column);
     if (!meta) {
         return null;
@@ -115,9 +134,7 @@ function ColumnFilterControl<TData extends RowData>({
                 aria-label={`Filter ${column.id}`}
                 className="border-input h-8 w-full rounded-lg border bg-transparent px-2 text-sm"
                 data-testid={`table-filter-${column.id}`}
-                onChange={(event) =>
-                    column.setFilterValue(event.target.value || undefined)
-                }
+                onChange={onChange}
                 value={value}
             >
                 <option value="">All</option>
@@ -133,9 +150,7 @@ function ColumnFilterControl<TData extends RowData>({
         <Input
             aria-label={`Filter ${column.id}`}
             data-testid={`table-filter-${column.id}`}
-            onChange={(event) =>
-                column.setFilterValue(event.target.value || undefined)
-            }
+            onChange={onChange}
             value={value}
         />
     );
@@ -196,6 +211,132 @@ export interface DataTableRowAction {
 // Inline up to this many row actions; the rest go in the overflow menu.
 const INLINE_ROW_ACTIONS = 5;
 
+function InlineRowAction({ item }: { item: DataTableRowAction }) {
+    const { onSelect } = item;
+    const onClick = useCallback(
+        (event: MouseEvent) => {
+            event.stopPropagation();
+            onSelect();
+        },
+        [onSelect]
+    );
+    return (
+        <Tooltip>
+            <TooltipTrigger
+                render={
+                    <Button
+                        aria-label={item.label}
+                        className={
+                            item.variant === "destructive"
+                                ? "text-destructive hover:bg-destructive-subtle hover:text-destructive"
+                                : undefined
+                        }
+                        data-testid={item.testId}
+                        disabled={item.disabled}
+                        onClick={onClick}
+                        size="icon-sm"
+                        variant="ghost"
+                    />
+                }
+            >
+                {item.icon ?? <span>{item.label.charAt(0)}</span>}
+            </TooltipTrigger>
+            <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
+    );
+}
+
+function OverflowRowAction({ item }: { item: DataTableRowAction }) {
+    const { onSelect } = item;
+    const onClick = useCallback(() => onSelect(), [onSelect]);
+    return (
+        <DropdownMenuItem
+            data-testid={item.testId}
+            disabled={item.disabled}
+            onClick={onClick}
+            variant={item.variant ?? "default"}
+        >
+            {item.icon}
+            {item.label}
+        </DropdownMenuItem>
+    );
+}
+
+function ContextRowAction({ item }: { item: DataTableRowAction }) {
+    const { onSelect } = item;
+    const onClick = useCallback(() => onSelect(), [onSelect]);
+    return (
+        <ContextMenu.Item
+            className={
+                item.variant === "destructive"
+                    ? "text-destructive focus:bg-destructive/10 flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
+                    : "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
+            }
+            data-testid={item.testId}
+            disabled={item.disabled}
+            onClick={onClick}
+        >
+            {item.icon}
+            {item.label}
+        </ContextMenu.Item>
+    );
+}
+
+function DataTableRow({
+    cells,
+    index,
+    items,
+}: {
+    cells: ReactNode;
+    index: number;
+    items: DataTableRowAction[];
+}) {
+    if (!items.length) {
+        return <TableRow data-testid={`table-row-${index}`}>{cells}</TableRow>;
+    }
+    return (
+        <ContextMenu.Root>
+            <ContextMenu.Trigger
+                render={<TableRow data-testid={`table-row-${index}`} />}
+            >
+                {cells}
+            </ContextMenu.Trigger>
+            <ContextMenu.Portal>
+                <ContextMenu.Positioner
+                    className="isolate z-50 outline-none"
+                    sideOffset={4}
+                >
+                    <ContextMenu.Popup className="bg-popover text-popover-foreground ring-foreground/10 z-50 min-w-32 origin-(--transform-origin) rounded-lg p-1 shadow-md ring-1">
+                        {items.map((item) => (
+                            <ContextRowAction item={item} key={item.label} />
+                        ))}
+                    </ContextMenu.Popup>
+                </ContextMenu.Positioner>
+            </ContextMenu.Portal>
+        </ContextMenu.Root>
+    );
+}
+
+function TableSkeleton({ colSpan }: { colSpan: number }) {
+    return ["s1", "s2", "s3", "s4", "s5"].map((id) => (
+        <TableRow aria-hidden key={id}>
+            <TableCell colSpan={colSpan}>
+                <div className="bg-muted h-4 animate-pulse rounded" />
+            </TableCell>
+        </TableRow>
+    ));
+}
+
+function TableEmpty({ colSpan, empty }: { colSpan: number; empty: string }) {
+    return (
+        <TableRow>
+            <TableCell className="h-24 text-center" colSpan={colSpan}>
+                <span data-testid="table-empty">{empty}</span>
+            </TableCell>
+        </TableRow>
+    );
+}
+
 function RowActionsMenu({
     items,
     testId,
@@ -211,31 +352,7 @@ function RowActionsMenu({
     return (
         <div className="flex items-center gap-0.5">
             {inline.map((item) => (
-                <Tooltip key={item.label}>
-                    <TooltipTrigger
-                        render={
-                            <Button
-                                aria-label={item.label}
-                                className={
-                                    item.variant === "destructive"
-                                        ? "text-destructive hover:bg-destructive-subtle hover:text-destructive"
-                                        : undefined
-                                }
-                                data-testid={item.testId}
-                                disabled={item.disabled}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    item.onSelect();
-                                }}
-                                size="icon-sm"
-                                variant="ghost"
-                            />
-                        }
-                    >
-                        {item.icon ?? <span>{item.label.charAt(0)}</span>}
-                    </TooltipTrigger>
-                    <TooltipContent>{item.label}</TooltipContent>
-                </Tooltip>
+                <InlineRowAction item={item} key={item.label} />
             ))}
             {overflow.length ? (
                 <DropdownMenu>
@@ -244,7 +361,7 @@ function RowActionsMenu({
                             <Button
                                 aria-label="More actions"
                                 data-testid={testId}
-                                onClick={(event) => event.stopPropagation()}
+                                onClick={stopPropagation}
                                 size="icon-sm"
                                 variant="ghost"
                             />
@@ -254,22 +371,131 @@ function RowActionsMenu({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         align="start"
-                        onClick={(event) => event.stopPropagation()}
+                        onClick={stopPropagation}
                     >
                         {overflow.map((item) => (
-                            <DropdownMenuItem
-                                data-testid={item.testId}
-                                disabled={item.disabled}
-                                key={item.label}
-                                onClick={() => item.onSelect()}
-                                variant={item.variant ?? "default"}
-                            >
-                                {item.icon}
-                                {item.label}
-                            </DropdownMenuItem>
+                            <OverflowRowAction item={item} key={item.label} />
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
+            ) : null}
+        </div>
+    );
+}
+
+function DataTableToolbar({
+    filter,
+    onFilterChange,
+    placeholder,
+    actions,
+}: {
+    filter?: string;
+    onFilterChange?: (value: string) => void;
+    placeholder: string;
+    actions?: ReactNode;
+}) {
+    const onFilterInput = useCallback(
+        (event: { target: { value: string } }) =>
+            onFilterChange?.(event.target.value),
+        [onFilterChange]
+    );
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+            {onFilterChange ? (
+                <div className="relative w-full max-w-sm">
+                    <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+                    <Input
+                        aria-label={placeholder}
+                        className="pl-8"
+                        data-testid="table-filter"
+                        onChange={onFilterInput}
+                        placeholder={placeholder}
+                        value={filter ?? ""}
+                    />
+                </div>
+            ) : null}
+            {actions ? (
+                <div
+                    className="ml-auto flex items-center gap-2"
+                    data-testid="table-actions"
+                >
+                    {actions}
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function DataTablePager({
+    showPageSize,
+    pageSize,
+    pageIndex,
+    pageCount,
+    canPrev,
+    canNext,
+    onPageSize,
+    onPrev,
+    onNext,
+}: {
+    showPageSize: boolean;
+    pageSize: number;
+    pageIndex: number;
+    pageCount: number;
+    canPrev: boolean;
+    canNext: boolean;
+    onPageSize: (pageSize: number) => void;
+    onPrev: () => void;
+    onNext: () => void;
+}) {
+    const onPageSizeChange = useCallback(
+        (event: { target: { value: string } }) =>
+            onPageSize(Number(event.target.value)),
+        [onPageSize]
+    );
+    return (
+        <div className="flex items-center justify-end gap-2 py-4">
+            {showPageSize ? (
+                <select
+                    aria-label="Rows per page"
+                    className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
+                    data-testid="table-page-size"
+                    onChange={onPageSizeChange}
+                    value={pageSize}
+                >
+                    {[10, 20, 50, 100].map((n) => (
+                        <option key={n} value={n}>
+                            {n}
+                        </option>
+                    ))}
+                </select>
+            ) : null}
+            {pageCount > 1 ? (
+                <span
+                    className="text-muted-foreground text-sm"
+                    data-testid="table-page"
+                >
+                    Page {pageIndex + 1} of {pageCount}
+                </span>
+            ) : null}
+            {canPrev ? (
+                <Button
+                    data-testid="table-prev"
+                    onClick={onPrev}
+                    size="sm"
+                    variant="outline"
+                >
+                    Previous
+                </Button>
+            ) : null}
+            {canNext ? (
+                <Button
+                    data-testid="table-next"
+                    onClick={onNext}
+                    size="sm"
+                    variant="outline"
+                >
+                    Next
+                </Button>
             ) : null}
         </div>
     );
@@ -358,42 +584,47 @@ export function DataTable<TData extends RowData>({
         onSortingChange,
         onColumnFiltersChange,
     });
-    const rows = table.getRowModel().rows;
+    const { rows } = table.getRowModel();
     const canPrev = table.getCanPreviousPage();
     const canNext = table.getCanNextPage();
     const pageCount = table.getPageCount();
     const showPageSize = total > 10 || pagination.pageSize !== 10;
     const showPager = showPageSize || canPrev || canNext;
+    const onPageSize = useCallback(
+        (pageSize: number) => onPaginationChange({ pageIndex: 0, pageSize }),
+        [onPaginationChange]
+    );
+    const previousPage = useCallback(() => table.previousPage(), [table]);
+    const nextPage = useCallback(() => table.nextPage(), [table]);
+    const bodyRows = rows.map((row) => (
+        <DataTableRow
+            cells={row.getAllCells().map((cell) => (
+                <TableCell key={cell.id}>
+                    <table.FlexRender cell={cell} />
+                </TableCell>
+            ))}
+            index={row.index}
+            items={rowActions?.(row.original) ?? []}
+            key={row.id}
+        />
+    ));
+    let body: ReactNode = bodyRows;
+    if (loading && !rows.length) {
+        body = <TableSkeleton colSpan={columns.length} />;
+    } else if (!rows.length) {
+        body = <TableEmpty colSpan={columns.length} empty={empty} />;
+    }
 
     return (
         <TooltipProvider delay={0}>
             <div aria-busy={loading || undefined}>
                 {onFilterChange || actions ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                        {onFilterChange ? (
-                            <div className="relative w-full max-w-sm">
-                                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-                                <Input
-                                    aria-label={placeholder}
-                                    className="pl-8"
-                                    data-testid="table-filter"
-                                    onChange={(event) =>
-                                        onFilterChange(event.target.value)
-                                    }
-                                    placeholder={placeholder}
-                                    value={filter ?? ""}
-                                />
-                            </div>
-                        ) : null}
-                        {actions ? (
-                            <div
-                                className="ml-auto flex items-center gap-2"
-                                data-testid="table-actions"
-                            >
-                                {actions}
-                            </div>
-                        ) : null}
-                    </div>
+                    <DataTableToolbar
+                        actions={actions}
+                        filter={filter}
+                        onFilterChange={onFilterChange}
+                        placeholder={placeholder}
+                    />
                 ) : null}
                 <div className="rounded-md border">
                     <Table>
@@ -407,11 +638,9 @@ export function DataTable<TData extends RowData>({
                                             <TableHead
                                                 aria-sort={
                                                     header.column.getCanSort()
-                                                        ? sorted === "asc"
-                                                            ? "ascending"
-                                                            : sorted === "desc"
-                                                              ? "descending"
-                                                              : "none"
+                                                        ? ariaSorts[
+                                                              sorted || "none"
+                                                          ]
                                                         : undefined
                                                 }
                                                 key={header.id}
@@ -436,148 +665,21 @@ export function DataTable<TData extends RowData>({
                                 </TableRow>
                             ))}
                         </TableHeader>
-                        <TableBody>
-                            {loading && !rows.length ? (
-                                ["s1", "s2", "s3", "s4", "s5"].map((id) => (
-                                    <TableRow aria-hidden key={id}>
-                                        <TableCell colSpan={columns.length}>
-                                            <div className="bg-muted h-4 animate-pulse rounded" />
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            ) : rows.length ? (
-                                rows.map((row) => {
-                                    const items =
-                                        rowActions?.(row.original) ?? [];
-                                    const cells = row
-                                        .getAllCells()
-                                        .map((cell) => (
-                                            <TableCell key={cell.id}>
-                                                <table.FlexRender cell={cell} />
-                                            </TableCell>
-                                        ));
-                                    if (!items.length) {
-                                        return (
-                                            <TableRow
-                                                data-testid={`table-row-${row.index}`}
-                                                key={row.id}
-                                            >
-                                                {cells}
-                                            </TableRow>
-                                        );
-                                    }
-                                    return (
-                                        <ContextMenu.Root key={row.id}>
-                                            <ContextMenu.Trigger
-                                                render={
-                                                    <TableRow
-                                                        data-testid={`table-row-${row.index}`}
-                                                    />
-                                                }
-                                            >
-                                                {cells}
-                                            </ContextMenu.Trigger>
-                                            <ContextMenu.Portal>
-                                                <ContextMenu.Positioner
-                                                    className="isolate z-50 outline-none"
-                                                    sideOffset={4}
-                                                >
-                                                    <ContextMenu.Popup className="bg-popover text-popover-foreground ring-foreground/10 z-50 min-w-32 origin-(--transform-origin) rounded-lg p-1 shadow-md ring-1">
-                                                        {items.map((item) => (
-                                                            <ContextMenu.Item
-                                                                className={
-                                                                    item.variant ===
-                                                                    "destructive"
-                                                                        ? "text-destructive focus:bg-destructive/10 flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
-                                                                        : "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
-                                                                }
-                                                                data-testid={
-                                                                    item.testId
-                                                                }
-                                                                disabled={
-                                                                    item.disabled
-                                                                }
-                                                                key={item.label}
-                                                                onClick={() =>
-                                                                    item.onSelect()
-                                                                }
-                                                            >
-                                                                {item.icon}
-                                                                {item.label}
-                                                            </ContextMenu.Item>
-                                                        ))}
-                                                    </ContextMenu.Popup>
-                                                </ContextMenu.Positioner>
-                                            </ContextMenu.Portal>
-                                        </ContextMenu.Root>
-                                    );
-                                })
-                            ) : (
-                                <TableRow>
-                                    <TableCell
-                                        className="h-24 text-center"
-                                        colSpan={columns.length}
-                                    >
-                                        <span data-testid="table-empty">
-                                            {empty}
-                                        </span>
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
+                        <TableBody>{body}</TableBody>
                     </Table>
                 </div>
                 {showPager ? (
-                    <div className="flex items-center justify-end gap-2 py-4">
-                        {showPageSize ? (
-                            <select
-                                aria-label="Rows per page"
-                                className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
-                                data-testid="table-page-size"
-                                onChange={(event) => {
-                                    onPaginationChange({
-                                        pageIndex: 0,
-                                        pageSize: Number(event.target.value),
-                                    });
-                                }}
-                                value={pagination.pageSize}
-                            >
-                                {[10, 20, 50, 100].map((n) => (
-                                    <option key={n} value={n}>
-                                        {n}
-                                    </option>
-                                ))}
-                            </select>
-                        ) : null}
-                        {pageCount > 1 ? (
-                            <span
-                                className="text-muted-foreground text-sm"
-                                data-testid="table-page"
-                            >
-                                Page {pagination.pageIndex + 1} of {pageCount}
-                            </span>
-                        ) : null}
-                        {canPrev ? (
-                            <Button
-                                data-testid="table-prev"
-                                onClick={() => table.previousPage()}
-                                size="sm"
-                                variant="outline"
-                            >
-                                Previous
-                            </Button>
-                        ) : null}
-                        {canNext ? (
-                            <Button
-                                data-testid="table-next"
-                                onClick={() => table.nextPage()}
-                                size="sm"
-                                variant="outline"
-                            >
-                                Next
-                            </Button>
-                        ) : null}
-                    </div>
+                    <DataTablePager
+                        canNext={canNext}
+                        canPrev={canPrev}
+                        onNext={nextPage}
+                        onPageSize={onPageSize}
+                        onPrev={previousPage}
+                        pageCount={pageCount}
+                        pageIndex={pagination.pageIndex}
+                        pageSize={pagination.pageSize}
+                        showPageSize={showPageSize}
+                    />
                 ) : null}
             </div>
         </TooltipProvider>

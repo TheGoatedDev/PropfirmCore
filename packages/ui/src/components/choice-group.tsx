@@ -2,6 +2,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 
 import { cn } from "@propfirmcore/ui/lib/utils";
+import { useCallback } from "react";
 
 export interface Choice {
     description?: string;
@@ -27,10 +28,14 @@ function ChoiceGroup({
     "aria-labelledby"?: string;
     "data-testid"?: string;
 }) {
+    const handleValueChange = useCallback(
+        (v: unknown) => onValueChange(String(v)),
+        [onValueChange]
+    );
     return (
         <RadioGroup
             className={cn("grid gap-2 sm:grid-cols-2", className)}
-            onValueChange={(v) => onValueChange(String(v))}
+            onValueChange={handleValueChange}
             value={value}
             {...props}
         >

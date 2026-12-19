@@ -1,7 +1,7 @@
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { PanelLeft, PanelLeftClose } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "./alert";
 import {
     Breadcrumb,
@@ -13,6 +13,7 @@ import {
 } from "./breadcrumb";
 import { Button } from "./button";
 import { ModeToggle } from "./mode-toggle";
+import { SidebarCollapsedContext } from "./sidebar-context";
 import {
     Tooltip,
     TooltipContent,
@@ -25,8 +26,7 @@ export interface Crumb {
     to: string;
 }
 
-/** True while the sidebar is the icon rail. */
-export const SidebarCollapsedContext = createContext(false);
+export { SidebarCollapsedContext } from "./sidebar-context";
 
 export function SidebarItem({
     icon,
@@ -56,6 +56,38 @@ export function SidebarItem({
                 {children}
             </TooltipContent>
         </Tooltip>
+    );
+}
+
+function CrumbLink({
+    crumb,
+    onCrumb,
+}: {
+    crumb: Crumb;
+    onCrumb?: (to: string) => void;
+}) {
+    const { to } = crumb;
+    const onClick = useCallback(
+        (e: MouseEvent<HTMLAnchorElement>) => {
+            if (
+                !onCrumb ||
+                e.button !== 0 ||
+                e.metaKey ||
+                e.altKey ||
+                e.ctrlKey ||
+                e.shiftKey
+            ) {
+                return;
+            }
+            e.preventDefault();
+            onCrumb(to);
+        },
+        [onCrumb, to]
+    );
+    return (
+        <BreadcrumbLink href={to} onClick={onClick}>
+            {crumb.label}
+        </BreadcrumbLink>
     );
 }
 
@@ -91,6 +123,9 @@ export function AppShell({
             typeof window !== "undefined" &&
             window.matchMedia("(max-width: 767px)").matches
     );
+
+    const toggleCollapsed = useCallback(() => setCollapsed((c) => !c), []);
+    const headerBrand = sidebar ? null : brand;
 
     useEffect(() => {
         const scroller = scrollerRef.current;
@@ -154,14 +189,14 @@ export function AppShell({
                                         : "Collapse sidebar"
                                 }
                                 data-testid="sidebar-toggle"
-                                onClick={() => setCollapsed((c) => !c)}
+                                onClick={toggleCollapsed}
                                 size="icon"
                                 variant="ghost"
                             >
                                 {collapsed ? <PanelLeft /> : <PanelLeftClose />}
                             </Button>
                         ) : null}
-                        {sidebar ? null : brand}
+                        {headerBrand}
                         {showCrumbs ? (
                             <Breadcrumb>
                                 <BreadcrumbList>
@@ -176,27 +211,10 @@ export function AppShell({
                                             </BreadcrumbItem>
                                         ) : (
                                             <BreadcrumbItem key={key}>
-                                                <BreadcrumbLink
-                                                    href={c.to}
-                                                    onClick={(
-                                                        e: MouseEvent<HTMLAnchorElement>
-                                                    ) => {
-                                                        if (
-                                                            !onCrumb ||
-                                                            e.button !== 0 ||
-                                                            e.metaKey ||
-                                                            e.altKey ||
-                                                            e.ctrlKey ||
-                                                            e.shiftKey
-                                                        ) {
-                                                            return;
-                                                        }
-                                                        e.preventDefault();
-                                                        onCrumb(c.to);
-                                                    }}
-                                                >
-                                                    {c.label}
-                                                </BreadcrumbLink>
+                                                <CrumbLink
+                                                    crumb={c}
+                                                    onCrumb={onCrumb}
+                                                />
                                             </BreadcrumbItem>
                                         );
                                         return i === 0

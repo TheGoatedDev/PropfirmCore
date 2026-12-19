@@ -55,6 +55,7 @@ function Shell({ children }: { children: ReactNode }) {
             <head>
                 <HeadContent />
                 <script
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted inline script built by modeScript from the firm's mode setting; must run before hydration to avoid a theme flash
                     dangerouslySetInnerHTML={{
                         __html: modeScript(brand?.defaultMode ?? "system"),
                     }}

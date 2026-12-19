@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
+const API_PREFIX = /^\/api/u;
+
 export default defineConfig(({ command }) => ({
     resolve: { tsconfigPaths: true },
     // React's plugin must come after Start's.
@@ -19,7 +21,7 @@ export default defineConfig(({ command }) => ({
         proxy: {
             "/api": {
                 target: `http://localhost:${process.env.API_PORT ?? 3000}`,
-                rewrite: (p) => p.replace(/^\/api/u, ""),
+                rewrite: (p) => p.replace(API_PREFIX, ""),
             },
         },
     },

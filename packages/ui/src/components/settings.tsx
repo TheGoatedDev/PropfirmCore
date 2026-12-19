@@ -59,6 +59,7 @@ function SaveBar({
     saveLabel?: string;
     testId?: string;
 }) {
+    const label = saving ? "Saving…" : saveLabel;
     return (
         <div className="bg-background sticky bottom-0 -mx-6 mt-2 flex items-center justify-end gap-3 border-t px-6 py-3">
             <FormMessage className="mr-auto">{error}</FormMessage>
@@ -80,7 +81,7 @@ function SaveBar({
                 disabled={saving || !dirty}
                 type="submit"
             >
-                {saving ? "Saving…" : saveLabel}
+                {label}
             </Button>
         </div>
     );

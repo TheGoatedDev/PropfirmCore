@@ -58,6 +58,10 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+    ControllerFieldState,
+    ControllerRenderProps,
+} from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
@@ -84,6 +88,33 @@ const ruleLabels: Record<string, string> = {
     maxLot: "Max lot",
     consistency: "Consistency",
 };
+
+function renderAmount({
+    field,
+    fieldState,
+}: {
+    field: ControllerRenderProps<
+        z.input<typeof requestPayoutFormSchema>,
+        "amount"
+    >;
+    fieldState: ControllerFieldState;
+}) {
+    return (
+        <FormItem>
+            <FormLabel htmlFor="amount">Payout amount</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                id="amount"
+                min="0"
+                step="any"
+                type="number"
+                {...field}
+                value={String(field.value ?? "")}
+            />
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
+}
 
 export function AccountDetail({ id }: { id: string }) {
     const setError = useUi((s) => s.setError);
@@ -302,27 +333,7 @@ export function AccountDetail({ id }: { id: string }) {
                             <FormField
                                 control={payoutForm.control}
                                 name="amount"
-                                render={({ field, fieldState }) => (
-                                    <FormItem>
-                                        <FormLabel htmlFor="amount">
-                                            Payout amount
-                                        </FormLabel>
-                                        <Input
-                                            aria-invalid={
-                                                fieldState.invalid || undefined
-                                            }
-                                            id="amount"
-                                            min="0"
-                                            step="any"
-                                            type="number"
-                                            {...field}
-                                            value={String(field.value ?? "")}
-                                        />
-                                        <FormMessage>
-                                            {fieldState.error?.message}
-                                        </FormMessage>
-                                    </FormItem>
-                                )}
+                                render={renderAmount}
                             />
                             <Button
                                 disabled={requestPayout.isPending}

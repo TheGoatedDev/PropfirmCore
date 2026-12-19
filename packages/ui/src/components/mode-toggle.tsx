@@ -1,4 +1,5 @@
 import { Moon, Sun } from "lucide-react";
+import { useCallback } from "react";
 import { Button } from "./button";
 import {
     DropdownMenu,
@@ -10,6 +11,9 @@ import { useTheme } from "./theme-provider";
 
 export function ModeToggle() {
     const { setTheme } = useTheme();
+    const setLight = useCallback(() => setTheme("light"), [setTheme]);
+    const setDark = useCallback(() => setTheme("dark"), [setTheme]);
+    const setSystem = useCallback(() => setTheme("system"), [setTheme]);
 
     return (
         <DropdownMenu>
@@ -28,21 +32,15 @@ export function ModeToggle() {
                 <span className="sr-only">Toggle theme</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                    data-testid="theme-light"
-                    onClick={() => setTheme("light")}
-                >
+                <DropdownMenuItem data-testid="theme-light" onClick={setLight}>
                     Light
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                    data-testid="theme-dark"
-                    onClick={() => setTheme("dark")}
-                >
+                <DropdownMenuItem data-testid="theme-dark" onClick={setDark}>
                     Dark
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     data-testid="theme-system"
-                    onClick={() => setTheme("system")}
+                    onClick={setSystem}
                 >
                     System
                 </DropdownMenuItem>

@@ -2,12 +2,31 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
 import type * as React from "react";
+import { useCallback } from "react";
 
 export interface ComboboxOption {
     /** Muted text on the right, e.g. a UTC offset. Also searchable. */
     hint?: string;
     label: string;
     value: string;
+}
+
+function matchesQuery(o: ComboboxOption, query: string) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+        return true;
+    }
+    return [o.label, o.hint ?? "", o.value].some((t) =>
+        t.toLowerCase().replaceAll("_", " ").includes(q)
+    );
+}
+
+function isSameOption(a: ComboboxOption, b: ComboboxOption) {
+    return a.value === b.value;
+}
+
+function optionLabel(o: ComboboxOption) {
+    return o.label;
 }
 
 /**
@@ -38,25 +57,17 @@ function Combobox({
     }) {
     const byValue = new Map(options.map((o) => [o.value, o]));
     const selected = value ? (byValue.get(value) ?? null) : null;
+    const handleValueChange = useCallback(
+        (next: ComboboxOption | null) => onValueChange(next?.value ?? null),
+        [onValueChange]
+    );
     return (
         <ComboboxPrimitive.Root
-            filter={(o: ComboboxOption, query: string) => {
-                const q = query.trim().toLowerCase();
-                if (!q) {
-                    return true;
-                }
-                return [o.label, o.hint ?? "", o.value].some((t) =>
-                    t.toLowerCase().replaceAll("_", " ").includes(q)
-                );
-            }}
-            isItemEqualToValue={(a: ComboboxOption, b: ComboboxOption) =>
-                a.value === b.value
-            }
+            filter={matchesQuery}
+            isItemEqualToValue={isSameOption}
             items={options}
-            itemToStringLabel={(o: ComboboxOption) => o.label}
-            onValueChange={(next: ComboboxOption | null) =>
-                onValueChange(next?.value ?? null)
-            }
+            itemToStringLabel={optionLabel}
+            onValueChange={handleValueChange}
             value={selected}
         >
             <ComboboxPrimitive.InputGroup

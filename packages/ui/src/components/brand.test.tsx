@@ -2,7 +2,6 @@
 import type { BrandView } from "@propfirmcore/contracts/brand";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SidebarCollapsedContext } from "./app-shell";
 import {
     BrandLogo,
     BrandProvider,
@@ -13,6 +12,7 @@ import {
     modeScript,
     useBrand,
 } from "./brand";
+import { SidebarCollapsedContext } from "./sidebar-context";
 import { ThemeProvider, useTheme } from "./theme-provider";
 
 const acme: BrandView = {
@@ -31,31 +31,32 @@ afterEach(() => {
     document.head.innerHTML = "";
 });
 
+const resolveWith = (b: BrandView) => () => Promise.resolve(b);
+const failLoad = () => Promise.reject(new Error("down"));
+
+function Mode() {
+    return <span data-testid="mode">{useTheme().theme}</span>;
+}
+
 function Name() {
     return <span data-testid="name">{useBrand()?.name ?? "none"}</span>;
 }
 
 describe("BrandProvider", () => {
     it("starts from the server's brand without loading it again", () => {
-        let loads = 0;
+        const load = vi.fn(resolveWith(acme));
         render(
-            <BrandProvider
-                initial={acme}
-                load={() => {
-                    loads++;
-                    return Promise.resolve(acme);
-                }}
-            >
+            <BrandProvider initial={acme} load={load}>
                 <Name />
             </BrandProvider>
         );
         expect(screen.getByTestId("name").textContent).toBe("Acme");
-        expect(loads).toBe(0);
+        expect(load).not.toHaveBeenCalled();
     });
 
     it("loads in the browser when the server sent no brand, and sets the favicon", async () => {
         render(
-            <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
+            <BrandProvider initial={null} load={resolveWith(acme)}>
                 <Name />
             </BrandProvider>
         );
@@ -71,7 +72,7 @@ describe("BrandProvider", () => {
 
     it("keeps no brand in localStorage", async () => {
         render(
-            <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
+            <BrandProvider initial={null} load={resolveWith(acme)}>
                 <Name />
             </BrandProvider>
         );
@@ -81,10 +82,7 @@ describe("BrandProvider", () => {
 
     it("keeps working when the load fails", async () => {
         render(
-            <BrandProvider
-                initial={null}
-                load={() => Promise.reject(new Error("down"))}
-            >
+            <BrandProvider initial={null} load={failLoad}>
                 <Name />
             </BrandProvider>
         );
@@ -128,7 +126,7 @@ describe("modeScript", () => {
 describe("BrandLogo", () => {
     const withBrand = (b: BrandView) =>
         render(
-            <BrandProvider initial={null} load={() => Promise.resolve(b)}>
+            <BrandProvider initial={null} load={resolveWith(b)}>
                 <BrandLogo />
             </BrandProvider>
         );
@@ -157,7 +155,7 @@ describe("BrandLogo", () => {
 
     const collapsed = (b: BrandView) =>
         render(
-            <BrandProvider initial={null} load={() => Promise.resolve(b)}>
+            <BrandProvider initial={null} load={resolveWith(b)}>
                 <SidebarCollapsedContext.Provider value>
                     <BrandLogo />
                 </SidebarCollapsedContext.Provider>
@@ -186,35 +184,32 @@ describe("theme", () => {
         render(
             <BrandProvider
                 initial={null}
-                load={() =>
-                    Promise.resolve({
-                        ...acme,
-                        theme: {
-                            light: { brand: "#e11d48" },
-                            dark: { brand: "#ff8fa3" },
-                            radius: null,
-                        },
-                    })
-                }
+                load={resolveWith({
+                    ...acme,
+                    theme: {
+                        light: { brand: "#e11d48" },
+                        dark: { brand: "#ff8fa3" },
+                        radius: null,
+                    },
+                })}
             >
                 <Name />
             </BrandProvider>
         );
         await waitFor(() =>
-            expect(document.getElementById(brandStyleId)?.textContent).toBe(
+            expect(
+                document.querySelector(`#${brandStyleId}`)?.textContent
+            ).toBe(
                 ":root:not(.dark){--brand:#e11d48;}:root.dark{--brand:#ff8fa3;}"
             )
         );
     });
 
-    function Mode() {
-        return <span data-testid="mode">{useTheme().theme}</span>;
-    }
     const dark = () =>
         render(
             <BrandProvider
                 initial={null}
-                load={() => Promise.resolve({ ...acme, defaultMode: "dark" })}
+                load={resolveWith({ ...acme, defaultMode: "dark" })}
             >
                 <ThemeProvider>
                     <Mode />
@@ -256,13 +251,11 @@ describe("GuestBrand", () => {
         render(
             <BrandProvider
                 initial={null}
-                load={() =>
-                    Promise.resolve({
-                        ...acme,
-                        logoUrl: null,
-                        supportEmail: "help@acme.test",
-                    })
-                }
+                load={resolveWith({
+                    ...acme,
+                    logoUrl: null,
+                    supportEmail: "help@acme.test",
+                })}
             >
                 <GuestBrand suffix="Admin">
                     <p>form</p>

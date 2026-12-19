@@ -15,6 +15,7 @@ import {
     useNavigate,
 } from "@tanstack/react-router";
 import { House, ShieldAlert } from "lucide-react";
+import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -39,16 +40,24 @@ export function AppLayout() {
 
     useDocumentTitle(crumbs.at(-1)?.label, name);
 
-    async function handleSignOut() {
+    const handleSignOut = useCallback(async () => {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
-        const { error } = await signOut({ body: {}, throwOnError: false });
-        if (error) {
-            setError(errorMessage(error, "Sign out failed"));
+        const { error: signOutError } = await signOut({
+            body: {},
+            throwOnError: false,
+        });
+        if (signOutError) {
+            setError(errorMessage(signOutError, "Sign out failed"));
             return;
         }
         qc.setQueryData(getMeQueryKey(), null);
         await navigate({ to: "/signin" });
-    }
+    }, [qc, setError, navigate]);
+    const onSignOut = useCallback(() => void handleSignOut(), [handleSignOut]);
+    const onCrumb = useCallback(
+        (to: string) => void navigate({ to }),
+        [navigate]
+    );
 
     return (
         <AppShell
@@ -65,8 +74,8 @@ export function AppLayout() {
                     </span>
                 </Link>
             }
-            onCrumb={(to) => void navigate({ to })}
-            onSignOut={() => void handleSignOut()}
+            onCrumb={onCrumb}
+            onSignOut={onSignOut}
             sidebar={
                 <nav aria-label="Main" className="space-y-1">
                     <Link

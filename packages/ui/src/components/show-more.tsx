@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Button } from "./button";
 
 // Caps a long list (fills, snapshots) and offers the rest on demand.
 function useShowMore<T>(items: readonly T[], limit = 20) {
     const [all, setAll] = useState(false);
+    const toggleAll = useCallback(() => setAll((a) => !a), []);
     const visible = all ? items : items.slice(0, limit);
     return {
         visible,
@@ -14,11 +15,7 @@ function useShowMore<T>(items: readonly T[], limit = 20) {
                     <span>
                         Showing {visible.length} of {items.length}
                     </span>
-                    <Button
-                        onClick={() => setAll((a) => !a)}
-                        size="sm"
-                        variant="ghost"
-                    >
+                    <Button onClick={toggleAll} size="sm" variant="ghost">
                         {all ? "Show less" : "Show all"}
                     </Button>
                 </div>

@@ -45,18 +45,20 @@ function ConfirmProvider({ children }: { children: ReactNode }) {
         });
     }, []);
 
-    function settle(ok: boolean) {
+    const settle = useCallback((ok: boolean) => {
         resolver.current?.(ok);
         resolver.current = null;
         setOpen(false);
-    }
+    }, []);
+    const cancel = useCallback(() => settle(false), [settle]);
+    const accept = useCallback(() => settle(true), [settle]);
 
     return (
         <ConfirmContext.Provider value={confirm}>
             {children}
             <ConfirmDialog
-                onCancel={() => settle(false)}
-                onConfirm={() => settle(true)}
+                onCancel={cancel}
+                onConfirm={accept}
                 open={open}
                 options={options}
             />
@@ -84,15 +86,16 @@ function ConfirmDialog({
     onCancel: () => void;
 }) {
     const destructive = options?.variant === "destructive";
+    const onOpenChange = useCallback(
+        (next: boolean) => {
+            if (!next) {
+                onCancel();
+            }
+        },
+        [onCancel]
+    );
     return (
-        <AlertDialog.Root
-            onOpenChange={(next) => {
-                if (!next) {
-                    onCancel();
-                }
-            }}
-            open={open}
-        >
+        <AlertDialog.Root onOpenChange={onOpenChange} open={open}>
             <AlertDialog.Portal>
                 <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-150 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none dark:bg-black/60" />
                 <AlertDialog.Popup

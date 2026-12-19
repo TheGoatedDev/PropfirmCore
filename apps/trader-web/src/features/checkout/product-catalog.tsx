@@ -26,7 +26,8 @@ import { Form, FormField } from "@propfirmcore/ui/components/form";
 import { formatAmount, formatPercent } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { ControllerRenderProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
@@ -52,7 +53,7 @@ interface Product {
 
 // The terms a trader weighs before buying, from the first phase.
 function productTerms(p: Product): [string, string][] {
-    const first = p.phases[0];
+    const [first] = p.phases;
     if (!first) {
         return [];
     }
@@ -107,6 +108,14 @@ export function ProductCatalog() {
         },
         onError: (error) => setError(errorMessage(error, "Buy failed")),
     });
+    const { mutate } = buy;
+    const handleBuy = useCallback(
+        (id: string, brokerId: string) => {
+            setError(null);
+            mutate({ id, brokerId });
+        },
+        [setError, mutate]
+    );
 
     return (
         <section>
@@ -139,10 +148,7 @@ export function ProductCatalog() {
                             </div>
                             <BuyForm
                                 brokers={p.brokers}
-                                onBuy={(brokerId) => {
-                                    setError(null);
-                                    buy.mutate({ id: p.id, brokerId });
-                                }}
+                                onBuy={handleBuy}
                                 productId={p.id}
                             />
                         </CardHeader>
@@ -173,35 +179,48 @@ function BuyForm({
 }: {
     productId: string;
     brokers: { id: string; name: string }[];
-    onBuy: (brokerId: string) => void;
+    onBuy: (productId: string, brokerId: string) => void;
 }) {
     const form = useForm<z.infer<typeof buyProductBodySchema>>({
         resolver: zodResolver(buyProductBodySchema),
         defaultValues: { brokerId: brokers[0]?.id ?? "" },
     });
+    const renderBroker = useCallback(
+        ({
+            field,
+        }: {
+            field: ControllerRenderProps<
+                z.infer<typeof buyProductBodySchema>,
+                "brokerId"
+            >;
+        }) => (
+            <select
+                aria-label="Broker"
+                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-8 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
+                {...field}
+            >
+                {brokers.map((b) => (
+                    <option key={b.id} value={b.id}>
+                        {b.name}
+                    </option>
+                ))}
+            </select>
+        ),
+        [brokers]
+    );
     return (
         <Form {...form}>
             <form
                 className="flex items-center gap-2"
                 noValidate
-                onSubmit={form.handleSubmit((v) => onBuy(v.brokerId))}
+                onSubmit={form.handleSubmit((v) =>
+                    onBuy(productId, v.brokerId)
+                )}
             >
                 <FormField
                     control={form.control}
                     name="brokerId"
-                    render={({ field }) => (
-                        <select
-                            aria-label="Broker"
-                            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-8 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
-                            {...field}
-                        >
-                            {brokers.map((b) => (
-                                <option key={b.id} value={b.id}>
-                                    {b.name}
-                                </option>
-                            ))}
-                        </select>
-                    )}
+                    render={renderBroker}
                 />
                 <Button data-testid={`product-buy-${productId}`} type="submit">
                     Buy

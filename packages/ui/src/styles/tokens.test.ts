@@ -4,13 +4,15 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 
+const TOKEN = /--(?<name>[a-z-]+):\s*(?<value>[^;]+);/gu;
+
 function block(selector: string): Record<string, string> {
     const start = css.indexOf(`${selector} {`);
     const body = css.slice(start, css.indexOf("}", start));
     return Object.fromEntries(
-        [...body.matchAll(/--([a-z-]+):\s*([^;]+);/gu)].map((m) => [
-            m[1],
-            m[2]?.trim(),
+        [...body.matchAll(TOKEN)].map((m) => [
+            m.groups?.name,
+            m.groups?.value?.trim(),
         ])
     );
 }

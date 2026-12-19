@@ -74,7 +74,7 @@ test("trader sees warnings but not flags on their account", async ({
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };
     };
-    const id = tradingAccount.id;
+    const { id } = tradingAccount;
 
     const ingest = { Authorization: "Bearer dev" };
     // Saturday in every firm timezone from UTC-11 to UTC+7.

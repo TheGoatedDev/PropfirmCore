@@ -25,9 +25,7 @@ describe("createBrandSource", () => {
         await brand();
         await createBrandSource({
             url: "http://api",
-            fetch: vi.fn(async () => {
-                throw new Error("down");
-            }),
+            fetch: vi.fn(() => Promise.reject(new Error("down"))),
         })();
         expect(set.mock.calls.map(([f]) => f["app.brand.cache"])).toEqual([
             "miss",
@@ -68,7 +66,7 @@ describe("createBrandSource", () => {
         try {
             const fetch = vi.fn(
                 (_: string, init?: RequestInit) =>
-                    new Promise<Response>((_, reject) =>
+                    new Promise<Response>((_resolve, reject) =>
                         init?.signal?.addEventListener("abort", () =>
                             reject(new Error("aborted"))
                         )

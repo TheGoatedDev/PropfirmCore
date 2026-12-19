@@ -6,7 +6,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { Table2 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 
 import { Button } from "./button";
 import {
@@ -40,6 +40,10 @@ const compact = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 1,
 });
 const whole = new Intl.NumberFormat("en-US");
+
+function formatCell(v: string | number) {
+    return typeof v === "number" ? whole.format(v) : v;
+}
 
 // Text and grid inherit `currentColor`; the card sets it to muted ink.
 // Tooltip variables map the built-in tooltip onto the popover tokens.
@@ -401,6 +405,7 @@ export function ChartCard({
     className?: string;
 }) {
     const [asTable, setAsTable] = useState(false);
+    const toggleTable = useCallback(() => setAsTable((v) => !v), []);
     const id = useId();
     return (
         <Card className={className}>
@@ -412,7 +417,7 @@ export function ChartCard({
                 <CardAction>
                     <Button
                         aria-pressed={asTable}
-                        onClick={() => setAsTable((v) => !v)}
+                        onClick={toggleTable}
                         size="xs"
                         variant="ghost"
                     >
@@ -457,9 +462,7 @@ export function ChartCard({
                                                 )}
                                                 key={`${r[0]}-${table.columns[i]}`}
                                             >
-                                                {typeof v === "number"
-                                                    ? whole.format(v)
-                                                    : v}
+                                                {formatCell(v)}
                                             </td>
                                         ))}
                                     </tr>

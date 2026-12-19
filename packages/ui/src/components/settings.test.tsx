@@ -6,12 +6,15 @@ import { SaveBar } from "./settings";
 
 afterEach(cleanup);
 
+const noop = () => undefined;
+const OPAQUE_BG = /(?:^|\s)bg-background(?:\s|$)/u;
+
 describe("SaveBar", () => {
     it("disables save and hides discard while clean", () => {
         render(
             <SaveBar
                 dirty={false}
-                onDiscard={() => {}}
+                onDiscard={noop}
                 saving={false}
                 testId="save"
             />
@@ -35,7 +38,7 @@ describe("SaveBar", () => {
     });
 
     it("locks both buttons while saving", () => {
-        render(<SaveBar dirty onDiscard={() => {}} saving testId="save" />);
+        render(<SaveBar dirty onDiscard={noop} saving testId="save" />);
 
         expect(screen.getByTestId("save").textContent).toBe("Saving…");
         expect(screen.getByTestId("save").hasAttribute("disabled")).toBe(true);
@@ -49,8 +52,8 @@ describe("SaveBar", () => {
     // Content scrolls under the sticky bar; a see-through bar let dark
     // content (the theme preview) drop its muted text below 4.5:1.
     it("has an opaque background so its text keeps contrast", () => {
-        render(<SaveBar dirty={false} onDiscard={() => {}} saving={false} />);
+        render(<SaveBar dirty={false} onDiscard={noop} saving={false} />);
         const bar = screen.getByText("All changes saved").parentElement;
-        expect(bar?.className).toMatch(/(^|\s)bg-background(\s|$)/u);
+        expect(bar?.className).toMatch(OPAQUE_BG);
     });
 });
