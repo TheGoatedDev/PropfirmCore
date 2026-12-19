@@ -1,9 +1,9 @@
 import { createDb, idempotencyKeys } from "@propfirmcore/db";
 import { lt } from "drizzle-orm";
-import { afterAll, expect, inject, it } from "vitest";
+import { afterAll, expect, inject, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
-const origin = new URL(base).origin;
+const { origin } = new URL(base);
 
 const { db, pool } = createDb(inject("databaseUrl"));
 afterAll(() => pool.end());
@@ -35,7 +35,7 @@ async function payments(trader: string): Promise<unknown[]> {
     return ((await res.json()) as { data: unknown[] }).data;
 }
 
-it("buy needs an Idempotency-Key and replays a retry", async () => {
+test("buy needs an Idempotency-Key and replays a retry", async () => {
     const signup = await fetch(`${base}/auth/sign-up/email`, {
         method: "POST",
         headers: { origin, "content-type": "application/json" },
@@ -51,7 +51,7 @@ it("buy needs an Idempotency-Key and replays a retry", async () => {
     const missing = await buy(trader, { brokerId: "loopback" });
     expect(missing.status).toBe(422);
     expect(((await missing.json()) as { code: string }).code).toBe(
-        "validation_failed",
+        "validation_failed"
     );
 
     const key = crypto.randomUUID();
@@ -68,11 +68,11 @@ it("buy needs an Idempotency-Key and replays a retry", async () => {
     const reused = await buy(trader, { brokerId: "other" }, key);
     expect(reused.status).toBe(422);
     expect(((await reused.json()) as { code: string }).code).toBe(
-        "idempotency_key_reused",
+        "idempotency_key_reused"
     );
 });
 
-it("expires keys older than 24h", async () => {
+test("expires keys older than 24h", async () => {
     const day = 24 * 60 * 60 * 1000;
     await db.insert(idempotencyKeys).values({
         scope: "anonymous",

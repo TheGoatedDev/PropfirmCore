@@ -23,7 +23,7 @@ describe("tableRows", () => {
                 status: "active",
                 sort: "equity",
                 order: "desc",
-            }).map((r) => r.id),
+            }).map((r) => r.id)
         ).toEqual(["a", "c"]);
         expect(tableRows(rows, { q: "FAIL" }).map((r) => r.id)).toEqual(["b"]);
     });

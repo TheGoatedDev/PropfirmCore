@@ -43,7 +43,7 @@ describe("kyc gates", () => {
         expect(kycBlocksCash(off as never, false)).toBe(false);
         expect(kycBlocksFundedEntry(off as never, false)).toBe(false);
         expect(
-            kycBlocksInstantFunded(off as never, false, instant as never),
+            kycBlocksInstantFunded(off as never, false, instant as never)
         ).toBe(false);
         expect(kycForMe(off as never)).toBeNull();
     });
@@ -53,7 +53,7 @@ describe("kyc gates", () => {
         expect(kycBlocksCash(payout as never, true)).toBe(false);
         expect(kycBlocksFundedEntry(payout as never, false)).toBe(false);
         expect(
-            kycBlocksInstantFunded(payout as never, false, instant as never),
+            kycBlocksInstantFunded(payout as never, false, instant as never)
         ).toBe(false);
         expect(kycForMe(payout as never)).toEqual({
             enabled: true,
@@ -65,13 +65,13 @@ describe("kyc gates", () => {
         expect(kycBlocksCash(funded as never, false)).toBe(true);
         expect(kycBlocksFundedEntry(funded as never, false)).toBe(true);
         expect(
-            kycBlocksInstantFunded(funded as never, false, instant as never),
+            kycBlocksInstantFunded(funded as never, false, instant as never)
         ).toBe(true);
         expect(
-            kycBlocksInstantFunded(funded as never, false, evalFirst as never),
+            kycBlocksInstantFunded(funded as never, false, evalFirst as never)
         ).toBe(false);
         expect(
-            kycBlocksInstantFunded(funded as never, true, instant as never),
+            kycBlocksInstantFunded(funded as never, true, instant as never)
         ).toBe(false);
     });
 });

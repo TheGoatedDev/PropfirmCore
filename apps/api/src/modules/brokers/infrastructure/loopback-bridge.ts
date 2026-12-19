@@ -1,17 +1,24 @@
 import { applyPayout } from "@propfirmcore/domain";
 import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
 
+// applyPayout is pure and never throws, so sync returns keep rejection semantics.
 export const loopbackBridge: Bridge = {
-    async withdraw(account, amount) {
-        return applyPayout(account, amount);
+    withdraw(account, amount) {
+        return Promise.resolve(applyPayout(account, amount));
     },
-    async deposit(account, amount) {
-        return applyPayout(account, -amount);
+    deposit(account, amount) {
+        return Promise.resolve(applyPayout(account, -amount));
     },
-    async freeze() {},
-    async unfreeze() {},
-    async provision(account) {
-        return { login: account.id, password: "loopback" };
+    freeze() {
+        return Promise.resolve();
     },
-    async closePosition() {},
+    unfreeze() {
+        return Promise.resolve();
+    },
+    provision(account) {
+        return Promise.resolve({ login: account.id, password: "loopback" });
+    },
+    closePosition() {
+        return Promise.resolve();
+    },
 };

@@ -1,15 +1,13 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { Ruleset } from "@propfirmcore/contracts/firm";
+import type { Fill, Position, Snapshot } from "@propfirmcore/contracts/ingest";
 import {
     assetClasses,
-    type Fill,
     fillSchema,
     fillSides,
-    type Position,
-    type Snapshot,
 } from "@propfirmcore/contracts/ingest";
+import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import {
-    type TradingAccount,
     tradingAccountSchema,
     tradingAccountStatuses,
 } from "@propfirmcore/contracts/trading-accounts";
@@ -28,7 +26,7 @@ type Same<A, B> = [A, B] extends [B, A] ? true : { expected: A; got: B };
 
 export const tradingAccountStatusEnum = pgEnum(
     "trading_account_status",
-    tradingAccountStatuses,
+    tradingAccountStatuses
 );
 export const assetClassEnum = pgEnum("asset_class", assetClasses);
 export const fillSideEnum = pgEnum("fill_side", fillSides);
@@ -107,34 +105,37 @@ export const ruleBreaches = pgTable(
         primaryKey({
             columns: [t.tradingAccountId, t.phaseIndex, t.ruleId, t.subjectId],
         }),
-    ],
+    ]
 );
 
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<typeof tradingAccounts.$inferSelect, TradingAccount>;
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<
     typeof fills.$inferSelect,
     Fill & { tradingAccountId: string }
 >;
+// biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<
     typeof snapshots.$inferSelect,
     Snapshot & { tradingAccountId: string }
 >;
 
 export function tradingAccountFromRow(
-    row: typeof tradingAccounts.$inferSelect,
+    row: typeof tradingAccounts.$inferSelect
 ): TradingAccount {
     return tradingAccountSchema.parse(row);
 }
 
 export function tradingAccountToRow(
-    account: TradingAccount,
+    account: TradingAccount
 ): typeof tradingAccounts.$inferInsert {
     return tradingAccountSchema.parse(account);
 }
 
 export function fillToRow(
     tradingAccountId: string,
-    fill: Fill,
+    fill: Fill
 ): typeof fills.$inferInsert {
     return { tradingAccountId, ...fillSchema.parse(fill) };
 }

@@ -6,7 +6,7 @@ describe("isAssetUrl", () => {
         "accepts %s",
         (url) => {
             expect(isAssetUrl(url)).toBe(true);
-        },
+        }
     );
 
     it.each([
@@ -40,7 +40,7 @@ describe("brandSchema", () => {
 
     it("rejects a bad support email", () => {
         expect(brandSchema.safeParse({ supportEmail: "nope" }).success).toBe(
-            false,
+            false
         );
     });
 });

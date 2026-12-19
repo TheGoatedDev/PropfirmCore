@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it as test, vi } from "vitest";
 import { ThemeProvider } from "./theme-provider";
 
 let dark = false;
@@ -29,13 +29,15 @@ afterEach(() => {
 function osTurns(next: boolean) {
     dark = next;
     act(() => {
-        for (const fn of listeners) fn();
+        for (const fn of listeners) {
+            fn();
+        }
     });
 }
 
 const isDark = () => document.documentElement.classList.contains("dark");
 
-it("follows the OS switch live while the mode is system", () => {
+test("follows the OS switch live while the mode is system", () => {
     render(<ThemeProvider>x</ThemeProvider>);
     expect(isDark()).toBe(false);
     osTurns(true);
@@ -44,7 +46,7 @@ it("follows the OS switch live while the mode is system", () => {
     expect(isDark()).toBe(false);
 });
 
-it("ignores the OS switch once the user picked a mode", () => {
+test("ignores the OS switch once the user picked a mode", () => {
     localStorage.setItem("vite-ui-theme", "light");
     render(<ThemeProvider>x</ThemeProvider>);
     osTurns(true);

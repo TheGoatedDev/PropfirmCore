@@ -16,7 +16,9 @@ import { Label } from "@propfirmcore/ui/components/label";
 import { SettingsSection } from "@propfirmcore/ui/components/settings";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import type { FocusEvent } from "react";
+import { useCallback, useState } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { create } from "zustand";
@@ -41,17 +43,21 @@ export const useRevealedKey = create<{
 
 function KeyStatus({ set, testId }: { set: boolean; testId: string }) {
     return (
-        <Badge variant={set ? "success" : "destructive"} data-testid={testId}>
+        <Badge data-testid={testId} variant={set ? "success" : "destructive"}>
             {set ? "Set" : "Missing"}
         </Badge>
     );
+}
+
+function selectAll(e: FocusEvent<HTMLInputElement>) {
+    e.currentTarget.select();
 }
 
 function IngestKey({ broker }: { broker: BrokerView }) {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const revealed = useRevealedKey((s) =>
-        s.revealed?.brokerId === broker.id ? s.revealed.key : null,
+        s.revealed?.brokerId === broker.id ? s.revealed.key : null
     );
     const reveal = useRevealedKey((s) => s.reveal);
     const dismiss = useRevealedKey((s) => s.dismiss);
@@ -78,10 +84,50 @@ function IngestKey({ broker }: { broker: BrokerView }) {
         },
         onError: (err) => setError(errorMessage(err, "Revoke failed")),
     });
+    const { mutate: rotateKey } = rotate;
+    const { mutate: revokeKey } = revoke;
+    const { hasIngestKey } = broker;
+
+    const copy = useCallback(() => {
+        if (revealed === null) {
+            return;
+        }
+        void navigator.clipboard
+            .writeText(revealed)
+            .then(() => setCopied(true));
+    }, [revealed]);
+    const onRotate = useCallback(async () => {
+        if (
+            hasIngestKey &&
+            !(await confirm({
+                title: "Rotate the ingest key?",
+                description:
+                    "The current key stops working now. Update the bridge with the new key before it sends again.",
+                confirmLabel: "Rotate key",
+                variant: "destructive",
+                testId: "broker-ingest-rotate-confirm",
+            }))
+        ) {
+            return;
+        }
+        rotateKey();
+    }, [hasIngestKey, confirm, rotateKey]);
+    const onRevoke = useCallback(async () => {
+        const ok = await confirm({
+            title: "Revoke the ingest key?",
+            description:
+                "Ingest for this broker is refused until you generate a new key.",
+            confirmLabel: "Revoke key",
+            variant: "destructive",
+            testId: "broker-ingest-revoke-confirm",
+        });
+        if (ok) {
+            revokeKey();
+        }
+    }, [confirm, revokeKey]);
 
     return (
         <SettingsSection
-            title="Ingest key"
             description={
                 <>
                     The broker sends this as <code>Authorization: Bearer</code>{" "}
@@ -90,6 +136,7 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                 </>
             }
             fields="space-y-3"
+            title="Ingest key"
         >
             <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status</span>
@@ -105,29 +152,25 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                         <p>It is shown once. Rotate again if you lose it.</p>
                         <div className="flex gap-2">
                             <Input
-                                readOnly
                                 aria-label="New ingest key"
-                                data-testid="broker-ingest-key"
-                                value={revealed}
-                                onFocus={(e) => e.currentTarget.select()}
                                 className="font-mono"
+                                data-testid="broker-ingest-key"
+                                onFocus={selectAll}
+                                readOnly
+                                value={revealed}
                             />
                             <Button
+                                data-testid="broker-ingest-copy"
+                                onClick={copy}
                                 type="button"
                                 variant="outline"
-                                data-testid="broker-ingest-copy"
-                                onClick={() => {
-                                    void navigator.clipboard
-                                        .writeText(revealed)
-                                        .then(() => setCopied(true));
-                                }}
                             >
                                 {copied ? "Copied" : "Copy"}
                             </Button>
                             <Button
-                                type="button"
                                 data-testid="broker-ingest-done"
                                 onClick={dismiss}
+                                type="button"
                             >
                                 Done
                             </Button>
@@ -137,46 +180,21 @@ function IngestKey({ broker }: { broker: BrokerView }) {
             ) : null}
             <div className="flex gap-2">
                 <Button
+                    data-testid="broker-ingest-rotate"
+                    disabled={rotate.isPending}
+                    onClick={onRotate}
                     type="button"
                     variant="outline"
-                    data-testid="broker-ingest-rotate"
-                    onClick={async () => {
-                        if (
-                            broker.hasIngestKey &&
-                            !(await confirm({
-                                title: "Rotate the ingest key?",
-                                description:
-                                    "The current key stops working now. Update the bridge with the new key before it sends again.",
-                                confirmLabel: "Rotate key",
-                                variant: "destructive",
-                                testId: "broker-ingest-rotate-confirm",
-                            }))
-                        ) {
-                            return;
-                        }
-                        rotate.mutate();
-                    }}
-                    disabled={rotate.isPending}
                 >
                     {broker.hasIngestKey ? "Rotate" : "Generate"}
                 </Button>
                 {broker.hasIngestKey ? (
                     <Button
-                        type="button"
-                        variant="ghost"
                         data-testid="broker-ingest-revoke"
                         disabled={revoke.isPending}
-                        onClick={async () => {
-                            const ok = await confirm({
-                                title: "Revoke the ingest key?",
-                                description:
-                                    "Ingest for this broker is refused until you generate a new key.",
-                                confirmLabel: "Revoke key",
-                                variant: "destructive",
-                                testId: "broker-ingest-revoke-confirm",
-                            });
-                            if (ok) revoke.mutate();
-                        }}
+                        onClick={onRevoke}
+                        type="button"
+                        variant="ghost"
                     >
                         Revoke
                     </Button>
@@ -186,12 +204,14 @@ function IngestKey({ broker }: { broker: BrokerView }) {
     );
 }
 
+type BridgeKeyValues = z.input<typeof setBridgeKeyBodySchema>;
+
 function BridgeKey({ broker }: { broker: BrokerView }) {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     // The API's PUT body schema; Clear sends null without the form.
     const form = useForm<
-        z.input<typeof setBridgeKeyBodySchema>,
+        BridgeKeyValues,
         unknown,
         z.output<typeof setBridgeKeyBodySchema>
     >({
@@ -209,10 +229,28 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
         },
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
+    const { mutate: saveKey } = save;
+    const { hasBridgeKey } = broker;
+    const clear = useCallback(() => saveKey(null), [saveKey]);
+    const renderKey = useCallback<
+        ControllerProps<BridgeKeyValues, "bridgeKey">["render"]
+    >(
+        ({ field }) => (
+            <Input
+                autoComplete="off"
+                data-testid="broker-bridge-key"
+                id="broker-bridge-key"
+                placeholder={hasBridgeKey ? "Replace key" : "Key"}
+                type="password"
+                {...field}
+                value={field.value ?? ""}
+            />
+        ),
+        [hasBridgeKey]
+    );
 
     return (
         <SettingsSection
-            title="Bridge key"
             description={
                 <>
                     Signs every call to the bridge URL (Standard Webhooks). A
@@ -221,13 +259,14 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
                 </>
             }
             fields="space-y-3"
+            title="Bridge key"
         >
             <Form {...form}>
                 <form
                     className="space-y-2"
                     noValidate
                     onSubmit={form.handleSubmit((v) =>
-                        save.mutate(v.bridgeKey),
+                        save.mutate(v.bridgeKey)
                     )}
                 >
                     <div className="flex items-center gap-2 text-sm">
@@ -237,43 +276,29 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
                             testId="broker-bridge-status"
                         />
                     </div>
-                    <Label htmlFor="broker-bridge-key" className="sr-only">
+                    <Label className="sr-only" htmlFor="broker-bridge-key">
                         Bridge key
                     </Label>
                     <div className="flex gap-2">
                         <FormField
                             control={form.control}
                             name="bridgeKey"
-                            render={({ field }) => (
-                                <Input
-                                    id="broker-bridge-key"
-                                    data-testid="broker-bridge-key"
-                                    type="password"
-                                    autoComplete="off"
-                                    placeholder={
-                                        broker.hasBridgeKey
-                                            ? "Replace key"
-                                            : "Key"
-                                    }
-                                    {...field}
-                                    value={field.value ?? ""}
-                                />
-                            )}
+                            render={renderKey}
                         />
                         <Button
-                            type="submit"
                             data-testid="broker-bridge-key-save"
                             disabled={!value || save.isPending}
+                            type="submit"
                         >
                             Save
                         </Button>
                         {broker.hasBridgeKey ? (
                             <Button
-                                type="button"
-                                variant="ghost"
                                 data-testid="broker-bridge-key-clear"
                                 disabled={save.isPending}
-                                onClick={() => save.mutate(null)}
+                                onClick={clear}
+                                type="button"
+                                variant="ghost"
                             >
                                 Clear
                             </Button>
@@ -304,8 +329,10 @@ function BridgeDisabled({
         },
         onError: (err) => setError(errorMessage(err, "Re-enable failed")),
     });
+    const { mutate: enableMutate } = enable;
+    const onEnable = useCallback(() => enableMutate(), [enableMutate]);
     return (
-        <Alert variant="destructive" data-testid="broker-bridge-disabled">
+        <Alert data-testid="broker-bridge-disabled" variant="destructive">
             <AlertTitle>Bridge disabled</AlertTitle>
             <AlertDescription className="space-y-2">
                 <p>
@@ -315,11 +342,11 @@ function BridgeDisabled({
                     you fix the bridge and re-enable it.
                 </p>
                 <Button
-                    type="button"
-                    variant="outline"
                     data-testid="broker-bridge-enable"
                     disabled={enable.isPending}
-                    onClick={() => enable.mutate()}
+                    onClick={onEnable}
+                    type="button"
+                    variant="outline"
                 >
                     Re-enable bridge
                 </Button>

@@ -1,4 +1,6 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
+
+const isoTimestamp = /^\d{4}-\d\d-\d\dT.*Z$/u;
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,10 +11,10 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -34,6 +36,7 @@ async function signUp(prefix: string): Promise<string> {
         email: `${prefix}${Date.now()}@example.com`,
         password: "password12",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     return cookie(res);
 }
@@ -49,20 +52,27 @@ async function buyPaid(trader: string): Promise<string> {
         }[];
     };
     const product = products.find((p) => (p.phases[0]?.fee ?? 0) > 0);
-    if (!product?.brokers[0]) throw new Error("no paid product");
+    if (!product?.brokers[0]) {
+        throw new Error("no paid product");
+    }
     const res = await post(
         `/products/${product.id}/buy`,
         { brokerId: product.brokers[0].id },
-        { cookie: trader },
+        { cookie: trader }
     );
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     const body = (await res.json()) as { payment: { id: string } };
     return body.payment.id;
 }
 
-type Payment = { id: string; userId: string; status: string };
+interface Payment {
+    id: string;
+    status: string;
+    userId: string;
+}
 
-it("lists payments: admin sees all, a trader sees only their own", async () => {
+test("lists payments: admin sees all, a trader sees only their own", async () => {
     const anon = await fetch(`${base}/payments`);
     expect(anon.status).toBe(401);
 
@@ -74,7 +84,7 @@ it("lists payments: admin sees all, a trader sees only their own", async () => {
     const mine = await fetch(`${base}/payments`, { headers: { cookie: a } });
     expect(mine.status).toBe(200);
     const mineIds = ((await mine.json()) as { data: Payment[] }).data.map(
-        (p) => p.id,
+        (p) => p.id
     );
     expect(mineIds).toContain(aPayment);
     expect(mineIds).not.toContain(bPayment);
@@ -95,15 +105,15 @@ it("lists payments: admin sees all, a trader sees only their own", async () => {
     expect(allRows.find((p) => p.id === aPayment)?.status).toBe("pending");
 });
 
-it("pages payments by createdAt, newest first with sort=-createdAt", async () => {
+test("pages payments by createdAt, newest first with sort=-createdAt", async () => {
     const trader = await signUp("ps");
     const first = await buyPaid(trader);
     const second = await buyPaid(trader);
 
-    type Page = {
+    interface Page {
         data: (Payment & { createdAt: string })[];
         nextCursor: string | null;
-    };
+    }
     const list = async (query: string): Promise<Page> => {
         const res = await fetch(`${base}/payments?${query}`, {
             headers: { cookie: trader },
@@ -114,13 +124,13 @@ it("pages payments by createdAt, newest first with sort=-createdAt", async () =>
 
     const oldest = await list("limit=1");
     expect(oldest.data.map((p) => p.id)).toEqual([first]);
-    expect(oldest.data[0]?.createdAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
+    expect(oldest.data[0]?.createdAt).toMatch(isoTimestamp);
 
     const newest = await list("limit=1&sort=-createdAt");
     expect(newest.data.map((p) => p.id)).toEqual([second]);
     expect(newest.nextCursor).not.toBeNull();
     const next = await list(
-        `limit=1&sort=-createdAt&cursor=${newest.nextCursor}`,
+        `limit=1&sort=-createdAt&cursor=${newest.nextCursor}`
     );
     expect(next.data.map((p) => p.id)).toEqual([first]);
     expect(next.nextCursor).toBeNull();

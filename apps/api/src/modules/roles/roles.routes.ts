@@ -1,8 +1,9 @@
-import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
+import type { OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import type { RoleOut } from "@propfirmcore/access/server";
+import type { Role } from "@propfirmcore/contracts/roles";
 import {
     createRoleBodySchema,
-    type Role,
     roleListSchema,
     roleSchema,
     updateRoleBodySchema,
@@ -55,13 +56,15 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
-            if (!who) throw new Problem(401);
+            if (!who) {
+                throw new Problem(401);
+            }
             const list = orProblem(await roles.list(who)).map(wire);
             return c.json(
                 pageOf(list, c.req.valid("query"), (r) => r.id),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -90,13 +93,15 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
-            if (!who) throw new Problem(401);
+            if (!who) {
+                throw new Problem(401);
+            }
             const role = orProblem(
-                await roles.create(who, c.req.valid("json")),
+                await roles.create(who, c.req.valid("json"))
             );
             c.header("Location", v1Path(`/roles/${role.id}`));
             return c.json(wire(role), 201);
-        },
+        }
     );
 
     app.openapi(
@@ -117,13 +122,17 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
-            if (!who) throw new Problem(401);
+            if (!who) {
+                throw new Problem(401);
+            }
             const list = orProblem(await roles.list(who));
             event.set({ "app.role.id": c.req.valid("param").id });
             const role = list.find((r) => r.id === c.req.valid("param").id);
-            if (!role) throw new Problem(404);
+            if (!role) {
+                throw new Problem(404);
+            }
             return c.json(wire(role), 200);
-        },
+        }
     );
 
     app.openapi(
@@ -149,16 +158,18 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
-            if (!who) throw new Problem(401);
+            if (!who) {
+                throw new Problem(401);
+            }
             const role = orProblem(
                 await roles.update(
                     who,
                     c.req.valid("param").id,
-                    c.req.valid("json"),
-                ),
+                    c.req.valid("json")
+                )
             );
             return c.json(wire(role), 200);
-        },
+        }
     );
 
     app.openapi(
@@ -180,9 +191,11 @@ export function mountRoles(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { roles } = c.var.scope.cradle;
             const who = await actor(c);
-            if (!who) throw new Problem(401);
+            if (!who) {
+                throw new Problem(401);
+            }
             orProblem(await roles.remove(who, c.req.valid("param").id));
             return c.body(null, 204);
-        },
+        }
     );
 }

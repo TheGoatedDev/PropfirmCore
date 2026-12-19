@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import {
     ingestKeyCreatedSchema,
@@ -32,7 +33,9 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         const session = await c.var.scope.cradle.auth.api.getSession({
             headers: c.req.raw.headers,
         });
-        if (!session) return 401;
+        if (!session) {
+            return 401;
+        }
         if (!roleHasPermission(roleOf(session.user), "broker", "credentials")) {
             return 403;
         }
@@ -62,12 +65,16 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
-            if (denied === 401) throw new Problem(401);
-            if (denied === 403) throw new Problem(403);
+            if (denied === 401) {
+                throw new Problem(401);
+            }
+            if (denied === 403) {
+                throw new Problem(403);
+            }
             const { id } = c.req.valid("param");
             const key = orProblem(await brokers.rotateIngestKey(id));
             return c.json({ ingestKey: key }, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -84,12 +91,16 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
-            if (denied === 401) throw new Problem(401);
-            if (denied === 403) throw new Problem(403);
+            if (denied === 401) {
+                throw new Problem(401);
+            }
+            if (denied === 403) {
+                throw new Problem(403);
+            }
             const { id } = c.req.valid("param");
             orProblem(await brokers.revokeIngestKey(id));
             return c.body(null, 204);
-        },
+        }
     );
 
     app.openapi(
@@ -119,15 +130,21 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
-            if (denied === 401) throw new Problem(401);
-            if (denied === 403) throw new Problem(403);
+            if (denied === 401) {
+                throw new Problem(401);
+            }
+            if (denied === 403) {
+                throw new Problem(403);
+            }
             const { id } = c.req.valid("param");
             const { bridgeKey } = c.req.valid("json");
             orProblem(await brokers.setBridgeKey(id, bridgeKey));
             const view = await brokers.view(id);
-            if (!view) throw new Problem(404);
+            if (!view) {
+                throw new Problem(404);
+            }
             return c.json(view, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -147,13 +164,19 @@ export function mountBrokerCredentials(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { brokers } = c.var.scope.cradle;
             const denied = await gate(c);
-            if (denied === 401) throw new Problem(401);
-            if (denied === 403) throw new Problem(403);
+            if (denied === 401) {
+                throw new Problem(401);
+            }
+            if (denied === 403) {
+                throw new Problem(403);
+            }
             const { id } = c.req.valid("param");
             orProblem(await brokers.enableBridge(id));
             const view = await brokers.view(id);
-            if (!view) throw new Problem(404);
+            if (!view) {
+                throw new Problem(404);
+            }
             return c.json(view, 200);
-        },
+        }
     );
 }

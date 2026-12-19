@@ -8,9 +8,13 @@ import {
     toHex,
 } from "./color.ts";
 
+const hexColor = /^#[0-9a-f]{6}$/u;
+
 const rgb = (hex: string) => {
     const v = parseHex(hex);
-    if (!v) throw new Error(hex);
+    if (!v) {
+        throw new Error(hex);
+    }
     return v;
 };
 
@@ -37,7 +41,7 @@ describe("oklch", () => {
 
     it("pulls chroma in until the colour fits sRGB", () => {
         const hex = oklchToHex({ l: 0.8, c: 0.4, h: 30 });
-        expect(hex).toMatch(/^#[0-9a-f]{6}$/);
+        expect(hex).toMatch(hexColor);
     });
 });
 
@@ -46,7 +50,7 @@ describe("parseColor", () => {
         expect(toHex(parseColor("#E11D48") ?? [0, 0, 0])).toBe("#e11d48");
         expect(toHex(parseColor("oklch(1 0 0)") ?? [0, 0, 0])).toBe("#ffffff");
         expect(toHex(parseColor("oklch(0.145 0 0)") ?? [0, 0, 0])).toBe(
-            "#0a0a0a",
+            "#0a0a0a"
         );
         expect(parseColor("oklch(1 0 0 / 10%)")).not.toBeNull();
         expect(parseColor("oklch(50% 0.1 200)")).not.toBeNull();

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "@hono/zod-openapi";
-import { type Db, idempotencyKeys } from "@propfirmcore/db";
+import type { Db } from "@propfirmcore/db";
+import { idempotencyKeys } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import { and, eq, lt, sql } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
@@ -20,6 +21,17 @@ export const idempotencyHeaderSchema = z.object({
 const kept = ["content-type", "location"];
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+function keptHeaders(res: Response): Record<string, string> {
+    const headers: Record<string, string> = {};
+    for (const name of kept) {
+        const v = res.headers.get(name);
+        if (v) {
+            headers[name] = v;
+        }
+    }
+    return headers;
+}
 
 /**
  * Stores the first response to a POST carrying Idempotency-Key and replays
@@ -48,14 +60,14 @@ export function idempotency(): MiddlewareHandler<{
             session?.user.id ??
             (bearer ? `key:${sha256(bearer)}` : "anonymous");
         const requestHash = sha256(
-            `${c.req.method} ${c.req.path}\n${await c.req.text()}`,
+            `${c.req.method} ${c.req.path}\n${await c.req.text()}`
         );
 
         // Keys live 24h. Sweeping on write keeps an expired key from replaying.
         await deps.db
             .delete(idempotencyKeys)
             .where(
-                lt(idempotencyKeys.createdAt, sql`now() - interval '24 hours'`),
+                lt(idempotencyKeys.createdAt, sql`now() - interval '24 hours'`)
             );
 
         const claimed = await deps.db
@@ -72,7 +84,7 @@ export function idempotency(): MiddlewareHandler<{
 
         const where = and(
             eq(idempotencyKeys.scope, scope),
-            eq(idempotencyKeys.key, key),
+            eq(idempotencyKeys.key, key)
         );
 
         if (claimed.length === 0) {
@@ -81,7 +93,9 @@ export function idempotency(): MiddlewareHandler<{
                 .from(idempotencyKeys)
                 .where(where)
                 .limit(1);
-            if (!row) return next();
+            if (!row) {
+                return next();
+            }
             if (row.requestHash !== requestHash) {
                 return failureResponse(c, "idempotency_key_reused");
             }
@@ -102,11 +116,7 @@ export function idempotency(): MiddlewareHandler<{
             await deps.db.delete(idempotencyKeys).where(where);
             return;
         }
-        const headers: Record<string, string> = {};
-        for (const name of kept) {
-            const v = c.res.headers.get(name);
-            if (v) headers[name] = v;
-        }
+        const headers = keptHeaders(c.res);
         await deps.db
             .update(idempotencyKeys)
             .set({

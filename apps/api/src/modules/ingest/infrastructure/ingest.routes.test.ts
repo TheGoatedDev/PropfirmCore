@@ -30,14 +30,16 @@ const auth = {
     api: {
         getSession: async () => null,
         // The apiKey plugin: "secret" is loopback's Ingest key, "other" mock's.
-        verifyApiKey: async ({ body }: { body: { key: string } }) => {
+        verifyApiKey: ({ body }: { body: { key: string } }) => {
             const broker = { secret: "loopback", other: "mock" }[body.key];
-            return broker
-                ? {
-                      valid: true,
-                      key: { id: `key_${broker}`, referenceId: broker },
-                  }
-                : { valid: false, key: null };
+            return Promise.resolve(
+                broker
+                    ? {
+                          valid: true,
+                          key: { id: `key_${broker}`, referenceId: broker },
+                      }
+                    : { valid: false, key: null }
+            );
         },
         generateOpenAPISchema: async () => ({
             paths: { "/sign-in/email": { post: {} } },
@@ -50,7 +52,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
         Object.entries(keys).map(([id, k]) => [
             id,
             { hasIngestKey: Boolean(k), bridgeKey: null },
-        ]),
+        ])
     );
 }
 
@@ -106,7 +108,7 @@ const fill = {
 
 function app(
     publish: IngestPublish,
-    secrets: BrokerSecrets = secretsOf({ loopback: "secret" }),
+    secrets: BrokerSecrets = secretsOf({ loopback: "secret" })
 ) {
     return createApp(
         createAppContainer().register({
@@ -116,7 +118,7 @@ function app(
             secrets: asValue(secrets),
             publish: asValue(publish),
             payouts: asValue({ fillsFrozen } as unknown as Payouts),
-        }),
+        })
     );
 }
 
@@ -138,7 +140,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(404);
         expect(publish.snapshot).not.toHaveBeenCalled();
@@ -156,7 +158,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(await res.json()).toEqual({
@@ -182,7 +184,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ ...snapshot, currency: "EUR" }),
-            },
+            }
         );
         expect(res.status).toBe(422);
         expect((await res.json()).code).toBe("currency_mismatch");
@@ -201,7 +203,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ fills: [fill] }),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(await res.json()).toEqual({
@@ -227,7 +229,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ fills: [fill] }),
-            },
+            }
         );
         expect(res.status).toBe(409);
         expect(publish.fills).not.toHaveBeenCalled();
@@ -246,7 +248,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(publish.snapshot).toHaveBeenCalled();
@@ -267,7 +269,7 @@ describe("ingest http", () => {
                     "content-type": "application/json",
                 },
                 body: JSON.stringify(body),
-            },
+            }
         );
         expect(res.status).toBe(422);
         const problem = (await res.json()) as { errors: { path: string }[] };
@@ -284,7 +286,7 @@ describe("ingest http", () => {
         };
         const res = await app(
             publish,
-            secretsOf({ loopback: "secret", mock: "other" }),
+            secretsOf({ loopback: "secret", mock: "other" })
         ).request("/v1/ingest/trading-accounts/acc_1/snapshots", {
             method: "POST",
             headers: {
@@ -301,9 +303,7 @@ describe("ingest http", () => {
     it("503 when publish throws", async () => {
         vi.mocked(getById).mockResolvedValue(account);
         const publish: IngestPublish = {
-            snapshot: async () => {
-                throw new Error("down");
-            },
+            snapshot: () => Promise.reject(new Error("down")),
             fills: vi.fn(),
         };
         const res = await app(publish).request(
@@ -312,7 +312,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(503);
     });

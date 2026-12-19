@@ -1,26 +1,13 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
-import {
-    type AwilixContainer,
-    asFunction,
-    asValue,
-    createContainer,
-    type InferCradleFromResolvers,
-    InjectionMode,
-} from "awilix";
-import {
-    type BridgeOf,
-    type BrokerSecrets,
-    brokerSecrets,
-    brokersModule,
-} from "@/modules/brokers/index.ts";
+import type { AwilixContainer, InferCradleFromResolvers } from "awilix";
+import { asFunction, asValue, createContainer, InjectionMode } from "awilix";
+import type { BridgeOf, BrokerSecrets } from "@/modules/brokers/index.ts";
+import { brokerSecrets, brokersModule } from "@/modules/brokers/index.ts";
 import { checkoutModule } from "@/modules/checkout/index.ts";
 import { firmModule } from "@/modules/firm/index.ts";
-import {
-    type IngestPublish,
-    ingestModule,
-    noopIngestPublish,
-} from "@/modules/ingest/index.ts";
+import type { IngestPublish } from "@/modules/ingest/index.ts";
+import { ingestModule, noopIngestPublish } from "@/modules/ingest/index.ts";
 import { kycModule } from "@/modules/kyc/index.ts";
 import { payoutsModule } from "@/modules/payouts/index.ts";
 import { rolesModule } from "@/modules/roles/index.ts";
@@ -31,28 +18,30 @@ import type { Auth } from "@/shared/auth.ts";
 import { defaultProblemBase } from "@/shared/problem.ts";
 
 /** The live Firm config. Replaced on PUT /firm and on `firm_config` NOTIFY. */
-export type FirmHolder = { current: FirmConfig };
+export interface FirmHolder {
+    current: FirmConfig;
+}
 
 /** What main.ts and worker.ts register: connections and process state. */
-export type Infra = {
-    db: Db;
+export interface Infra {
     auth: Auth;
-    firmHolder: FirmHolder;
-    /** The Firm config as one request or job saw it when it started. */
-    firm: FirmConfig;
-    secrets: BrokerSecrets;
     /** Registered by the brokers module: the Bridge per Broker. */
     bridgeOf: BridgeOf;
-    publish: IngestPublish;
     /** Our own web origins: the only ones allowed, with credentials. */
     corsOrigins: string[];
+    db: Db;
+    /** The Firm config as one request or job saw it when it started. */
+    firm: FirmConfig;
+    firmHolder: FirmHolder;
     /** Problem `type` URIs are <problemBaseUrl>/problems/<code>. */
     problemBaseUrl: string;
-    /** A response that does not match its schema becomes a 500 (not in production). */
-    strictResponses: boolean;
+    publish: IngestPublish;
     /** Past this a request gets a 504 problem and `app.timeout`. */
     requestTimeoutMs: number;
-};
+    secrets: BrokerSecrets;
+    /** A response that does not match its schema becomes a 500 (not in production). */
+    strictResponses: boolean;
+}
 
 const modules = {
     ...brokersModule,
@@ -71,13 +60,13 @@ export type Cradle = Infra & InferCradleFromResolvers<typeof modules>;
 export type AppContainer = AwilixContainer<Cradle>;
 
 /** Hono env: every request runs in its own scope (`c.var.scope`). */
-export type AppEnv = {
+export interface AppEnv {
     Variables: {
         scope: AppContainer;
         /** Set by requireIngestKey: the Broker the Ingest key belongs to. */
         brokerId?: string;
     };
-};
+}
 
 /**
  * Module services plus defaults. Callers register `db`, `auth` and
@@ -90,7 +79,7 @@ export function createAppContainer(): AppContainer {
     });
     container.register({
         firm: asFunction(
-            ({ firmHolder }: Cradle) => firmHolder.current,
+            ({ firmHolder }: Cradle) => firmHolder.current
         ).scoped(),
         secrets: asValue(brokerSecrets),
         publish: asValue(noopIngestPublish),

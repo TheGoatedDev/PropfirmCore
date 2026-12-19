@@ -1,4 +1,5 @@
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import type { LucideIcon } from "lucide-react";
 import {
     Ban,
     Banknote,
@@ -6,7 +7,6 @@ import {
     CircleDot,
     Clock,
     Flag,
-    type LucideIcon,
     TriangleAlert,
     X,
 } from "lucide-react";

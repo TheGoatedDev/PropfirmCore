@@ -1,5 +1,7 @@
-import { APIError, type AuthContext, type BetterAuthPlugin } from "better-auth";
-import { err, ok, type Result, ResultAsync } from "neverthrow";
+import type { AuthContext, BetterAuthPlugin } from "better-auth";
+import { APIError } from "better-auth";
+import type { Result } from "neverthrow";
+import { err, ok, ResultAsync } from "neverthrow";
 
 export const BANNED_USER = "BANNED_USER";
 
@@ -35,10 +37,12 @@ export function firmAccess() {
                         session: {
                             create: {
                                 async before(session, ctx) {
-                                    if (!ctx) return;
+                                    if (!ctx) {
+                                        return;
+                                    }
                                     const user =
                                         await ctx.context.internalAdapter.findUserById(
-                                            session.userId,
+                                            session.userId
                                         );
                                     if (
                                         (user as { banned?: boolean } | null)
@@ -66,7 +70,7 @@ export function firmAccess() {
 }
 
 // Only what we call: the full AuthContext is generic over the auth options.
-type HasContext = {
+interface HasContext {
     $context: Promise<{
         internalAdapter: Pick<
             AuthContext["internalAdapter"],
@@ -74,7 +78,7 @@ type HasContext = {
         >;
         password: Pick<AuthContext["password"], "hash">;
     }>;
-};
+}
 
 /**
  * Create a User with a credential login and a Role. Skips sign-up hooks and
@@ -83,29 +87,32 @@ type HasContext = {
  */
 export function createStaffUser(
     auth: HasContext,
-    input: { email: string; name: string; password: string; role: string },
+    input: { email: string; name: string; password: string; role: string }
 ): ResultAsync<{ id: string }, "exists"> {
     return new ResultAsync(insertStaffUser(auth, input));
 }
 
 async function insertStaffUser(
     auth: HasContext,
-    input: { email: string; name: string; password: string; role: string },
+    input: { email: string; name: string; password: string; role: string }
 ): Promise<Result<{ id: string }, "exists">> {
     const ctx = await auth.$context;
     const email = input.email.toLowerCase();
-    if (await ctx.internalAdapter.findUserByEmail(email)) return err("exists");
+    if (await ctx.internalAdapter.findUserByEmail(email)) {
+        return err("exists");
+    }
     const password = await ctx.password.hash(input.password);
     let user: { id: string };
     try {
         user = await ctx.internalAdapter.createUser(
             { email, name: input.name, role: input.role },
-            { method: "admin" },
+            { method: "admin" }
         );
     } catch (cause) {
         // Lost a race to a concurrent create: the unique email index fired.
-        if (await ctx.internalAdapter.findUserByEmail(email))
+        if (await ctx.internalAdapter.findUserByEmail(email)) {
             return err("exists");
+        }
         throw cause;
     }
     try {

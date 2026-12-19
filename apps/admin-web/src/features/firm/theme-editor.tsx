@@ -1,9 +1,8 @@
+import type { BrandToken, ThemeMode } from "@propfirmcore/contracts/brand";
 import {
-    type BrandToken,
     checkContrast,
     contrastMessage,
     formatRatio,
-    type ThemeMode,
 } from "@propfirmcore/contracts/brand";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
@@ -16,11 +15,13 @@ import {
 import { Input } from "@propfirmcore/ui/components/input";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { Check, X } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
+import { useCallback, useState } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useFormContext } from "react-hook-form";
+import type { BrandForm } from "@/features/firm/branding-model.ts";
 import {
     asHex,
-    type BrandForm,
     fromForm,
     themeValues,
 } from "@/features/firm/branding-model.ts";
@@ -60,6 +61,91 @@ const groups: { title: string; tokens: BrandToken[] }[] = [
 const label = (t: string) =>
     t.charAt(0).toUpperCase() + t.slice(1).replace("-", " ");
 
+const renderRadius: ControllerProps<BrandForm, "radius">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem className="max-w-48">
+        <FormLabel htmlFor="brand-radius">Corner radius (rem)</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="brand-radius"
+            id="brand-radius"
+            inputMode="decimal"
+            placeholder="0.625"
+            {...field}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+function ModeButton({
+    mode,
+    active,
+    onSelect,
+}: {
+    mode: ThemeMode;
+    active: boolean;
+    onSelect: (mode: ThemeMode) => void;
+}) {
+    const select = useCallback(() => onSelect(mode), [onSelect, mode]);
+    return (
+        <Button
+            aria-pressed={active}
+            data-testid={`theme-mode-${mode}`}
+            onClick={select}
+            size="sm"
+            type="button"
+            variant={active ? "secondary" : "ghost"}
+        >
+            {mode === "light" ? "Light" : "Dark"}
+        </Button>
+    );
+}
+
+function TokenField({
+    mode,
+    token,
+    placeholder,
+}: {
+    mode: ThemeMode;
+    token: BrandToken;
+    placeholder: string;
+}) {
+    const form = useFormContext<BrandForm>();
+    const name = `tokens.${mode}.${token}` as const;
+    const id = `token-${mode}-${token}`;
+    const onChange = useCallback(
+        (v: string) =>
+            form.setValue(name, v, {
+                shouldDirty: true,
+                shouldValidate: true,
+            }),
+        [form, name]
+    );
+    const render = useCallback<
+        ControllerProps<BrandForm, typeof name>["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={id}>{label(token)}</FormLabel>
+                <ColorField
+                    id={id}
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={onChange}
+                    placeholder={placeholder}
+                    testId={id}
+                    value={field.value}
+                />
+                <FormMessage>{fieldState.error?.message}</FormMessage>
+            </FormItem>
+        ),
+        [id, token, placeholder, onChange]
+    );
+    return <FormField control={form.control} name={name} render={render} />;
+}
+
 /** Token pickers for one mode at a time, with contrast and a live preview. */
 export function ThemeEditor() {
     const form = useFormContext<BrandForm>();
@@ -75,66 +161,31 @@ export function ThemeEditor() {
                 className="flex w-fit gap-1 rounded-lg border p-1"
             >
                 {(["light", "dark"] as const).map((m) => (
-                    <Button
+                    <ModeButton
+                        active={mode === m}
                         key={m}
-                        type="button"
-                        size="sm"
-                        variant={mode === m ? "secondary" : "ghost"}
-                        aria-pressed={mode === m}
-                        onClick={() => setMode(m)}
-                        data-testid={`theme-mode-${m}`}
-                    >
-                        {m === "light" ? "Light" : "Dark"}
-                    </Button>
+                        mode={m}
+                        onSelect={setMode}
+                    />
                 ))}
             </fieldset>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
                 <div className="grid gap-6">
                     {groups.map((g) => (
-                        <fieldset key={g.title} className="grid gap-3">
+                        <fieldset className="grid gap-3" key={g.title}>
                             <legend className="mb-1 text-sm font-medium">
                                 {g.title}
                             </legend>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {g.tokens.map((t) => (
-                                    <FormField
+                                    <TokenField
                                         key={`${mode}-${t}`}
-                                        control={form.control}
-                                        name={`tokens.${mode}.${t}`}
-                                        render={({ field, fieldState }) => (
-                                            <FormItem>
-                                                <FormLabel
-                                                    htmlFor={`token-${mode}-${t}`}
-                                                >
-                                                    {label(t)}
-                                                </FormLabel>
-                                                <ColorField
-                                                    id={`token-${mode}-${t}`}
-                                                    testId={`token-${mode}-${t}`}
-                                                    value={field.value}
-                                                    placeholder={
-                                                        asHex(values[t]) ??
-                                                        "Default"
-                                                    }
-                                                    onChange={(v) =>
-                                                        form.setValue(
-                                                            `tokens.${mode}.${t}`,
-                                                            v,
-                                                            {
-                                                                shouldDirty: true,
-                                                                shouldValidate: true,
-                                                            },
-                                                        )
-                                                    }
-                                                    onBlur={field.onBlur}
-                                                    invalid={fieldState.invalid}
-                                                />
-                                                <FormMessage>
-                                                    {fieldState.error?.message}
-                                                </FormMessage>
-                                            </FormItem>
-                                        )}
+                                        mode={mode}
+                                        placeholder={
+                                            asHex(values[t]) ?? "Default"
+                                        }
+                                        token={t}
                                     />
                                 ))}
                             </div>
@@ -143,53 +194,34 @@ export function ThemeEditor() {
                     <FormField
                         control={form.control}
                         name="radius"
-                        render={({ field, fieldState }) => (
-                            <FormItem className="max-w-48">
-                                <FormLabel htmlFor="brand-radius">
-                                    Corner radius (rem)
-                                </FormLabel>
-                                <Input
-                                    id="brand-radius"
-                                    data-testid="brand-radius"
-                                    inputMode="decimal"
-                                    placeholder="0.625"
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderRadius}
                     />
                 </div>
 
                 <div className="grid content-start gap-4">
                     <Preview mode={mode} values={values} />
                     <ul
-                        className="grid gap-1 text-sm"
                         aria-label="Contrast"
+                        className="grid gap-1 text-sm"
                         data-testid="contrast-list"
                     >
                         {results.map((r) => (
                             <li
-                                key={`${r.bg}-${r.fg}`}
                                 className="flex items-center gap-2"
-                                title={contrastMessage(r)}
-                                data-testid={`contrast-${r.fg}-on-${r.bg}`}
                                 data-pass={r.pass}
+                                data-testid={`contrast-${r.fg}-on-${r.bg}`}
+                                key={`${r.bg}-${r.fg}`}
+                                title={contrastMessage(r)}
                             >
                                 {r.pass ? (
                                     <Check
-                                        className="size-4 shrink-0 text-success"
                                         aria-hidden
+                                        className="text-success size-4 shrink-0"
                                     />
                                 ) : (
                                     <X
-                                        className="size-4 shrink-0 text-destructive"
                                         aria-hidden
+                                        className="text-destructive size-4 shrink-0"
                                     />
                                 )}
                                 <span className="min-w-0 flex-1 truncate">
@@ -198,7 +230,7 @@ export function ThemeEditor() {
                                 <span
                                     className={cn(
                                         "font-mono tabular-nums",
-                                        !r.pass && "text-destructive",
+                                        !r.pass && "text-destructive"
                                     )}
                                 >
                                     {formatRatio(r.ratio)}:1
@@ -228,7 +260,7 @@ function Preview({
     const style = {
         colorScheme: mode,
         ...Object.fromEntries(
-            Object.entries(values).map(([k, v]) => [`--${k}`, v]),
+            Object.entries(values).map(([k, v]) => [`--${k}`, v])
         ),
     } as CSSProperties;
     return (
@@ -237,17 +269,17 @@ function Preview({
                 Preview, {mode} mode
             </figcaption>
             <div
-                style={style}
-                className="grid gap-3 rounded-lg border border-border bg-background p-4 text-foreground"
+                className="border-border bg-background text-foreground grid gap-3 rounded-lg border p-4"
                 data-testid="theme-preview"
                 inert
+                style={style}
             >
                 <div className="flex items-center gap-2">
-                    <span className="size-6 rounded-md bg-brand" />
+                    <span className="bg-brand size-6 rounded-md" />
                     <span className="font-semibold">Account 4021</span>
                     <Badge className="ml-auto">Active</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                     Equity 51,240.00 · 2 of 4 trading days
                 </p>
                 <Input placeholder="Amount" readOnly />

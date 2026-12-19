@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,10 +9,10 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -28,9 +28,11 @@ async function post(
     });
 }
 
-type Bucket = { count: number; amount: number };
-type Overview = {
-    currency: string;
+interface Bucket {
+    amount: number;
+    count: number;
+}
+interface Overview {
     accounts: {
         active: number;
         passed: number;
@@ -42,15 +44,16 @@ type Overview = {
             failed: number;
         }[];
     };
-    payments: Record<"pending" | "paid" | "failed" | "canceled", Bucket>;
-    payouts: Record<"pending" | "approved" | "rejected" | "paid", Bucket>;
+    breaches: { warn: number[]; flag: number[] };
+    currency: string;
     days: string[];
     fills: number[];
+    payments: Record<"pending" | "paid" | "failed" | "canceled", Bucket>;
+    payouts: Record<"pending" | "approved" | "rejected" | "paid", Bucket>;
     signups: number[];
-    breaches: { warn: number[]; flag: number[] };
-};
+}
 
-it("admin overview counts accounts, money and recent activity", async () => {
+test("admin overview counts accounts, money and recent activity", async () => {
     expect((await fetch(`${base}/stats`)).status).toBe(401);
 
     const signup = await post("/auth/sign-up/email", {
@@ -75,11 +78,13 @@ it("admin overview counts accounts, money and recent activity", async () => {
         }[];
     };
     const paid = products.find((p) => (p.phases[0]?.fee ?? 0) > 0);
-    if (!paid?.brokers[0]) throw new Error("no paid product");
+    if (!paid?.brokers[0]) {
+        throw new Error("no paid product");
+    }
     const buy = await post(
         `/products/${paid.id}/buy`,
         { brokerId: paid.brokers[0].id },
-        { cookie: trader },
+        { cookie: trader }
     );
     expect(buy.ok).toBe(true);
 
@@ -99,7 +104,7 @@ it("admin overview counts accounts, money and recent activity", async () => {
     expect(o.currency).toBe("USD");
     for (const k of ["active", "passed", "failed"] as const) {
         expect(o.accounts[k]).toBe(
-            o.accounts.byProduct.reduce((n, p) => n + p[k], 0),
+            o.accounts.byProduct.reduce((n, p) => n + p[k], 0)
         );
     }
 

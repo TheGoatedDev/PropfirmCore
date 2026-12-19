@@ -52,7 +52,7 @@ export type AppError = keyof typeof expected;
 
 /** Status and default detail of a service error code, for its problem page. */
 export function describeError(
-    code: string,
+    code: string
 ): { status: number; detail?: string } | undefined {
     const entry = (expected as Record<string, [number, string?, string?]>)[
         code
@@ -60,7 +60,10 @@ export function describeError(
     return entry && { status: entry[0], detail: entry[1] };
 }
 
-type FieldError = { path: string; message: string };
+interface FieldError {
+    message: string;
+    path: string;
+}
 
 /** An expected failure, optionally with a detail (and 422 errors) of its own. */
 export type AppFailure =
@@ -83,7 +86,9 @@ export function toProblem(failure: AppFailure): Problem {
 
 /** The Ok value, or the Err as a problem+json response via app.onError. */
 export function orProblem<T>(result: Result<T, AppFailure>): T {
-    if (result.isErr()) throw toProblem(result.error);
+    if (result.isErr()) {
+        throw toProblem(result.error);
+    }
     return result.value;
 }
 

@@ -1,12 +1,16 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
 import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
 
 export async function waitHealth(port = apiPort): Promise<void> {
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 120; i += 1) {
         try {
+            // biome-ignore lint/performance/noAwaitInLoops: retry until the API answers, up to 120 tries
             const res = await fetch(`http://localhost:${port}/health`);
-            if (res.ok) return;
+            if (res.ok) {
+                return;
+            }
         } catch {
             // not up yet
         }
@@ -18,7 +22,7 @@ export async function waitHealth(port = apiPort): Promise<void> {
 export function run(
     script: string,
     env: NodeJS.ProcessEnv,
-    stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit",
+    stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit"
 ): ChildProcess {
     return spawn("pnpm", ["--filter", "@propfirmcore/api", script], {
         env,
@@ -31,7 +35,9 @@ export async function waitWorker(child: ChildProcess): Promise<void> {
     await new Promise<void>((resolve, reject) => {
         let done = false;
         const t = setTimeout(() => {
-            if (done) return;
+            if (done) {
+                return;
+            }
             done = true;
             reject(new Error("worker did not start"));
         }, 120_000);
@@ -47,7 +53,9 @@ export async function waitWorker(child: ChildProcess): Promise<void> {
             }
         });
         child.on("exit", (code) => {
-            if (done) return;
+            if (done) {
+                return;
+            }
             done = true;
             clearTimeout(t);
             reject(new Error(`worker exited ${code}`));
@@ -56,7 +64,9 @@ export async function waitWorker(child: ChildProcess): Promise<void> {
 }
 
 export function killTree(child: ChildProcess) {
-    if (child.pid == null) return;
+    if (child.pid === undefined) {
+        return;
+    }
     try {
         process.kill(-child.pid, "SIGKILL");
     } catch {
@@ -71,7 +81,7 @@ export async function setup(project: TestProject) {
     // that augmentation from here.
     (project.provide as (key: "databaseUrl", value: string) => void)(
         "databaseUrl",
-        infra.databaseUrl,
+        infra.databaseUrl
     );
     const env = {
         ...process.env,

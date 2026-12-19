@@ -5,10 +5,10 @@ export const defaultPayout = {
     mode: "debitOnApprove",
 } as const satisfies NonNullable<ProductWrite["payout"]>;
 
-type WithPayout = {
-    phases: readonly { kind: string }[];
+interface WithPayout {
     payout?: { split?: number; mode?: string };
-};
+    phases: readonly { kind: string }[];
+}
 
 /**
  * A payout spec belongs to products with a funded phase, and only to them
@@ -17,7 +17,9 @@ type WithPayout = {
  */
 export function productForSave<T extends WithPayout>(p: T): T {
     const funded = p.phases.some((ph) => ph.kind === "funded");
-    if (funded) return { ...p, payout: p.payout ?? { ...defaultPayout } };
+    if (funded) {
+        return { ...p, payout: p.payout ?? { ...defaultPayout } };
+    }
     const { payout: _, ...rest } = p;
     return rest as T;
 }

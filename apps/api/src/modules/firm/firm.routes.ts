@@ -1,15 +1,16 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { brandViewSchema } from "@propfirmcore/contracts/brand";
+import type { FirmConfig, FirmView } from "@propfirmcore/contracts/firm";
 import {
-    type FirmConfig,
-    type FirmView,
     firmConfigWriteWireSchema,
     firmViewWireSchema,
     refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
 import type { AppEnv } from "@/container.ts";
-import { type BrokerSecrets, brokerSecrets } from "@/modules/brokers/index.ts";
+import type { BrokerSecrets } from "@/modules/brokers/index.ts";
+import { brokerSecrets, brokerView } from "@/modules/brokers/index.ts";
 import { orProblem } from "@/shared/errors.ts";
 import {
     etagHeader,
@@ -24,19 +25,11 @@ import { roleOf } from "@/shared/session.ts";
 
 export function firmView(
     firm: FirmConfig,
-    secrets: BrokerSecrets = brokerSecrets,
+    secrets: BrokerSecrets = brokerSecrets
 ): FirmView {
     return {
         ...firm,
-        brokers: firm.brokers.map((b) => {
-            const s = secrets.get(b.id);
-            return {
-                ...b,
-                hasIngestKey: s?.hasIngestKey ?? false,
-                hasBridgeKey: Boolean(s?.bridgeKey),
-                bridgeDisabledAt: s?.bridgeDisabledAt?.toISOString() ?? null,
-            };
-        }),
+        brokers: firm.brokers.map((b) => brokerView(b, secrets)),
     };
 }
 
@@ -65,7 +58,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             c.header("ETag", etagOf(view));
             c.header("Cache-Control", "no-cache");
             return c.json(view, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -92,14 +85,16 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (!roleHasPermission(roleOf(session.user), "firm", "read")) {
                 throw new Problem(403);
             }
             const view = firmService.view();
             c.header("ETag", etagOf(view));
             return c.json(view, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -117,7 +112,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                     content: {
                         "application/json": {
                             schema: firmConfigWriteWireSchema.superRefine(
-                                refineFirmConfig,
+                                refineFirmConfig
                             ),
                         },
                     },
@@ -136,7 +131,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
                 409: problem(
-                    "The id changed, or a product or broker still in use is missing.",
+                    "The id changed, or a product or broker still in use is missing."
                 ),
                 412: problem(httpDesc.preconditionFailed),
                 422: problem(httpDesc.invalid),
@@ -148,20 +143,22 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (!roleHasPermission(roleOf(session.user), "firm", "write")) {
                 throw new Problem(403);
             }
             requireIfMatch(
                 c.req.valid("header")["if-match"],
-                etagOf(firmService.liveView()),
+                etagOf(firmService.liveView())
             );
             const body = c.req.valid("json");
             const view = orProblem(
-                await firmService.replace({ ...body, name: body.name.trim() }),
+                await firmService.replace({ ...body, name: body.name.trim() })
             );
             c.header("ETag", etagOf(view));
             return c.json(view, 200);
-        },
+        }
     );
 }

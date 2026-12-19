@@ -17,15 +17,15 @@ export function requireIfMatch(ifMatch: string | undefined, current: string) {
         throw new Problem(
             428,
             "precondition_required",
-            httpDesc.preconditionRequired,
+            httpDesc.preconditionRequired
         );
     }
     const tags = ifMatch.split(",").map((t) => t.trim());
-    if (!tags.includes("*") && !tags.includes(current)) {
+    if (!(tags.includes("*") || tags.includes(current))) {
         throw new Problem(
             412,
             "precondition_failed",
-            httpDesc.preconditionFailed,
+            httpDesc.preconditionFailed
         );
     }
 }

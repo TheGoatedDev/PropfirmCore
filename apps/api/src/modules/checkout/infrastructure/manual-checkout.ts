@@ -2,8 +2,8 @@ import { errAsync, okAsync } from "neverthrow";
 import type { CheckoutAdapter } from "@/modules/checkout/domain/checkout.port.ts";
 
 export const manualAdapter: CheckoutAdapter = {
-    async create(req) {
-        return { paymentId: req.paymentId, redirectUrl: null };
+    create(req) {
+        return Promise.resolve({ paymentId: req.paymentId, redirectUrl: null });
     },
     verify(input) {
         if (input.kind === "id") {

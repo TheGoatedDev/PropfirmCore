@@ -12,7 +12,7 @@ export function DemoNotice({
 }) {
     return (
         // A static notice: "note", not the live "alert" role.
-        <Alert role="note" data-testid="demo-notice">
+        <Alert data-testid="demo-notice" role="note">
             <AlertTitle>Demo: data resets daily at 03:00 UTC</AlertTitle>
             {login ? (
                 <AlertDescription>

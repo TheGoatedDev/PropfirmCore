@@ -44,7 +44,7 @@ export const loadMe = createIsomorphicFn()
     .client(fetchMe);
 
 export async function fetchRoles() {
-    return fetchAll((cursor) => listRoles({ query: { cursor } }));
+    return await fetchAll((cursor) => listRoles({ query: { cursor } }));
 }
 
 /** A fresh Idempotency-Key per mutation, for POSTs that move money. */

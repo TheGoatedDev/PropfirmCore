@@ -22,22 +22,72 @@ import {
 import { Input } from "@propfirmcore/ui/components/input";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import type {
+    ControllerFieldState,
+    ControllerRenderProps,
+} from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchMe } from "@/lib/api.ts";
+
+type FormValues = z.infer<typeof signInBodySchema>;
+
+function renderEmail({
+    field,
+    fieldState,
+}: {
+    field: ControllerRenderProps<FormValues, "email">;
+    fieldState: ControllerFieldState;
+}) {
+    return (
+        <FormItem>
+            <FormLabel htmlFor="email">Email</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                data-testid="sign-in-email"
+                id="email"
+                type="email"
+                {...field}
+            />
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
+}
+
+function renderPassword({
+    field,
+    fieldState,
+}: {
+    field: ControllerRenderProps<FormValues, "password">;
+    fieldState: ControllerFieldState;
+}) {
+    return (
+        <FormItem>
+            <FormLabel htmlFor="password">Password</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                data-testid="sign-in-password"
+                id="password"
+                type="password"
+                {...field}
+            />
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
+}
 
 export function SignInForm() {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const navigate = useNavigate();
     // The same schema the API's signInEmail body uses.
-    const form = useForm<z.infer<typeof signInBodySchema>>({
+    const form = useForm<FormValues>({
         resolver: zodResolver(signInBodySchema),
         defaultValues: { email: "", password: "" },
     });
 
-    async function submit(body: z.infer<typeof signInBodySchema>) {
+    async function submit(body: FormValues) {
         setError(null);
         const { error } = await signInEmail({
             body,
@@ -66,54 +116,20 @@ export function SignInForm() {
                         <FormField
                             control={form.control}
                             name="email"
-                            render={({ field, fieldState }) => (
-                                <FormItem>
-                                    <FormLabel htmlFor="email">Email</FormLabel>
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        data-testid="sign-in-email"
-                                        aria-invalid={
-                                            fieldState.invalid || undefined
-                                        }
-                                        {...field}
-                                    />
-                                    <FormMessage>
-                                        {fieldState.error?.message}
-                                    </FormMessage>
-                                </FormItem>
-                            )}
+                            render={renderEmail}
                         />
                         <FormField
                             control={form.control}
                             name="password"
-                            render={({ field, fieldState }) => (
-                                <FormItem>
-                                    <FormLabel htmlFor="password">
-                                        Password
-                                    </FormLabel>
-                                    <Input
-                                        id="password"
-                                        type="password"
-                                        data-testid="sign-in-password"
-                                        aria-invalid={
-                                            fieldState.invalid || undefined
-                                        }
-                                        {...field}
-                                    />
-                                    <FormMessage>
-                                        {fieldState.error?.message}
-                                    </FormMessage>
-                                </FormItem>
-                            )}
+                            render={renderPassword}
                         />
-                        <Button type="submit" data-testid="sign-in-submit">
+                        <Button data-testid="sign-in-submit" type="submit">
                             Sign in
                         </Button>
                     </form>
                 </Form>
                 <p className="mt-3 text-sm">
-                    <Link to="/signup" className="underline">
+                    <Link className="underline" to="/signup">
                         Sign up
                     </Link>
                 </p>

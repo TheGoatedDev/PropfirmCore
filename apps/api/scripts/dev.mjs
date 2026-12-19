@@ -25,12 +25,14 @@ const kids = ["src/main.ts", "src/worker.ts"].map((f) =>
         {
             cwd,
             stdio: "inherit",
-        },
-    ),
+        }
+    )
 );
 
 function stop() {
-    for (const k of kids) k.kill();
+    for (const k of kids) {
+        k.kill();
+    }
 }
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

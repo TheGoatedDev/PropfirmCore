@@ -1,16 +1,12 @@
+import type { Db, Exec } from "@propfirmcore/db";
 import {
-    type Db,
-    type Exec,
     payouts,
     tradingAccountFromRow,
     tradingAccounts,
 } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
-import {
-    byCreatedAt,
-    type CreatedAtQuery,
-    toPage,
-} from "@/shared/pagination.ts";
+import type { CreatedAtQuery } from "@/shared/pagination.ts";
+import { byCreatedAt, toPage } from "@/shared/pagination.ts";
 
 export async function loadAccount(db: Exec, id: string, lock = false) {
     const rows = lock
@@ -39,7 +35,7 @@ export async function lockPayout(db: Exec, id: string) {
 }
 
 export async function loadOpen(db: Exec, tradingAccountId: string) {
-    return db
+    return await db
         .select()
         .from(payouts)
         .where(eq(payouts.tradingAccountId, tradingAccountId));
@@ -58,7 +54,7 @@ export async function getPayout(db: Db, id: string) {
 export async function listPayouts(
     db: Db,
     filter: { userId?: string; tradingAccountId?: string },
-    page: CreatedAtQuery,
+    page: CreatedAtQuery
 ) {
     const order = byCreatedAt(payouts, page);
     const rows = await db
@@ -70,8 +66,8 @@ export async function listPayouts(
                 filter.tradingAccountId
                     ? eq(payouts.tradingAccountId, filter.tradingAccountId)
                     : undefined,
-                order.where,
-            ),
+                order.where
+            )
         )
         .orderBy(...order.orderBy)
         .limit(page.limit + 1);
@@ -80,7 +76,7 @@ export async function listPayouts(
 
 export async function accountOwner(
     db: Db,
-    tradingAccountId: string,
+    tradingAccountId: string
 ): Promise<string | undefined> {
     const rows = await db
         .select({ userId: tradingAccounts.userId })

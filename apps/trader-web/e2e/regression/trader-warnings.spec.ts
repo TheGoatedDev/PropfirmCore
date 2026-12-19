@@ -50,7 +50,7 @@ test("trader sees warnings but not flags on their account", async ({
     });
     expect(put.ok(), await put.text()).toBe(true);
     const productId = ((await put.json()) as typeof live).products.find(
-        (p) => p.name === name,
+        (p) => p.name === name
     )?.id;
 
     await page.goto(`${traderUrl}/signup`);
@@ -74,7 +74,7 @@ test("trader sees warnings but not flags on their account", async ({
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };
     };
-    const id = tradingAccount.id;
+    const { id } = tradingAccount;
 
     const ingest = { Authorization: "Bearer dev" };
     // Saturday in every firm timezone from UTC-11 to UTC+7.
@@ -101,7 +101,7 @@ test("trader sees warnings but not flags on their account", async ({
                     },
                 ],
             },
-        },
+        }
     );
     expect(snap.status()).toBe(202);
     const fill = await admin.post(`/v1/ingest/trading-accounts/${id}/fills`, {
@@ -134,10 +134,10 @@ test("trader sees warnings but not flags on their account", async ({
 
     await page.goto(`${traderUrl}/trading-accounts/${id}`);
     await expect(page.getByTestId("account-warnings-count")).toHaveText(
-        "1 of 3 warnings",
+        "1 of 3 warnings"
     );
     await expect(page.getByTestId("account-warning-0")).toContainText(
-        "Weekend",
+        "Weekend"
     );
     await expect(page.getByTestId("account-warning-1")).toHaveCount(0);
     await admin.dispose();

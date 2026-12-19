@@ -15,6 +15,7 @@ import {
     useNavigate,
 } from "@tanstack/react-router";
 import { House, ShieldAlert } from "lucide-react";
+import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -39,27 +40,33 @@ export function AppLayout() {
 
     useDocumentTitle(crumbs.at(-1)?.label, name);
 
-    async function handleSignOut() {
+    const handleSignOut = useCallback(async () => {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
-        const { error } = await signOut({ body: {}, throwOnError: false });
-        if (error) {
-            setError(errorMessage(error, "Sign out failed"));
+        const { error: signOutError } = await signOut({
+            body: {},
+            throwOnError: false,
+        });
+        if (signOutError) {
+            setError(errorMessage(signOutError, "Sign out failed"));
             return;
         }
         qc.setQueryData(getMeQueryKey(), null);
         await navigate({ to: "/signin" });
-    }
+    }, [qc, setError, navigate]);
+    const onSignOut = useCallback(() => void handleSignOut(), [handleSignOut]);
+    const onCrumb = useCallback(
+        (to: string) => void navigate({ to }),
+        [navigate]
+    );
 
     return (
         <AppShell
-            title={name}
-            user={me}
+            crumbs={crumbs}
             error={error}
-            onSignOut={() => void handleSignOut()}
             logo={
                 <Link
-                    to="/"
                     className="flex min-w-0 items-center gap-2 text-lg font-semibold"
+                    to="/"
                 >
                     <BrandLogo />
                     <span className={brand?.logoUrl ? "sr-only" : undefined}>
@@ -67,22 +74,24 @@ export function AppLayout() {
                     </span>
                 </Link>
             }
+            onCrumb={onCrumb}
+            onSignOut={onSignOut}
             sidebar={
                 <nav aria-label="Main" className="space-y-1">
                     <Link
-                        to="/"
                         activeOptions={{ exact: true }}
-                        className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                        className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
+                        to="/"
                     >
                         <SidebarItem icon={<House />}>Home</SidebarItem>
                     </Link>
                 </nav>
             }
-            crumbs={crumbs}
-            onCrumb={(to) => void navigate({ to })}
+            title={name}
+            user={me}
         >
             {me.kyc && !me.kycVerified ? (
-                <Alert variant="warning" data-testid="kyc-banner">
+                <Alert data-testid="kyc-banner" variant="warning">
                     <ShieldAlert aria-hidden />
                     <AlertTitle>KYC required</AlertTitle>
                 </Alert>

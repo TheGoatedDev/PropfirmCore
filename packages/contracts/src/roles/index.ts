@@ -28,12 +28,13 @@ type PermissionsShape = {
 
 export const permissionsSchema = z.strictObject(
     Object.fromEntries(
-        resources.map((r) => [r, z.array(z.enum(catalog[r])).optional()]),
-    ) as unknown as PermissionsShape,
+        resources.map((r) => [r, z.array(z.enum(catalog[r])).optional()])
+    ) as unknown as PermissionsShape
 );
 
 export const roleNameSchema = z
     .string()
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
     .regex(/^[a-z][a-z0-9-]{1,31}$/, "lowercase letters, digits, dashes");
 
 export const roleSchema = z.object({

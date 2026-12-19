@@ -2,29 +2,32 @@ import type { DailyClose, Phase, Product } from "@propfirmcore/contracts/firm";
 import type { Fill, Position, Snapshot } from "@propfirmcore/contracts/ingest";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { tradingDayKey } from "./calendar.ts";
-import { builtinRules, type ExistingBreach, type RuleEval } from "./rules.ts";
+import type { ExistingBreach, RuleEval } from "./rules.ts";
+import { builtinRules } from "./rules.ts";
 
-export type RuleBreach = {
+export interface RuleBreach {
+    positionId?: string;
     ruleId: string;
     severity: "warn" | "flag";
     subjectId: string;
-    positionId?: string;
-};
+}
 
-export type SettleClose = { positionId: string };
+export interface SettleClose {
+    positionId: string;
+}
 
-export type SettleResult = {
+export interface SettleResult {
     account: TradingAccount;
     breaches: RuleBreach[];
     closes: SettleClose[];
-};
+}
 
-export type SettleInput = {
-    positions?: Position[];
-    fills?: Fill[];
+export interface SettleInput {
     existing?: ExistingBreach[];
+    fills?: Fill[];
     mayAdvance?: boolean;
-};
+    positions?: Position[];
+}
 
 function emptyResult(account: TradingAccount): SettleResult {
     return { account, breaches: [], closes: [] };
@@ -35,7 +38,7 @@ function resetToPhase(
     phase: Phase,
     phaseIndex: number,
     dailyClose: DailyClose,
-    now: string,
+    now: string
 ): TradingAccount {
     const key = tradingDayKey(now, dailyClose);
     return {
@@ -61,7 +64,7 @@ function resetToPhase(
 
 export function onFundedPhase(
     account: TradingAccount,
-    product: Product,
+    product: Product
 ): boolean {
     return product.phases[account.phaseIndex]?.kind === "funded";
 }
@@ -72,7 +75,7 @@ export function openTradingAccount(
     dailyClose: DailyClose,
     now: string,
     userId: string,
-    brokerId: string,
+    brokerId: string
 ): TradingAccount {
     return resetToPhase(
         {
@@ -97,23 +100,25 @@ export function openTradingAccount(
         product.phases[0],
         0,
         dailyClose,
-        now,
+        now
     );
 }
 
 export function resyncRuleset(
     account: TradingAccount,
-    product: Product,
+    product: Product
 ): TradingAccount {
     const phase = product.phases[account.phaseIndex];
-    if (!phase) return account;
+    if (!phase) {
+        return account;
+    }
     return { ...account, ruleset: phase.ruleset };
 }
 
 function collect(
     ruleId: string,
     evals: RuleEval[],
-    existing: ExistingBreach[],
+    existing: ExistingBreach[]
 ): {
     fail: boolean;
     continue: boolean;
@@ -125,13 +130,17 @@ function collect(
     let fail = false;
     let cont = false;
     for (const e of evals) {
-        if (e.result === "fail") fail = true;
-        if (e.result === "continue") cont = true;
+        if (e.result === "fail") {
+            fail = true;
+        }
+        if (e.result === "continue") {
+            cont = true;
+        }
         if (
             (e.result === "warn" || e.result === "flag") &&
             e.subjectId &&
             !existing.some(
-                (x) => x.ruleId === ruleId && x.subjectId === e.subjectId,
+                (x) => x.ruleId === ruleId && x.subjectId === e.subjectId
             )
         ) {
             breaches.push({
@@ -153,7 +162,7 @@ export function settle(
     product: Product,
     dailyClose: DailyClose,
     now: string,
-    input: SettleInput = {},
+    input: SettleInput = {}
 ): SettleResult {
     if (account.status === "failed" || account.status === "passed") {
         return emptyResult(account);
@@ -183,7 +192,8 @@ export function settle(
         existing.filter((e) => e.severity === "warn").length +
         breaches.filter((b) => b.severity === "warn").length;
     if (
-        account.ruleset.maxWarnings != null &&
+        account.ruleset.maxWarnings !== undefined &&
+        account.ruleset.maxWarnings !== null &&
         warnCount >= account.ruleset.maxWarnings
     ) {
         failed = true;
@@ -195,9 +205,15 @@ export function settle(
             closes,
         };
     }
-    if (blocked) return { account, breaches, closes };
-    if (phase.kind === "funded") return { account, breaches, closes };
-    if (input.mayAdvance === false) return { account, breaches, closes };
+    if (blocked) {
+        return { account, breaches, closes };
+    }
+    if (phase.kind === "funded") {
+        return { account, breaches, closes };
+    }
+    if (input.mayAdvance === false) {
+        return { account, breaches, closes };
+    }
     const nextIndex = account.phaseIndex + 1;
     if (nextIndex < product.phases.length) {
         return {
@@ -206,7 +222,7 @@ export function settle(
                 product.phases[nextIndex],
                 nextIndex,
                 dailyClose,
-                now,
+                now
             ),
             breaches,
             closes,
@@ -248,7 +264,7 @@ export function applySnapshot(
     product: Product,
     dailyClose: DailyClose,
     existing: ExistingBreach[] = [],
-    mayAdvance = true,
+    mayAdvance = true
 ): SettleResult {
     const key = tradingDayKey(snapshot.ts, dailyClose);
     const rolled = key !== account.tradingDayKey;
@@ -276,7 +292,7 @@ export function applySnapshot(
         product,
         dailyClose,
         snapshot.ts,
-        { positions: snapshot.positions, existing, mayAdvance },
+        { positions: snapshot.positions, existing, mayAdvance }
     );
 }
 
@@ -287,16 +303,20 @@ export function applyFills(
     dailyClose: DailyClose,
     now: string,
     existing: ExistingBreach[] = [],
-    mayAdvance = true,
+    mayAdvance = true
 ): SettleResult {
-    if (fills.length === 0) return emptyResult(account);
+    if (fills.length === 0) {
+        return emptyResult(account);
+    }
     const days = new Set(account.tradingDays);
-    for (const fill of fills) days.add(tradingDayKey(fill.ts, dailyClose));
+    for (const fill of fills) {
+        days.add(tradingDayKey(fill.ts, dailyClose));
+    }
     return settle(
         { ...account, tradingDays: [...days].sort() },
         product,
         dailyClose,
         now,
-        { fills, existing, mayAdvance },
+        { fills, existing, mayAdvance }
     );
 }

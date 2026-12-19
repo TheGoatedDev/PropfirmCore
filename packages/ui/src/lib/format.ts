@@ -34,7 +34,9 @@ const dateTimeMedWithSeconds: Intl.DateTimeFormatOptions = {
 
 export function formatDateTime(iso: string, zone?: string): string {
     const dt = parseISO(iso);
-    if (!isValid(dt)) return iso;
+    if (!isValid(dt)) {
+        return iso;
+    }
     try {
         // formatToParts keeps ICU's narrow no-break space before AM/PM.
         return new Intl.DateTimeFormat(locale, {
@@ -51,12 +53,14 @@ export function formatDateTime(iso: string, zone?: string): string {
 }
 
 const acronyms: Record<string, string> = { kyc: "KYC" };
+const CAMEL_BOUNDARY = /(?<lower>[a-z0-9])(?<upper>[A-Z])/gu;
+const WORD_SEPARATORS = /[\s_-]+/u;
 
 // Display label for an enum value. The stored value stays as the API sends it.
 export function formatEnum(value: string): string {
     const words = value
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .split(/[\s_-]+/)
+        .replace(CAMEL_BOUNDARY, "$<lower> $<upper>")
+        .split(WORD_SEPARATORS)
         .filter(Boolean)
         .map((w) => acronyms[w.toLowerCase()] ?? w.toLowerCase());
     const [first = "", ...rest] = words;

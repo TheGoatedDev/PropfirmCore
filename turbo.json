@@ -1,62 +1,58 @@
 {
-    "$schema": "https://turbo.build/schema.json",
-    "globalPassThroughEnv": [
-        "TEST_API_PORT",
-        "TEST_TRADER_PORT",
-        "TEST_ADMIN_PORT",
-        "API_PORT",
-        "TRADER_WEB_PORT",
-        "ADMIN_WEB_PORT"
-    ],
-    "tasks": {
-        "build": {
-            "dependsOn": ["^build"],
-            "outputs": ["dist/**"]
-        },
-        "dev": {
-            "cache": false,
-            "persistent": true
-        },
-        "typecheck": {
-            "dependsOn": ["^typecheck"],
-            "outputs": []
-        },
-        "lint": {
-            "dependsOn": ["//#lint:root"],
-            "outputs": []
-        },
-        "db:generate": {
-            "cache": false
-        },
-        "db:migrate": {
-            "cache": false,
-            "env": ["DATABASE_URL"]
-        },
-        "openapi": {
-            "cache": false
-        },
-        "generate": {
-            "cache": false
-        },
-        "@propfirmcore/api-client#generate": {
-            "dependsOn": ["@propfirmcore/api#openapi"],
-            "cache": false
-        },
-        "//#lint:root": {
-            "inputs": ["*.ts", "*.json", ".github/**", "docs/**", "infra/**"],
-            "outputs": []
-        },
-        "test": {
-            "outputs": []
-        },
-        "test:int": {
-            "cache": false,
-            "passThroughEnv": [
-                "DOCKER_HOST",
-                "TESTCONTAINERS_*",
-                "TEST_API_PORT"
-            ]
-        }
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "TEST_API_PORT",
+    "TEST_TRADER_PORT",
+    "TEST_ADMIN_PORT",
+    "API_PORT",
+    "TRADER_WEB_PORT",
+    "ADMIN_WEB_PORT"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
     },
-    "globalDependencies": ["biome.json", "tsconfig.json", "vitest.config.ts"]
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "lint": {
+      "dependsOn": ["//#lint:root"],
+      "outputs": []
+    },
+    "db:generate": {
+      "cache": false
+    },
+    "db:migrate": {
+      "cache": false,
+      "env": ["DATABASE_URL"]
+    },
+    "openapi": {
+      "cache": false
+    },
+    "generate": {
+      "cache": false
+    },
+    "@propfirmcore/api-client#generate": {
+      "dependsOn": ["@propfirmcore/api#openapi"],
+      "cache": false
+    },
+    "//#lint:root": {
+      "inputs": ["*.ts", "*.json", ".github/**", "docs/**", "infra/**"],
+      "outputs": []
+    },
+    "test": {
+      "outputs": []
+    },
+    "test:int": {
+      "cache": false,
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*", "TEST_API_PORT"]
+    }
+  },
+  "globalDependencies": ["biome.json", "tsconfig.json", "vitest.config.ts"]
 }

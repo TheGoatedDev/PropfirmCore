@@ -1,9 +1,7 @@
 import { event } from "@propfirmcore/telemetry";
 import type { Infra } from "@/container.ts";
-import {
-    completePayment,
-    type PaymentDone,
-} from "@/modules/checkout/application/complete-payment.ts";
+import type { PaymentDone } from "@/modules/checkout/application/complete-payment.ts";
+import { completePayment } from "@/modules/checkout/application/complete-payment.ts";
 import { startCheckout } from "@/modules/checkout/application/start-checkout.ts";
 import type { VerifyInput } from "@/modules/checkout/domain/checkout.port.ts";
 import {
@@ -41,7 +39,7 @@ export function makeCheckout({
             return getAdapter(provider)
                 ?.verify(input)
                 .andThen((proof) =>
-                    completePayment(db, firm, bridgeOf, proof.paymentId),
+                    completePayment(db, firm, bridgeOf, proof.paymentId)
                 )
                 .map(done);
         },

@@ -1,4 +1,5 @@
-import { type Context, type Span, SpanKind } from "@opentelemetry/api";
+import type { Context, Span } from "@opentelemetry/api";
+import { SpanKind } from "@opentelemetry/api";
 import type {
     ReadableSpan,
     Span as SdkSpan,
@@ -6,7 +7,12 @@ import type {
 } from "@opentelemetry/sdk-trace";
 import { rootSpan } from "./event.ts";
 
-type Counts = { db: number; dbMs: number; http: number; httpMs: number };
+interface Counts {
+    db: number;
+    dbMs: number;
+    http: number;
+    httpMs: number;
+}
 
 const ms = ([s, ns]: [number, number]) => s * 1e3 + ns / 1e6;
 
@@ -28,13 +34,17 @@ export class RollupSpanProcessor implements SpanProcessor {
     onEnd(span: ReadableSpan): void {
         const id = span.spanContext().spanId;
         const root = this.rootOf.get(id);
-        if (!root) return;
+        if (!root) {
+            return;
+        }
         this.rootOf.delete(id);
         const isDb = span.attributes["db.system.name"] !== undefined;
         const isHttp =
             span.kind === SpanKind.CLIENT &&
             span.attributes["http.request.method"] !== undefined;
-        if (!isDb && !isHttp) return;
+        if (!(isDb || isHttp)) {
+            return;
+        }
         const c = this.counts.get(root) ?? {
             db: 0,
             dbMs: 0,
@@ -60,9 +70,13 @@ export class RollupSpanProcessor implements SpanProcessor {
         }
     }
 
-    async forceFlush(): Promise<void> {}
+    // biome-ignore lint/style/useThisInClassMethods: SpanProcessor interface method; rollups buffer nothing to flush
+    forceFlush(): Promise<void> {
+        return Promise.resolve();
+    }
 
-    async shutdown(): Promise<void> {
+    shutdown(): Promise<void> {
         this.rootOf.clear();
+        return Promise.resolve();
     }
 }

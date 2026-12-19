@@ -36,7 +36,7 @@ export function makeFirm({
             return replaceFirmConfig(
                 db,
                 firmHolder.current,
-                firmFromWire(body),
+                firmFromWire(body)
             ).map(async (live) => {
                 firmHolder.current = live;
                 await loadBrokerSecrets(db, secrets);

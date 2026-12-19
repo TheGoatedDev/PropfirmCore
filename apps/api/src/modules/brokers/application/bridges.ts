@@ -2,8 +2,8 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import { brokerOf } from "@propfirmcore/domain";
 import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
+import type { BrokerSecrets } from "@/modules/brokers/infrastructure/credentials.ts";
 import {
-    type BrokerSecrets,
     bridgeHealth,
     bridgeKeysOf,
     brokerSecrets,
@@ -38,12 +38,16 @@ export function getBridge(
     firm: FirmConfig,
     brokerId: string,
     secrets: BrokerSecrets = brokerSecrets,
-    db?: Db,
+    db?: Db
 ): Bridge | undefined {
     const broker = brokerOf(firm, brokerId);
-    if (!broker) return undefined;
+    if (!broker) {
+        return undefined;
+    }
     if (broker.bridge.provider === "webhook") {
-        if (!broker.bridge.url) return undefined;
+        if (!broker.bridge.url) {
+            return undefined;
+        }
         if (secrets.get(broker.id)?.bridgeDisabledAt) {
             return disabledBridge(broker.id);
         }

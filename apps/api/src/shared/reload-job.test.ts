@@ -16,6 +16,7 @@ const provider = new TracerProvider({
 async function only() {
     await provider.forceFlush();
     const all = spans.getFinishedSpans();
+    // biome-ignore lint/suspicious/noMisplacedAssertion: helper only runs inside it() bodies
     expect(all).toHaveLength(1);
     return all[0];
 }
@@ -23,15 +24,15 @@ async function only() {
 describe("reloadJob", () => {
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         trace.setGlobalTracerProvider(provider);
     });
+    beforeEach(() => spans.reset());
     afterAll(() => {
         trace.disable();
         context.disable();
     });
-    beforeEach(() => spans.reset());
 
     it("one event per run with the job fields", async () => {
         await reloadJob("firm_reload", async () => undefined);
@@ -47,9 +48,9 @@ describe("reloadJob", () => {
 
     it("a failed run is ERROR and does not throw", async () => {
         await expect(
-            reloadJob("roles_reload", async () => {
-                throw new Error("db down");
-            }),
+            reloadJob("roles_reload", () =>
+                Promise.reject(new Error("db down"))
+            )
         ).resolves.toBeUndefined();
         const span = await only();
         expect(span.status.code).toBe(SpanStatusCode.ERROR);

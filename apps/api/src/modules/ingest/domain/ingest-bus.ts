@@ -1,6 +1,8 @@
+import type {
+    IngestFillsMsg,
+    IngestSnapshotMsg,
+} from "@propfirmcore/contracts/ingest";
 import {
-    type IngestFillsMsg,
-    type IngestSnapshotMsg,
     ingestFillsMsg,
     ingestSnapshotMsg,
 } from "@propfirmcore/contracts/ingest";
@@ -10,10 +12,10 @@ export const ingestConsumer = "worker";
 export const ingestSnapshotSubject = "ingest.snapshot";
 export const ingestFillsSubject = "ingest.fills";
 
-export type IngestPublish = {
-    snapshot(msg: IngestSnapshotMsg): Promise<void>;
-    fills(msg: IngestFillsMsg): Promise<void>;
-};
+export interface IngestPublish {
+    fills: (msg: IngestFillsMsg) => Promise<void>;
+    snapshot: (msg: IngestSnapshotMsg) => Promise<void>;
+}
 
 export const noopIngestPublish: IngestPublish = {
     snapshot: async () => undefined,

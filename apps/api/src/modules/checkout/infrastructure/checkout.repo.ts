@@ -1,10 +1,8 @@
-import { type Db, payments } from "@propfirmcore/db";
+import type { Db } from "@propfirmcore/db";
+import { payments } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
-import {
-    byCreatedAt,
-    type CreatedAtQuery,
-    toPage,
-} from "@/shared/pagination.ts";
+import type { CreatedAtQuery } from "@/shared/pagination.ts";
+import { byCreatedAt, toPage } from "@/shared/pagination.ts";
 
 export async function getPayment(db: Db, id: string) {
     const rows = await db
@@ -19,14 +17,14 @@ export async function getPayment(db: Db, id: string) {
 export async function listPayments(
     db: Db,
     userId: string | undefined,
-    page: CreatedAtQuery,
+    page: CreatedAtQuery
 ) {
     const order = byCreatedAt(payments, page);
     const rows = await db
         .select()
         .from(payments)
         .where(
-            and(userId ? eq(payments.userId, userId) : undefined, order.where),
+            and(userId ? eq(payments.userId, userId) : undefined, order.where)
         )
         .orderBy(...order.orderBy)
         .limit(page.limit + 1);

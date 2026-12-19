@@ -9,20 +9,23 @@ import {
     unbanUser,
 } from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    DataTableRowAction,
+    PaginationState,
+    SortingState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
     DataTableColumnHeader,
-    type PaginationState,
-    type SortingState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -34,21 +37,24 @@ import {
 } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Ban } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, MouseEvent, ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { nextUserSort } from "@/features/users/users-sort.ts";
 import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchRoles } from "@/lib/api.ts";
 
-type User = {
-    id: string;
-    email: string;
-    name: string;
-    role: string;
+type Updater<T> = T | ((old: T) => T);
+
+interface User {
     banned: boolean;
     createdAt: string;
-};
+    email: string;
+    id: string;
+    name: string;
+    role: string;
+}
 
 const col = createDataTableColumnHelper<User>();
 const sortIds = ["email", "createdAt"] as const;
@@ -67,6 +73,49 @@ type UserSearch = z.infer<typeof userSearchSchema>;
 const route = getRouteApi("/_app/users");
 const selectClass =
     "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";
+
+function stopPropagation(ev: MouseEvent) {
+    ev.stopPropagation();
+}
+
+function RoleSelect({
+    user,
+    disabled,
+    assignable,
+    onPick,
+}: {
+    user: User;
+    disabled: boolean;
+    assignable: string[];
+    onPick: (id: string, role: string) => void;
+}) {
+    const roleValue = user.role;
+    const reachable = assignable.includes(roleValue);
+    const onChange = useCallback(
+        (ev: ChangeEvent<HTMLSelectElement>) =>
+            onPick(user.id, ev.target.value),
+        [onPick, user.id]
+    );
+    return (
+        <select
+            className={selectClass}
+            data-testid={`user-role-${user.id}`}
+            disabled={disabled || !reachable}
+            onChange={onChange}
+            onClick={stopPropagation}
+            value={roleValue}
+        >
+            {reachable ? null : (
+                <option value={roleValue}>{formatEnum(roleValue)}</option>
+            )}
+            {assignable.map((name) => (
+                <option key={name} value={name}>
+                    {formatEnum(name)}
+                </option>
+            ))}
+        </select>
+    );
+}
 
 export function UsersTable({
     meId,
@@ -94,15 +143,24 @@ export function UsersTable({
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const [filter, setFilter] = useState(q);
-    const pagination: PaginationState = { pageIndex: page, pageSize };
-    const sorting: SortingState = [{ id: sort, desc: order === "desc" }];
-    const columnFilters: ColumnFiltersState = [
-        ...(role ? [{ id: "role", value: role }] : []),
-        ...(banned ? [{ id: "banned", value: banned }] : []),
-    ];
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
+    const sorting: SortingState = useMemo(
+        () => [{ id: sort, desc: order === "desc" }],
+        [sort, order]
+    );
+    const columnFilters: ColumnFiltersState = useMemo(
+        () => [
+            ...(role ? [{ id: "role", value: role }] : []),
+            ...(banned ? [{ id: "banned", value: banned }] : []),
+        ],
+        [role, banned]
+    );
 
     useEffect(() => {
         setFilter(q);
@@ -111,7 +169,9 @@ export function UsersTable({
     useEffect(() => {
         const t = setTimeout(() => {
             const next = filter.trim();
-            if (next === q) return;
+            if (next === q) {
+                return;
+            }
             void setSearch({ q: next, page: 0 });
         }, 300);
         return () => clearTimeout(t);
@@ -137,8 +197,8 @@ export function UsersTable({
             const call = input.banned ? banUser : unbanUser;
             await call({ path: { id: input.id } });
         },
-        onSuccess: async (_, { banned }) => {
-            toast.success(banned ? "User banned" : "User unbanned");
+        onSuccess: async (_, { banned: nowBanned }) => {
+            toast.success(nowBanned ? "User banned" : "User unbanned");
             await qc.invalidateQueries({ predicate: byUrl("/users") });
         },
         onError: (error) => setError(errorMessage(error, "Ban failed")),
@@ -158,10 +218,99 @@ export function UsersTable({
         },
         onError: (error) => setError(errorMessage(error, "Role failed")),
     });
+    const pickRole = useCallback(
+        (id: string, nextRole: string) => {
+            setError(null);
+            setRole.mutate({ id, role: nextRole });
+        },
+        [setError, setRole]
+    );
+
+    const onColumnFiltersChange = useCallback(
+        (updater: Updater<ColumnFiltersState>) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const roleVal = next.find((f) => f.id === "role")?.value;
+            const bannedVal = next.find((f) => f.id === "banned")?.value;
+            void setSearch({
+                role: typeof roleVal === "string" && roleVal ? roleVal : null,
+                banned:
+                    bannedVal === "true" || bannedVal === "false"
+                        ? bannedVal
+                        : null,
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (updater: Updater<PaginationState>) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const onSortingChange = useCallback(
+        (updater: Updater<SortingState>) => {
+            const next =
+                typeof updater === "function" ? updater(sorting) : updater;
+            const { sort: nextSort, order: nextOrder } = nextUserSort(
+                sorting,
+                next
+            );
+            void setSearch({
+                sort: nextSort,
+                order: nextOrder,
+                page: 0,
+            });
+        },
+        [sorting, setSearch]
+    );
+    const rowActions = useCallback(
+        (row: User): DataTableRowAction[] => [
+            {
+                label: row.banned ? "Unban" : "Ban",
+                icon: <Ban />,
+                variant: row.banned ? "default" : "destructive",
+                disabled: row.id === meId,
+                testId: `user-ban-${row.id}`,
+                hidden: !can("user", "ban"),
+                onSelect: async () => {
+                    if (
+                        !(
+                            row.banned ||
+                            (await confirm({
+                                title: `Ban ${row.email}?`,
+                                description:
+                                    "They are signed out and cannot sign in until you unban them.",
+                                confirmLabel: "Ban user",
+                                variant: "destructive",
+                            }))
+                        )
+                    ) {
+                        return;
+                    }
+                    setError(null);
+                    ban.mutate({
+                        id: row.id,
+                        banned: !row.banned,
+                    });
+                },
+            },
+        ],
+        [ban, can, confirm, meId, setError]
+    );
 
     return (
         <DataTable
             actions={actions}
+            columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("email", {
                     header: ({ column }) => (
@@ -184,42 +333,17 @@ export function UsersTable({
                             })),
                         },
                     },
-                    cell: ({ row }) => {
-                        const self = row.original.id === meId;
-                        const roleValue = row.original.role;
-                        const reachable = assignable.includes(roleValue);
-                        return (
-                            <select
-                                className={selectClass}
-                                data-testid={`user-role-${row.original.id}`}
-                                value={roleValue}
-                                disabled={
-                                    self ||
-                                    !reachable ||
-                                    !can("user", "set-role")
-                                }
-                                onClick={(ev) => ev.stopPropagation()}
-                                onChange={(ev) => {
-                                    setError(null);
-                                    setRole.mutate({
-                                        id: row.original.id,
-                                        role: ev.target.value,
-                                    });
-                                }}
-                            >
-                                {reachable ? null : (
-                                    <option value={roleValue}>
-                                        {formatEnum(roleValue)}
-                                    </option>
-                                )}
-                                {assignable.map((name) => (
-                                    <option key={name} value={name}>
-                                        {formatEnum(name)}
-                                    </option>
-                                ))}
-                            </select>
-                        );
-                    },
+                    cell: ({ row }) => (
+                        <RoleSelect
+                            assignable={assignable}
+                            disabled={
+                                row.original.id === meId ||
+                                !can("user", "set-role")
+                            }
+                            onPick={pickRole}
+                            user={row.original}
+                        />
+                    ),
                 }),
                 col.accessor("banned", {
                     enableSorting: false,
@@ -249,82 +373,16 @@ export function UsersTable({
                 }),
             ])}
             data={users.data?.data ?? []}
-            total={users.data?.total ?? 0}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            sorting={sorting}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const { sort: nextSort, order: nextOrder } = nextUserSort(
-                    sorting,
-                    next,
-                );
-                void setSearch({
-                    sort: nextSort,
-                    order: nextOrder,
-                    page: 0,
-                });
-            }}
             filter={filter}
-            onFilterChange={setFilter}
-            columnFilters={columnFilters}
-            onColumnFiltersChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(columnFilters)
-                        : updater;
-                const roleVal = next.find((f) => f.id === "role")?.value;
-                const bannedVal = next.find((f) => f.id === "banned")?.value;
-                void setSearch({
-                    role:
-                        typeof roleVal === "string" && roleVal ? roleVal : null,
-                    banned:
-                        bannedVal === "true" || bannedVal === "false"
-                            ? bannedVal
-                            : null,
-                    page: 0,
-                });
-            }}
             loading={users.isFetching}
-            rowActions={(row) => [
-                {
-                    label: row.banned ? "Unban" : "Ban",
-                    icon: <Ban />,
-                    variant: row.banned ? "default" : "destructive",
-                    disabled: row.id === meId,
-                    testId: `user-ban-${row.id}`,
-                    hidden: !can("user", "ban"),
-                    onSelect: async () => {
-                        if (
-                            !row.banned &&
-                            !(await confirm({
-                                title: `Ban ${row.email}?`,
-                                description:
-                                    "They are signed out and cannot sign in until you unban them.",
-                                confirmLabel: "Ban user",
-                                variant: "destructive",
-                            }))
-                        ) {
-                            return;
-                        }
-                        setError(null);
-                        ban.mutate({
-                            id: row.id,
-                            banned: !row.banned,
-                        });
-                    },
-                },
-            ]}
+            onColumnFiltersChange={onColumnFiltersChange}
+            onFilterChange={setFilter}
+            onPaginationChange={onPaginationChange}
+            onSortingChange={onSortingChange}
+            pagination={pagination}
+            rowActions={rowActions}
+            sorting={sorting}
+            total={users.data?.total ?? 0}
         />
     );
 }

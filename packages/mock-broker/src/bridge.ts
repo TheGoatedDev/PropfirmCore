@@ -1,18 +1,14 @@
 import { bridgePayloadSchema } from "@propfirmcore/contracts/brokers";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { Webhook } from "standardwebhooks";
-import {
-    applyAction,
-    type BridgeAction,
-    type MockBook,
-    provisionBook,
-} from "./book.ts";
+import type { BridgeAction, MockBook } from "./book.ts";
+import { applyAction, provisionBook } from "./book.ts";
 
 /** A verified Standard Webhooks payload as the book's action (major units). */
 function actionOf(
     raw: string,
     secret: string | undefined,
-    headers: Record<string, string>,
+    headers: Record<string, string>
 ): BridgeAction | "unsigned" | "invalid" {
     let body: unknown;
     try {
@@ -23,7 +19,9 @@ function actionOf(
         return secret ? "unsigned" : "invalid";
     }
     const parsed = bridgePayloadSchema.safeParse(body);
-    if (!parsed.success) return "invalid";
+    if (!parsed.success) {
+        return "invalid";
+    }
     const e = parsed.data;
     switch (e.type) {
         case "account.withdrawn":
@@ -49,24 +47,30 @@ function actionOf(
                 accountId: e.data.accountId,
                 positionId: e.data.positionId,
             };
+        default:
+            return e satisfies never;
     }
 }
 
-export type BridgeResult = {
-    status: number;
+export interface BridgeResult {
     body?: { login: string; password: string };
-};
+    status: number;
+}
 
 /** `secret` is the Bridge key: the API signs with it (Standard Webhooks). */
 export function handleBridge(
     books: Map<string, MockBook>,
     secret: string | undefined,
     headers: Record<string, string>,
-    raw: string,
+    raw: string
 ): BridgeResult {
     const action = actionOf(raw, secret, headers);
-    if (action === "unsigned") return { status: 401 };
-    if (action === "invalid") return { status: 400 };
+    if (action === "unsigned") {
+        return { status: 401 };
+    }
+    if (action === "invalid") {
+        return { status: 400 };
+    }
     const parsed = { data: action };
     if (parsed.data.action === "provision") {
         const existing = books.get(parsed.data.accountId);
@@ -83,7 +87,9 @@ export function handleBridge(
         };
     }
     const book = books.get(parsed.data.accountId);
-    if (!book) return { status: 404 };
+    if (!book) {
+        return { status: 404 };
+    }
     applyAction(book, parsed.data);
     return { status: 204 };
 }

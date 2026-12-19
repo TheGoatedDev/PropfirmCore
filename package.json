@@ -1,54 +1,55 @@
 {
-    "name": "propfirmcore",
-    "private": true,
-    "license": "MIT",
-    "type": "module",
-    "packageManager": "pnpm@11.24.0",
-    "engines": {
-        "node": ">=24"
-    },
-    "scripts": {
-        "dev": "docker compose -f infra/compose.yaml up -d --wait && turbo run dev",
-        "build": "turbo run build",
-        "typecheck": "turbo run typecheck",
-        "db:generate": "turbo run db:generate",
-        "db:migrate": "turbo run db:migrate",
-        "generate": "turbo run generate",
-        "test": "pnpm test:unit && pnpm test:int && pnpm test:e2e",
-        "test:unit": "vitest run --project unit",
-        "test:int": "vitest run --project int",
-        "test:e2e": "playwright test",
-        "ingest-load": "pnpm --filter @propfirmcore/ingest-load start",
-        "mock-broker": "pnpm --filter @propfirmcore/mock-broker-app start",
-        "lint": "turbo run lint",
-        "format": "biome check --write .",
-        "actionlint": "actionlint",
-        "prepare": "husky",
-        "lint:root": "biome check --no-errors-on-unmatched *.ts *.json .github docs infra"
-    },
-    "devDependencies": {
-        "@biomejs/biome": "catalog:",
-        "@commitlint/cli": "catalog:",
-        "@commitlint/config-conventional": "catalog:",
-        "@playwright/test": "catalog:",
-        "@propfirmcore/test-utils": "workspace:*",
-        "@vitest/coverage-v8": "catalog:",
-        "happy-dom": "catalog:",
-        "husky": "catalog:",
-        "lint-staged": "catalog:",
-        "syncpack": "catalog:",
-        "turbo": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-        "vitest": "catalog:"
-    },
-    "lint-staged": {
-        "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
-        "{package.json,pnpm-workspace.yaml}": "sh -c 'syncpack lint'"
-    },
-    "commitlint": {
-        "extends": [
-            "@commitlint/config-conventional"
-        ]
-    }
+  "name": "propfirmcore",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "actionlint": "actionlint",
+    "build": "turbo run build",
+    "db:generate": "turbo run db:generate",
+    "db:migrate": "turbo run db:migrate",
+    "dev": "docker compose -f infra/compose.yaml up -d --wait && turbo run dev",
+    "format": "ultracite fix",
+    "generate": "turbo run generate",
+    "ingest-load": "pnpm --filter @propfirmcore/ingest-load start",
+    "lint": "turbo run lint",
+    "lint:root": "biome check --no-errors-on-unmatched *.ts *.json .github docs infra",
+    "mock-broker": "pnpm --filter @propfirmcore/mock-broker-app start",
+    "prepare": "husky",
+    "test": "pnpm test:unit && pnpm test:int && pnpm test:e2e",
+    "test:e2e": "playwright test",
+    "test:int": "vitest run --project int",
+    "test:unit": "vitest run --project unit",
+    "typecheck": "turbo run typecheck"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "lint-staged": {
+    "*": "ultracite fix",
+    "{package.json,pnpm-workspace.yaml}": "sh -c 'syncpack lint'"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "@playwright/test": "catalog:",
+    "@propfirmcore/test-utils": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "happy-dom": "catalog:",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "syncpack": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "ultracite": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24"
+  }
 }

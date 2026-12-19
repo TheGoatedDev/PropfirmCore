@@ -19,17 +19,17 @@ Service UUID: `9jo31ku8ah8xiqnh1iiyyrcw`.
 2. Environment variable `COOLIFY_SERVICE_UUID` set to the service UUID.
 3. Environment secrets:
 
-   | Secret | Source |
-   | --- | --- |
-   | `PROD_COOLIFY_URL` | Coolify base URL, no trailing slash |
-   | `PROD_COOLIFY_TOKEN` | The Coolify API token |
-   | `PROD_POSTGRES_PASSWORD` | `openssl rand -hex 32` |
-   | `PROD_NATS_TOKEN` | `openssl rand -hex 32` |
-   | `PROD_BETTER_AUTH_SECRET` | `openssl rand -hex 32` |
-   | `PROD_BOOTSTRAP_ADMIN_EMAIL` | Proton Pass, vault `Infra`, item `PropfirmCore prod admin` |
-   | `PROD_BOOTSTRAP_ADMIN_PASSWORD` | Same item |
+    | Secret                          | Source                                                     |
+    | ------------------------------- | ---------------------------------------------------------- |
+    | `PROD_COOLIFY_URL`              | Coolify base URL, no trailing slash                        |
+    | `PROD_COOLIFY_TOKEN`            | The Coolify API token                                      |
+    | `PROD_POSTGRES_PASSWORD`        | `openssl rand -hex 32`                                     |
+    | `PROD_NATS_TOKEN`               | `openssl rand -hex 32`                                     |
+    | `PROD_BETTER_AUTH_SECRET`       | `openssl rand -hex 32`                                     |
+    | `PROD_BOOTSTRAP_ADMIN_EMAIL`    | Proton Pass, vault `Infra`, item `PropfirmCore prod admin` |
+    | `PROD_BOOTSTRAP_ADMIN_PASSWORD` | Same item                                                  |
 
-   Pipe generated values straight into `gh secret set --env prod`; never print them.
+    Pipe generated values straight into `gh secret set --env prod`; never print them.
 
 Changing `PROD_POSTGRES_PASSWORD` after the first deploy does not change the password inside the existing `pgdata` volume. Change it in Postgres first.
 

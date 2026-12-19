@@ -7,7 +7,7 @@ import { withEvent } from "@propfirmcore/telemetry";
  */
 export function reloadJob(
     name: string,
-    fn: () => Promise<unknown>,
+    fn: () => Promise<unknown>
 ): Promise<void> {
     return withEvent(
         `job ${name}`,
@@ -19,6 +19,6 @@ export function reloadJob(
         },
         async () => {
             await fn();
-        },
+        }
     ).catch(() => undefined); // recorded on the event
 }

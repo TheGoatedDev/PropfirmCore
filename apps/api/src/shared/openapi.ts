@@ -1,21 +1,21 @@
-type Operation = {
-    tags?: string[];
-    operationId?: string;
-    summary?: string;
+interface Operation {
     description?: string;
+    operationId?: string;
     requestBody?: unknown;
     responses?: Record<string, unknown>;
-};
+    summary?: string;
+    tags?: string[];
+}
 type PathItem = Record<string, unknown>;
 
-type Spec = {
-    paths?: Record<string, PathItem>;
+interface Spec {
     components?: {
         schemas?: Record<string, unknown>;
         securitySchemes?: Record<string, unknown>;
     };
+    paths?: Record<string, PathItem>;
     tags?: { name: string; description?: string }[];
-};
+}
 
 const httpMethods = new Set([
     "get",
@@ -98,10 +98,12 @@ const pathVerbs = new Set([
     "link",
 ]);
 
+const authPrefix = /^\/auth/u;
+
 /** camelCase verbNoun from method + path: POST /revoke-session → revokeSession. */
 export function deriveOperationId(method: string, path: string): string {
     const words = path
-        .replace(/^\/auth/, "")
+        .replace(authPrefix, "")
         .split("/")
         .filter((s) => s && !s.startsWith("{"))
         .flatMap((s) => s.split("-"));
@@ -117,7 +119,7 @@ export function deriveOperationId(method: string, path: string): string {
 function retagAuthPath(path: string, item: PathItem, tag: string): PathItem {
     const next: PathItem = { ...item };
     for (const [key, value] of Object.entries(item)) {
-        if (!httpMethods.has(key) || !value || typeof value !== "object") {
+        if (!(httpMethods.has(key) && value) || typeof value !== "object") {
             continue;
         }
         const op = value as Operation;
@@ -129,10 +131,10 @@ function retagAuthPath(path: string, item: PathItem, tag: string): PathItem {
                 Number(code) >= 400
                     ? problemRef(
                           (r as { description?: string }).description ??
-                              "Error.",
+                              "Error."
                       )
                     : r,
-            ]),
+            ])
         );
         next[key] = {
             ...op,
@@ -151,36 +153,36 @@ function retagAuthPath(path: string, item: PathItem, tag: string): PathItem {
  * (validation), and 409/422 from Idempotency-Key on a POST.
  */
 export function withCrossCuttingErrors(
-    paths: Record<string, PathItem>,
+    paths: Record<string, PathItem>
 ): Record<string, PathItem> {
     const out: Record<string, PathItem> = {};
     for (const [path, item] of Object.entries(paths)) {
         const next: PathItem = { ...item };
         for (const [key, value] of Object.entries(item)) {
-            if (!httpMethods.has(key) || !value || typeof value !== "object") {
+            if (!(httpMethods.has(key) && value) || typeof value !== "object") {
                 continue;
             }
             const op = value as Operation;
             const add: Record<string, unknown> = {
                 406: problemRef("Accept rules out JSON."),
                 504: problemRef(
-                    "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                    "The request ran past the server's time limit. Retry with the same Idempotency-Key."
                 ),
             };
             if (op.requestBody) {
                 add[415] = problemRef(
-                    "The body's Content-Type is not one this route takes.",
+                    "The body's Content-Type is not one this route takes."
                 );
                 add[422] = problemRef(
-                    "The request failed validation. See errors[] for each field.",
+                    "The request failed validation. See errors[] for each field."
                 );
             }
             if (key === "post" && !path.startsWith("/auth/")) {
                 add[409] = problemRef(
-                    "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                    "A request with this Idempotency-Key is still running, or the state does not allow this."
                 );
                 add[422] = problemRef(
-                    "The request failed validation, or this Idempotency-Key was used for a different request.",
+                    "The request failed validation, or this Idempotency-Key was used for a different request."
                 );
             }
             next[key] = { ...op, responses: { ...add, ...op.responses } };
@@ -194,17 +196,19 @@ function tagsUsed(paths: Record<string, PathItem>): string[] {
     const names = new Set<string>();
     for (const item of Object.values(paths)) {
         for (const [key, value] of Object.entries(item)) {
-            if (!httpMethods.has(key) || !value || typeof value !== "object") {
+            if (!(httpMethods.has(key) && value) || typeof value !== "object") {
                 continue;
             }
-            for (const tag of (value as Operation).tags ?? []) names.add(tag);
+            for (const tag of (value as Operation).tags ?? []) {
+                names.add(tag);
+            }
         }
     }
     return [...names];
 }
 
 export function describeTags(
-    paths: Record<string, PathItem>,
+    paths: Record<string, PathItem>
 ): { name: string; description: string }[] {
     return tagsUsed(paths).map((name) => ({
         name,
@@ -214,7 +218,7 @@ export function describeTags(
 
 export async function withAuthOpenAPI(
     spec: Spec,
-    auth: { api: { generateOpenAPISchema?: (arg?: unknown) => Promise<Spec> } },
+    auth: { api: { generateOpenAPISchema?: (arg?: unknown) => Promise<Spec> } }
 ): Promise<Spec> {
     const generate = auth.api.generateOpenAPISchema;
     if (!generate) {
@@ -244,8 +248,8 @@ export async function withAuthOpenAPI(
                 // The apiKey plugin's table is internal: its routes are not mounted.
                 ...Object.fromEntries(
                     Object.entries(authSpec.components?.schemas ?? {}).filter(
-                        ([name]) => name !== "Apikey",
-                    ),
+                        ([name]) => name !== "Apikey"
+                    )
                 ),
                 ...spec.components?.schemas,
             },

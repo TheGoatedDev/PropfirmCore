@@ -47,7 +47,7 @@ function signed(event: object, key = "secret") {
             "webhook-signature": new Webhook(key, { format: "raw" }).sign(
                 "msg_1",
                 now,
-                raw,
+                raw
             ),
         },
     };

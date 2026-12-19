@@ -14,13 +14,19 @@ import {
 } from "@opentelemetry/sdk-trace";
 import type { Db } from "@propfirmcore/db";
 import { injectLink } from "@propfirmcore/telemetry";
-import { asValue, type Resolver } from "awilix";
+import type { Resolver } from "awilix";
+import { asValue } from "awilix";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import { createApp } from "./app.ts";
-import { type Cradle, createAppContainer } from "./container.ts";
+import type { Cradle } from "./container.ts";
+import { createAppContainer } from "./container.ts";
+
+const specPattern = /"pattern":"(?<p>(?:[^"\\]|\\.)*)"/gu;
+const flagSuffix = /\/[a-z]+$/u;
+const camelCaseId = /^[a-z]+[A-Za-z]*$/u;
 
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
@@ -42,7 +48,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
         Object.entries(keys).map(([id, k]) => [
             id,
             { hasIngestKey: Boolean(k), bridgeKey: null },
-        ]),
+        ])
     );
 }
 
@@ -57,7 +63,7 @@ function app(over: { [K in keyof Cradle]?: Resolver<Cradle[K]> } = {}) {
             firmHolder: asValue({ current: firm }),
             secrets: asValue(secretsOf({ loopback: "secret" })),
             ...over,
-        }),
+        })
     );
 }
 
@@ -78,9 +84,7 @@ describe("api", () => {
         expect((await up.request("/ready")).status).toBe(200);
         const down = app({
             db: asValue({
-                execute: async () => {
-                    throw new Error("down");
-                },
+                execute: () => Promise.reject(new Error("down")),
             } as unknown as Db),
         });
         expect((await down.request("/ready")).status).toBe(503);
@@ -90,7 +94,7 @@ describe("api", () => {
         const res = await app().request("/v1/auth/me");
         expect(res.status).toBe(401);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
@@ -107,7 +111,7 @@ describe("api", () => {
         const a = app({ problemBaseUrl: asValue("https://api.example.com/") });
         const res = await a.request("/v1/payouts", { method: "DELETE" });
         expect((await res.json()).type).toBe(
-            "https://api.example.com/problems/method-not-allowed",
+            "https://api.example.com/problems/method-not-allowed"
         );
         const page = await a.request("/problems/method-not-allowed");
         expect(page.status).toBe(200);
@@ -120,7 +124,7 @@ describe("api", () => {
         const res = await app().request("/v1/payouts", { method: "DELETE" });
         expect(res.status).toBe(405);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         expect(res.headers.get("allow")?.split(", ").sort()).toEqual([
             "GET",
@@ -128,7 +132,7 @@ describe("api", () => {
             "OPTIONS",
         ]);
         expect(((await res.json()) as { code: string }).code).toBe(
-            "method_not_allowed",
+            "method_not_allowed"
         );
         const approve = await app().request("/v1/payouts/p1/approve", {
             method: "GET",
@@ -143,20 +147,20 @@ describe("api", () => {
 
     it("415 for a JSON route sent another Content-Type", async () => {
         const url = "/v1/ingest/trading-accounts/acc_1/snapshots";
-        const auth = { authorization: "Bearer secret" };
+        const bearer = { authorization: "Bearer secret" };
         const text = await app().request(url, {
             method: "POST",
-            headers: { ...auth, "content-type": "text/plain" },
+            headers: { ...bearer, "content-type": "text/plain" },
             body: "{}",
         });
         expect(text.status).toBe(415);
         expect(((await text.json()) as { code: string }).code).toBe(
-            "unsupported_media_type",
+            "unsupported_media_type"
         );
         const none = await app().request(url, {
             method: "POST",
             // A Blob without a type sends no Content-Type.
-            headers: { ...auth, "content-length": "2" },
+            headers: { ...bearer, "content-length": "2" },
             body: new Blob(["{}"]),
         });
         expect(none.status).toBe(415);
@@ -168,7 +172,7 @@ describe("api", () => {
         });
         expect(res.headers.get("x-request-id")).toBe("req-123");
         expect(((await res.json()) as { instance: string }).instance).toBe(
-            "req-123",
+            "req-123"
         );
     });
 
@@ -183,7 +187,7 @@ describe("api", () => {
                     // No Idempotency-Key, so the middleware skips the DB.
                 },
                 body: JSON.stringify({ equity: "lots" }),
-            },
+            }
         );
         expect(res.status).toBe(422);
         const body = (await res.json()) as {
@@ -206,7 +210,7 @@ describe("api", () => {
         });
         expect(res.status).toBe(404);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
@@ -234,14 +238,16 @@ describe("api", () => {
         const ids: string[] = [];
         for (const [path, item] of Object.entries(spec.paths)) {
             // Better Auth documents its own routes.
-            if (path.startsWith("/auth/") && path !== "/auth/me") continue;
+            if (path.startsWith("/auth/") && path !== "/auth/me") {
+                continue;
+            }
             for (const [method, op] of Object.entries(item)) {
                 const where = `${method} ${path}`;
-                expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/);
+                expect(op.operationId, where).toMatch(camelCaseId);
                 expect(op.summary, where).toBeTruthy();
                 expect(op.tags, where).toHaveLength(1);
                 const errors = Object.entries(op.responses).filter(
-                    ([code]) => Number(code) >= 400,
+                    ([code]) => Number(code) >= 400
                 );
                 expect(errors.length, where).toBeGreaterThan(0);
                 for (const [, res] of errors) {
@@ -253,6 +259,16 @@ describe("api", () => {
             }
         }
         expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("documents patterns as bare regex sources, without flags", async () => {
+        const text = await (await app().request("/openapi.json")).text();
+        const patterns = [...text.matchAll(specPattern)].map(
+            (m) => JSON.parse(`"${m.groups?.p ?? ""}"`) as string
+        );
+        expect(patterns.length).toBeGreaterThan(0);
+        // Zod leaks a regex's flags into the source as "/u"; clients then reject the pattern.
+        expect(patterns.filter((p) => flagSuffix.test(p))).toEqual([]);
     });
 
     it("CORS allows only listed origins, with credentials", async () => {
@@ -267,17 +283,17 @@ describe("api", () => {
             },
         });
         expect(ok.headers.get("access-control-allow-origin")).toBe(
-            "http://localhost:5173",
+            "http://localhost:5173"
         );
         expect(ok.headers.get("access-control-allow-credentials")).toBe("true");
         expect(ok.headers.get("access-control-allow-headers")).toContain(
-            "Idempotency-Key",
+            "Idempotency-Key"
         );
         const get = await cors.request("/health", {
             headers: { origin: "http://localhost:5173" },
         });
         expect(get.headers.get("access-control-expose-headers")).toContain(
-            "X-Request-Id",
+            "X-Request-Id"
         );
         const evil = await cors.request("/v1/auth/me", {
             method: "OPTIONS",
@@ -338,7 +354,7 @@ describe("api", () => {
         const open = { ...auth, handler: async () => Response.json({}) };
         const res = await app({ auth: asValue(open as Auth) }).request(
             "/v1/auth/api-key/create",
-            { method: "POST" },
+            { method: "POST" }
         );
         expect(res.status).toBe(404);
     });
@@ -349,16 +365,17 @@ describe("api", () => {
         });
         expect(html.status).toBe(406);
         expect((await html.json()).code).toBe("not_acceptable");
-        for (const accept of [
-            "application/json",
-            "*/*",
-            "text/html, */*;q=0.1",
-        ]) {
-            const res = await app().request("/v1/auth/me", {
-                headers: { accept },
-            });
-            expect(res.status).toBe(401);
-        }
+        const statuses = await Promise.all(
+            ["application/json", "*/*", "text/html, */*;q=0.1"].map(
+                async (accept) =>
+                    (
+                        await app().request("/v1/auth/me", {
+                            headers: { accept },
+                        })
+                    ).status
+            )
+        );
+        expect(statuses).toEqual([401, 401, 401]);
     });
 
     it("old webhook path is gone", async () => {
@@ -389,7 +406,7 @@ describe("api", () => {
         expect(spec.servers?.[0]?.url).toBe("/v1");
         expect(spec.paths["/ingest/trading-accounts"]).toBeUndefined();
         expect(
-            spec.paths["/ingest/trading-accounts/{id}/snapshots"],
+            spec.paths["/ingest/trading-accounts/{id}/snapshots"]
         ).toBeTruthy();
         expect(spec.paths["/ingest/trading-accounts/{id}/fills"]).toBeTruthy();
         expect(spec.paths["/trading-accounts"]).toBeTruthy();
@@ -419,12 +436,12 @@ describe("better auth errors", () => {
                     message:
                         "[body.email] Invalid email address; [body.password] Too small",
                 },
-                { status: 400 },
-            ),
+                { status: 400 }
+            )
         ).request("/v1/auth/sign-in/email", { method: "POST" });
         expect(res.status).toBe(422);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         expect(await res.json()).toMatchObject({
             code: "validation_failed",
@@ -439,8 +456,8 @@ describe("better auth errors", () => {
         const res = await authWith(
             Response.json(
                 { message: "Too many requests" },
-                { status: 429, headers: { "X-Retry-After": "12" } },
-            ),
+                { status: 429, headers: { "X-Retry-After": "12" } }
+            )
         ).request("/v1/auth/sign-in/email", { method: "POST" });
         expect(res.status).toBe(429);
         expect(res.headers.get("retry-after")).toBe("12");
@@ -462,17 +479,17 @@ describe("wide event", () => {
 
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         propagation.setGlobalPropagator(new W3CTraceContextPropagator());
         trace.setGlobalTracerProvider(provider);
     });
+    beforeEach(() => spans.reset());
     afterAll(() => {
         trace.disable();
         propagation.disable();
         context.disable();
     });
-    beforeEach(() => spans.reset());
 
     it("emits one root event with the baseline fields", async () => {
         const res = await app().request("/v1/auth/me", {
@@ -529,7 +546,7 @@ describe("wide event", () => {
             ...auth,
             handler: () =>
                 new Promise<Response>((r) =>
-                    setTimeout(() => r(new Response("late")), 50),
+                    setTimeout(() => r(new Response("late")), 50)
                 ),
         } as unknown as Auth;
         const res = await app({

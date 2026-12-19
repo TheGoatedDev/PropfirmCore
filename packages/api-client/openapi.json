@@ -602,7 +602,7 @@
                                     "properties": {
                                         "id": {
                                             "type": "string",
-                                            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                                            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                                         },
                                         "name": {
                                             "type": "string",
@@ -618,7 +618,7 @@
                                                 },
                                                 "time": {
                                                     "type": "string",
-                                                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                                    "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
                                                 }
                                             },
                                             "required": [
@@ -1258,7 +1258,7 @@
                                 "properties": {
                                     "id": {
                                         "type": "string",
-                                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                                     },
                                     "name": {
                                         "type": "string",
@@ -1274,7 +1274,7 @@
                                             },
                                             "time": {
                                                 "type": "string",
-                                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
                                             }
                                         },
                                         "required": [
@@ -1855,7 +1855,7 @@
                                     "properties": {
                                         "id": {
                                             "type": "string",
-                                            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                                            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                                         },
                                         "name": {
                                             "type": "string",
@@ -1871,7 +1871,7 @@
                                                 },
                                                 "time": {
                                                     "type": "string",
-                                                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                                    "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
                                                 }
                                             },
                                             "required": [

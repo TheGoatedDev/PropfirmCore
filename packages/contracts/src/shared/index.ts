@@ -24,11 +24,15 @@ export function sortSchema<const F extends string>(fields: readonly F[]) {
     return z.enum(fields.flatMap((f) => [f, `-${f}`]) as [F | `-${F}`]);
 }
 
-export type CursorPage<T> = { data: T[]; nextCursor: string | null };
+export interface CursorPage<T> {
+    data: T[];
+    nextCursor: string | null;
+}
 
 /** ISO 4217 code on the wire, upper case: `USD`. */
 export const currencyCodeSchema = z
     .string()
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
     .regex(/^[A-Z]{3}$/)
     .describe("ISO 4217 currency code.");
 

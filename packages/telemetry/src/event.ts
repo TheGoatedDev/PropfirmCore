@@ -1,12 +1,10 @@
+import type { Context, Link, Span } from "@opentelemetry/api";
 import {
-    type Context,
     context,
     createContextKey,
     isSpanContextValid,
-    type Link,
     propagation,
     ROOT_CONTEXT,
-    type Span,
     SpanKind,
     SpanStatusCode,
     trace,
@@ -28,9 +26,13 @@ export const event = {
     /** Add fields to the wide event (the root span), from any depth. */
     set(fields: Partial<EventFields>): void {
         const root = rootSpan();
-        if (!root) return;
+        if (!root) {
+            return;
+        }
         for (const [k, v] of Object.entries(fields)) {
-            if (v !== undefined && v !== "") root.setAttribute(k, v);
+            if (v !== undefined && v !== "") {
+                root.setAttribute(k, v);
+            }
         }
         const requestId = fields["app.request.id"];
         const userId = fields["user.id"];
@@ -58,7 +60,7 @@ function fail(span: Span, err: unknown): void {
     span.setStatus({ code: SpanStatusCode.ERROR });
     span.setAttribute(
         "error.type",
-        err instanceof Error ? err.constructor.name : "Error",
+        err instanceof Error ? err.constructor.name : "Error"
     );
 }
 
@@ -70,7 +72,7 @@ export function withEvent<T>(
     name: string,
     fields: Partial<EventFields>,
     fn: (span: Span) => Promise<T>,
-    links: Link[] = [],
+    links: Link[] = []
 ): Promise<T> {
     return tracer.startActiveSpan(
         name,
@@ -86,14 +88,14 @@ export function withEvent<T>(
                 } finally {
                     span.end();
                 }
-            }),
+            })
     );
 }
 
 /** A child span for a business step whose own duration matters. */
 export function businessSpan<T>(
     name: string,
-    fn: () => Promise<T>,
+    fn: () => Promise<T>
 ): Promise<T> {
     return tracer.startActiveSpan(name, async (span) => {
         try {
@@ -112,8 +114,12 @@ export function injectLink(carrier: Record<string, string> = {}) {
     propagation.inject(context.active(), carrier);
     const root = rootSpan();
     const c = root ? carried.get(root) : undefined;
-    if (c?.requestId) carrier["x-request-id"] = c.requestId;
-    if (c?.userId) carrier["x-user-id"] = c.userId;
+    if (c?.requestId) {
+        carrier["x-request-id"] = c.requestId;
+    }
+    if (c?.userId) {
+        carrier["x-user-id"] = c.userId;
+    }
     return carrier;
 }
 

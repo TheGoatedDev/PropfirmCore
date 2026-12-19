@@ -25,22 +25,22 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 
 ## Layout
 
-| Path | What |
-|------|------|
-| `apps/api` | Hono API and NATS worker. `src/main.ts` serves HTTP, `src/worker.ts` settles ingest, `src/app.ts` builds the app, `src/container.ts` the awilix container. |
-| `apps/api/src/modules/<name>` | One folder per resource (`checkout`, `payouts`, `trading-accounts`, ...). `index.ts` registers its services and mounts its routes. |
-| `apps/api/src/shared` | Cross-module HTTP code: auth, problem+json errors, idempotency, pagination, wide event. |
-| `apps/trader-web`, `apps/admin-web` | TanStack Start apps: the server renders the HTML shell with the Firm brand, pages render in the browser. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
-| `apps/mock-broker`, `apps/ingest-load` | Dev broker that streams snapshots and fills; ingest load generator. |
-| `packages/db` | Drizzle schema, client and migrations (`drizzle/`). |
-| `packages/contracts` | Zod wire schemas shared by the API and the apps, plus money conversion. |
-| `packages/api-client` | Spec (`openapi.json`) and the Kubb client with TanStack Query hooks (`src/gen`). Committed. |
-| `packages/domain` | Rule engine and settle logic. No I/O. |
-| `packages/access` | Roles and permissions. |
-| `packages/telemetry` | OpenTelemetry wide-event helpers and the field registry. |
-| `packages/ui`, `packages/config` | Shared UI components; firm config examples. |
-| `infra` | `compose.yaml` for local Postgres, NATS and the app images; Dockerfiles under `docker/`. |
-| `docs` | ADRs, SLOs and runbooks. |
+| Path                                   | What                                                                                                                                                                                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`                             | Hono API and NATS worker. `src/main.ts` serves HTTP, `src/worker.ts` settles ingest, `src/app.ts` builds the app, `src/container.ts` the awilix container.                                                                                         |
+| `apps/api/src/modules/<name>`          | One folder per resource (`checkout`, `payouts`, `trading-accounts`, ...). `index.ts` registers its services and mounts its routes.                                                                                                                 |
+| `apps/api/src/shared`                  | Cross-module HTTP code: auth, problem+json errors, idempotency, pagination, wide event.                                                                                                                                                            |
+| `apps/trader-web`, `apps/admin-web`    | TanStack Start apps: the server renders the HTML shell with the Firm brand, pages render in the browser. `src/routes` stay thin and render `src/features/<module>`; shared hooks in `src/hooks`, helpers in `src/lib`; Playwright specs in `e2e/`. |
+| `apps/mock-broker`, `apps/ingest-load` | Dev broker that streams snapshots and fills; ingest load generator.                                                                                                                                                                                |
+| `packages/db`                          | Drizzle schema, client and migrations (`drizzle/`).                                                                                                                                                                                                |
+| `packages/contracts`                   | Zod wire schemas shared by the API and the apps, plus money conversion.                                                                                                                                                                            |
+| `packages/api-client`                  | Spec (`openapi.json`) and the Kubb client with TanStack Query hooks (`src/gen`). Committed.                                                                                                                                                        |
+| `packages/domain`                      | Rule engine and settle logic. No I/O.                                                                                                                                                                                                              |
+| `packages/access`                      | Roles and permissions.                                                                                                                                                                                                                             |
+| `packages/telemetry`                   | OpenTelemetry wide-event helpers and the field registry.                                                                                                                                                                                           |
+| `packages/ui`, `packages/config`       | Shared UI components; firm config examples.                                                                                                                                                                                                        |
+| `infra`                                | `compose.yaml` for local Postgres, NATS and the app images; Dockerfiles under `docker/`.                                                                                                                                                           |
+| `docs`                                 | ADRs, SLOs and runbooks.                                                                                                                                                                                                                           |
 
 ## API conventions
 

@@ -1,10 +1,10 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
+import type { Payment, PaymentOut } from "@propfirmcore/contracts/checkout";
 import {
     buyProductBodySchema,
     checkoutStartedSchema,
-    type Payment,
-    type PaymentOut,
     paymentCompletedSchema,
     paymentListSchema,
     paymentOutSchema,
@@ -75,7 +75,9 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const { id } = c.req.valid("param");
             const { brokerId } = c.req.valid("json");
             const result = orProblem(
@@ -83,7 +85,7 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                     userId: session.user.id,
                     productId: id,
                     brokerId,
-                }),
+                })
             );
             return c.json(
                 {
@@ -91,14 +93,14 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                     tradingAccount: result.tradingAccount
                         ? tradingAccountToWire(
                               result.tradingAccount,
-                              firm.checkout.currency,
+                              firm.checkout.currency
                           )
                         : null,
                     redirectUrl: result.redirectUrl ?? null,
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -136,7 +138,9 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(roleOf(session.user), "payment", "complete")
             ) {
@@ -147,7 +151,9 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 kind: "id",
                 paymentId: id,
             });
-            if (!completing) throw toProblem("unknown_provider");
+            if (!completing) {
+                throw toProblem("unknown_provider");
+            }
             const result = orProblem(await completing);
             return c.json(
                 {
@@ -155,13 +161,13 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                     tradingAccount: result.tradingAccount
                         ? tradingAccountToWire(
                               result.tradingAccount,
-                              firm.checkout.currency,
+                              firm.checkout.currency
                           )
                         : null,
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -189,15 +195,17 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const page = await checkout.list(
                 roleHasPermission(roleOf(session.user), "payment", "list")
                     ? undefined
                     : session.user.id,
-                c.req.valid("query"),
+                c.req.valid("query")
             );
             return c.json({ ...page, data: page.data.map(paymentOut) }, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -224,17 +232,21 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const { id } = c.req.valid("param");
             const payment = await checkout.get(id);
-            if (!payment) throw new Problem(404);
+            if (!payment) {
+                throw new Problem(404);
+            }
             const role = roleOf(session.user);
             const own = payment.userId === session.user.id;
-            if (!own && !roleHasPermission(role, "payment", "read")) {
+            if (!(own || roleHasPermission(role, "payment", "read"))) {
                 throw new Problem(404);
             }
             return c.json(paymentOut(payment), 200);
-        },
+        }
     );
 
     app.openapi(
@@ -258,7 +270,7 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 },
                 400: problem(httpDesc.badRequest),
                 401: problem(
-                    "The provider's signature or proof did not verify.",
+                    "The provider's signature or proof did not verify."
                 ),
                 403: problem(httpDesc.forbidden),
                 404: problem(httpDesc.notFound),
@@ -275,9 +287,11 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 headers: c.req.raw.headers,
                 body: await c.req.text(),
             });
-            if (!completing) throw new Problem(404);
+            if (!completing) {
+                throw new Problem(404);
+            }
             const { payment } = orProblem(await completing);
             return c.json({ ok: true as const, paymentId: payment.id }, 200);
-        },
+        }
     );
 }

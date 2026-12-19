@@ -12,7 +12,9 @@ export const Route = createFileRoute("/_guest")({
             queryFn: loadMe,
             staleTime: "static",
         });
-        if (me) throw redirect({ to: "/" });
+        if (me) {
+            throw redirect({ to: "/" });
+        }
     },
     pendingComponent: Pending,
     component: GuestLayout,

@@ -1,8 +1,9 @@
-import { createServer, type IncomingMessage } from "node:http";
+import type { IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { MockBook } from "@propfirmcore/mock-broker";
 import {
     drift,
     handleBridge,
-    type MockBook,
     makeIngestClient,
     postFill,
     postSnapshot,
@@ -13,21 +14,28 @@ import { log } from "./logger.ts";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function waitHealth(baseUrl: string) {
-    for (;;) {
-        try {
-            const res = await fetch(`${baseUrl}/health`);
-            if (res.ok) return;
-        } catch {
-            // mill not up
-        }
+async function isHealthy(url: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${url}/health`);
+        return res.ok;
+    } catch {
+        // mill not up
+        return false;
+    }
+}
+
+async function waitHealth(url: string) {
+    // biome-ignore lint/performance/noAwaitInLoops: retry until the API answers
+    while (!(await isHealthy(url))) {
         await sleep(500);
     }
 }
 
 async function readText(req: IncomingMessage): Promise<string> {
     const chunks: Buffer[] = [];
-    for await (const c of req) chunks.push(c as Buffer);
+    for await (const c of req) {
+        chunks.push(c as Buffer);
+    }
     return Buffer.concat(chunks).toString();
 }
 
@@ -52,9 +60,13 @@ const client = makeIngestClient(baseUrl, apiKey);
 const books = new Map<string, MockBook>();
 
 async function ensure(id: string) {
-    if (books.has(id)) return;
+    if (books.has(id)) {
+        return;
+    }
     const book = await trySeedBook(client, id);
-    if (!book) return;
+    if (!book) {
+        return;
+    }
     books.set(id, book);
     log.info({ id }, "seeded");
 }
@@ -65,12 +77,14 @@ const server = createServer((req, res) => {
         return;
     }
     const headers = Object.fromEntries(
-        Object.entries(req.headers).map(([k, v]) => [k, String(v ?? "")]),
+        Object.entries(req.headers).map(([k, v]) => [k, String(v ?? "")])
     );
     void readText(req)
         .then(async (raw) => {
             const id = accountIdOf(raw);
-            if (id) await ensure(id);
+            if (id) {
+                await ensure(id);
+            }
             const result = handleBridge(books, expectedKey, headers, raw);
             if (result.body) {
                 res.writeHead(result.status, {
@@ -90,12 +104,16 @@ server.listen(port, () => {
 });
 
 async function tick() {
-    for (const id of wantedIds) await ensure(id);
+    for (const id of wantedIds) {
+        // biome-ignore lint/performance/noAwaitInLoops: seed one account at a time, in configured order
+        await ensure(id);
+    }
     const ts = new Date().toISOString();
     for (const book of books.values()) {
-        const id = book.account.id;
+        const { id } = book.account;
         if (!book.frozen) {
             drift(book);
+            // biome-ignore lint/performance/noAwaitInLoops: a book's fill must land before its snapshot; books go in turn
             const fillStatus = await postFill(client, book, ts);
             if (fillStatus !== 202 && fillStatus !== 409) {
                 log.warn({ id, status: fillStatus, kind: "fills" });
@@ -113,7 +131,9 @@ log.info("mill up");
 
 let ticking = false;
 setInterval(() => {
-    if (ticking) return;
+    if (ticking) {
+        return;
+    }
     ticking = true;
     void tick().finally(() => {
         ticking = false;

@@ -9,7 +9,10 @@ export const demoTrader = {
     password: "demo-trader",
 };
 
-type Admin = { email: string; password: string };
+interface Admin {
+    email: string;
+    password: string;
+}
 
 export async function seedDemo(opts: {
     base: string;
@@ -24,7 +27,7 @@ export async function seedDemo(opts: {
         method: string,
         path: string,
         body?: unknown,
-        headers: Record<string, string> = {},
+        headers: Record<string, string> = {}
     ): Promise<Response> {
         const res = await fetch(`${base}${path}`, {
             method,
@@ -40,7 +43,7 @@ export async function seedDemo(opts: {
         });
         if (!res.ok) {
             throw new Error(
-                `${method} ${path}: ${res.status} ${await res.text()}`,
+                `${method} ${path}: ${res.status} ${await res.text()}`
             );
         }
         return res;
@@ -54,7 +57,7 @@ export async function seedDemo(opts: {
             .join("; ");
 
     const admin = cookieOf(
-        await call("POST", "/auth/sign-in/email", opts.admin),
+        await call("POST", "/auth/sign-in/email", opts.admin)
     );
     const as = (cookie: string) => ({ cookie });
 
@@ -64,8 +67,8 @@ export async function seedDemo(opts: {
             "POST",
             "/brokers/loopback/rotate-ingest-key",
             undefined,
-            as(admin),
-        ),
+            as(admin)
+        )
     );
     const ingest = { authorization: `Bearer ${ingestKey}` };
 
@@ -91,7 +94,7 @@ export async function seedDemo(opts: {
                                 name: "eval",
                                 kind: "eval",
                                 balance: 2_500_000,
-                                fee: 4_900,
+                                fee: 4900,
                                 ruleset: {
                                     profitTarget: 0.08,
                                     maxDrawdown: 0.06,
@@ -105,13 +108,15 @@ export async function seedDemo(opts: {
                     },
                 ],
             },
-            { ...as(admin), "if-match": firmRes.headers.get("etag") ?? "" },
-        ),
+            { ...as(admin), "if-match": firmRes.headers.get("etag") ?? "" }
+        )
     );
     const weekendProduct = updated.products.find(
-        (p) => p.name === weekendName,
+        (p) => p.name === weekendName
     )?.id;
-    if (!weekendProduct) throw new Error("weekend product missing after PUT");
+    if (!weekendProduct) {
+        throw new Error("weekend product missing after PUT");
+    }
 
     async function trader(name: string, email: string, password: string) {
         return cookieOf(
@@ -119,7 +124,7 @@ export async function seedDemo(opts: {
                 name,
                 email,
                 password,
-            }),
+            })
         );
     }
     async function buy(cookie: string, product: string) {
@@ -128,8 +133,8 @@ export async function seedDemo(opts: {
                 "POST",
                 `/products/${product}/buy`,
                 { brokerId: "loopback" },
-                as(cookie),
-            ),
+                as(cookie)
+            )
         );
         return payment.id;
     }
@@ -144,7 +149,7 @@ export async function seedDemo(opts: {
         id: string,
         equity: number,
         ts: string,
-        positions: unknown[] = [],
+        positions: unknown[] = []
     ) {
         await call(
             "POST",
@@ -157,7 +162,7 @@ export async function seedDemo(opts: {
                 ts,
                 positions,
             },
-            ingest,
+            ingest
         );
     }
     async function fills(id: string, days: string[], position?: string) {
@@ -177,12 +182,12 @@ export async function seedDemo(opts: {
                         side: "buy",
                         ts,
                         multiplier: 100_000,
-                        tickSize: 0.00001,
+                        tickSize: 0.000_01,
                         currency: "USD",
                     };
                 }),
             },
-            ingest,
+            ingest
         );
     }
     async function until(
@@ -191,16 +196,19 @@ export async function seedDemo(opts: {
             status: string;
             phaseIndex: number;
             equity: number;
-        }) => boolean,
+        }) => boolean
     ) {
-        for (let i = 0; i < 100; i++) {
+        for (let i = 0; i < 100; i += 1) {
+            // biome-ignore lint/performance/noAwaitInLoops: polls until the account settles
             const res = await call(
                 "GET",
                 `/ingest/trading-accounts/${id}`,
                 undefined,
-                ingest,
+                ingest
             );
-            if (ok(await res.json())) return;
+            if (ok(await res.json())) {
+                return;
+            }
             await new Promise((r) => setTimeout(r, 200));
         }
         throw new Error(`account ${id} did not settle`);
@@ -220,9 +228,9 @@ export async function seedDemo(opts: {
                             d.getUTCFullYear(),
                             d.getUTCMonth(),
                             d.getUTCDate(),
-                            15,
-                        ),
-                    ).toISOString(),
+                            15
+                        )
+                    ).toISOString()
                 );
             }
         }
@@ -230,10 +238,11 @@ export async function seedDemo(opts: {
     }
     function lastSaturday(): string {
         const d = new Date(now);
-        do d.setUTCDate(d.getUTCDate() - 1);
-        while (d.getUTCDay() !== 6);
+        do {
+            d.setUTCDate(d.getUTCDate() - 1);
+        } while (d.getUTCDay() !== 6);
         return new Date(
-            Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 16),
+            Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 16)
         ).toISOString();
     }
 
@@ -242,7 +251,7 @@ export async function seedDemo(opts: {
     const demo = await trader(
         "Demo Trader",
         demoTrader.email,
-        demoTrader.password,
+        demoTrader.password
     );
     const evalId = await funded(demo, "50k");
     const evalDays = weekdays(2);
@@ -261,14 +270,14 @@ export async function seedDemo(opts: {
         "POST",
         `/trading-accounts/${fundedId}/payouts`,
         { amount: 240_000 },
-        as(demo),
+        as(demo)
     );
 
     // Second trader: failed on drawdown, and a purchase not yet completed.
     const second = await trader(
         "Sam Patel",
         "sam@example.com",
-        crypto.randomUUID(),
+        crypto.randomUUID()
     );
     const failedId = await funded(second, "50k");
     const failDays = weekdays(1);
@@ -281,7 +290,7 @@ export async function seedDemo(opts: {
     const third = await trader(
         "Alex Kim",
         "alex@example.com",
-        crypto.randomUUID(),
+        crypto.randomUUID()
     );
     const warnedId = await funded(third, weekendProduct);
     const saturday = lastSaturday();
@@ -298,15 +307,20 @@ export async function seedDemo(opts: {
     ]);
     await fills(warnedId, [saturday], "demo-weekend");
     // The warning comes from the fill, which settles after the snapshot.
-    for (let i = 0; ; i++) {
+    for (let i = 0; ; i += 1) {
+        // biome-ignore lint/performance/noAwaitInLoops: polls until the fill's warning lands
         const res = await call(
             "GET",
             `/trading-accounts/${warnedId}/breaches`,
             undefined,
-            as(admin),
+            as(admin)
         );
-        if (((await res.json()) as { data: unknown[] }).data.length > 0) break;
-        if (i === 100) throw new Error(`account ${warnedId} has no warning`);
+        if (((await res.json()) as { data: unknown[] }).data.length > 0) {
+            break;
+        }
+        if (i === 100) {
+            throw new Error(`account ${warnedId} has no warning`);
+        }
         await new Promise((r) => setTimeout(r, 200));
     }
 

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app")({
             queryFn: loadMe,
             staleTime: "static",
         });
-        if (!me || !isStaff(me.permissions)) {
+        if (!(me && isStaff(me.permissions))) {
             throw redirect({ to: "/signin" });
         }
         return { me };

@@ -10,7 +10,9 @@ import { redirect } from "@tanstack/react-router";
 import { fetchRoles } from "@/lib/api.ts";
 import { Route as AppRoute } from "@/routes/_app.tsx";
 
-type Me = { permissions: Permissions };
+export interface Me {
+    permissions: Permissions;
+}
 
 export function useMe() {
     return AppRoute.useRouteContext().me;

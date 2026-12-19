@@ -17,13 +17,17 @@ export type SearchPatch<S> = {
 
 export function applySearch<S extends { page: number }>(
     prev: S,
-    patch: SearchPatch<S>,
+    patch: SearchPatch<S>
 ): S {
     const next: Record<string, unknown> = { ...prev };
     for (const [key, value] of Object.entries(patch)) {
-        if (value === null) next[key] = undefined;
-        else if (key === "page") next[key] = (value as number) + 1;
-        else next[key] = value;
+        if (value === null) {
+            next[key] = undefined;
+        } else if (key === "page") {
+            next[key] = (value as number) + 1;
+        } else {
+            next[key] = value;
+        }
     }
     return next as S;
 }

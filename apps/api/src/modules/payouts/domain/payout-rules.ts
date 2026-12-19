@@ -7,10 +7,10 @@ export function productPayout(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId)?.payout;
 }
 
-export type PayoutDone = {
+export interface PayoutDone {
     payout: Payout;
     tradingAccount: TradingAccount | null;
-};
+}
 
 export type PayoutError =
     | "not_found"
@@ -30,9 +30,11 @@ export function availableFor(
     account: TradingAccount,
     firm: FirmConfig,
     open: Payout[],
-    exceptId?: string,
+    exceptId?: string
 ) {
     const spec = productPayout(firm, account.productId);
-    if (!spec) return 0;
+    if (!spec) {
+        return 0;
+    }
     return availablePayout(account, spec.split, reservedAmount(open, exceptId));
 }

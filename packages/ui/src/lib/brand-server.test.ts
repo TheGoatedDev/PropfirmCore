@@ -25,9 +25,7 @@ describe("createBrandSource", () => {
         await brand();
         await createBrandSource({
             url: "http://api",
-            fetch: vi.fn(async () => {
-                throw new Error("down");
-            }),
+            fetch: vi.fn(() => Promise.reject(new Error("down"))),
         })();
         expect(set.mock.calls.map(([f]) => f["app.brand.cache"])).toEqual([
             "miss",
@@ -42,7 +40,7 @@ describe("createBrandSource", () => {
         expect(await brand()).toEqual(acme);
         expect(fetch).toHaveBeenCalledWith(
             "http://api:3000/v1/firm/brand",
-            expect.objectContaining({ signal: expect.any(AbortSignal) }),
+            expect.objectContaining({ signal: expect.any(AbortSignal) })
         );
     });
 
@@ -55,7 +53,7 @@ describe("createBrandSource", () => {
             now: () => now,
         });
         await brand();
-        now = 9_999;
+        now = 9999;
         await brand();
         expect(fetch).toHaveBeenCalledTimes(1);
         now = 10_000;
@@ -68,11 +66,11 @@ describe("createBrandSource", () => {
         try {
             const fetch = vi.fn(
                 (_: string, init?: RequestInit) =>
-                    new Promise<Response>((_, reject) =>
+                    new Promise<Response>((_resolve, reject) =>
                         init?.signal?.addEventListener("abort", () =>
-                            reject(new Error("aborted")),
-                        ),
-                    ),
+                            reject(new Error("aborted"))
+                        )
+                    )
             );
             const brand = createBrandSource({ url: "http://api", fetch });
             const pending = brand();

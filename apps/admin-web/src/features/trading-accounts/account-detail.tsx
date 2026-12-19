@@ -16,10 +16,8 @@ import {
     resyncTradingAccountRuleset,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
-import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
@@ -28,9 +26,9 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import type { ChartReference } from "@propfirmcore/ui/components/chart";
 import {
     ChartCard,
-    type ChartReference,
     LineChart,
     ReferenceLegend,
 } from "@propfirmcore/ui/components/chart";
@@ -60,6 +58,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { CircleCheck, CircleX, RefreshCw, RotateCcw } from "lucide-react";
+import { useCallback } from "react";
 import { fetchFirm } from "@/features/firm/firm-api.ts";
 import {
     failConfirm,
@@ -68,156 +67,63 @@ import {
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
-type Fill = {
+interface Fill {
     externalId: string;
-    symbol: string;
-    qty: number;
     price: number;
+    qty: number;
     side: string;
+    symbol: string;
     ts: string;
-};
-type Snapshot = {
-    externalId: string;
-    equity: number;
+}
+interface Snapshot {
     balance: number;
+    equity: number;
+    externalId: string;
     ts: string;
-};
-
-function Figure({
-    label,
-    value,
-    detail,
-}: {
-    label: string;
-    value: string;
-    detail: string;
-}) {
-    return (
-        <div className="space-y-1">
-            <div className="text-sm text-muted-foreground">{label}</div>
-            <div className="text-2xl font-semibold tracking-tight">{value}</div>
-            <div className="text-sm text-muted-foreground">{detail}</div>
-        </div>
-    );
 }
 
-export function AccountDetail({ id }: { id: string }) {
-    const setError = useUi((s) => s.setError);
-    const confirm = useConfirm();
-    const can = useCan();
-    const qc = useQueryClient();
+const actionCalls = {
+    pass: passTradingAccount,
+    fail: failTradingAccount,
+    reactivate: reactivateTradingAccount,
+    resync: resyncTradingAccountRuleset,
+};
+const actionToasts = {
+    pass: "Account passed",
+    fail: "Account failed",
+    reactivate: "Account reactivated",
+    resync: "Ruleset resynced",
+};
+type AccountAction = keyof typeof actionCalls;
 
-    const account = useQuery({
-        ...getTradingAccountQueryOptions({ path: { id } }),
-        // The server fills schema defaults the generated type leaves optional.
-        select: (data) =>
-            tradingAccountFromWire(data as typeof data & TradingAccountWire),
-    });
-    const breaches = useQuery({
-        queryKey: listTradingAccountBreachesQueryKey({ path: { id } }),
-        queryFn: () =>
-            fetchAll((cursor) =>
-                listTradingAccountBreaches({
-                    path: { id },
-                    query: { limit: 200, cursor },
-                }),
-            ),
-    });
-    const fills = useQuery({
-        queryKey: listTradingAccountFillsQueryKey({ path: { id } }),
-        queryFn: () =>
-            fetchAll((cursor) =>
-                listTradingAccountFills({
-                    path: { id },
-                    query: { limit: 200, cursor },
-                }),
-            ),
-    });
-    const snapshots = useQuery({
-        queryKey: listTradingAccountSnapshotsQueryKey({ path: { id } }),
-        queryFn: () =>
-            fetchAll(
-                (cursor) =>
-                    listTradingAccountSnapshots({
-                        path: { id },
-                        query: { limit: 200, cursor },
-                    }),
-                // Money is minor units on the wire; display works in major.
-            ).then((rows) => rows.map(snapshotFromWire)),
-    });
-    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
+const formatTime = (t: number) => format(t, "MMM d, HH:mm");
 
-    const act = useMutation({
-        mutationFn: async (
-            action: "pass" | "fail" | "resync" | "reactivate",
-        ) => {
-            const call =
-                action === "pass"
-                    ? passTradingAccount
-                    : action === "fail"
-                      ? failTradingAccount
-                      : action === "reactivate"
-                        ? reactivateTradingAccount
-                        : resyncTradingAccountRuleset;
-            await call({ path: { id } });
-        },
-        onSuccess: async (_, action) => {
-            setError(null);
-            toast.success(
-                action === "pass"
-                    ? "Account passed"
-                    : action === "fail"
-                      ? "Account failed"
-                      : action === "reactivate"
-                        ? "Account reactivated"
-                        : "Ruleset resynced",
-            );
-            await qc.invalidateQueries({
-                predicate: byUrl("/trading-accounts"),
-            });
-        },
-        onError: (error) => setError(errorMessage(error, "Action failed")),
-    });
-
-    // ISO timestamps sort lexically; newest first.
-    const recentFills = [...(fills.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
-    );
-    const recentSnapshots = [...(snapshots.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
-    );
-
-    if (account.isError) {
-        return <EmptyNote>Trading account not found.</EmptyNote>;
+function targetHeadroom(profitTarget: number, equity: number, target: number) {
+    if (profitTarget <= 0) {
+        return "No target";
     }
-    if (!account.data) return <EmptyNote>Loading…</EmptyNote>;
+    if (equity >= target) {
+        return "Reached";
+    }
+    return `${formatAmount(target - equity)} to go`;
+}
 
-    const acc = account.data;
-    const product = firm.data?.products.find((p) => p.id === acc.productId);
-    const phase = product?.phases[acc.phaseIndex];
-    const active = acc.status === "active";
-    const r = acc.ruleset;
-    const start = acc.startBalance;
-    const pnl = acc.equity - start;
-    const target = start * (1 + r.profitTarget);
-    const floor = start * (1 - r.maxDrawdown);
-    const dailyFloor = acc.dailyStartEquity - start * r.dailyDrawdown;
-    const warnings = (breaches.data ?? []).filter(
-        (b) => b.severity === "warn",
-    ).length;
-    const currency = (firm.data?.checkout.currency ?? "").toUpperCase();
-
-    const references: ChartReference[] = [
-        ...(r.profitTarget > 0
-            ? [
+function chartReferences(
+    target: number | undefined,
+    dailyFloor: number,
+    floor: number
+): ChartReference[] {
+    return [
+        ...(target === undefined
+            ? []
+            : [
                   {
                       key: "target",
                       label: "Profit target",
                       value: target,
                       color: "var(--chart-passed)",
                   },
-              ]
-            : []),
+              ]),
         {
             key: "daily",
             label: "Daily floor",
@@ -231,31 +137,30 @@ export function AccountDetail({ id }: { id: string }) {
             color: "var(--chart-failed)",
         },
     ];
-    const equityPoints = [...(snapshots.data ?? [])]
-        .map((s) => ({ t: Date.parse(s.ts), value: s.equity }))
-        .filter((p) => Number.isFinite(p.t))
-        .sort((x, y) => x.t - y.t);
+}
 
+function ruleRowsFor(
+    acc: ReturnType<typeof tradingAccountFromWire>,
+    limits: { target: number; floor: number; dailyFloor: number },
+    warnings: number
+): {
+    rule: string;
+    limit: string;
+    threshold: string;
+    now: string;
+    headroom: string;
+}[] {
+    const r = acc.ruleset;
+    const { target, floor, dailyFloor } = limits;
     const above = (v: number, limit: number) =>
         v >= limit ? `${formatAmount(v - limit)} above` : "Breached";
-    const ruleRows: {
-        rule: string;
-        limit: string;
-        threshold: string;
-        now: string;
-        headroom: string;
-    }[] = [
+    return [
         {
             rule: "Profit target",
             limit: formatPercent(r.profitTarget),
             threshold: r.profitTarget > 0 ? formatAmount(target) : "—",
             now: formatAmount(acc.equity),
-            headroom:
-                r.profitTarget <= 0
-                    ? "No target"
-                    : acc.equity >= target
-                      ? "Reached"
-                      : `${formatAmount(target - acc.equity)} to go`,
+            headroom: targetHeadroom(r.profitTarget, acc.equity, target),
         },
         {
             rule: "Max drawdown",
@@ -281,8 +186,9 @@ export function AccountDetail({ id }: { id: string }) {
                     ? "Met"
                     : `${r.minTradingDays - acc.tradingDays.length} to go`,
         },
-        ...(r.maxWarnings !== undefined
-            ? [
+        ...(r.maxWarnings === undefined
+            ? []
+            : [
                   {
                       rule: "Max warnings",
                       limit: String(r.maxWarnings),
@@ -293,9 +199,201 @@ export function AccountDetail({ id }: { id: string }) {
                               ? `${r.maxWarnings - warnings} left`
                               : "Reached",
                   },
-              ]
-            : []),
+              ]),
     ];
+}
+
+function AccountActions({
+    status,
+    pending,
+    onAct,
+}: {
+    status: string;
+    pending: boolean;
+    onAct: (action: AccountAction) => void;
+}) {
+    const confirm = useConfirm();
+    const can = useCan();
+    const active = status === "active";
+    const resync = useCallback(() => onAct("resync"), [onAct]);
+    const pass = useCallback(() => onAct("pass"), [onAct]);
+    const reactivate = useCallback(async () => {
+        if (await confirm(reactivateConfirm)) {
+            onAct("reactivate");
+        }
+    }, [confirm, onAct]);
+    const fail = useCallback(async () => {
+        if (await confirm(failConfirm)) {
+            onAct("fail");
+        }
+    }, [confirm, onAct]);
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            {can("tradingAccount", "resync") && (
+                <Button
+                    data-testid="account-resync"
+                    disabled={pending}
+                    onClick={resync}
+                    variant="outline"
+                >
+                    <RefreshCw />
+                    Resync ruleset
+                </Button>
+            )}
+            {can("tradingAccount", "pass") && (
+                <Button
+                    data-testid="account-pass"
+                    disabled={!active || pending}
+                    onClick={pass}
+                    variant="outline"
+                >
+                    <CircleCheck />
+                    Pass
+                </Button>
+            )}
+            {status === "failed"
+                ? can("tradingAccount", "reactivate") && (
+                      <Button
+                          data-testid="account-reactivate"
+                          disabled={pending}
+                          onClick={reactivate}
+                          variant="outline"
+                      >
+                          <RotateCcw />
+                          Reactivate
+                      </Button>
+                  )
+                : can("tradingAccount", "fail") && (
+                      <Button
+                          data-testid="account-fail"
+                          disabled={!active || pending}
+                          onClick={fail}
+                          variant="destructive"
+                      >
+                          <CircleX />
+                          Fail
+                      </Button>
+                  )}
+        </div>
+    );
+}
+
+function Figure({
+    label,
+    value,
+    detail,
+}: {
+    label: string;
+    value: string;
+    detail: string;
+}) {
+    return (
+        <div className="space-y-1">
+            <div className="text-muted-foreground text-sm">{label}</div>
+            <div className="text-2xl font-semibold tracking-tight">{value}</div>
+            <div className="text-muted-foreground text-sm">{detail}</div>
+        </div>
+    );
+}
+
+export function AccountDetail({ id }: { id: string }) {
+    const setError = useUi((s) => s.setError);
+    const qc = useQueryClient();
+
+    const account = useQuery({
+        ...getTradingAccountQueryOptions({ path: { id } }),
+        // The server fills schema defaults the generated type leaves optional.
+        select: (data) =>
+            tradingAccountFromWire(data as typeof data & TradingAccountWire),
+    });
+    const breaches = useQuery({
+        queryKey: listTradingAccountBreachesQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountBreaches({
+                    path: { id },
+                    query: { limit: 200, cursor },
+                })
+            ),
+    });
+    const fills = useQuery({
+        queryKey: listTradingAccountFillsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listTradingAccountFills({
+                    path: { id },
+                    query: { limit: 200, cursor },
+                })
+            ),
+    });
+    const snapshots = useQuery({
+        queryKey: listTradingAccountSnapshotsQueryKey({ path: { id } }),
+        queryFn: () =>
+            fetchAll(
+                (cursor) =>
+                    listTradingAccountSnapshots({
+                        path: { id },
+                        query: { limit: 200, cursor },
+                    })
+                // Money is minor units on the wire; display works in major.
+            ).then((rows) => rows.map(snapshotFromWire)),
+    });
+    const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
+
+    const act = useMutation({
+        mutationFn: async (action: AccountAction) => {
+            await actionCalls[action]({ path: { id } });
+        },
+        onSuccess: async (_, action) => {
+            setError(null);
+            toast.success(actionToasts[action]);
+            await qc.invalidateQueries({
+                predicate: byUrl("/trading-accounts"),
+            });
+        },
+        onError: (error) => setError(errorMessage(error, "Action failed")),
+    });
+
+    // ISO timestamps sort lexically; newest first.
+    const recentFills = [...(fills.data ?? [])].sort((a, b) =>
+        b.ts.localeCompare(a.ts)
+    );
+    const recentSnapshots = [...(snapshots.data ?? [])].sort((a, b) =>
+        b.ts.localeCompare(a.ts)
+    );
+
+    if (account.isError) {
+        return <EmptyNote>Trading account not found.</EmptyNote>;
+    }
+    if (!account.data) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
+
+    const acc = account.data;
+    const product = firm.data?.products.find((p) => p.id === acc.productId);
+    const phase = product?.phases[acc.phaseIndex];
+    const r = acc.ruleset;
+    const start = acc.startBalance;
+    const pnl = acc.equity - start;
+    const target = start * (1 + r.profitTarget);
+    const floor = start * (1 - r.maxDrawdown);
+    const dailyFloor = acc.dailyStartEquity - start * r.dailyDrawdown;
+    const warnings = (breaches.data ?? []).filter(
+        (b) => b.severity === "warn"
+    ).length;
+    const currency = (firm.data?.checkout.currency ?? "").toUpperCase();
+
+    const references = chartReferences(
+        r.profitTarget > 0 ? target : undefined,
+        dailyFloor,
+        floor
+    );
+    const equityPoints = [...(snapshots.data ?? [])]
+        .map((s) => ({ t: Date.parse(s.ts), value: s.equity }))
+        .filter((p) => Number.isFinite(p.t))
+        .sort((x, y) => x.t - y.t);
+
+    const ruleRows = ruleRowsFor(acc, { target, floor, dailyFloor }, warnings);
 
     return (
         <div className="space-y-6">
@@ -317,117 +415,67 @@ export function AccountDetail({ id }: { id: string }) {
                             </Badge>
                         ) : null}
                     </div>
-                    <p className="truncate font-mono text-xs text-muted-foreground">
+                    <p className="text-muted-foreground truncate font-mono text-xs">
                         {acc.id}
                     </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    {can("tradingAccount", "resync") && (
-                        <Button
-                            variant="outline"
-                            data-testid="account-resync"
-                            disabled={act.isPending}
-                            onClick={() => act.mutate("resync")}
-                        >
-                            <RefreshCw />
-                            Resync ruleset
-                        </Button>
-                    )}
-                    {can("tradingAccount", "pass") && (
-                        <Button
-                            variant="outline"
-                            data-testid="account-pass"
-                            disabled={!active || act.isPending}
-                            onClick={() => act.mutate("pass")}
-                        >
-                            <CircleCheck />
-                            Pass
-                        </Button>
-                    )}
-                    {acc.status === "failed"
-                        ? can("tradingAccount", "reactivate") && (
-                              <Button
-                                  variant="outline"
-                                  data-testid="account-reactivate"
-                                  disabled={act.isPending}
-                                  onClick={async () => {
-                                      if (await confirm(reactivateConfirm)) {
-                                          act.mutate("reactivate");
-                                      }
-                                  }}
-                              >
-                                  <RotateCcw />
-                                  Reactivate
-                              </Button>
-                          )
-                        : can("tradingAccount", "fail") && (
-                              <Button
-                                  variant="destructive"
-                                  data-testid="account-fail"
-                                  disabled={!active || act.isPending}
-                                  onClick={async () => {
-                                      if (await confirm(failConfirm))
-                                          act.mutate("fail");
-                                  }}
-                              >
-                                  <CircleX />
-                                  Fail
-                              </Button>
-                          )}
-                </div>
+                <AccountActions
+                    onAct={act.mutate}
+                    pending={act.isPending}
+                    status={acc.status}
+                />
             </header>
 
             <Card>
                 <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <Figure
+                        detail={`${currency} sim`}
                         label="Equity"
                         value={formatAmount(acc.equity)}
-                        detail={`${currency} sim`}
                     />
                     <Figure
+                        detail={`${pnl >= 0 ? "+" : "−"}${formatPercent(Math.abs(pnl) / start)} of ${formatAmount(start)}`}
                         label="P&L since start"
                         value={`${pnl >= 0 ? "+" : "−"}${formatAmount(Math.abs(pnl))}`}
-                        detail={`${pnl >= 0 ? "+" : "−"}${formatPercent(Math.abs(pnl) / start)} of ${formatAmount(start)}`}
                     />
                     <Figure
+                        detail={`Day started at ${formatAmount(acc.dailyStartEquity)}`}
                         label="Balance"
                         value={formatAmount(acc.balance)}
-                        detail={`Day started at ${formatAmount(acc.dailyStartEquity)}`}
                     />
                     <Figure
+                        detail={`of ${r.minTradingDays} required`}
                         label="Trading days"
                         value={String(acc.tradingDays.length)}
-                        detail={`of ${r.minTradingDays} required`}
                     />
                 </CardContent>
             </Card>
 
             <div className="grid gap-4 lg:grid-cols-3">
                 <ChartCard
-                    className="lg:col-span-2"
-                    title="Equity"
-                    description="Every snapshot from the broker, with the rule limits for this phase."
-                    legend={
-                        <ReferenceLegend
-                            references={references}
-                            formatValue={formatAmount}
-                        />
-                    }
                     chart={
                         equityPoints.length > 1 ? (
                             <LineChart
-                                title="Equity over time"
+                                formatTime={formatTime}
+                                formatValue={formatAmount}
                                 label="Equity"
                                 points={equityPoints}
                                 references={references}
-                                formatValue={formatAmount}
-                                formatTime={(t) => format(t, "MMM d, HH:mm")}
+                                title="Equity over time"
                             />
                         ) : (
                             <EmptyNote>
                                 Not enough snapshots to chart yet.
                             </EmptyNote>
                         )
+                    }
+                    className="lg:col-span-2"
+                    description="Every snapshot from the broker, with the rule limits for this phase."
+                    legend={
+                        <ReferenceLegend
+                            formatValue={formatAmount}
+                            references={references}
+                        />
                     }
                     table={{
                         columns: ["Time", "Equity"],
@@ -439,6 +487,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 formatAmount(p.value),
                             ]),
                     }}
+                    title="Equity"
                 />
                 <Card>
                     <CardHeader>
@@ -495,7 +544,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 <TableCell
                                     className={
                                         row.headroom === "Breached"
-                                            ? "text-right font-medium text-destructive"
+                                            ? "text-destructive text-right font-medium"
                                             : "text-right"
                                     }
                                 >

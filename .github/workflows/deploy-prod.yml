@@ -6,7 +6,7 @@ name: deploy-prod
 # by hand to roll back. The prod environment asks its reviewer before deploying.
 on:
     release:
-        types: [published]
+        types: [ published ]
     workflow_dispatch:
         inputs:
             tag:

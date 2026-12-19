@@ -1,7 +1,8 @@
 import type { BrokerView } from "@propfirmcore/contracts/firm";
 import { brokerOf } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
-import { errAsync, type ResultAsync } from "neverthrow";
+import type { ResultAsync } from "neverthrow";
+import { errAsync } from "neverthrow";
 import type { Infra } from "@/container.ts";
 import {
     enableBridge,
@@ -10,7 +11,7 @@ import {
     rotateIngestKey,
     setBridgeKey,
 } from "@/modules/brokers/infrastructure/credentials.ts";
-import { firmView } from "@/modules/firm/index.ts";
+import { brokerView } from "./broker-view.ts";
 
 /** Broker credentials; every write reloads this process's key cache. */
 export function makeBrokers({
@@ -26,7 +27,8 @@ export function makeBrokers({
     return {
         async view(id: string): Promise<BrokerView | undefined> {
             await loadBrokerSecrets(db, secrets);
-            return firmView(firm, secrets).brokers.find((b) => b.id === id);
+            const broker = firm.brokers.find((b) => b.id === id);
+            return broker && brokerView(broker, secrets);
         },
         rotateIngestKey(id: string): ResultAsync<string, "not_found"> {
             event.set({ "app.broker.id": id });
@@ -38,14 +40,16 @@ export function makeBrokers({
         },
         setBridgeKey(
             id: string,
-            key: string | null,
+            key: string | null
         ): ResultAsync<void, "not_found" | "bridge_not_webhook"> {
             event.set({
                 "app.broker.id": id,
                 "app.broker.bridge_key_set": key !== null,
             });
             const broker = brokerOf(firm, id);
-            if (!broker) return errAsync("not_found" as const);
+            if (!broker) {
+                return errAsync("not_found" as const);
+            }
             if (broker.bridge.provider !== "webhook" && key !== null) {
                 return errAsync("bridge_not_webhook" as const);
             }
@@ -53,7 +57,9 @@ export function makeBrokers({
         },
         enableBridge(id: string): ResultAsync<void, "not_found"> {
             event.set({ "app.broker.id": id });
-            if (!brokerOf(firm, id)) return errAsync("not_found" as const);
+            if (!brokerOf(firm, id)) {
+                return errAsync("not_found" as const);
+            }
             return enableBridge(db, id).map(reload);
         },
     };

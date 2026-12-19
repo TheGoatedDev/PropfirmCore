@@ -1,4 +1,5 @@
-import { type Exec, type Tx, user } from "@propfirmcore/db";
+import type { Exec, Tx } from "@propfirmcore/db";
+import { user } from "@propfirmcore/db";
 import { and, eq, ne, sql } from "drizzle-orm";
 
 export async function byId(db: Exec, id: string) {
@@ -16,11 +17,7 @@ export async function anotherAdmin(tx: Tx, id: string): Promise<boolean> {
         .select({ id: user.id })
         .from(user)
         .where(
-            and(
-                eq(user.role, "admin"),
-                eq(user.banned, false),
-                ne(user.id, id),
-            ),
+            and(eq(user.role, "admin"), eq(user.banned, false), ne(user.id, id))
         )
         .limit(1);
     return rows.length > 0;

@@ -10,6 +10,8 @@ import {
     refineFirmSettings,
 } from "./index.ts";
 
+const needs3To1 = /needs 3:1/u;
+
 // The schemas are plain shapes; an edge attaches the cross-field checks.
 const parseFirmConfig = (input: unknown) =>
     firmConfigSchema.superRefine(refineFirmConfig).parse(input);
@@ -82,7 +84,7 @@ describe("parseFirmConfig", () => {
             firmConfigSchema.safeParse({
                 ...valid,
                 modules: { ...valid.modules, kyc: { enabled: true } },
-            }).success,
+            }).success
         ).toBe(false);
     });
 
@@ -121,7 +123,7 @@ describe("parseFirmConfig", () => {
                     { id: "w", name: "W", bridge: { provider: "webhook" } },
                 ],
                 products: [{ ...valid.products[0], brokers: ["w"] }],
-            }),
+            })
         ).toThrow();
     });
 
@@ -151,7 +153,7 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 products: [{ ...valid.products[0], brokers: ["nope"] }],
-            }),
+            })
         ).toThrow();
     });
 
@@ -160,7 +162,7 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 brokers: [...valid.brokers, ...valid.brokers],
-            }),
+            })
         ).toThrow();
     });
 
@@ -187,7 +189,7 @@ describe("parseFirmConfig", () => {
                         payout: { split: 0.8, mode: "debitOnPaid" },
                     },
                 ],
-            }),
+            })
         ).toThrow();
     });
 
@@ -214,7 +216,7 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 dailyClose: { tz: "UTC", time: "25:00" },
-            }),
+            })
         ).toThrow();
     });
 
@@ -223,7 +225,7 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 dailyClose: { tz: "Mars/Olympus", time: "17:00" },
-            }),
+            })
         ).toThrow();
     });
 
@@ -231,7 +233,7 @@ describe("parseFirmConfig", () => {
         for (const tz of ["UTC", "Europe/London", "Asia/Tokyo"]) {
             expect(
                 parseFirmConfig({ ...valid, dailyClose: { tz, time: "17:00" } })
-                    .dailyClose.tz,
+                    .dailyClose.tz
             ).toBe(tz);
         }
     });
@@ -242,7 +244,7 @@ describe("parseFirmConfig", () => {
                 parseFirmConfig({
                     ...valid,
                     checkout: { provider: "manual", currency },
-                }),
+                })
             ).toThrow();
         }
     });
@@ -252,14 +254,14 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 checkout: { provider: "paypal", currency: "usd" },
-            }),
+            })
         ).toThrow();
     });
 
     it("rejects a blank or overlong firm name", () => {
         expect(() => parseFirmConfig({ ...valid, name: "   " })).toThrow();
         expect(() =>
-            parseFirmConfig({ ...valid, name: "x".repeat(81) }),
+            parseFirmConfig({ ...valid, name: "x".repeat(81) })
         ).toThrow();
     });
 
@@ -276,10 +278,10 @@ describe("parseFirmConfig", () => {
             settingsInput.safeParse({
                 ...settings,
                 checkout: { provider: "manual", currency: "xyz" },
-            }).success,
+            }).success
         ).toBe(false);
         expect(
-            settingsInput.safeParse({ ...settings, name: "  " }).success,
+            settingsInput.safeParse({ ...settings, name: "  " }).success
         ).toBe(false);
     });
 
@@ -288,7 +290,7 @@ describe("parseFirmConfig", () => {
             parseFirmConfig({
                 ...valid,
                 products: [{ ...fundedProduct, payout: undefined }],
-            }),
+            })
         ).toThrow();
     });
 
@@ -302,7 +304,7 @@ describe("parseFirmConfig", () => {
                         payout: { split: 0.8, mode: "debitOnApprove" },
                     },
                 ],
-            }),
+            })
         ).toThrow();
     });
 
@@ -311,13 +313,13 @@ describe("parseFirmConfig", () => {
             parseFirmConfigWrite({
                 ...valid,
                 brokers: [{ ...valid.brokers[0], ingestKey: "k" }],
-            }),
+            })
         ).toThrow();
         expect(() =>
             parseFirmConfigWrite({
                 ...valid,
                 brokers: [{ ...valid.brokers[0], bridgeKey: "k" }],
-            }),
+            })
         ).toThrow();
     });
 
@@ -345,7 +347,7 @@ describe("parseFirmConfig", () => {
         expect(seed.brokers[0]?.ingestKey).toBe("dev");
         expect(seed.brokers[0]?.bridgeKey).toBe("b");
         expect(
-            firmSeedSchema.parse(valid).brokers[0]?.ingestKey,
+            firmSeedSchema.parse(valid).brokers[0]?.ingestKey
         ).toBeUndefined();
     });
 
@@ -372,16 +374,16 @@ describe("parseFirmConfig", () => {
             parseFirmConfigWrite({
                 ...valid,
                 products: [{ ...product, brokers: ["nope"] }],
-            }),
+            })
         ).toThrow();
     });
 
     it("parses firm.example.json", () => {
         const json = readFileSync(
             createRequire(import.meta.url).resolve(
-                "@propfirmcore/config/firm.example.json",
+                "@propfirmcore/config/firm.example.json"
             ),
-            "utf8",
+            "utf8"
         );
         expect(parseFirmConfig(JSON.parse(json)).name).toBe("Acme");
     });
@@ -395,7 +397,7 @@ describe("brand", () => {
         });
         expect(r.success).toBe(false);
         expect(r.error?.issues[0]?.path).toEqual(["brand", "color"]);
-        expect(r.error?.issues[0]?.message).toMatch(/needs 3:1/);
+        expect(r.error?.issues[0]?.message).toMatch(needs3To1);
     });
 
     it("defaults to empty on a config without one", () => {

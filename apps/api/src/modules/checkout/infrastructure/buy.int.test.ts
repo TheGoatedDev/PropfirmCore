@@ -1,5 +1,5 @@
 import { isCuid } from "@paralleldrive/cuid2";
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -10,10 +10,10 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -29,7 +29,7 @@ async function post(
     });
 }
 
-it("buy requires brokerId and provisions on fee 0", async () => {
+test("buy requires brokerId and provisions on fee 0", async () => {
     const email = `b${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -47,14 +47,14 @@ it("buy requires brokerId and provisions on fee 0", async () => {
     const bad = await post(
         "/products/50k/buy",
         { brokerId: "nope" },
-        { cookie: trader.cookie },
+        { cookie: trader.cookie }
     );
     expect(bad.status).toBe(422);
 
     const buy = await post(
         "/products/load/buy",
         { brokerId: "loopback" },
-        { cookie: trader.cookie },
+        { cookie: trader.cookie }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as {
@@ -70,7 +70,7 @@ it("buy requires brokerId and provisions on fee 0", async () => {
     expect(bought.tradingAccount.brokerPassword).toBe("loopback");
 });
 
-it("new users and trading accounts get CUID2 ids", async () => {
+test("new users and trading accounts get CUID2 ids", async () => {
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
         email: `c${Date.now()}@example.com`,
@@ -83,7 +83,7 @@ it("new users and trading accounts get CUID2 ids", async () => {
     const buy = await post(
         "/products/load/buy",
         { brokerId: "loopback" },
-        { cookie: cookie(signup) },
+        { cookie: cookie(signup) }
     );
     expect(buy.ok).toBe(true);
     const { tradingAccount } = (await buy.json()) as {

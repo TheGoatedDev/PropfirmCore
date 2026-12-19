@@ -6,11 +6,13 @@ import { event, withRoot } from "./event.ts";
  * server span the wide event, like the API's `wideEvent`.
  */
 export async function requestEvent<T extends { response: Response }>(
-    next: () => T | Promise<T>,
+    next: () => T | Promise<T>
 ): Promise<T> {
     const root = trace.getActiveSpan();
     const sc = root?.spanContext();
-    if (!root || !sc || !isSpanContextValid(sc)) return next();
+    if (!(root && sc && isSpanContextValid(sc))) {
+        return await next();
+    }
     return withRoot(root, async () => {
         event.set({ "app.request.id": sc.traceId });
         const result = await next();

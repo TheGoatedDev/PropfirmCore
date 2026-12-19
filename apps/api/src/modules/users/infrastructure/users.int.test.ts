@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,11 +9,11 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
-    method = "POST",
+    method = "POST"
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method,
@@ -34,11 +34,12 @@ async function signIn(email: string) {
         email,
         password: "changeme",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     return cookie(res);
 }
 
-type Listed = {
+interface Listed {
     data: {
         id: string;
         email: string;
@@ -46,9 +47,9 @@ type Listed = {
         banned: boolean;
     }[];
     total: number;
-};
+}
 
-it("scopes list, create, ban, and role", async () => {
+test("scopes list, create, ban, and role", async () => {
     const admin = await signIn("admin@example.com");
     const email = `u${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
@@ -78,7 +79,7 @@ it("scopes list, create, ban, and role", async () => {
     expect(asAdmin.ok).toBe(true);
     const adminList = (await asAdmin.json()) as Listed;
     expect(adminList.data.some((u) => u.email === "admin@example.com")).toBe(
-        true,
+        true
     );
 
     const createdEmail = `c${Date.now()}@example.com`;
@@ -90,7 +91,7 @@ it("scopes list, create, ban, and role", async () => {
             name: "New",
             password: "password12",
         },
-        { cookie: admin },
+        { cookie: admin }
     );
     expect(created.status).toBe(201);
     const createdUser = (await created.json()) as Listed["data"][0];
@@ -103,7 +104,7 @@ it("scopes list, create, ban, and role", async () => {
         },
     });
     expect(((await fetched.json()) as { email: string }).email).toBe(
-        createdEmail,
+        createdEmail
     );
     expect(createdUser.email).toBe(createdEmail);
     expect(createdUser.role).toBe("trader");
@@ -116,7 +117,7 @@ it("scopes list, create, ban, and role", async () => {
                 "idempotency-key": crypto.randomUUID(),
                 cookie: admin,
             },
-        },
+        }
     );
     const foundList = (await found.json()) as Listed;
     expect(foundList.total).toBe(1);
@@ -138,7 +139,7 @@ it("scopes list, create, ban, and role", async () => {
         `/users/${adminMe.id}/role`,
         { role: "trader" },
         { cookie: admin },
-        "PUT",
+        "PUT"
     );
     expect(selfRole.status).toBe(403);
 
@@ -146,7 +147,7 @@ it("scopes list, create, ban, and role", async () => {
         `/users/${createdUser.id}/role`,
         { role: "admin" },
         { cookie: admin },
-        "PUT",
+        "PUT"
     );
     expect(roleRes.ok).toBe(true);
     expect(((await roleRes.json()) as Listed["data"][0]).role).toBe("admin");
@@ -165,21 +166,16 @@ it("scopes list, create, ban, and role", async () => {
             name: "Dup",
             password: "password12",
         },
-        { cookie: admin },
+        { cookie: admin }
     );
     expect(dup.status).toBe(409);
 });
 
-async function put(path: string, body: unknown, session: string) {
+function put(path: string, body: unknown, session: string) {
     return post(path, body, { cookie: session });
 }
 
-async function send(
-    method: string,
-    path: string,
-    body: unknown,
-    session: string,
-) {
+function send(method: string, path: string, body: unknown, session: string) {
     return post(path, body, { cookie: session }, method);
 }
 
@@ -190,12 +186,13 @@ async function signUpAs(prefix: string) {
         email,
         password: "password12",
     });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok).toBe(true);
     const { user } = (await res.json()) as { user: { id: string } };
     return { id: user.id, email };
 }
 
-it("custom Roles: Staff act only within their own Role", async () => {
+test("custom Roles: Staff act only within their own Role", async () => {
     const admin = await signIn("admin@example.com");
     const adminId = (
         (await (
@@ -211,7 +208,7 @@ it("custom Roles: Staff act only within their own Role", async () => {
     const perms = { user: ["list", "create", "ban", "set-role"] };
     expect(
         (await put("/roles", { name: "user-ops", permissions: perms }, admin))
-            .ok,
+            .ok
     ).toBe(true);
 
     const ops = await signUpAs("ops");
@@ -219,25 +216,25 @@ it("custom Roles: Staff act only within their own Role", async () => {
         "PUT",
         `/users/${ops.id}/role`,
         { role: "user-ops" },
-        admin,
+        admin
     );
     expect(assigned.status).toBe(200);
     expect(((await assigned.json()) as Listed["data"][0]).role).toBe(
-        "user-ops",
+        "user-ops"
     );
     expect(
         (await send("PUT", `/users/${ops.id}/role`, { role: "ghost" }, admin))
-            .status,
+            .status
     ).toBe(422);
 
     const opsSession = cookie(
         await post("/auth/sign-in/email", {
             email: ops.email,
             password: "password12",
-        }),
+        })
     );
     expect(
-        (await put(`/users/${adminId}/ban`, undefined, opsSession)).status,
+        (await put(`/users/${adminId}/ban`, undefined, opsSession)).status
     ).toBe(403);
     expect(
         (
@@ -245,9 +242,9 @@ it("custom Roles: Staff act only within their own Role", async () => {
                 "PUT",
                 `/users/${adminId}/role`,
                 { role: "trader" },
-                opsSession,
+                opsSession
             )
-        ).status,
+        ).status
     ).toBe(403);
     const stamp = Date.now();
     expect(
@@ -260,9 +257,9 @@ it("custom Roles: Staff act only within their own Role", async () => {
                     name: "Esc",
                     password: "password12",
                 },
-                opsSession,
+                opsSession
             )
-        ).status,
+        ).status
     ).toBe(403);
 
     const peer = await signUpAs("peer");
@@ -272,12 +269,12 @@ it("custom Roles: Staff act only within their own Role", async () => {
                 "PUT",
                 `/users/${peer.id}/role`,
                 { role: "user-ops" },
-                opsSession,
+                opsSession
             )
-        ).status,
+        ).status
     ).toBe(200);
     expect(
-        (await put(`/users/${peer.id}/ban`, undefined, opsSession)).status,
+        (await put(`/users/${peer.id}/ban`, undefined, opsSession)).status
     ).toBe(200);
 
     const filtered = (await (
@@ -290,11 +287,11 @@ it("custom Roles: Staff act only within their own Role", async () => {
         })
     ).json()) as Listed;
     expect(filtered.data.map((u) => u.id)).toEqual(
-        expect.arrayContaining([ops.id, peer.id]),
+        expect.arrayContaining([ops.id, peer.id])
     );
 });
 
-it("refuses to leave no unbanned Admin", async () => {
+test("refuses to leave no unbanned Admin", async () => {
     const admin = await signIn("admin@example.com");
     const adminId = (
         (await (
@@ -326,7 +323,7 @@ it("refuses to leave no unbanned Admin", async () => {
     };
     expect(
         (await put("/roles", { name: "everything", permissions: all }, admin))
-            .ok,
+            .ok
     ).toBe(true);
     const root = await signUpAs("root");
     expect(
@@ -335,15 +332,15 @@ it("refuses to leave no unbanned Admin", async () => {
                 "PUT",
                 `/users/${root.id}/role`,
                 { role: "everything" },
-                admin,
+                admin
             )
-        ).ok,
+        ).ok
     ).toBe(true);
     const rootSession = cookie(
         await post("/auth/sign-in/email", {
             email: root.email,
             password: "password12",
-        }),
+        })
     );
 
     const others = (await (
@@ -356,14 +353,17 @@ it("refuses to leave no unbanned Admin", async () => {
         })
     ).json()) as Listed;
     for (const u of others.data) {
-        if (u.id === adminId) continue;
+        if (u.id === adminId) {
+            continue;
+        }
         expect(
-            (await put(`/users/${u.id}/ban`, undefined, rootSession)).ok,
+            // biome-ignore lint/performance/noAwaitInLoops: one ban at a time; concurrent bans race the last-Admin guard under test
+            (await put(`/users/${u.id}/ban`, undefined, rootSession)).ok
         ).toBe(true);
     }
 
     expect(
-        (await put(`/users/${adminId}/ban`, undefined, rootSession)).status,
+        (await put(`/users/${adminId}/ban`, undefined, rootSession)).status
     ).toBe(409);
     expect(
         (
@@ -371,18 +371,19 @@ it("refuses to leave no unbanned Admin", async () => {
                 "PUT",
                 `/users/${adminId}/role`,
                 { role: "trader" },
-                rootSession,
+                rootSession
             )
-        ).status,
+        ).status
     ).toBe(409);
 
-    for (const u of others.data) {
-        if (u.id === adminId) continue;
-        await put(`/users/${u.id}/unban`, undefined, admin);
-    }
+    await Promise.all(
+        others.data
+            .filter((u) => u.id !== adminId)
+            .map((u) => put(`/users/${u.id}/unban`, undefined, admin))
+    );
 });
 
-it("concurrent bans cannot remove the last two Admins", async () => {
+test("concurrent bans cannot remove the last two Admins", async () => {
     const admin = await signIn("admin@example.com");
     const adminId = (
         (await (
@@ -415,7 +416,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     };
     const roleName = `all-${stamp}`;
     expect(
-        (await put("/roles", { name: roleName, permissions: all }, admin)).ok,
+        (await put("/roles", { name: roleName, permissions: all }, admin)).ok
     ).toBe(true);
 
     async function create(prefix: string, role: string) {
@@ -423,7 +424,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
         const res = await put(
             "/users",
             { email, name: prefix, password: "password12", role },
-            admin,
+            admin
         );
         expect(res.ok).toBe(true);
         const { id } = (await res.json()) as { id: string };
@@ -431,7 +432,7 @@ it("concurrent bans cannot remove the last two Admins", async () => {
             await post("/auth/sign-in/email", {
                 email,
                 password: "password12",
-            }),
+            })
         );
         return { id, session };
     }
@@ -452,8 +453,9 @@ it("concurrent bans cannot remove the last two Admins", async () => {
         ).json()) as Listed
     ).data.filter((u) => u.id !== adminId && u.id !== second.id);
     for (const u of others) {
+        // biome-ignore lint/performance/noAwaitInLoops: one ban at a time; concurrent bans race the last-Admin guard
         expect((await put(`/users/${u.id}/ban`, undefined, admin)).ok).toBe(
-            true,
+            true
         );
     }
 
@@ -463,7 +465,9 @@ it("concurrent bans cannot remove the last two Admins", async () => {
     ]).then((rs) => rs.map((r) => r.status).sort());
     expect(statuses).toEqual([200, 409]);
 
-    for (const id of [adminId, second.id, ...others.map((u) => u.id)]) {
-        await put(`/users/${id}/unban`, undefined, rootA.session);
-    }
+    await Promise.all(
+        [adminId, second.id, ...others.map((u) => u.id)].map((id) =>
+            put(`/users/${id}/unban`, undefined, rootA.session)
+        )
+    );
 });

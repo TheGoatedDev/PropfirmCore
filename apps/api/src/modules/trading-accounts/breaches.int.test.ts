@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,11 +9,11 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function send(
+function send(
     method: string,
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method,
@@ -29,9 +29,12 @@ async function send(
     });
 }
 
-type Breach = { ruleId: string; severity: string };
+interface Breach {
+    ruleId: string;
+    severity: string;
+}
 
-it("traders see warnings on their account; admins also see flags", async () => {
+test("traders see warnings on their account; admins also see flags", async () => {
     const signin = await send("POST", "/auth/sign-in/email", {
         email: "admin@example.com",
         password: "changeme",
@@ -73,7 +76,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
                 },
             ],
         },
-        { ...admin, "if-match": got.headers.get("etag") ?? "" },
+        { ...admin, "if-match": got.headers.get("etag") ?? "" }
     );
     expect(put.status).toBe(200);
     const after = (await put.json()) as typeof live;
@@ -92,7 +95,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
         "POST",
         `/products/${productId}/buy`,
         { brokerId: "loopback" },
-        trader,
+        trader
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -100,7 +103,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
         "POST",
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        admin,
+        admin
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
@@ -131,7 +134,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
                 },
             ],
         },
-        ingest,
+        ingest
     );
     expect(snap.status).toBe(202);
     const fill = await send(
@@ -154,7 +157,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
                 },
             ],
         },
-        ingest,
+        ingest
     );
     expect(fill.status).toBe(202);
 
@@ -163,7 +166,7 @@ it("traders see warnings on their account; admins also see flags", async () => {
             "GET",
             `/trading-accounts/${tradingAccount.id}/breaches`,
             undefined,
-            who,
+            who
         );
         expect(res.status).toBe(200);
         const rows = ((await res.json()) as { data: Breach[] }).data;

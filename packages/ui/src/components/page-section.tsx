@@ -26,7 +26,7 @@ function PageSection({
 
 function EmptyNote({ children, ...props }: React.ComponentProps<"p">) {
     return (
-        <p className="text-sm text-muted-foreground" {...props}>
+        <p className="text-muted-foreground text-sm" {...props}>
             {children}
         </p>
     );

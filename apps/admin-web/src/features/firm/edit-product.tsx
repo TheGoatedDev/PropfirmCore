@@ -11,7 +11,7 @@ export function EditProduct({ id }: { id: string }) {
     const qc = useQueryClient();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
-        mutationFn: (product: ProductWrite) =>
+        mutationFn: (next: ProductWrite) =>
             saveFirmSlice((current) => {
                 if (!current.products.some((p) => p.id === id)) {
                     throw new Error("Product not found");
@@ -19,7 +19,7 @@ export function EditProduct({ id }: { id: string }) {
                 return {
                     ...current,
                     products: current.products.map((p) =>
-                        p.id === id ? { ...product, id } : p,
+                        p.id === id ? { ...next, id } : p
                     ),
                 };
             }),
@@ -30,7 +30,9 @@ export function EditProduct({ id }: { id: string }) {
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
-    if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
+    if (firm.isPending) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
     if (firm.isError || !firm.data) {
         return (
             <EmptyNote>
@@ -39,15 +41,17 @@ export function EditProduct({ id }: { id: string }) {
         );
     }
     const product = firm.data.products.find((p) => p.id === id);
-    if (!product) return <EmptyNote>Product not found.</EmptyNote>;
+    if (!product) {
+        return <EmptyNote>Product not found.</EmptyNote>;
+    }
 
     return (
         <div>
             <ProductForm
-                product={product}
                 brokers={firm.data.brokers}
+                onSave={save.mutate}
+                product={product}
                 saving={save.isPending}
-                onSave={(next) => save.mutate(next)}
             />
         </div>
     );

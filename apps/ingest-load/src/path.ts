@@ -14,18 +14,20 @@ export type Step =
     | { kind: "snapshot"; equity: number; balance: number; ts: string }
     | { kind: "fills"; ts: string };
 
-export type Path = {
-    steps: Step[];
-    lastEquity: number;
+export interface Path {
     lastBalance: number;
+    lastEquity: number;
     lastTs: string;
-};
+    steps: Step[];
+}
 
 const utc = tz("UTC");
 
 function parse(iso: string): Date {
     const dt = parseISO(iso);
-    if (!isValid(dt)) throw new Error(`bad ts: ${iso}`);
+    if (!isValid(dt)) {
+        throw new Error(`bad ts: ${iso}`);
+    }
     return dt;
 }
 
@@ -42,9 +44,11 @@ function snap(equity: number, ts: string): Step {
 }
 
 function lastSnapshot(steps: Step[]): Extract<Step, { kind: "snapshot" }> {
-    for (let i = steps.length - 1; i >= 0; i--) {
+    for (let i = steps.length - 1; i >= 0; i -= 1) {
         const s = steps[i];
-        if (s?.kind === "snapshot") return s;
+        if (s?.kind === "snapshot") {
+            return s;
+        }
     }
     throw new Error("path has no snapshot");
 }
@@ -60,7 +64,7 @@ export function planPath(input: {
 
     if (behavior === "passEval") {
         const days = ruleset.minTradingDays;
-        for (let i = 0; i < days; i++) {
+        for (let i = 0; i < days; i += 1) {
             const ts = addDays(originTs, i);
             steps.push({ kind: "fills", ts });
             steps.push(snap(startBalance, ts));

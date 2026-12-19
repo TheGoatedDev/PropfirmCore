@@ -15,13 +15,17 @@ export async function fetchServerSession<T>({
     fetch?: Fetch;
     timeoutMs?: number;
 }): Promise<T | null> {
-    if (!cookie) return null;
+    if (!cookie) {
+        return null;
+    }
     try {
         const res = await fetch(`${url}/v1/auth/me`, {
             headers: { cookie },
             signal: AbortSignal.timeout(timeoutMs),
         });
-        if (!res.ok) return null;
+        if (!res.ok) {
+            return null;
+        }
         return (await res.json()) as T;
     } catch {
         return null;

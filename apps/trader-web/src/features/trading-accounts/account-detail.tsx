@@ -17,10 +17,8 @@ import {
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
-import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -60,32 +58,63 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+    ControllerFieldState,
+    ControllerRenderProps,
+} from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 import { requestPayoutFormSchema } from "./payout-form.ts";
 
-type Fill = {
+interface Fill {
     externalId: string;
-    symbol: string;
-    qty: number;
     price: number;
+    qty: number;
     side: string;
+    symbol: string;
     ts: string;
-};
-type Snapshot = {
-    externalId: string;
-    equity: number;
+}
+interface Snapshot {
     balance: number;
+    equity: number;
+    externalId: string;
     ts: string;
-};
+}
 
 const ruleLabels: Record<string, string> = {
     weekend: "Weekend",
     maxLot: "Max lot",
     consistency: "Consistency",
 };
+
+function renderAmount({
+    field,
+    fieldState,
+}: {
+    field: ControllerRenderProps<
+        z.input<typeof requestPayoutFormSchema>,
+        "amount"
+    >;
+    fieldState: ControllerFieldState;
+}) {
+    return (
+        <FormItem>
+            <FormLabel htmlFor="amount">Payout amount</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                id="amount"
+                min="0"
+                step="any"
+                type="number"
+                {...field}
+                value={String(field.value ?? "")}
+            />
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
+}
 
 export function AccountDetail({ id }: { id: string }) {
     const setError = useUi((s) => s.setError);
@@ -104,7 +133,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountFills({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const snapshots = useQuery({
@@ -115,7 +144,7 @@ export function AccountDetail({ id }: { id: string }) {
                     listTradingAccountSnapshots({
                         path: { id },
                         query: { limit: 200, cursor },
-                    }),
+                    })
                 // Money is minor units on the wire; display works in major.
             ).then((rows) => rows.map(snapshotFromWire)),
     });
@@ -126,7 +155,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountPayouts({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const warnings = useQuery({
@@ -136,7 +165,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountBreaches({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const products = useQuery({
@@ -180,16 +209,18 @@ export function AccountDetail({ id }: { id: string }) {
 
     // ISO timestamps sort lexically; newest first.
     const recentFills = [...(fills.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
     const recentSnapshots = [...(snapshots.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
 
     if (account.isError) {
         return <EmptyNote>Trading account not found.</EmptyNote>;
     }
-    if (!account.data) return <EmptyNote>Loading…</EmptyNote>;
+    if (!account.data) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
 
     const acc = account.data;
     const product = products.data?.find((p) => p.id === acc.productId);
@@ -205,7 +236,9 @@ export function AccountDetail({ id }: { id: string }) {
         ["Daily drawdown", formatPercent(acc.ruleset.dailyDrawdown)],
         ["Min trading days", String(acc.ruleset.minTradingDays)],
     ];
-    if (max !== undefined) rules.push(["Max warnings", String(max)]);
+    if (max !== undefined) {
+        rules.push(["Max warnings", String(max)]);
+    }
 
     function submitPayout(input: z.output<typeof requestPayoutFormSchema>) {
         setError(null);
@@ -253,7 +286,7 @@ export function AccountDetail({ id }: { id: string }) {
             </PageSection>
             <PageSection title="Warnings">
                 <p
-                    className="text-sm text-muted-foreground"
+                    className="text-muted-foreground text-sm"
                     data-testid="account-warnings-count"
                 >
                     {max === undefined
@@ -272,8 +305,8 @@ export function AccountDetail({ id }: { id: string }) {
                         <TableBody>
                             {warned.map((w, i) => (
                                 <TableRow
-                                    key={`${w.phaseIndex}-${w.ruleId}-${w.subjectId}`}
                                     data-testid={`account-warning-${i}`}
+                                    key={`${w.phaseIndex}-${w.ruleId}-${w.subjectId}`}
                                 >
                                     <TableCell>
                                         {ruleLabels[w.ruleId] ??
@@ -300,31 +333,11 @@ export function AccountDetail({ id }: { id: string }) {
                             <FormField
                                 control={payoutForm.control}
                                 name="amount"
-                                render={({ field, fieldState }) => (
-                                    <FormItem>
-                                        <FormLabel htmlFor="amount">
-                                            Payout amount
-                                        </FormLabel>
-                                        <Input
-                                            id="amount"
-                                            type="number"
-                                            min="0"
-                                            step="any"
-                                            aria-invalid={
-                                                fieldState.invalid || undefined
-                                            }
-                                            {...field}
-                                            value={String(field.value ?? "")}
-                                        />
-                                        <FormMessage>
-                                            {fieldState.error?.message}
-                                        </FormMessage>
-                                    </FormItem>
-                                )}
+                                render={renderAmount}
                             />
                             <Button
-                                type="submit"
                                 disabled={requestPayout.isPending}
+                                type="submit"
                             >
                                 Request
                             </Button>
@@ -350,7 +363,7 @@ export function AccountDetail({ id }: { id: string }) {
                                     <TableCell>{p.id}</TableCell>
                                     <TableCell className="text-right">
                                         {formatAmount(
-                                            fromMinor(p.amount, p.currency),
+                                            fromMinor(p.amount, p.currency)
                                         )}
                                     </TableCell>
                                     <TableCell>

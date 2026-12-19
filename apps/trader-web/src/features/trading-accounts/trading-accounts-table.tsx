@@ -4,30 +4,30 @@ import {
     listUserTradingAccounts,
     listUserTradingAccountsQueryKey,
 } from "@propfirmcore/api-client";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
-import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
     DataTableColumnHeader,
-    type PaginationState,
-    type SortingState,
 } from "@propfirmcore/ui/components/data-table";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { SquareMousePointer } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
 const sortIds = ["id", "status", "equity", "productId", "userId"] as const;
@@ -43,13 +43,13 @@ export const accountSearchDefaults = {
 type AccountSearch = z.infer<typeof accountSearchSchema>;
 const route = getRouteApi("/_app/");
 
-type Account = {
+interface Account {
+    equity: number;
     id: string;
     productId: string;
     productName?: string;
     status: string;
-    equity: number;
-};
+}
 
 const col = createDataTableColumnHelper<Account>();
 const columns = col.columns([
@@ -97,7 +97,7 @@ export function tableRows<
     T extends { id: string; status: string; [k: string]: unknown },
 >(
     rows: T[],
-    s: { q: string; status?: string; sort?: string; order?: "asc" | "desc" },
+    s: { q: string; status?: string; sort?: string; order?: "asc" | "desc" }
 ): T[] {
     const q = s.q.trim().toLowerCase();
     const kept = rows.filter(
@@ -105,16 +105,25 @@ export function tableRows<
             (!s.status || r.status === s.status) &&
             (!q ||
                 r.id.toLowerCase().includes(q) ||
-                r.status.toLowerCase().includes(q)),
+                r.status.toLowerCase().includes(q))
     );
     const key = s.sort ?? "id";
     const dir = s.order === "desc" ? -1 : 1;
     return [...kept].sort((a, b) => {
         const x = a[key];
         const y = b[key];
-        if (x === y) return a.id < b.id ? -1 : 1;
+        if (x === y) {
+            return a.id < b.id ? -1 : 1;
+        }
         return (x ?? "") < (y ?? "") ? -dir : dir;
     });
+}
+
+function sortOrder(c?: { desc: boolean }) {
+    if (!c) {
+        return null;
+    }
+    return c.desc ? "desc" : "asc";
 }
 
 export function TradingAccountsTable() {
@@ -129,13 +138,17 @@ export function TradingAccountsTable() {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const [filter, setFilter] = useState(q);
-    const pagination: PaginationState = { pageIndex: page, pageSize };
-    const sorting: SortingState = sort
-        ? [{ id: sort, desc: order === "desc" }]
-        : [];
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
+    const sorting: SortingState = useMemo(
+        () => (sort ? [{ id: sort, desc: order === "desc" }] : []),
+        [sort, order]
+    );
 
     useEffect(() => {
         setFilter(q);
@@ -144,15 +157,66 @@ export function TradingAccountsTable() {
     useEffect(() => {
         const t = setTimeout(() => {
             const next = filter.trim();
-            if (next === q) return;
+            if (next === q) {
+                return;
+            }
             void setSearch({ q: next, page: 0 });
         }, 300);
         return () => clearTimeout(t);
     }, [filter, q, setSearch]);
 
-    const columnFilters: ColumnFiltersState = status
-        ? [{ id: "status", value: status }]
-        : [];
+    const columnFilters: ColumnFiltersState = useMemo(
+        () => (status ? [{ id: "status", value: status }] : []),
+        [status]
+    );
+    const onColumnFiltersChange = useCallback(
+        (
+            updater:
+                | ColumnFiltersState
+                | ((old: ColumnFiltersState) => ColumnFiltersState)
+        ) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const v = next.find((f) => f.id === "status")?.value;
+            const nextStatus = accountStatuses.find((s) => s === v);
+            void setSearch({
+                status: nextStatus ?? null,
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (
+            updater:
+                | PaginationState
+                | ((old: PaginationState) => PaginationState)
+        ) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const onSortingChange = useCallback(
+        (updater: SortingState | ((old: SortingState) => SortingState)) => {
+            const next =
+                typeof updater === "function" ? updater(sorting) : updater;
+            const [nextCol] = next;
+            const id = sortIds.find((s) => s === nextCol?.id);
+            void setSearch({
+                sort: id ?? null,
+                order: sortOrder(nextCol),
+                page: 0,
+            });
+        },
+        [sorting, setSearch]
+    );
     const { me } = route.useRouteContext();
     // A trader has few accounts: follow the cursor list, then filter, sort
     // and page here. Only the admin table pages on the server.
@@ -163,7 +227,7 @@ export function TradingAccountsTable() {
                 listUserTradingAccounts({
                     path: { id: me.id },
                     query: { cursor },
-                }),
+                })
             );
             // The server fills schema defaults the generated type leaves optional.
             return (all as TradingAccountWire[]).map(tradingAccountFromWire);
@@ -180,62 +244,37 @@ export function TradingAccountsTable() {
         .slice(page * pageSize, (page + 1) * pageSize)
         .map((a) => ({ ...a, productName: names.get(a.productId) }));
 
+    const rowActions = useCallback(
+        (row: Account) => [
+            {
+                label: "Inspect",
+                icon: <SquareMousePointer />,
+                testId: `trading-account-inspect-${row.id}`,
+                onSelect: () =>
+                    void navigate({
+                        to: "/trading-accounts/$id",
+                        params: { id: row.id },
+                    }),
+            },
+        ],
+        [navigate]
+    );
+
     return (
         <DataTable
+            columnFilters={columnFilters}
             columns={columns}
             data={rows}
-            total={visible.length}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            sorting={sorting}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const nextCol = next[0];
-                const id = sortIds.find((s) => s === nextCol?.id);
-                void setSearch({
-                    sort: id ?? null,
-                    order: nextCol ? (nextCol.desc ? "desc" : "asc") : null,
-                    page: 0,
-                });
-            }}
             filter={filter}
-            onFilterChange={setFilter}
-            columnFilters={columnFilters}
-            onColumnFiltersChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(columnFilters)
-                        : updater;
-                const v = next.find((f) => f.id === "status")?.value;
-                const nextStatus = accountStatuses.find((s) => s === v);
-                void setSearch({
-                    status: nextStatus ?? null,
-                    page: 0,
-                });
-            }}
             loading={accounts.isFetching}
-            rowActions={(row) => [
-                {
-                    label: "Inspect",
-                    icon: <SquareMousePointer />,
-                    testId: `trading-account-inspect-${row.id}`,
-                    onSelect: () =>
-                        void navigate({
-                            to: "/trading-accounts/$id",
-                            params: { id: row.id },
-                        }),
-                },
-            ]}
+            onColumnFiltersChange={onColumnFiltersChange}
+            onFilterChange={setFilter}
+            onPaginationChange={onPaginationChange}
+            onSortingChange={onSortingChange}
+            pagination={pagination}
+            rowActions={rowActions}
+            sorting={sorting}
+            total={visible.length}
         />
     );
 }

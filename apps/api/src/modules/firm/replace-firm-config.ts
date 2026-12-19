@@ -1,6 +1,7 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
-import { err, ok, type Result, ResultAsync } from "neverthrow";
+import type { Result } from "neverthrow";
+import { err, ok, ResultAsync } from "neverthrow";
 import {
     loadFirm,
     missingInUse,
@@ -21,7 +22,7 @@ export type ReplaceFirmError =
 export function replaceFirmConfig(
     db: Db,
     current: FirmConfig,
-    body: Parameters<typeof replaceFirm>[1],
+    body: Parameters<typeof replaceFirm>[1]
 ): ResultAsync<FirmConfig, ReplaceFirmError> {
     return new ResultAsync(replace(db, current, body));
 }
@@ -29,9 +30,11 @@ export function replaceFirmConfig(
 async function replace(
     db: Db,
     current: FirmConfig,
-    body: Parameters<typeof replaceFirm>[1],
+    body: Parameters<typeof replaceFirm>[1]
 ): Promise<Result<FirmConfig, ReplaceFirmError>> {
-    if (body.id !== current.id) return err("firm_id_immutable");
+    if (body.id !== current.id) {
+        return err("firm_id_immutable");
+    }
     const unknown = unknownIds(body, current);
     if (unknown.length) {
         return err({

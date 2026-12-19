@@ -16,7 +16,7 @@ describe("toProblem", () => {
 
     it("takes a detail for this occurrence", () => {
         expect(
-            toProblem({ code: "in_use", detail: "in use: 50k" }),
+            toProblem({ code: "in_use", detail: "in use: 50k" })
         ).toMatchObject({ status: 409, code: "in_use", detail: "in use: 50k" });
     });
 });
@@ -25,7 +25,7 @@ describe("orProblem", () => {
     it("unwraps Ok and throws Err as a Problem", () => {
         expect(orProblem(ok(1))).toBe(1);
         expect(() => orProblem(err("kyc_required"))).toThrow(
-            expect.objectContaining({ status: 403, code: "kyc_required" }),
+            expect.objectContaining({ status: 403, code: "kyc_required" })
         );
     });
 });
@@ -42,7 +42,7 @@ describe("422 errors[]", () => {
         const errors = [{ path: "brokers", message: "unknown id: broker x" }];
         expect(
             toProblem({ code: "unknown_id", detail: "unknown id", errors })
-                .errors,
+                .errors
         ).toEqual(errors);
     });
 

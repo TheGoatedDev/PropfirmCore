@@ -20,7 +20,8 @@ import { toast } from "@propfirmcore/ui/components/sonner";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { UsersTable } from "@/features/users/users-table.tsx";
@@ -29,6 +30,56 @@ import { useUi } from "@/hooks/use-ui.ts";
 
 const selectClass =
     "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";
+
+type CreateUserValues = z.infer<typeof createUserBodySchema>;
+
+const renderEmail: ControllerProps<CreateUserValues, "email">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="user-email">Email</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="user-create-email"
+            id="user-email"
+            type="email"
+            {...field}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderName: ControllerProps<CreateUserValues, "name">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="user-name">Name</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="user-create-name"
+            id="user-name"
+            {...field}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderPassword: ControllerProps<CreateUserValues, "password">["render"] =
+    ({ field, fieldState }) => (
+        <FormItem>
+            <FormLabel htmlFor="user-password">Password</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                data-testid="user-create-password"
+                id="user-password"
+                type="password"
+                {...field}
+            />
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
 
 export function UsersPage() {
     const me = useMe();
@@ -61,6 +112,31 @@ export function UsersPage() {
         create.mutate(input);
     }
 
+    const renderRole = useCallback<
+        ControllerProps<CreateUserValues, "role">["render"]
+    >(
+        ({ field }) => (
+            <FormItem>
+                <FormLabel htmlFor="user-role">Role</FormLabel>
+                <select
+                    className={selectClass}
+                    data-testid="user-create-role"
+                    id="user-role"
+                    {...field}
+                >
+                    {assignable.map((name) => (
+                        <option key={name} value={name}>
+                            {formatEnum(name)}
+                        </option>
+                    ))}
+                </select>
+            </FormItem>
+        ),
+        [assignable]
+    );
+
+    const toggleCreating = useCallback(() => setCreating((v) => !v), []);
+
     return (
         <section className="space-y-3" data-testid="users-heading">
             {creating ? (
@@ -78,104 +154,27 @@ export function UsersPage() {
                                 <FormField
                                     control={form.control}
                                     name="email"
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor="user-email">
-                                                Email
-                                            </FormLabel>
-                                            <Input
-                                                id="user-email"
-                                                type="email"
-                                                data-testid="user-create-email"
-                                                aria-invalid={
-                                                    fieldState.invalid ||
-                                                    undefined
-                                                }
-                                                {...field}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error?.message}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
+                                    render={renderEmail}
                                 />
                                 <FormField
                                     control={form.control}
                                     name="name"
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor="user-name">
-                                                Name
-                                            </FormLabel>
-                                            <Input
-                                                id="user-name"
-                                                data-testid="user-create-name"
-                                                aria-invalid={
-                                                    fieldState.invalid ||
-                                                    undefined
-                                                }
-                                                {...field}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error?.message}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
+                                    render={renderName}
                                 />
                                 <FormField
                                     control={form.control}
                                     name="password"
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor="user-password">
-                                                Password
-                                            </FormLabel>
-                                            <Input
-                                                id="user-password"
-                                                type="password"
-                                                data-testid="user-create-password"
-                                                aria-invalid={
-                                                    fieldState.invalid ||
-                                                    undefined
-                                                }
-                                                {...field}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error?.message}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
+                                    render={renderPassword}
                                 />
                                 <FormField
                                     control={form.control}
                                     name="role"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor="user-role">
-                                                Role
-                                            </FormLabel>
-                                            <select
-                                                id="user-role"
-                                                className={selectClass}
-                                                data-testid="user-create-role"
-                                                {...field}
-                                            >
-                                                {assignable.map((name) => (
-                                                    <option
-                                                        key={name}
-                                                        value={name}
-                                                    >
-                                                        {formatEnum(name)}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </FormItem>
-                                    )}
+                                    render={renderRole}
                                 />
                                 <div className="sm:col-span-2">
                                     <Button
-                                        type="submit"
                                         data-testid="user-create-submit"
+                                        type="submit"
                                     >
                                         Save
                                     </Button>
@@ -186,19 +185,19 @@ export function UsersPage() {
                 </Card>
             ) : null}
             <UsersTable
-                meId={me.id}
                 actions={
                     can("user", "create") && (
                         <Button
-                            data-testid="user-create"
                             aria-expanded={creating}
-                            onClick={() => setCreating((v) => !v)}
+                            data-testid="user-create"
+                            onClick={toggleCreating}
                         >
                             <Plus />
                             Add user
                         </Button>
                     )
                 }
+                meId={me.id}
             />
         </section>
     );

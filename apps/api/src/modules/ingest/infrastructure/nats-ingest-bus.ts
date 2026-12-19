@@ -1,10 +1,7 @@
-import {
-    AckPolicy,
-    type JsMsg,
-    jetstream,
-    jetstreamManager,
-} from "@nats-io/jetstream";
-import { connect, headers, type MsgHdrs } from "@nats-io/transport-node";
+import type { JsMsg } from "@nats-io/jetstream";
+import { AckPolicy, jetstream, jetstreamManager } from "@nats-io/jetstream";
+import type { MsgHdrs } from "@nats-io/transport-node";
+import { connect, headers } from "@nats-io/transport-node";
 import {
     event,
     injectLink,
@@ -12,11 +9,11 @@ import {
     withEvent,
 } from "@propfirmcore/telemetry";
 import type { AppContainer } from "@/container.ts";
+import type { IngestPublish } from "@/modules/ingest/domain/ingest-bus.ts";
 import {
     decodeFills,
     decodeSnapshot,
     encodeMsg,
-    type IngestPublish,
     ingestConsumer,
     ingestFillsSubject,
     ingestSnapshotSubject,
@@ -26,12 +23,16 @@ import { log } from "@/shared/logger.ts";
 
 type Nc = Awaited<ReturnType<typeof connect>>;
 
+const alreadyExists = /already (?:in use|exists)/iu;
+
 async function ignoreExists(p: Promise<unknown>) {
     try {
         await p;
     } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        if (!/already (in use|exists)/i.test(msg)) throw e;
+        if (!alreadyExists.test(msg)) {
+            throw e;
+        }
     }
 }
 
@@ -42,13 +43,13 @@ export async function connectIngest(url: string, token: string): Promise<Nc> {
         jsm.streams.add({
             name: ingestStream,
             subjects: [ingestSnapshotSubject, ingestFillsSubject],
-        }),
+        })
     );
     await ignoreExists(
         jsm.consumers.add(ingestStream, {
             durable_name: ingestConsumer,
             ack_policy: AckPolicy.Explicit,
-        }),
+        })
     );
     return nc;
 }
@@ -56,7 +57,9 @@ export async function connectIngest(url: string, token: string): Promise<Nc> {
 /** Trace context and request id travel in headers, so a run links back. */
 function linkHeaders(): MsgHdrs {
     const h = headers();
-    for (const [k, v] of Object.entries(injectLink())) h.set(k, v);
+    for (const [k, v] of Object.entries(injectLink())) {
+        h.set(k, v);
+    }
     return h;
 }
 
@@ -86,7 +89,7 @@ const settleDeadlineMs = 60_000;
 /** One container scope per message, so it sees one Firm config. */
 export async function runIngestWorker(
     nc: Nc,
-    container: AppContainer,
+    container: AppContainer
 ): Promise<{ stop: () => Promise<void> }> {
     const js = jetstream(nc);
     const consumer = await js.consumers.get(ingestStream, ingestConsumer);
@@ -106,11 +109,13 @@ export async function runIngestWorker(
 async function consume(
     messages: AsyncIterable<JsMsg>,
     container: AppContainer,
-    stopping: () => boolean,
+    stopping: () => boolean
 ): Promise<void> {
     for await (const m of messages) {
         // Buffered but not started: leave it unacked for redelivery.
-        if (stopping()) break;
+        if (stopping()) {
+            break;
+        }
         await settleMessage(m, container);
     }
 }
@@ -121,15 +126,27 @@ export type SettleMsg = Pick<
     "subject" | "data" | "headers" | "info" | "ack" | "nak"
 >;
 
+async function settleBySubject(
+    settle: AppContainer["cradle"]["settle"],
+    m: SettleMsg
+) {
+    if (m.subject === ingestSnapshotSubject) {
+        return await settle.snapshot(decodeSnapshot(m.data));
+    }
+    if (m.subject === ingestFillsSubject) {
+        return await settle.fills(decodeFills(m.data));
+    }
+}
+
 /** One settle run: one wide event, acked on success, nak'd on a throw. */
 export async function settleMessage(
     m: SettleMsg,
-    container: AppContainer,
+    container: AppContainer
 ): Promise<void> {
     const { links, fields } = linkFrom(carrierOf(m.headers));
     const ageMs = Math.max(
         0,
-        Date.now() - Math.floor(m.info.timestampNanos / 1e6),
+        Date.now() - Math.floor(m.info.timestampNanos / 1e6)
     );
     // One wide event per run; each redelivery is a new run.
     await withEvent(
@@ -150,12 +167,7 @@ export async function settleMessage(
         async () => {
             try {
                 const { settle } = container.createScope().cradle;
-                const result =
-                    m.subject === ingestSnapshotSubject
-                        ? await settle.snapshot(decodeSnapshot(m.data))
-                        : m.subject === ingestFillsSubject
-                          ? await settle.fills(decodeFills(m.data))
-                          : undefined;
+                const result = await settleBySubject(settle, m);
                 // Expected failures are acked, not retried, as before.
                 if (result?.isErr()) {
                     event.set({ "app.error.code": result.error });
@@ -168,6 +180,6 @@ export async function settleMessage(
                 throw e;
             }
         },
-        links,
+        links
     ).catch(() => undefined); // recorded on the event; keep consuming
 }

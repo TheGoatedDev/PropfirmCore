@@ -18,29 +18,29 @@ services:
     caddy:
         image: caddy:2-alpine
         # The Caddyfile lives here so this one file is the whole bundle.
-        entrypoint: ["/bin/sh", "-c"]
+        entrypoint: [ "/bin/sh", "-c" ]
         command:
             - |
-              cat > /etc/caddy/Caddyfile <<'CADDY'
-              {
-              	admin off
-              	servers {
-              		trusted_proxies static private_ranges
-              	}
-              }
-              :80 {
-              	handle_path /api* {
-              		reverse_proxy api:3000
-              	}
-              	handle /admin* {
-              		reverse_proxy admin-web:3000
-              	}
-              	handle {
-              		reverse_proxy trader-web:3000
-              	}
-              }
-              CADDY
-              exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+                cat > /etc/caddy/Caddyfile <<'CADDY'
+                {
+                	admin off
+                	servers {
+                		trusted_proxies static private_ranges
+                	}
+                }
+                :80 {
+                	handle_path /api* {
+                		reverse_proxy api:3000
+                	}
+                	handle /admin* {
+                		reverse_proxy admin-web:3000
+                	}
+                	handle {
+                		reverse_proxy trader-web:3000
+                	}
+                }
+                CADDY
+                exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
         # No host port: Coolify's proxy reaches it. Self-host adds compose.ports.yaml.
         expose:
             - "80"
@@ -53,7 +53,7 @@ services:
     migrate:
         image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-api:${IMAGE_TAG:-latest}
         working_dir: /app/packages/db
-        command: ["pnpm", "db:migrate"]
+        command: [ "pnpm", "db:migrate" ]
         environment:
             DATABASE_URL: postgres://propfirm:${POSTGRES_PASSWORD:?}@postgres:5432/propfirm
         depends_on:
@@ -69,7 +69,15 @@ services:
             BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
             BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
         healthcheck:
-            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/ready"]
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "-q",
+                    "-O",
+                    "/dev/null",
+                    "http://127.0.0.1:3000/ready",
+                ]
             interval: 10s
             timeout: 3s
             retries: 12
@@ -122,7 +130,7 @@ services:
         volumes:
             - pgdata:/var/lib/postgresql/data
         healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U propfirm"]
+            test: [ "CMD-SHELL", "pg_isready -U propfirm" ]
             interval: 5s
             timeout: 3s
             retries: 10
@@ -130,11 +138,19 @@ services:
 
     nats:
         image: nats:2-alpine
-        command: ["-js", "-sd", "/data", "-m", "8222", "-auth", "${NATS_TOKEN:?}"]
+        command:
+            [ "-js", "-sd", "/data", "-m", "8222", "-auth", "${NATS_TOKEN:?}" ]
         volumes:
             - natsdata:/data
         healthcheck:
-            test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8222/healthz"]
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "--spider",
+                    "-q",
+                    "http://127.0.0.1:8222/healthz",
+                ]
             interval: 5s
             timeout: 3s
             retries: 10

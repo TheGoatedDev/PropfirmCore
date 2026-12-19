@@ -36,12 +36,12 @@ export const payments = pgTable(
         status: paymentStatusEnum("status").notNull(),
         brokerId: text("broker_id").notNull(),
         tradingAccountId: text("trading_account_id").references(
-            () => tradingAccounts.id,
+            () => tradingAccounts.id
         ),
         // Millisecond precision so a JS Date cursor round-trips exactly.
         createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
             .notNull()
             .defaultNow(),
     },
-    (t) => [index("payments_created_at_id_idx").on(t.createdAt, t.id)],
+    (t) => [index("payments_created_at_id_idx").on(t.createdAt, t.id)]
 );

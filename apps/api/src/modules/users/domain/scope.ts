@@ -1,20 +1,21 @@
 import { isBuiltinRole, within } from "@propfirmcore/access";
+import type { Actor } from "@propfirmcore/access/server";
 import {
-    type Actor,
     customRoleNames,
     permissionsFor,
     roleHasPermission,
 } from "@propfirmcore/access/server";
-import { err, ok, type Result } from "neverthrow";
+import type { Result } from "neverthrow";
+import { err, ok } from "neverthrow";
 
-export type UserRow = {
-    id: string;
-    email: string;
-    name: string;
-    role: string;
+export interface UserRow {
     banned: boolean;
     createdAt: Date;
-};
+    email: string;
+    id: string;
+    name: string;
+    role: string;
+}
 
 export type ListScope = "all" | "none";
 
@@ -44,41 +45,57 @@ function reaches(who: Actor, role: string): boolean {
 
 export function createPlan(
     who: Actor,
-    input: { role: string },
+    input: { role: string }
 ): Result<void, "forbidden" | "unknown_role"> {
     if (!roleHasPermission(who.role, "user", "create")) {
         return err("forbidden");
     }
-    if (!knownRole(input.role)) return err("unknown_role");
-    if (!reaches(who, input.role)) return err("forbidden");
+    if (!knownRole(input.role)) {
+        return err("unknown_role");
+    }
+    if (!reaches(who, input.role)) {
+        return err("forbidden");
+    }
     return ok();
 }
 
 export function banPlan(
     who: Actor,
-    target: UserRow | undefined,
+    target: UserRow | undefined
 ): Result<void, "forbidden" | "not_found"> {
     if (!roleHasPermission(who.role, "user", "ban")) {
         return err("forbidden");
     }
-    if (!target) return err("not_found");
-    if (who.id === target.id) return err("forbidden");
-    if (!reaches(who, target.role)) return err("forbidden");
+    if (!target) {
+        return err("not_found");
+    }
+    if (who.id === target.id) {
+        return err("forbidden");
+    }
+    if (!reaches(who, target.role)) {
+        return err("forbidden");
+    }
     return ok();
 }
 
 export function setRolePlan(
     who: Actor,
     target: UserRow | undefined,
-    role: string,
+    role: string
 ): Result<void, "forbidden" | "not_found" | "unknown_role"> {
     if (!roleHasPermission(who.role, "user", "set-role")) {
         return err("forbidden");
     }
-    if (!target) return err("not_found");
-    if (who.id === target.id) return err("forbidden");
-    if (!knownRole(role)) return err("unknown_role");
-    if (!reaches(who, target.role) || !reaches(who, role)) {
+    if (!target) {
+        return err("not_found");
+    }
+    if (who.id === target.id) {
+        return err("forbidden");
+    }
+    if (!knownRole(role)) {
+        return err("unknown_role");
+    }
+    if (!(reaches(who, target.role) && reaches(who, role))) {
         return err("forbidden");
     }
     return ok();

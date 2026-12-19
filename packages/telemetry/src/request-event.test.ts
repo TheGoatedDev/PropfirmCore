@@ -5,7 +5,7 @@ import {
     SimpleSpanProcessor,
     TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it as test } from "vitest";
 import { event } from "./event.ts";
 import { requestEvent } from "./request-event.ts";
 
@@ -17,40 +17,40 @@ const tracer = () => trace.getTracer("test");
 
 beforeAll(() => {
     context.setGlobalContextManager(
-        new AsyncLocalStorageContextManager().enable(),
+        new AsyncLocalStorageContextManager().enable()
     );
     trace.setGlobalTracerProvider(provider);
 });
+beforeEach(() => spans.reset());
 afterAll(() => {
     trace.disable();
     context.disable();
 });
-beforeEach(() => spans.reset());
 
 /** Stand-in for instrumentation-http: a server span around the handler. */
-async function serve(response: Response, inside = () => {}) {
+async function serve(response: Response, inside = () => undefined) {
     await tracer().startActiveSpan(
         "GET",
         { kind: SpanKind.SERVER },
         async (span) => {
             await requestEvent(async () => {
                 // A nested step, as beforeLoad or a server fn would be.
-                await tracer().startActiveSpan("child", async (c) => {
+                await tracer().startActiveSpan("child", (c) => {
                     inside();
                     c.end();
                 });
                 return { response };
             });
             span.end();
-        },
+        }
     );
     await provider.forceFlush();
     return spans.getFinishedSpans().find((s) => s.name === "GET");
 }
 
-it("makes the server span the wide event", async () => {
+test("makes the server span the wide event", async () => {
     const root = await serve(new Response("ok"), () =>
-        event.set({ "user.id": "u1" }),
+        event.set({ "user.id": "u1" })
     );
     expect(root?.attributes).toMatchObject({
         "user.id": "u1",
@@ -59,22 +59,19 @@ it("makes the server span the wide event", async () => {
     expect(root?.attributes["error.type"]).toBeUndefined();
 });
 
-it("records the guard redirect target", async () => {
+test("records the guard redirect target", async () => {
     const root = await serve(
-        new Response(null, {
-            status: 307,
-            headers: { location: "http://localhost/admin/signin" },
-        }),
+        Response.redirect("http://localhost/admin/signin", 307)
     );
     expect(root?.attributes["app.guard.redirect"]).toBe("/admin/signin");
 });
 
-it("marks a 4xx with error.type", async () => {
+test("marks a 4xx with error.type", async () => {
     const root = await serve(new Response(null, { status: 404 }));
     expect(root?.attributes["error.type"]).toBe("404");
 });
 
-it("passes through without a server span", async () => {
+test("passes through without a server span", async () => {
     const out = await requestEvent(async () => ({ response: new Response() }));
     expect(out.response.status).toBe(200);
 });

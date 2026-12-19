@@ -1,6 +1,20 @@
 import { Button } from "@propfirmcore/ui/components/button";
 import { Input } from "@propfirmcore/ui/components/input";
 import { X } from "lucide-react";
+import type { ChangeEvent } from "react";
+import { useCallback } from "react";
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/iu;
+
+function swatchFor(value: string, placeholder: string | undefined): string {
+    if (HEX_COLOR.test(value)) {
+        return value;
+    }
+    if (HEX_COLOR.test(placeholder ?? "")) {
+        return placeholder as string;
+    }
+    return "#000000";
+}
 
 /**
  * A #rrggbb colour: swatch picker plus text, so it can be typed or pasted.
@@ -25,43 +39,48 @@ export function ColorField({
     describedBy?: string;
     testId?: string;
 }) {
-    const swatch = /^#[0-9a-f]{6}$/i.test(value)
-        ? value
-        : /^#[0-9a-f]{6}$/i.test(placeholder ?? "")
-          ? (placeholder as string)
-          : "#000000";
+    const swatch = swatchFor(value, placeholder);
+    const onPick = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value),
+        [onChange]
+    );
+    const onType = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value.trim()),
+        [onChange]
+    );
+    const onClear = useCallback(() => onChange(""), [onChange]);
     return (
         <div className="flex items-center gap-2">
             <input
-                type="color"
                 aria-label="Pick colour"
-                value={swatch.toLowerCase()}
-                onChange={(e) => onChange(e.target.value)}
-                onBlur={onBlur}
-                className="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5"
+                className="border-input size-9 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5"
                 data-testid={testId ? `${testId}-swatch` : undefined}
+                onBlur={onBlur}
+                onChange={onPick}
+                type="color"
+                value={swatch.toLowerCase()}
             />
             <Input
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                autoComplete="off"
+                className="font-mono"
+                data-testid={testId}
                 id={id}
-                value={value}
-                onChange={(e) => onChange(e.target.value.trim())}
+                maxLength={7}
                 onBlur={onBlur}
+                onChange={onType}
                 placeholder={placeholder ?? "Default"}
                 spellCheck={false}
-                autoComplete="off"
-                maxLength={7}
-                className="font-mono"
-                aria-invalid={invalid || undefined}
-                aria-describedby={describedBy}
-                data-testid={testId}
+                value={value}
             />
             {value ? (
                 <Button
+                    aria-label="Use default"
+                    onClick={onClear}
+                    size="icon"
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    aria-label="Use default"
-                    onClick={() => onChange("")}
                 >
                     <X />
                 </Button>

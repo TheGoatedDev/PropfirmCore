@@ -8,11 +8,11 @@ import {
 
 describe("formatAmount", () => {
     it("groups thousands and rounds to cents", () => {
-        expect(formatAmount(50006.30219554121)).toBe("50,006.30");
+        expect(formatAmount(50_006.302_195_541_21)).toBe("50,006.30");
     });
 
     it("keeps whole numbers at two decimals", () => {
-        expect(formatAmount(50000)).toBe("50,000.00");
+        expect(formatAmount(50_000)).toBe("50,000.00");
     });
 
     it("keeps the sign on losses", () => {
@@ -30,7 +30,7 @@ describe("formatPercent", () => {
 describe("formatDateTime", () => {
     it("renders an ISO timestamp in the given zone", () => {
         expect(formatDateTime("2026-01-15T16:00:00.000Z", "utc")).toBe(
-            "Jan 15, 2026, 4:00:00\u202fPM",
+            "Jan 15, 2026, 4:00:00\u202fPM"
         );
     });
 

@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
+import type { OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { permissionsFor } from "@propfirmcore/access/server";
 import { meSchema } from "@propfirmcore/contracts/auth";
 import { event } from "@propfirmcore/telemetry";
@@ -10,11 +11,13 @@ import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, problemBody } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 
+const validationPart = /^\[(?:body|query)\.?(?<path>[^\]]*)\] (?<msg>.*)$/su;
+
 /** better-call's "[body.email] Invalid email; [body.x] …" as errors[]. */
 export function validationErrors(message = "") {
     return message
         .split("; ")
-        .map((part) => part.match(/^\[(?:body|query)\.?([^\]]*)\] (.*)$/s))
+        .map((part) => part.match(validationPart))
         .filter((m) => m !== null)
         .map(([, path, msg]) => ({ path: path ?? "", message: msg ?? "" }));
 }
@@ -38,7 +41,7 @@ export async function betterAuthProblem(c: Context, res: Response) {
             422,
             "validation_failed",
             "The request did not pass validation.",
-            validationErrors(body.message),
+            validationErrors(body.message)
         );
         event.set({ "app.error.code": p.code });
         return new Response(JSON.stringify(p), { status: 422, headers });
@@ -49,7 +52,7 @@ export async function betterAuthProblem(c: Context, res: Response) {
     event.set({ "app.error.code": code });
     return new Response(
         JSON.stringify(problemBody(c, res.status, code, body?.message)),
-        { status: res.status, headers },
+        { status: res.status, headers }
     );
 }
 
@@ -74,7 +77,9 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             return c.json(
                 {
                     id: session.user.id,
@@ -82,14 +87,14 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
                     role: roleOf(session.user),
                     // Readonly in @propfirmcore/access; the wire shape is not.
                     permissions: permissionsFor(
-                        roleOf(session.user),
+                        roleOf(session.user)
                     ) as z.infer<typeof meSchema>["permissions"],
                     kycVerified: await kycVerifiedOf(db, session.user.id),
                     kyc: kycForMe(firm),
                 },
-                200,
+                200
             );
-        },
+        }
     );
     app.on(["POST", "GET"], "/auth/*", async (c) => {
         // Ingest keys are made by admins through /brokers, never by users.
@@ -98,7 +103,9 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
         }
         const { auth } = c.var.scope.cradle;
         const res = await auth.handler(c.req.raw);
-        if (res.status < 400) return res;
+        if (res.status < 400) {
+            return res;
+        }
         return betterAuthProblem(c, res);
     });
 }

@@ -1,38 +1,38 @@
+import type {
+    Brand,
+    BrandToken,
+    ColorMode,
+    ThemeMode,
+} from "@propfirmcore/contracts/brand";
 import {
     assetUrlSchema,
-    type Brand,
-    type BrandToken,
     brandTokens,
-    type ColorMode,
     colorModes,
     defaultTokens,
     hexSchema,
     parseColor,
     refineBrand,
     resolveTheme,
-    type ThemeMode,
     themeModes,
     toHex,
 } from "@propfirmcore/contracts/brand";
 import { z } from "zod";
 
 /** The branding form: every field a string, blank meaning "unset". */
-export type BrandForm = {
-    logoUrl: string;
-    logoDarkUrl: string;
-    faviconUrl: string;
-    supportEmail: string;
+export interface BrandForm {
     color: string;
     defaultMode: ColorMode;
+    faviconUrl: string;
+    logoDarkUrl: string;
+    logoUrl: string;
     radius: string;
+    supportEmail: string;
     tokens: Record<ThemeMode, Record<BrandToken, string>>;
-};
+}
 
 const blank = z.literal("");
 const tokenFields = z.object(
-    Object.fromEntries(
-        brandTokens.map((t) => [t, z.union([blank, hexSchema])]),
-    ),
+    Object.fromEntries(brandTokens.map((t) => [t, z.union([blank, hexSchema])]))
 );
 
 const formSchema = z.object({
@@ -46,7 +46,7 @@ const formSchema = z.object({
         blank,
         z
             .string()
-            .regex(/^\d*\.?\d+$/, "Use a number of rem")
+            .regex(/^\d*\.?\d+$/u, "Use a number of rem")
             .refine((v) => Number(v) <= 2, "At most 2 rem"),
     ]),
     tokens: z.object({ light: tokenFields, dark: tokenFields }),
@@ -54,7 +54,7 @@ const formSchema = z.object({
 
 /** Contrast is checked on what would be saved, so errors match the server's. */
 export const brandFormSchema = formSchema.superRefine((v, ctx) =>
-    refineBrand(fromForm(v as BrandForm), ctx),
+    refineBrand(fromForm(v as BrandForm), ctx)
 ) as unknown as z.ZodType<BrandForm, BrandForm>;
 
 const emptyTokens = () =>
@@ -89,24 +89,32 @@ export function fromForm(v: BrandForm): Brand {
         "supportEmail",
         "color",
     ] as const) {
-        if (v[k]) out[k] = v[k];
+        if (v[k]) {
+            out[k] = v[k];
+        }
     }
-    if (v.radius) out.radius = Number(v.radius);
+    if (v.radius) {
+        out.radius = Number(v.radius);
+    }
     const tokens: NonNullable<Brand["tokens"]> = {};
     for (const mode of themeModes) {
         const set = Object.fromEntries(
-            Object.entries(v.tokens[mode]).filter(([, value]) => value),
+            Object.entries(v.tokens[mode]).filter(([, value]) => value)
         );
-        if (Object.keys(set).length) tokens[mode] = set;
+        if (Object.keys(set).length) {
+            tokens[mode] = set;
+        }
     }
-    if (Object.keys(tokens).length) out.tokens = tokens;
+    if (Object.keys(tokens).length) {
+        out.tokens = tokens;
+    }
     return out;
 }
 
 /** Every token's CSS value for a mode as the apps would apply it. */
 export function themeValues(
     brand: Brand,
-    mode: ThemeMode,
+    mode: ThemeMode
 ): Record<BrandToken | "radius", string> {
     const theme = resolveTheme(brand);
     const merged = { ...defaultTokens[mode], ...theme[mode] };
@@ -114,13 +122,17 @@ export function themeValues(
         BrandToken | "radius",
         string
     >;
-    for (const t of brandTokens) out[t] = merged[t];
+    for (const t of brandTokens) {
+        out[t] = merged[t];
+    }
     return out;
 }
 
 /** A CSS colour as #rrggbb, or null when it has alpha or does not parse. */
 export function asHex(value: string): string | null {
-    if (value.includes("/")) return null;
+    if (value.includes("/")) {
+        return null;
+    }
     const rgb = parseColor(value);
     return rgb ? toHex(rgb) : null;
 }

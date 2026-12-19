@@ -23,12 +23,12 @@ describe("cursor pages", () => {
         const rest = pageOf(
             items,
             { limit: 2, cursor: first.nextCursor ?? "" },
-            (r) => r.id,
+            (r) => r.id
         );
         expect(rest).toEqual({ data: [{ id: "c" }], nextCursor: null });
         const gone = Buffer.from('["x"]').toString("base64url");
         expect(() =>
-            pageOf(items, { limit: 2, cursor: gone }, (r) => r.id),
+            pageOf(items, { limit: 2, cursor: gone }, (r) => r.id)
         ).toThrow("cursor");
     });
 });

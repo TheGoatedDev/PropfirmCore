@@ -22,10 +22,10 @@ describe("permissionsSchema", () => {
 
     it("rejects unknown resources and actions", () => {
         expect(permissionsSchema.safeParse({ payout: ["steal"] }).success).toBe(
-            false,
+            false
         );
         expect(permissionsSchema.safeParse({ session: ["list"] }).success).toBe(
-            false,
+            false
         );
     });
 });
@@ -68,17 +68,13 @@ describe("permissionsOf", () => {
 
     it("builtins win over a same-named custom Role", () => {
         expect(
-            hasPermission(permissionsOf("admin", custom), "firm", "write"),
+            hasPermission(permissionsOf("admin", custom), "firm", "write")
         ).toBe(true);
     });
 
     it("custom Roles come from the map", () => {
         expect(
-            hasPermission(
-                permissionsOf("support", custom),
-                "payout",
-                "approve",
-            ),
+            hasPermission(permissionsOf("support", custom), "payout", "approve")
         ).toBe(true);
     });
 
@@ -110,7 +106,7 @@ describe("cleanPermissions", () => {
                 session: ["list"],
                 firm: [],
                 kyc: "write",
-            }),
+            })
         ).toEqual({ payout: ["read", "approve"] });
     });
 

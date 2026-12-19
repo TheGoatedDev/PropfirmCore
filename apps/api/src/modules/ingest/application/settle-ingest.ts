@@ -1,36 +1,34 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Fill, Snapshot } from "@propfirmcore/contracts/ingest";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import type { Db, Tx } from "@propfirmcore/db";
 import {
-    type Db,
     fills,
     fillToRow,
     payouts,
     ruleBreaches,
     snapshots,
-    type Tx,
     tradingAccountFromRow,
     tradingAccounts,
     tradingAccountToRow,
 } from "@propfirmcore/db";
-import {
-    applyFills,
-    applySnapshot,
-    type ExistingBreach,
-    fillsFrozen,
-    type RuleBreach,
-    type SettleClose,
+import type {
+    ExistingBreach,
+    RuleBreach,
+    SettleClose,
 } from "@propfirmcore/domain";
+import { applyFills, applySnapshot, fillsFrozen } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { and, eq, inArray } from "drizzle-orm";
-import { err, ok, type Result, ResultAsync } from "neverthrow";
+import type { Result } from "neverthrow";
+import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
 async function loadExisting(
     tx: Tx,
     accountId: string,
-    phaseIndex: number,
+    phaseIndex: number
 ): Promise<ExistingBreach[]> {
     const rows = await tx
         .select()
@@ -38,8 +36,8 @@ async function loadExisting(
         .where(
             and(
                 eq(ruleBreaches.tradingAccountId, accountId),
-                eq(ruleBreaches.phaseIndex, phaseIndex),
-            ),
+                eq(ruleBreaches.phaseIndex, phaseIndex)
+            )
         );
     return rows.map((r) => ({
         ruleId: r.ruleId,
@@ -53,9 +51,11 @@ async function persistBreaches(
     accountId: string,
     phaseIndex: number,
     ts: string,
-    breaches: RuleBreach[],
+    breaches: RuleBreach[]
 ): Promise<void> {
-    if (breaches.length === 0) return;
+    if (breaches.length === 0) {
+        return;
+    }
     await tx
         .insert(ruleBreaches)
         .values(
@@ -67,7 +67,7 @@ async function persistBreaches(
                 subjectId: b.subjectId,
                 positionId: b.positionId ?? null,
                 ts,
-            })),
+            }))
         )
         .onConflictDoNothing();
 }
@@ -75,15 +75,22 @@ async function persistBreaches(
 async function runCloses(
     bridgeOf: BridgeOf,
     account: TradingAccount,
-    closes: SettleClose[],
+    closes: SettleClose[]
 ): Promise<void> {
-    if (closes.length === 0) return;
+    if (closes.length === 0) {
+        return;
+    }
     const bridge = bridgeOf(account.brokerId);
-    if (!bridge) return;
+    if (!bridge) {
+        return;
+    }
     const seen = new Set<string>();
     for (const c of closes) {
-        if (seen.has(c.positionId)) continue;
+        if (seen.has(c.positionId)) {
+            continue;
+        }
         seen.add(c.positionId);
+        // biome-ignore lint/performance/noAwaitInLoops: one bridge call at a time; a failure stops the remaining closes
         await bridge.closePosition(account, c.positionId);
     }
 }
@@ -95,7 +102,7 @@ function productOrNull(firm: FirmConfig, productId: string) {
 function recordSettle(
     account: TradingAccount,
     next: TradingAccount,
-    settled: { breaches: RuleBreach[]; closes: SettleClose[] },
+    settled: { breaches: RuleBreach[]; closes: SettleClose[] }
 ) {
     event.set({
         "app.trading_account.status": next.status,
@@ -108,20 +115,23 @@ function recordSettle(
     });
 }
 
-type Settled = { account: TradingAccount; closes: SettleClose[] };
+interface Settled {
+    account: TradingAccount;
+    closes: SettleClose[];
+}
 
 export function ingestSnapshot(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
     id: string,
-    body: Snapshot,
+    body: Snapshot
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product"> {
     event.set({ "app.trading_account.id": id });
     return new ResultAsync(
         businessSpan("settle snapshot", () =>
-            settleSnapshot(db, firm, bridgeOf, id, body),
-        ),
+            settleSnapshot(db, firm, bridgeOf, id, body)
+        )
     );
 }
 
@@ -130,11 +140,11 @@ async function settleSnapshot(
     firm: FirmConfig,
     bridgeOf: BridgeOf,
     id: string,
-    body: Snapshot,
+    body: Snapshot
 ): Promise<Result<TradingAccount, "not_found" | "unknown_product">> {
     const out = await db.transaction(
         async (
-            tx,
+            tx
         ): Promise<Result<Settled, "not_found" | "unknown_product">> => {
             const rows = await tx
                 .select()
@@ -142,8 +152,10 @@ async function settleSnapshot(
                 .where(eq(tradingAccounts.id, id))
                 .for("update")
                 .limit(1);
-            const row = rows[0];
-            if (!row) return err("not_found" as const);
+            const [row] = rows;
+            if (!row) {
+                return err("not_found" as const);
+            }
             const account = tradingAccountFromRow(row);
             const seen = await tx
                 .select({ id: snapshots.externalId })
@@ -161,7 +173,7 @@ async function settleSnapshot(
             const existing = await loadExisting(tx, id, account.phaseIndex);
             const mayAdvance = !kycBlocksFundedEntry(
                 firm,
-                await kycVerifiedOf(tx, account.userId),
+                await kycVerifiedOf(tx, account.userId)
             );
             const settled = applySnapshot(
                 account,
@@ -169,7 +181,7 @@ async function settleSnapshot(
                 product,
                 firm.dailyClose,
                 existing,
-                mayAdvance,
+                mayAdvance
             );
             await tx.insert(snapshots).values({
                 externalId: body.externalId,
@@ -188,13 +200,15 @@ async function settleSnapshot(
                 id,
                 account.phaseIndex,
                 body.ts,
-                settled.breaches,
+                settled.breaches
             );
             recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
-        },
+        }
     );
-    if (out.isErr()) return err(out.error);
+    if (out.isErr()) {
+        return err(out.error);
+    }
     await runCloses(bridgeOf, out.value.account, out.value.closes);
     return ok(out.value.account);
 }
@@ -204,7 +218,7 @@ export function ingestFills(
     firm: FirmConfig,
     bridgeOf: BridgeOf,
     id: string,
-    incoming: Fill[],
+    incoming: Fill[]
 ): ResultAsync<TradingAccount, "not_found" | "unknown_product" | "frozen"> {
     event.set({
         "app.trading_account.id": id,
@@ -212,8 +226,8 @@ export function ingestFills(
     });
     return new ResultAsync(
         businessSpan("settle fills", () =>
-            settleFills(db, firm, bridgeOf, id, incoming),
-        ),
+            settleFills(db, firm, bridgeOf, id, incoming)
+        )
     );
 }
 
@@ -222,11 +236,11 @@ async function settleFills(
     firm: FirmConfig,
     bridgeOf: BridgeOf,
     id: string,
-    incoming: Fill[],
+    incoming: Fill[]
 ): Promise<Result<TradingAccount, "not_found" | "unknown_product" | "frozen">> {
     const out = await db.transaction(
         async (
-            tx,
+            tx
         ): Promise<
             Result<Settled, "not_found" | "unknown_product" | "frozen">
         > => {
@@ -236,8 +250,10 @@ async function settleFills(
                 .where(eq(tradingAccounts.id, id))
                 .for("update")
                 .limit(1);
-            const row = rows[0];
-            if (!row) return err("not_found" as const);
+            const [row] = rows;
+            if (!row) {
+                return err("not_found" as const);
+            }
             const account = tradingAccountFromRow(row);
             const ids = incoming.map((f) => f.externalId);
             const seenRows = await tx
@@ -246,7 +262,8 @@ async function settleFills(
                 .where(inArray(fills.externalId, ids));
             const seen = new Set(seenRows.map((r) => r.id));
             const newFills = incoming.filter((f) => !seen.has(f.externalId));
-            if (newFills.length === 0) {
+            const lastFill = newFills.at(-1);
+            if (!lastFill) {
                 event.set({ "app.ingest.duplicate": true });
                 return ok({ account, closes: [] });
             }
@@ -264,16 +281,16 @@ async function settleFills(
             const prior = await loadExisting(tx, id, account.phaseIndex);
             const mayAdvance = !kycBlocksFundedEntry(
                 firm,
-                await kycVerifiedOf(tx, account.userId),
+                await kycVerifiedOf(tx, account.userId)
             );
             const settled = applyFills(
                 account,
                 newFills,
                 product,
                 firm.dailyClose,
-                newFills[newFills.length - 1].ts,
+                lastFill.ts,
                 prior,
-                mayAdvance,
+                mayAdvance
             );
             await tx
                 .insert(fills)
@@ -286,14 +303,16 @@ async function settleFills(
                 tx,
                 id,
                 account.phaseIndex,
-                newFills[newFills.length - 1].ts,
-                settled.breaches,
+                lastFill.ts,
+                settled.breaches
             );
             recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
-        },
+        }
     );
-    if (out.isErr()) return err(out.error);
+    if (out.isErr()) {
+        return err(out.error);
+    }
     await runCloses(bridgeOf, out.value.account, out.value.closes);
     return ok(out.value.account);
 }

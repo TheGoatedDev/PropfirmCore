@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { kycStatusSchema, setKycBodySchema } from "@propfirmcore/contracts/kyc";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
@@ -47,7 +48,9 @@ export function mountKyc(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (!roleHasPermission(roleOf(session.user), "kyc", "write")) {
                 throw new Problem(403);
             }
@@ -55,6 +58,6 @@ export function mountKyc(app: OpenAPIHono<AppEnv>) {
             const { kycVerified } = c.req.valid("json");
             orProblem(await kyc.setVerified(id, kycVerified));
             return c.json({ id, kycVerified }, 200);
-        },
+        }
     );
 }

@@ -91,7 +91,7 @@ export type SnapshotWire = z.infer<typeof snapshotWireSchema>;
 
 export function snapshotToWire<S extends Snapshot>(
     snapshot: S,
-    currency: string,
+    currency: string
 ): S & SnapshotWire {
     const cur = currency.toUpperCase();
     return {
@@ -110,7 +110,7 @@ export function snapshotToWire<S extends Snapshot>(
 
 /** Wire snapshot back to major units; `currency` is dropped. */
 export function snapshotFromWire<S extends SnapshotWire>(
-    wire: S,
+    wire: S
 ): Omit<S, "currency"> {
     const { currency, ...rest } = wire;
     return {

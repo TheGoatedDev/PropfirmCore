@@ -30,7 +30,7 @@ describe("getBridge", () => {
         const bridge = getBridge(
             firm,
             "w",
-            new Map([["w", { hasIngestKey: false, bridgeKey: "bk" }]]),
+            new Map([["w", { hasIngestKey: false, bridgeKey: "bk" }]])
         );
         await bridge?.freeze(account);
         const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
@@ -38,8 +38,8 @@ describe("getBridge", () => {
         expect(
             new Webhook("bk", { format: "raw" }).verify(
                 init.body as string,
-                headers,
-            ),
+                headers
+            )
         ).toMatchObject({ type: "account.frozen" });
         // The key signs; it never travels.
         expect(headers).not.toHaveProperty("Authorization");
@@ -70,10 +70,10 @@ describe("getBridge", () => {
                         bridgeDisabledAt: new Date(),
                     },
                 ],
-            ]),
+            ])
         );
         await expect(bridge?.freeze(account)).rejects.toThrow(
-            "bridge disabled",
+            "bridge disabled"
         );
         expect(fetchMock).not.toHaveBeenCalled();
     });

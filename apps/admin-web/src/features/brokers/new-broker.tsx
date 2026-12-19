@@ -24,19 +24,19 @@ export function NewBroker() {
                 | { brokers: { id: string }[] }
                 | undefined;
             const created = data.brokers.find(
-                (b) => !prev?.brokers.some((x) => x.id === b.id),
+                (b) => !prev?.brokers.some((x) => x.id === b.id)
             );
             qc.setQueryData(getFirmQueryKey(), data);
-            if (!created) return;
+            if (!created) {
+                return;
+            }
             void rotateIngestKey(created.id)
                 .then((key) => {
                     reveal(created.id, key);
                     void qc.invalidateQueries({ predicate: byUrl("/firm") });
                 })
                 .catch((err: unknown) =>
-                    setError(
-                        errorMessage(err, "Could not generate ingest key"),
-                    ),
+                    setError(errorMessage(err, "Could not generate ingest key"))
                 )
                 .finally(() => {
                     void navigate({
@@ -52,8 +52,8 @@ export function NewBroker() {
         <div>
             <BrokerForm
                 broker={emptyBroker()}
+                onSave={save.mutate}
                 saving={save.isPending}
-                onSave={(next) => save.mutate(next)}
             />
         </div>
     );

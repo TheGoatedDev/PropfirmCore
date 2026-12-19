@@ -24,7 +24,9 @@ export function FirmPage() {
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
-    if (firm.isPending) return <p>Loading</p>;
+    if (firm.isPending) {
+        return <p>Loading</p>;
+    }
     if (firm.isError || !firm.data) {
         return <p>{errorMessage(firm.error, "Could not load firm")}</p>;
     }
@@ -33,8 +35,8 @@ export function FirmPage() {
         <div data-testid="firm-heading">
             <FirmSettingsForm
                 firm={firm.data}
+                onSave={save.mutate}
                 saving={save.isPending}
-                onSave={(next) => save.mutate(next)}
             />
         </div>
     );

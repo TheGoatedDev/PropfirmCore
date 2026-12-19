@@ -2,17 +2,21 @@
 import { spawn, spawnSync } from "node:child_process";
 import { startEdge } from "./edge.ts";
 
-const app = process.argv[2];
+const [, , app] = process.argv;
 const listen = Number(process.argv[3]);
 const api = Number(process.env.API_PORT ?? 3000);
 const web = listen + 1000;
-if (!app || !listen) throw new Error("usage: serve-web <app> <port>");
+if (!(app && listen)) {
+    throw new Error("usage: serve-web <app> <port>");
+}
 
 const filter = `@propfirmcore/${app}`;
 const build = spawnSync("pnpm", ["--filter", filter, "build"], {
     stdio: "inherit",
 });
-if (build.status) process.exit(build.status);
+if (build.status) {
+    process.exit(build.status);
+}
 
 const server = spawn("pnpm", ["--filter", filter, "start"], {
     env: {

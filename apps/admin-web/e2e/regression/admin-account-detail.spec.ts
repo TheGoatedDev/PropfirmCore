@@ -1,5 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
+
+const INSPECT_TESTID = /^trading-account-inspect-/u;
+const ACCOUNT_URL = /\/trading-accounts\/[^/]+$/u;
 
 async function signInAdmin(page: Page) {
     await page.goto(`${adminUrl}/signin`);
@@ -32,38 +36,38 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     await admin.getByTestId("nav-payments").click();
     // Routes load lazily: wait for the page before using its filter.
     await expect(
-        admin.getByRole("navigation", { name: "breadcrumb" }),
+        admin.getByRole("navigation", { name: "breadcrumb" })
     ).toContainText("Payments");
     await admin.getByTestId("table-filter").fill(paymentId ?? "");
     const completed = admin.waitForResponse(
-        (r) => r.url().includes("/complete") && r.ok(),
+        (r) => r.url().includes("/complete") && r.ok()
     );
     await admin.getByTestId(`payment-complete-${paymentId}`).click();
     await admin.getByTestId("confirm-dialog-confirm").click();
     await completed;
 
     await trader.reload();
-    await trader.getByTestId(/^trading-account-inspect-/).click();
-    await expect(trader).toHaveURL(/\/trading-accounts\/[^/]+$/);
+    await trader.getByTestId(INSPECT_TESTID).click();
+    await expect(trader).toHaveURL(ACCOUNT_URL);
     const id = new URL(trader.url()).pathname.split("/").pop() ?? "";
 
     await admin.getByTestId("nav-trading-accounts").click();
     // Routes load lazily: wait for the page before using its filter.
     await expect(
-        admin.getByRole("navigation", { name: "breadcrumb" }),
+        admin.getByRole("navigation", { name: "breadcrumb" })
     ).toContainText("Trading accounts");
     await admin.getByTestId("table-filter").fill(id);
-    await expect(admin).toHaveURL(new RegExp(`[?&]q=${id}`));
+    await expect(admin).toHaveURL(new RegExp(`[?&]q=${id}`, "u"));
     await admin.getByTestId(`account-inspect-${id}`).click();
-    await expect(admin).toHaveURL(new RegExp(`/trading-accounts/${id}$`));
+    await expect(admin).toHaveURL(new RegExp(`/trading-accounts/${id}$`, "u"));
 
     await expect(admin.getByTestId("account-detail-status")).toHaveText(
-        "Active",
+        "Active"
     );
     await expect(admin.getByTestId("account-breaches-empty")).toBeVisible();
 
     const resynced = admin.waitForResponse(
-        (r) => r.url().endsWith(`/${id}/resync-ruleset`) && r.ok(),
+        (r) => r.url().endsWith(`/${id}/resync-ruleset`) && r.ok()
     );
     await admin.getByTestId("account-resync").click();
     await resynced;
@@ -71,7 +75,7 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     await admin.getByTestId("account-fail").click();
     await admin.getByTestId("confirm-dialog-confirm").click();
     await expect(admin.getByTestId("account-detail-status")).toHaveText(
-        "Failed",
+        "Failed"
     );
     await expect(admin.getByTestId("account-pass")).toBeDisabled();
 });

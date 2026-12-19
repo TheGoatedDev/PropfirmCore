@@ -1,6 +1,6 @@
 import { z } from "zod";
+import type { BrandToken } from "./theme.ts";
 import {
-    type BrandToken,
     brandTokens,
     colorModes,
     contrastIssues,
@@ -12,8 +12,12 @@ export * from "./theme.ts";
 
 /** https, or a same-origin path. Never `data:`, `http:` or `javascript:`. */
 export function isAssetUrl(value: string): boolean {
-    if (value.includes("\\")) return false;
-    if (value.startsWith("/")) return !value.startsWith("//");
+    if (value.includes("\\")) {
+        return false;
+    }
+    if (value.startsWith("/")) {
+        return !value.startsWith("//");
+    }
     try {
         return new URL(value).protocol === "https:";
     } catch {
@@ -23,13 +27,14 @@ export function isAssetUrl(value: string): boolean {
 
 export const hexSchema = z
     .string()
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a #rrggbb colour");
 
 /** Overrides for one mode. Unknown token names are refused. */
 export const tokenMapSchema = z.strictObject(
     Object.fromEntries(brandTokens.map((t) => [t, hexSchema.optional()])) as {
         [K in BrandToken]: z.ZodOptional<typeof hexSchema>;
-    },
+    }
 );
 
 export const assetUrlSchema = z
@@ -47,7 +52,7 @@ export const brandSchema = z.object({
     color: hexSchema
         .optional()
         .describe(
-            "Brand colour. Brand, primary and ring derive from it in both modes.",
+            "Brand colour. Brand, primary and ring derive from it in both modes."
         ),
     defaultMode: z
         .enum(colorModes)
@@ -60,7 +65,7 @@ export const brandSchema = z.object({
         })
         .optional()
         .describe(
-            "Per-mode overrides, applied after the colour. Status colours are not here.",
+            "Per-mode overrides, applied after the colour. Status colours are not here."
         ),
     radius: z
         .number()
@@ -92,7 +97,7 @@ export const brandViewSchema = z.object({
             radius: z.string().nullable(),
         })
         .describe(
-            "CSS custom properties (without --) over the shipped theme, per mode.",
+            "CSS custom properties (without --) over the shipped theme, per mode."
         ),
 });
 

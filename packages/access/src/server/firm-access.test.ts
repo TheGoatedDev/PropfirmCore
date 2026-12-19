@@ -6,7 +6,7 @@ function fakeAuth(linkAccount: () => Promise<unknown>) {
         findUserByEmail: vi.fn(async () => null),
         createUser: vi.fn(async () => ({ id: "u1" })),
         linkAccount: vi.fn(linkAccount),
-        deleteUser: vi.fn(async () => {}),
+        deleteUser: vi.fn(async () => undefined),
     };
     const ctx = { internalAdapter, password: { hash: async () => "hashed" } };
     return {
@@ -21,9 +21,9 @@ const input = { email: "A@x.com", name: "A", password: "pw", role: "trader" };
 
 describe("createStaffUser", () => {
     it("removes the user when the credential row fails", async () => {
-        const { auth, internalAdapter } = fakeAuth(async () => {
-            throw new Error("db down");
-        });
+        const { auth, internalAdapter } = fakeAuth(() =>
+            Promise.reject(new Error("db down"))
+        );
         await expect(createStaffUser(auth, input)).rejects.toThrow("db down");
         expect(internalAdapter.deleteUser).toHaveBeenCalledWith("u1");
     });
@@ -35,7 +35,7 @@ describe("createStaffUser", () => {
         });
         expect(internalAdapter.createUser).toHaveBeenCalledWith(
             { email: "a@x.com", name: "A", role: "trader" },
-            { method: "admin" },
+            { method: "admin" }
         );
         expect(internalAdapter.deleteUser).not.toHaveBeenCalled();
     });
@@ -46,7 +46,7 @@ describe("createStaffUser", () => {
             id: "u0",
         } as never);
         expect((await createStaffUser(auth, input))._unsafeUnwrapErr()).toBe(
-            "exists",
+            "exists"
         );
         expect(internalAdapter.createUser).not.toHaveBeenCalled();
     });

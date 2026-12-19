@@ -10,14 +10,15 @@ import {
     waitHealth,
     waitWorker,
 } from "@propfirmcore/test-utils/vitest-global-setup";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it as test } from "vitest";
 
 // Its own Postgres, NATS, API and worker: the reset wipes every table.
 const port = "3110";
 const origin = `http://localhost:${port}`;
 const base = `${origin}/v1`;
 let env: NodeJS.ProcessEnv;
-let stop: () => Promise<void>;
+// Unset if beforeAll fails before starting the processes.
+let stop: (() => Promise<void>) | undefined;
 
 beforeAll(async () => {
     const infra = await startInfra();
@@ -56,9 +57,9 @@ function reset(extra: NodeJS.ProcessEnv = {}) {
                         status: err ? Number(err.code ?? 1) : 0,
                         stdout,
                         stderr,
-                    }),
+                    })
             );
-        },
+        }
     );
 }
 
@@ -77,44 +78,48 @@ async function signIn(email: string, password: string) {
 
 async function get<T>(path: string, cookie: string): Promise<T> {
     const res = await fetch(`${base}${path}`, { headers: { origin, cookie } });
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(res.ok, `${path}: ${res.status}`).toBe(true);
     return res.json() as Promise<T>;
 }
 
-type Page<T> = { data: T[] };
-type Account = {
+interface Page<T> {
+    data: T[];
+}
+interface Account {
     id: string;
-    status: string;
     phaseIndex: number;
+    status: string;
     userId: string;
-};
+}
 
 async function shape() {
     const admin = await signIn("admin@example.com", "changeme");
+    // biome-ignore lint/suspicious/noMisplacedAssertion: test helper, only called inside test bodies
     expect(admin.ok).toBe(true);
     const users = await get<Page<{ email: string }>>(
         "/users?limit=100",
-        admin.cookie,
+        admin.cookie
     );
     const accounts = await get<Page<Account>>(
         "/trading-accounts?limit=100",
-        admin.cookie,
+        admin.cookie
     );
     const payments = await get<Page<{ status: string }>>(
         "/payments?limit=100",
-        admin.cookie,
+        admin.cookie
     );
     const payouts = await get<Page<{ status: string }>>(
         "/payouts?limit=100",
-        admin.cookie,
+        admin.cookie
     );
     const breaches = await Promise.all(
         accounts.data.map((a) =>
             get<Page<{ severity?: string }>>(
                 `/trading-accounts/${a.id}/breaches`,
-                admin.cookie,
-            ).then((b) => b.data.length),
-        ),
+                admin.cookie
+            ).then((b) => b.data.length)
+        )
     );
     return {
         users: users.data.map((u) => u.email).sort(),
@@ -129,7 +134,7 @@ async function shape() {
     };
 }
 
-it("refuses without DEMO_RESET=enabled and changes nothing", async () => {
+test("refuses without DEMO_RESET=enabled and changes nothing", async () => {
     const before = await shape();
     const out = await reset({ DEMO_RESET: undefined });
     expect(out.status).not.toBe(0);
@@ -137,7 +142,7 @@ it("refuses without DEMO_RESET=enabled and changes nothing", async () => {
     expect(await shape()).toEqual(before);
 }, 60_000);
 
-it("wipes and reseeds the demo set, the same every run", async () => {
+test("wipes and reseeds the demo set, the same every run", async () => {
     // Junk that the reset must remove.
     await fetch(`${base}/auth/sign-up/email`, {
         method: "POST",

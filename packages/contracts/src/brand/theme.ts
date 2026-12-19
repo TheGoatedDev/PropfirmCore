@@ -102,16 +102,16 @@ export const defaultTokens: Record<ThemeMode, Record<Token, string>> = {
 };
 
 export type TokenMap = Partial<Record<BrandToken, string>>;
-export type ThemeInput = {
+export interface ThemeInput {
     color?: string;
-    tokens?: Partial<Record<ThemeMode, TokenMap>>;
     radius?: number;
-};
-export type Theme = {
-    light: TokenMap;
+    tokens?: Partial<Record<ThemeMode, TokenMap>>;
+}
+export interface Theme {
     dark: TokenMap;
+    light: TokenMap;
     radius: string | null;
-};
+}
 
 const lightText = "#fafafa";
 const darkText = "#0a0a0a";
@@ -119,7 +119,9 @@ const darkText = "#0a0a0a";
 /** The text colour, near white or near black, that reads best on `bg`. */
 export function foregroundFor(bg: string): string {
     const rgb = parseHex(bg);
-    if (!rgb) return darkText;
+    if (!rgb) {
+        return darkText;
+    }
     const light = parseHex(lightText) as NonNullable<
         ReturnType<typeof parseHex>
     >;
@@ -130,7 +132,9 @@ export function foregroundFor(bg: string): string {
 /** Brand, primary and ring for each mode from one hex. Dark mode lifts lightness. */
 export function deriveTokens(color: string): Record<ThemeMode, TokenMap> {
     const rgb = parseHex(color);
-    if (!rgb) return { light: {}, dark: {} };
+    if (!rgb) {
+        return { light: {}, dark: {} };
+    }
     const c = rgbToOklch(rgb);
     const dark = oklchToHex({ ...c, l: Math.min(0.9, Math.max(0.72, c.l)) });
     const set = (hex: string): TokenMap => ({
@@ -155,7 +159,11 @@ export function resolveTheme(input: ThemeInput): Theme {
     };
 }
 
-type Pair = { bg: Token; fg: Token; min: number };
+interface Pair {
+    bg: Token;
+    fg: Token;
+    min: number;
+}
 
 /** Text pairs need 4.5:1; primary and brand against the page need 3:1 (WCAG 2.2 AA). */
 export const contrastPairs: Pair[] = [
@@ -172,19 +180,35 @@ export const contrastPairs: Pair[] = [
     ...statusTokens.map((fg) => ({ bg: "background" as const, fg, min: 4.5 })),
 ];
 
-export type ContrastResult = {
-    mode: ThemeMode;
+export interface ContrastResult {
     bg: Token;
     fg: Token;
-    ratio: number;
     min: number;
+    mode: ThemeMode;
     pass: boolean;
     /** Where to point the error: the override, else the brand colour. */
     path: (string | number)[];
-};
+    ratio: number;
+}
 
 const isBrandToken = (t: Token): t is BrandToken =>
     (brandTokens as readonly string[]).includes(t);
+
+function errorPath(
+    mode: ThemeMode,
+    bg: Token,
+    fg: Token,
+    overridden: Token | undefined,
+    fromColor: boolean
+): (string | number)[] {
+    if (overridden) {
+        return ["tokens", mode, overridden];
+    }
+    if (fromColor) {
+        return ["color"];
+    }
+    return ["tokens", mode, isBrandToken(bg) ? bg : fg];
+}
 
 export function checkContrast(input: ThemeInput): ContrastResult[] {
     const theme = resolveTheme(input);
@@ -195,14 +219,16 @@ export function checkContrast(input: ThemeInput): ContrastResult[] {
         for (const { bg, fg, min } of contrastPairs) {
             const a = parseColor(tokens[bg]);
             const b = parseColor(tokens[fg]);
-            if (!a || !b) continue;
+            if (!(a && b)) {
+                continue;
+            }
             const ratio = contrast(a, b);
             const own = input.tokens?.[mode] ?? {};
             const overridden = [fg, bg].find(
-                (t) => isBrandToken(t) && own[t] !== undefined,
+                (t) => isBrandToken(t) && own[t] !== undefined
             );
             const fromColor = [fg, bg].some(
-                (t) => isBrandToken(t) && derived?.[mode][t] !== undefined,
+                (t) => isBrandToken(t) && derived?.[mode][t] !== undefined
             );
             out.push({
                 mode,
@@ -211,11 +237,7 @@ export function checkContrast(input: ThemeInput): ContrastResult[] {
                 ratio,
                 min,
                 pass: ratio >= min,
-                path: overridden
-                    ? ["tokens", mode, overridden]
-                    : fromColor
-                      ? ["color"]
-                      : ["tokens", mode, isBrandToken(bg) ? bg : fg],
+                path: errorPath(mode, bg, fg, overridden, fromColor),
             });
         }
     }
@@ -233,7 +255,7 @@ export function contrastMessage(r: ContrastResult): string {
 
 /** Every pair that fails, as Zod issue inputs. */
 export function contrastIssues(
-    input: ThemeInput,
+    input: ThemeInput
 ): { path: (string | number)[]; message: string }[] {
     return checkContrast(input)
         .filter((r) => !r.pass)

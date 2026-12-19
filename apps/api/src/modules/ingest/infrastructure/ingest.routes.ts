@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import {
     fillsAcceptedSchema,
     ingestFillsBodySchema,
@@ -57,9 +58,9 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
             }
             return c.json(
                 tradingAccountToWire(account, firm.checkout.currency),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -104,7 +105,7 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                     422,
                     "currency_mismatch",
                     `Send money in ${currency}, the firm's currency.`,
-                    [{ path: "currency", message: `Expected ${currency}.` }],
+                    [{ path: "currency", message: `Expected ${currency}.` }]
                 );
             }
             const body = snapshotFromWire(wire);
@@ -120,11 +121,11 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                     (err) => {
                         event.exception(err);
                         return "ingest_unavailable" as const;
-                    },
-                )(),
+                    }
+                )()
             );
             return c.json({ accountId: id, externalId: body.externalId }, 202);
-        },
+        }
     );
 
     app.openapi(
@@ -182,16 +183,16 @@ export function mountIngest(app: OpenAPIHono<AppEnv>) {
                     (err) => {
                         event.exception(err);
                         return "ingest_unavailable" as const;
-                    },
-                )(),
+                    }
+                )()
             );
             return c.json(
                 {
                     accountId: id,
                     externalIds: body.fills.map((f) => f.externalId),
                 },
-                202,
+                202
             );
-        },
+        }
     );
 }

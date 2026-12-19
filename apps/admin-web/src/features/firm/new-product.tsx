@@ -24,7 +24,7 @@ export function NewProduct() {
                 | { products: { id: string }[] }
                 | undefined;
             const created = data.products.find(
-                (p) => !prev?.products.some((x) => x.id === p.id),
+                (p) => !prev?.products.some((x) => x.id === p.id)
             );
             qc.setQueryData(getFirmQueryKey(), data);
             if (created) {
@@ -37,7 +37,9 @@ export function NewProduct() {
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
-    if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
+    if (firm.isPending) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
     if (firm.isError || !firm.data) {
         return (
             <EmptyNote>
@@ -49,10 +51,10 @@ export function NewProduct() {
     return (
         <div>
             <ProductForm
-                product={emptyProduct()}
                 brokers={firm.data.brokers}
+                onSave={save.mutate}
+                product={emptyProduct()}
                 saving={save.isPending}
-                onSave={(next) => save.mutate(next)}
             />
         </div>
     );

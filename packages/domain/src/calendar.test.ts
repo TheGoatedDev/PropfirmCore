@@ -7,11 +7,11 @@ describe("tradingDayKey", () => {
     it("rolls at the close in the firm zone, across a DST change", () => {
         // 16:30 EST, before the close.
         expect(tradingDayKey("2026-03-07T21:30:00.000Z", ny)).toBe(
-            "2026-03-07",
+            "2026-03-07"
         );
         // 17:30 EDT, the day DST starts: after the close.
         expect(tradingDayKey("2026-03-08T21:30:00.000Z", ny)).toBe(
-            "2026-03-09",
+            "2026-03-09"
         );
     });
 
@@ -21,7 +21,7 @@ describe("tradingDayKey", () => {
             tradingDayKey("2026-03-07T21:30:00.000Z", {
                 tz: "Not/AZone",
                 time: "17:00",
-            }),
+            })
         ).toThrow("bad ts");
     });
 });

@@ -22,9 +22,9 @@ const admin = {
     email: env.BOOTSTRAP_ADMIN_EMAIL,
     password: env.BOOTSTRAP_ADMIN_PASSWORD,
 };
-if (!admin.email || !admin.password) {
+if (!(admin.email && admin.password)) {
     log.error(
-        "BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required",
+        "BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required"
     );
     process.exit(2);
 }
@@ -39,13 +39,14 @@ try {
         async () => {
             // Migrations live in the drizzle schema and stay.
             const tables = await db.execute<{ t: string }>(
-                sql`select quote_ident(tablename) as t from pg_tables where schemaname = 'public'`,
+                sql`select quote_ident(tablename) as t from pg_tables where schemaname = 'public'`
             );
             const list = tables.rows.map((r) => r.t).join(", ");
-            if (list)
+            if (list) {
                 await db.execute(
-                    sql.raw(`truncate ${list} restart identity cascade`),
+                    sql.raw(`truncate ${list} restart identity cascade`)
                 );
+            }
 
             await ensureFirm(db, env.FIRM_CONFIG_PATH);
             const auth = createAuth(db, {
@@ -72,7 +73,7 @@ try {
                 "app.payout.count": seeded.payouts,
             });
             log.info(seeded, "demo reset done");
-        },
+        }
     );
 } finally {
     await pool.end();

@@ -17,11 +17,11 @@ export const testAppEnv = {
     FIRM_CONFIG_PATH: "@propfirmcore/config/firm.example.json",
 };
 
-export type Infra = {
+export interface Infra {
     databaseUrl: string;
     natsUrl: string;
     stop: () => Promise<void>;
-};
+}
 
 export async function startInfra(): Promise<Infra> {
     const pg = await new PostgreSqlContainer("postgres:17-alpine")

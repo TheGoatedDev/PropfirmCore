@@ -1,5 +1,6 @@
 import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
-import { type Brand, brandView } from "@propfirmcore/contracts/brand";
+import type { Brand } from "@propfirmcore/contracts/brand";
+import { brandView } from "@propfirmcore/contracts/brand";
 import type { FirmView } from "@propfirmcore/contracts/firm";
 import { useSetBrand } from "@propfirmcore/ui/components/brand";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,17 +24,19 @@ export function BrandingPage() {
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
-    if (firm.isPending) return <p>Loading</p>;
+    if (firm.isPending) {
+        return <p>Loading</p>;
+    }
     if (firm.isError || !firm.data) {
         return <p>{errorMessage(firm.error, "Could not load firm")}</p>;
     }
 
     return (
         <BrandingForm
-            name={firm.data.name}
             brand={firm.data.brand}
+            name={firm.data.name}
+            onSave={save.mutate}
             saving={save.isPending}
-            onSave={(next) => save.mutate(next)}
         />
     );
 }

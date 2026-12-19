@@ -1,13 +1,13 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { applyPayout } from "@propfirmcore/domain";
 
-export type MockBook = {
+export interface MockBook {
     account: TradingAccount;
     /** The firm currency the API sent; snapshots go back in its minor units. */
     currency?: string;
     frozen: boolean;
     seq: number;
-};
+}
 
 export type BridgeAction =
     | { action: "withdraw"; accountId: string; amount: number }
@@ -66,16 +66,20 @@ export function applyAction(book: MockBook, body: BridgeAction): void {
             return;
         case "closePosition":
             return;
+        default:
+            return;
     }
 }
 
 export function nextExternalId(book: MockBook): string {
-    book.seq++;
+    book.seq += 1;
     return `${book.account.id}-${book.seq}`;
 }
 
 export function drift(book: MockBook): void {
-    if (book.frozen) return;
+    if (book.frozen) {
+        return;
+    }
     const d = (Math.random() - 0.45) * 10;
     book.account = {
         ...book.account,

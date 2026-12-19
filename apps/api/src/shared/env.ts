@@ -15,13 +15,13 @@ export const env = createEnv({
         CORS_ORIGINS: z
             .string()
             .default(
-                "http://localhost:5173,http://localhost:5174,http://localhost:8081",
+                "http://localhost:5173,http://localhost:5174,http://localhost:8081"
             )
             .transform((s) =>
                 s
                     .split(",")
                     .map((o) => o.trim())
-                    .filter(Boolean),
+                    .filter(Boolean)
             )
             .pipe(z.array(z.url())),
         /** Public origin that serves /problems/<code>; defaults to BETTER_AUTH_URL. */

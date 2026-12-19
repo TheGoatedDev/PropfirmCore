@@ -53,10 +53,10 @@ describe("byUrl", () => {
         expect(
             match({
                 queryKey: getTradingAccountQueryKey({ path: { id: "a" } }),
-            }),
+            })
         ).toBe(true);
         expect(match({ queryKey: [{ url: "/trading-accounts-x" }] })).toBe(
-            false,
+            false
         );
         expect(match({ queryKey: ["trading-accounts"] })).toBe(false);
     });
@@ -72,9 +72,9 @@ describe("fetchAll", () => {
             b: { data: [3], nextCursor: null },
         };
         const seen: (string | undefined)[] = [];
-        const rows = await fetchAll(async (cursor) => {
+        const rows = await fetchAll((cursor) => {
             seen.push(cursor);
-            return pages[cursor ?? "start"];
+            return Promise.resolve(pages[cursor ?? "start"]);
         });
         expect(rows).toEqual([1, 2, 3]);
         expect(seen).toEqual([undefined, "b"]);
@@ -96,15 +96,17 @@ describe("configureApiClient link", () => {
             },
         });
         client.setConfig({
-            transport: async (request) => {
+            transport: (request) => {
                 seen.push(request.headers);
-                return Response.json(problem, {
-                    status: 404,
-                    headers: {
-                        "content-type": "application/problem+json",
-                        "x-request-id": "req-1",
-                    },
-                });
+                return Promise.resolve(
+                    Response.json(problem, {
+                        status: 404,
+                        headers: {
+                            "content-type": "application/problem+json",
+                            "x-request-id": "req-1",
+                        },
+                    })
+                );
             },
         });
         await getFirm().catch(() => undefined);

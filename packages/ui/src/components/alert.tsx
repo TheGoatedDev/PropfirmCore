@@ -1,5 +1,6 @@
 import { cn } from "@propfirmcore/ui/lib/utils";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import type * as React from "react";
 
 const alertVariants = cva(
@@ -17,7 +18,7 @@ const alertVariants = cva(
         defaultVariants: {
             variant: "default",
         },
-    },
+    }
 );
 
 function Alert({
@@ -27,9 +28,9 @@ function Alert({
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
     return (
         <div
+            className={cn(alertVariants({ variant }), className)}
             data-slot="alert"
             role="alert"
-            className={cn(alertVariants({ variant }), className)}
             {...props}
         />
     );
@@ -38,11 +39,11 @@ function Alert({
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
     return (
         <div
-            data-slot="alert-title"
             className={cn(
-                "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
-                className,
+                "[&_a]:hover:text-foreground font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3",
+                className
             )}
+            data-slot="alert-title"
             {...props}
         />
     );
@@ -54,11 +55,11 @@ function AlertDescription({
 }: React.ComponentProps<"div">) {
     return (
         <div
-            data-slot="alert-description"
             className={cn(
-                "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
-                className,
+                "text-muted-foreground [&_a]:hover:text-foreground text-sm text-balance md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_p:not(:last-child)]:mb-4",
+                className
             )}
+            data-slot="alert-description"
             {...props}
         />
     );
@@ -67,8 +68,8 @@ function AlertDescription({
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
     return (
         <div
-            data-slot="alert-action"
             className={cn("absolute top-2 right-2", className)}
+            data-slot="alert-action"
             {...props}
         />
     );

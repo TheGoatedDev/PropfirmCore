@@ -39,24 +39,25 @@ const named = (name: string) => finished.find((s) => s.name === name);
 
 beforeAll(() => {
     context.setGlobalContextManager(
-        new AsyncLocalStorageContextManager().enable(),
+        new AsyncLocalStorageContextManager().enable()
     );
     propagation.setGlobalPropagator(new W3CTraceContextPropagator());
     trace.setGlobalTracerProvider(provider);
 });
+beforeEach(() => spans.reset());
 afterAll(() => {
     trace.disable();
     propagation.disable();
     context.disable();
 });
-beforeEach(() => spans.reset());
 
 describe("wide event", () => {
     it("event.set inside a child span writes to the root", async () => {
         await withEvent("job settle", { "app.job.name": "settle" }, () =>
-            businessSpan("settle", async () => {
+            businessSpan("settle", () => {
                 event.set({ "app.trading_account.id": "a1" });
-            }),
+                return Promise.resolve();
+            })
         );
         await flush();
         expect(named("job settle")?.attributes).toMatchObject({
@@ -64,13 +65,14 @@ describe("wide event", () => {
             "app.trading_account.id": "a1",
         });
         expect(named("settle")?.attributes["app.trading_account.id"]).toBe(
-            undefined,
+            undefined
         );
     });
 
     it("drops unknown values instead of writing empty fields", async () => {
-        await withEvent("job x", {}, async () => {
+        await withEvent("job x", {}, () => {
             event.set({ "user.id": undefined, "app.client.version": "" });
+            return Promise.resolve();
         });
         await flush();
         expect(named("job x")?.attributes).toEqual({});
@@ -78,9 +80,9 @@ describe("wide event", () => {
 
     it("a thrown error fails the event", async () => {
         await expect(
-            withEvent("job boom", {}, async () => {
-                throw new RangeError("boom");
-            }),
+            withEvent("job boom", {}, () =>
+                Promise.reject(new RangeError("boom"))
+            )
         ).rejects.toThrow("boom");
         await flush();
         const root = named("job boom");
@@ -91,8 +93,8 @@ describe("wide event", () => {
 
     it("rolls up DB and outbound HTTP child spans", async () => {
         const tracer = trace.getTracer("test");
-        await withEvent("job r", {}, async () => {
-            for (let i = 0; i < 2; i++) {
+        await withEvent("job r", {}, () => {
+            for (let i = 0; i < 2; i += 1) {
                 tracer
                     .startSpan("SELECT", {
                         kind: SpanKind.CLIENT,
@@ -106,6 +108,7 @@ describe("wide event", () => {
                     attributes: { "http.request.method": "GET" },
                 })
                 .end();
+            return Promise.resolve();
         });
         await flush();
         expect(named("job r")?.attributes).toMatchObject({
@@ -116,9 +119,10 @@ describe("wide event", () => {
 
     it("links a job run to the request that enqueued it", async () => {
         let carrier: Record<string, string> = {};
-        await withEvent("request", {}, async () => {
+        await withEvent("request", {}, () => {
             event.set({ "app.request.id": "req-1", "user.id": "u1" });
             carrier = injectLink();
+            return Promise.resolve();
         });
         const { links, fields } = linkFrom(carrier);
         await withEvent("job linked", fields, async () => undefined, links);
@@ -129,10 +133,10 @@ describe("wide event", () => {
             "user.id": "u1",
         });
         expect(job?.links[0]?.context.traceId).toBe(
-            named("request")?.spanContext().traceId,
+            named("request")?.spanContext().traceId
         );
         expect(job?.spanContext().traceId).not.toBe(
-            named("request")?.spanContext().traceId,
+            named("request")?.spanContext().traceId
         );
     });
 });

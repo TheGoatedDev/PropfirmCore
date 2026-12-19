@@ -1,22 +1,23 @@
 {
-    "name": "@propfirmcore/domain",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "dependencies": {
-        "@date-fns/tz": "catalog:",
-        "@propfirmcore/contracts": "workspace:*",
-        "date-fns": "catalog:"
-    },
-    "devDependencies": {
-        "typescript": "catalog:"
-    }
+  "name": "@propfirmcore/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@date-fns/tz": "catalog:",
+    "@propfirmcore/contracts": "workspace:*",
+    "date-fns": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
 }

@@ -7,7 +7,8 @@ import {
 import { ConfirmProvider } from "@propfirmcore/ui/components/confirm-dialog";
 import { Toaster } from "@propfirmcore/ui/components/sonner";
 import { ThemeProvider } from "@propfirmcore/ui/components/theme-provider";
-import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
     createRootRouteWithContext,
@@ -54,6 +55,7 @@ function Shell({ children }: { children: ReactNode }) {
             <head>
                 <HeadContent />
                 <script
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed pre-hydration mode script; the only input is JSON.stringify'd defaultMode enum
                     dangerouslySetInnerHTML={{
                         __html: modeScript(brand?.defaultMode ?? "system"),
                     }}

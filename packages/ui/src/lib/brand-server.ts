@@ -1,4 +1,5 @@
-import { type BrandView, brandViewSchema } from "@propfirmcore/contracts/brand";
+import type { BrandView } from "@propfirmcore/contracts/brand";
+import { brandViewSchema } from "@propfirmcore/contracts/brand";
 import { event } from "@propfirmcore/telemetry";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -36,10 +37,14 @@ export function createBrandSource({
             const res = await fetch(`${url}/v1/firm/brand`, {
                 signal: AbortSignal.timeout(timeoutMs),
             });
-            if (!res.ok) return null;
+            if (!res.ok) {
+                return null;
+            }
             // Validated: its values end up inside the HTML.
             const parsed = brandViewSchema.safeParse(await res.json());
-            if (!parsed.success) return null;
+            if (!parsed.success) {
+                return null;
+            }
             hit = { at: now(), brand: parsed.data };
             return parsed.data;
         } catch {

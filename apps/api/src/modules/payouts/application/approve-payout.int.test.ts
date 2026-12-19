@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const ingest = { Authorization: "Bearer dev" };
@@ -11,10 +11,10 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -41,7 +41,7 @@ function fill(ts: string, id: string) {
         side: "buy" as const,
         ts,
         multiplier: 100_000,
-        tickSize: 0.00001,
+        tickSize: 0.000_01,
         currency: "USD",
     };
 }
@@ -58,7 +58,7 @@ async function account(id: string) {
     }>;
 }
 
-it("approve debit then net snapshot stays active", async () => {
+test("approve debit then net snapshot stays active", async () => {
     const email = `p${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -73,7 +73,7 @@ it("approve debit then net snapshot stays active", async () => {
         { brokerId: "loopback" },
         {
             cookie: trader.cookie,
-        },
+        }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -88,13 +88,13 @@ it("approve debit then net snapshot stays active", async () => {
     const done = await post(
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        { cookie: admin.cookie },
+        { cookie: admin.cookie }
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
         tradingAccount: { id: string };
     };
-    const id = tradingAccount.id;
+    const { id } = tradingAccount;
 
     const snap = await post(
         `/ingest/trading-accounts/${id}/snapshots`,
@@ -106,7 +106,7 @@ it("approve debit then net snapshot stays active", async () => {
             ts: "2026-01-15T16:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(snap.status).toBe(202);
 
@@ -119,7 +119,7 @@ it("approve debit then net snapshot stays active", async () => {
     const fills = await post(
         `/ingest/trading-accounts/${id}/fills`,
         { fills: days.map((ts, i) => fill(ts, `p-f-${Date.now()}-${i}`)) },
-        ingest,
+        ingest
     );
     expect(fills.status).toBe(202);
 
@@ -137,7 +137,7 @@ it("approve debit then net snapshot stays active", async () => {
             ts: "2026-01-16T16:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(fundedSnap.status).toBe(202);
 
@@ -148,7 +148,7 @@ it("approve debit then net snapshot stays active", async () => {
     const req = await post(
         `/trading-accounts/${id}/payouts`,
         { amount: 240_000 },
-        { cookie: trader.cookie },
+        { cookie: trader.cookie }
     );
     expect(req.status).toBe(201);
     const payout = (await req.json()) as {
@@ -179,7 +179,7 @@ it("approve debit then net snapshot stays active", async () => {
             ts: "2026-01-16T16:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(net.status).toBe(202);
 
@@ -189,7 +189,7 @@ it("approve debit then net snapshot stays active", async () => {
                 const a = await account(id);
                 return a.equity === 5_060_000 ? a.status : "";
             },
-            { timeout: 10_000 },
+            { timeout: 10_000 }
         )
         .toBe("active");
 });

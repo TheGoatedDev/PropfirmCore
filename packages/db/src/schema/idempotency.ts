@@ -31,5 +31,5 @@ export const idempotencyKeys = pgTable(
     (t) => [
         primaryKey({ columns: [t.scope, t.key] }),
         index("idempotency_keys_created_at_idx").on(t.createdAt),
-    ],
+    ]
 );

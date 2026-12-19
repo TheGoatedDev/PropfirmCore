@@ -17,7 +17,7 @@ describe("missingInUse", () => {
             missingInUse(cfg, {
                 products: ["50k"],
                 brokers: ["loopback"],
-            }),
+            })
         ).toEqual([]);
     });
 
@@ -26,7 +26,7 @@ describe("missingInUse", () => {
             missingInUse(cfg, {
                 products: ["gone"],
                 brokers: ["x"],
-            }),
+            })
         ).toEqual(["product gone", "broker x"]);
     });
 });
@@ -52,7 +52,7 @@ describe("firmView", () => {
     it("flags which broker keys are set, never the keys", () => {
         const view = firmView(
             cfg,
-            new Map([["loopback", { hasIngestKey: true, bridgeKey: null }]]),
+            new Map([["loopback", { hasIngestKey: true, bridgeKey: null }]])
         );
         expect(view.brokers[0]).toEqual({
             ...cfg.brokers[0],
@@ -76,7 +76,7 @@ describe("firmView", () => {
                         bridgeDisabledAt: at,
                     },
                 ],
-            ]),
+            ])
         );
         expect(view.brokers[0]?.bridgeDisabledAt).toBe(at.toISOString());
     });
@@ -101,15 +101,15 @@ describe("unknownIds", () => {
                         },
                     ],
                 },
-                cfg,
-            ),
+                cfg
+            )
         ).toEqual(["broker nope"]);
     });
 
     it("ignores omitted ids", () => {
         const { id: _, ...broker } = cfg.brokers[0];
         expect(
-            unknownIds({ ...cfg, brokers: [...cfg.brokers, broker] }, cfg),
+            unknownIds({ ...cfg, brokers: [...cfg.brokers, broker] }, cfg)
         ).toEqual([]);
     });
 });
@@ -153,7 +153,7 @@ describe("assembleFirm", () => {
                 p.brokers.map((brokerId) => ({
                     productId: p.id,
                     brokerId,
-                })),
+                }))
             ),
             phases: cfg.products.flatMap((p) =>
                 p.phases.map((ph, idx) => ({
@@ -171,7 +171,7 @@ describe("assembleFirm", () => {
                     weekend: ph.ruleset.weekend ?? null,
                     maxLot: ph.ruleset.maxLot ?? null,
                     minTradingDays: ph.ruleset.minTradingDays,
-                })),
+                }))
             ),
         });
         expect(assembled).toEqual(cfg);

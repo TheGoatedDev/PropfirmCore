@@ -1,9 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
-import {
-    type BridgeEvent,
-    type BridgePayload,
-    bridgeProvisionedSchema,
+import type {
+    BridgeEvent,
+    BridgePayload,
 } from "@propfirmcore/contracts/brokers";
+import { bridgeProvisionedSchema } from "@propfirmcore/contracts/brokers";
 import { toMinor } from "@propfirmcore/contracts/shared";
 import { applyPayout } from "@propfirmcore/domain";
 import {
@@ -17,27 +17,30 @@ import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
 import type { BridgeHealth } from "@/modules/brokers/infrastructure/credentials.ts";
 
 const attempts = 3;
-const timeoutMs = 5_000;
+const timeoutMs = 5000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const retryable = (status: number) => status === 429 || status >= 500;
 
 /** Where a webhook bridge delivers, and how it reports each outcome. */
-export type WebhookTarget = {
-    url: string;
+export interface WebhookTarget {
     /** The Broker the endpoint belongs to. */
     brokerId: string;
-    /** Signing keys: the current one first, then a replaced one in overlap. */
-    keys?: string[];
     currency?: string;
     health?: BridgeHealth;
-};
+    /** Signing keys: the current one first, then a replaced one in overlap. */
+    keys?: string[];
+    url: string;
+}
 
 class DeliveryError extends Error {
+    readonly retry: boolean;
+
     constructor(
         message: string,
-        readonly retry: boolean,
+        { retry, cause }: { retry: boolean; cause?: unknown }
     ) {
-        super(message);
+        super(message, { cause });
+        this.retry = retry;
     }
 }
 
@@ -53,17 +56,20 @@ class DeliveryError extends Error {
  */
 export async function deliver(
     target: WebhookTarget,
-    payloadEvent: BridgeEvent,
+    payloadEvent: BridgeEvent
 ): Promise<Response> {
     const id = `msg_${createId()}`;
     const signers = (target.keys ?? []).map(
-        (k) => new Webhook(k, { format: "raw" }),
+        (k) => new Webhook(k, { format: "raw" })
     );
     const { links, fields } = linkFrom(injectLink());
     const started = Date.now();
     let last: unknown;
-    for (let n = 1; n <= attempts; n++) {
-        if (n > 1) await sleep(250 * 2 ** (n - 2));
+    for (let n = 1; n <= attempts; n += 1) {
+        if (n > 1) {
+            // biome-ignore lint/performance/noAwaitInLoops: retry backoff must wait between attempts
+            await sleep(250 * 2 ** (n - 2));
+        }
         const outcome = await withEvent(
             `webhook ${payloadEvent.type}`,
             {
@@ -86,7 +92,7 @@ export async function deliver(
                     "content-type": "application/json",
                     "webhook-id": id,
                     "webhook-timestamp": String(
-                        Math.floor(now.getTime() / 1000),
+                        Math.floor(now.getTime() / 1000)
                     ),
                 };
                 if (signers.length) {
@@ -106,7 +112,7 @@ export async function deliver(
                     wideEvent.set({ "app.webhook.will_retry": n < attempts });
                     throw new DeliveryError(
                         err instanceof Error ? err.message : String(err),
-                        true,
+                        { retry: true, cause: err }
                     );
                 }
                 wideEvent.set({ "app.webhook.response_status": res.status });
@@ -118,16 +124,18 @@ export async function deliver(
                 wideEvent.set({
                     "app.webhook.will_retry": retry && n < attempts,
                 });
-                throw new DeliveryError(`bridge ${res.status}`, retry);
+                throw new DeliveryError(`bridge ${res.status}`, { retry });
             },
-            links,
+            links
         ).catch((err: unknown) => err);
         if (outcome instanceof Response) {
             await report(target.health?.succeeded());
             return outcome;
         }
         last = outcome;
-        if (outcome instanceof DeliveryError && !outcome.retry) break;
+        if (outcome instanceof DeliveryError && !outcome.retry) {
+            break;
+        }
     }
     await report(target.health?.failed());
     throw last;
@@ -191,9 +199,11 @@ export function createWebhookBridge(target: WebhookTarget): Bridge {
                 },
             });
             const parsed = bridgeProvisionedSchema.safeParse(
-                await res.json().catch(() => null),
+                await res.json().catch(() => null)
             );
-            if (!parsed.success) throw new Error("bridge bad provision");
+            if (!parsed.success) {
+                throw new Error("bridge bad provision");
+            }
             return parsed.data;
         },
         async closePosition(account, positionId) {
@@ -207,12 +217,12 @@ export function createWebhookBridge(target: WebhookTarget): Bridge {
 
 /** A bridge an Admin must re-enable: every call fails without a delivery. */
 export function disabledBridge(brokerId: string): Bridge {
-    const refuse = async (): Promise<never> => {
+    const refuse = (): Promise<never> => {
         wideEvent.set({
             "app.broker.id": brokerId,
             "app.broker.bridge_disabled": true,
         });
-        throw new Error("bridge disabled");
+        return Promise.reject(new Error("bridge disabled"));
     };
     return {
         withdraw: refuse,

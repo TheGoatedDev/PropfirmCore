@@ -16,7 +16,9 @@ function run(script: string) {
         stdio: "inherit",
     });
     child.on("exit", (code) => {
-        if (code) process.exit(code);
+        if (code) {
+            process.exit(code);
+        }
     });
 }
 

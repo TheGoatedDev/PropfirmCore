@@ -1,4 +1,6 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
+
+const currencyCode = /^[A-Z]{3}$/u;
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -9,10 +11,10 @@ function cookie(res: Response): string {
         .join("; ");
 }
 
-async function post(
+function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -28,7 +30,7 @@ async function post(
     });
 }
 
-it("lists trading accounts with page and q", async () => {
+test("lists trading accounts with page and q", async () => {
     const email = `l${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -43,7 +45,7 @@ it("lists trading accounts with page and q", async () => {
         { brokerId: "loopback" },
         {
             cookie: trader.cookie,
-        },
+        }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -58,7 +60,7 @@ it("lists trading accounts with page and q", async () => {
     const done = await post(
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        { cookie: admin.cookie },
+        { cookie: admin.cookie }
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
@@ -78,7 +80,7 @@ it("lists trading accounts with page and q", async () => {
 
     const q = await fetch(
         `${base}/trading-accounts?q=${encodeURIComponent(tradingAccount.id)}`,
-        { headers: { cookie: trader.cookie } },
+        { headers: { cookie: trader.cookie } }
     );
     expect(q.ok).toBe(true);
     const found = (await q.json()) as {
@@ -113,13 +115,22 @@ it("lists trading accounts with page and q", async () => {
         password: "password12",
     });
     expect(other.ok).toBe(true);
-    for (const path of ["", "/fills", "/snapshots", "/breaches", "/payouts"]) {
-        const res = await fetch(
-            `${base}/trading-accounts/${tradingAccount.id}${path}`,
-            { headers: { cookie: cookie(other) } },
-        );
-        expect(res.status, path).toBe(404);
-    }
+    const paths = ["", "/fills", "/snapshots", "/breaches", "/payouts"];
+    const statuses = await Promise.all(
+        paths.map(
+            async (path) =>
+                [
+                    path,
+                    (
+                        await fetch(
+                            `${base}/trading-accounts/${tradingAccount.id}${path}`,
+                            { headers: { cookie: cookie(other) } }
+                        )
+                    ).status,
+                ] as const
+        )
+    );
+    expect(statuses).toEqual(paths.map((path) => [path, 404]));
     const payment = await fetch(`${base}/payments/${bought.payment.id}`, {
         headers: { cookie: cookie(other) },
     });
@@ -138,7 +149,7 @@ it("lists trading accounts with page and q", async () => {
         nextCursor: string | null;
     };
     expect(ownPage.data.map((a) => a.id)).toEqual([tradingAccount.id]);
-    expect(ownPage.data[0]?.currency).toMatch(/^[A-Z]{3}$/);
+    expect(ownPage.data[0]?.currency).toMatch(currencyCode);
     expect(ownPage.nextCursor).toBeNull();
     const theirs = await fetch(`${base}/users/${me.id}/trading-accounts`, {
         headers: { cookie: cookie(other) },

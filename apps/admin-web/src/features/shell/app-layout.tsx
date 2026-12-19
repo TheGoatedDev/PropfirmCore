@@ -27,6 +27,7 @@ import {
     Users,
     Wallet,
 } from "lucide-react";
+import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -51,59 +52,66 @@ export function AppLayout() {
 
     useDocumentTitle(crumbs.at(-1)?.label, name);
 
-    async function handleSignOut() {
+    const handleSignOut = useCallback(async () => {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
-        const { error } = await signOut({ body: {}, throwOnError: false });
-        if (error) {
-            setError(errorMessage(error, "Sign out failed"));
+        const { error: signOutError } = await signOut({
+            body: {},
+            throwOnError: false,
+        });
+        if (signOutError) {
+            setError(errorMessage(signOutError, "Sign out failed"));
             return;
         }
         qc.setQueryData(getMeQueryKey(), null);
         await navigate({ to: "/signin" });
-    }
+    }, [qc, setError, navigate]);
+    const onCrumb = useCallback(
+        (to: string) => void navigate({ to }),
+        [navigate]
+    );
+    const onSignOut = useCallback(() => void handleSignOut(), [handleSignOut]);
+    const logoLabel = brand?.logoUrl ? "Admin" : name;
 
     return (
         <AppShell
-            title={name}
-            user={me}
+            crumbs={crumbs}
             error={error}
-            onSignOut={() => void handleSignOut()}
             logo={
                 <Link
-                    to="/"
                     className="flex min-w-0 items-center gap-2 text-lg font-semibold"
+                    to="/"
                 >
                     <BrandLogo />
-                    <span className="shrink-0">
-                        {brand?.logoUrl ? "Admin" : name}
-                    </span>
+                    <span className="shrink-0">{logoLabel}</span>
                 </Link>
             }
+            onCrumb={onCrumb}
+            onSignOut={onSignOut}
             sidebar={
                 <nav aria-label="Main" className="space-y-1">
                     <Link
-                        to="/"
                         activeOptions={{ exact: true }}
-                        className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                        className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                         data-testid="nav-home"
+                        to="/"
                     >
                         <SidebarItem icon={<House />}>Home</SidebarItem>
                     </Link>
                     {can("firm", "read") && (
                         <Link
-                            to="/firm"
                             activeOptions={{ exact: true }}
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-firm"
+                            to="/firm"
                         >
                             <SidebarItem icon={<Building2 />}>Firm</SidebarItem>
                         </Link>
                     )}
                     {can("firm", "read") && (
                         <Link
-                            to="/firm/branding"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-branding"
+                            to="/firm/branding"
                         >
                             <SidebarItem icon={<Palette />}>
                                 Branding
@@ -112,18 +120,18 @@ export function AppLayout() {
                     )}
                     {can("firm", "read") && (
                         <Link
-                            to="/brokers"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-brokers"
+                            to="/brokers"
                         >
                             <SidebarItem icon={<Cable />}>Brokers</SidebarItem>
                         </Link>
                     )}
                     {can("firm", "read") && (
                         <Link
-                            to="/products"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-products"
+                            to="/products"
                         >
                             <SidebarItem icon={<Package />}>
                                 Products
@@ -132,9 +140,9 @@ export function AppLayout() {
                     )}
                     {can("payment", "list") && (
                         <Link
-                            to="/payments"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-payments"
+                            to="/payments"
                         >
                             <SidebarItem icon={<CreditCard />}>
                                 Payments
@@ -143,9 +151,9 @@ export function AppLayout() {
                     )}
                     {can("payout", "list") && (
                         <Link
-                            to="/payouts"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-payouts"
+                            to="/payouts"
                         >
                             <SidebarItem icon={<Landmark />}>
                                 Payouts
@@ -154,9 +162,9 @@ export function AppLayout() {
                     )}
                     {can("tradingAccount", "list") && (
                         <Link
-                            to="/trading-accounts"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-trading-accounts"
+                            to="/trading-accounts"
                         >
                             <SidebarItem icon={<Wallet />}>
                                 Trading accounts
@@ -165,24 +173,24 @@ export function AppLayout() {
                     )}
                     {can("user", "list") && (
                         <Link
-                            to="/users"
-                            className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                             data-testid="nav-users"
+                            to="/users"
                         >
                             <SidebarItem icon={<Users />}>Users</SidebarItem>
                         </Link>
                     )}
                     <Link
-                        to="/roles"
-                        className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                        className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
                         data-testid="nav-roles"
+                        to="/roles"
                     >
                         <SidebarItem icon={<ShieldCheck />}>Roles</SidebarItem>
                     </Link>
                 </nav>
             }
-            crumbs={crumbs}
-            onCrumb={(to) => void navigate({ to })}
+            title={name}
+            user={me}
         >
             <Outlet />
         </AppShell>
