@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.svg" width="112" alt="">
+
 # PropfirmCore
 
 **Run a prop firm from one codebase: eval and funded phases, accounts settled from broker data, payments in and payouts out.**
