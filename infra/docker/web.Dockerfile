@@ -19,7 +19,14 @@ FROM node:24-alpine
 ARG APP
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
+# Wide events over OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is set (ADR 0023).
+# service.version groups events by deploy:
+# --build-arg GIT_SHA=$(git rev-parse HEAD) --build-arg DEPLOY_ENV=production
+ARG GIT_SHA=unknown
+ARG DEPLOY_ENV=development
+ENV OTEL_SERVICE_NAME=propfirmcore-${APP} \
+    OTEL_RESOURCE_ATTRIBUTES=service.version=${GIT_SHA},deployment.environment.name=${DEPLOY_ENV}
 COPY --from=build --chown=node:node /app/apps/${APP}/.output ./.output
 USER node
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+CMD ["node", "--require", "./.output/instrumentation.cjs", ".output/server/index.mjs"]

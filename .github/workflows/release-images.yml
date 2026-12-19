@@ -36,12 +36,15 @@ jobs:
                       build-args: DEPLOY_ENV=production
                     - name: trader-web
                       dockerfile: infra/docker/web.Dockerfile
-                      build-args: APP=trader-web
+                      build-args: |
+                          APP=trader-web
+                          DEPLOY_ENV=production
                     - name: admin-web
                       dockerfile: infra/docker/web.Dockerfile
                       build-args: |
                           APP=admin-web
                           VITE_BASE=/admin/
+                          DEPLOY_ENV=production
                     - name: mock-broker
                       dockerfile: infra/docker/mock-broker.Dockerfile
                       build-args: ""
