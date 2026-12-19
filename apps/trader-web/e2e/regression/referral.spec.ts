@@ -22,10 +22,14 @@ async function signUp(page: Page) {
     await expect(page).toHaveURL(`${traderUrl}/`);
 }
 
-async function codeOf(page: Page): Promise<string> {
+/** Joins, and returns the code and the link the page tells them to share. */
+async function join(page: Page): Promise<{ code: string; link: string }> {
     await page.getByTestId("nav-affiliate").click();
     await page.getByTestId("affiliate-join").click();
-    return (await page.getByTestId("affiliate-code").textContent()) ?? "";
+    return {
+        code: (await page.getByTestId("affiliate-code").textContent()) ?? "",
+        link: await page.getByTestId("affiliate-link").inputValue(),
+    };
 }
 
 test("the first referral link a visitor opens refers their sign-up", async ({
@@ -43,16 +47,16 @@ test("the first referral link a visitor opens refers their sign-up", async ({
         const first = await browser.newPage();
         await first.goto(`${traderUrl}/signup`);
         await signUp(first);
-        const firstCode = await codeOf(first);
+        const firstRef = await join(first);
 
         const second = await browser.newPage();
         await second.goto(`${traderUrl}/signup`);
         await signUp(second);
-        const secondCode = await codeOf(second);
+        const secondRef = await join(second);
 
-        // A fresh visitor opens the first link, then the second.
+        // A signed-out visitor opens the shared link as given, then the second.
         const visitor = await (await browser.newContext()).newPage();
-        await visitor.goto(`${traderUrl}/signup?ref=${firstCode}`);
+        await visitor.goto(firstRef.link);
         await expect
             .poll(
                 async () =>
@@ -60,8 +64,9 @@ test("the first referral link a visitor opens refers their sign-up", async ({
                         (c) => c.name === "pfc_ref"
                     )?.value
             )
-            .toBe(firstCode);
-        await visitor.goto(`${traderUrl}/signup?ref=${secondCode}`);
+            .toBe(firstRef.code);
+        await visitor.goto(secondRef.link);
+        await visitor.goto(`${traderUrl}/signup`);
         await signUp(visitor);
 
         await first.reload();

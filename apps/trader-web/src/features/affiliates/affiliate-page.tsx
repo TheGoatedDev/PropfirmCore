@@ -51,9 +51,12 @@ import type { FocusEvent } from "react";
 import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
-/** The link an Affiliate shares: any page with `?ref=<code>`. */
+/**
+ * The link an Affiliate shares. Any page reads `?ref=<code>`, but `/` redirects
+ * signed-out visitors before the code is read, so point at sign-up.
+ */
 export function referralLink(origin: string, code: string): string {
-    return `${origin}/?ref=${code}`;
+    return `${origin}/signup?ref=${code}`;
 }
 
 function JoinCard() {
