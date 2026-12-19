@@ -4,9 +4,13 @@ on:
     pull_request:
         types: [opened, synchronize, reopened, ready_for_review]
         # main has no required checks, so a docs-only PR skips the workflow.
+        # The release PR touches only these files, so it starts no run: a run
+        # from github-actions[bot] waits for approval, expires and fails.
         paths-ignore:
             - "**.md"
             - "docs/**"
+            - ".release-please-manifest.json"
+            - "version.txt"
     workflow_dispatch:
 
 permissions:
