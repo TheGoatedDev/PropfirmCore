@@ -8159,6 +8159,11 @@
                                         "minimum": 0,
                                         "exclusiveMinimum": true,
                                         "description": "Integer minor units of the firm currency, such as cents."
+                                    },
+                                    "destinationId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A usable payout destination of yours. Without one, the firm pays by hand."
                                     }
                                 },
                                 "required": [
@@ -8228,6 +8233,34 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bank",
+                                                        "crypto"
+                                                    ]
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "holderName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "label",
+                                                "holderName"
+                                            ]
+                                        },
+                                        "traderName": {
+                                            "type": "string",
+                                            "description": "The trader's account name, to compare with the holder name."
                                         }
                                     },
                                     "required": [
@@ -8238,7 +8271,9 @@
                                         "currency",
                                         "status",
                                         "reason",
-                                        "createdAt"
+                                        "createdAt",
+                                        "destination",
+                                        "traderName"
                                     ]
                                 }
                             }
@@ -8453,6 +8488,34 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "destination": {
+                                                        "type": "object",
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "bank",
+                                                                    "crypto"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "holderName": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kind",
+                                                            "label",
+                                                            "holderName"
+                                                        ]
+                                                    },
+                                                    "traderName": {
+                                                        "type": "string",
+                                                        "description": "The trader's account name, to compare with the holder name."
                                                     }
                                                 },
                                                 "required": [
@@ -8463,7 +8526,9 @@
                                                     "currency",
                                                     "status",
                                                     "reason",
-                                                    "createdAt"
+                                                    "createdAt",
+                                                    "destination",
+                                                    "traderName"
                                                 ]
                                             }
                                         },
@@ -8632,6 +8697,34 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "destination": {
+                                                        "type": "object",
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "bank",
+                                                                    "crypto"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "holderName": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kind",
+                                                            "label",
+                                                            "holderName"
+                                                        ]
+                                                    },
+                                                    "traderName": {
+                                                        "type": "string",
+                                                        "description": "The trader's account name, to compare with the holder name."
                                                     }
                                                 },
                                                 "required": [
@@ -8642,7 +8735,9 @@
                                                     "currency",
                                                     "status",
                                                     "reason",
-                                                    "createdAt"
+                                                    "createdAt",
+                                                    "destination",
+                                                    "traderName"
                                                 ]
                                             }
                                         },
@@ -8706,7 +8801,7 @@
             "get": {
                 "operationId": "exportApprovedPayouts",
                 "summary": "Export approved payouts as CSV",
-                "description": "Every approved payout, oldest first, for the firm's bank batch. Mark each paid once the cash is sent.",
+                "description": "Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
                 "tags": [
                     "Payouts"
                 ],
@@ -8743,6 +8838,16 @@
                     },
                     "406": {
                         "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "DATA_ENCRYPTION_KEY is not set, so destinations cannot be read.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -8834,6 +8939,34 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bank",
+                                                        "crypto"
+                                                    ]
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "holderName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "label",
+                                                "holderName"
+                                            ]
+                                        },
+                                        "traderName": {
+                                            "type": "string",
+                                            "description": "The trader's account name, to compare with the holder name."
                                         }
                                     },
                                     "required": [
@@ -8844,7 +8977,9 @@
                                         "currency",
                                         "status",
                                         "reason",
-                                        "createdAt"
+                                        "createdAt",
+                                        "destination",
+                                        "traderName"
                                     ]
                                 }
                             }
@@ -8976,6 +9111,34 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bank",
+                                                        "crypto"
+                                                    ]
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "holderName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "label",
+                                                "holderName"
+                                            ]
+                                        },
+                                        "traderName": {
+                                            "type": "string",
+                                            "description": "The trader's account name, to compare with the holder name."
                                         }
                                     },
                                     "required": [
@@ -8986,7 +9149,9 @@
                                         "currency",
                                         "status",
                                         "reason",
-                                        "createdAt"
+                                        "createdAt",
+                                        "destination",
+                                        "traderName"
                                     ]
                                 }
                             }
@@ -9158,6 +9323,34 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bank",
+                                                        "crypto"
+                                                    ]
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "holderName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "label",
+                                                "holderName"
+                                            ]
+                                        },
+                                        "traderName": {
+                                            "type": "string",
+                                            "description": "The trader's account name, to compare with the holder name."
                                         }
                                     },
                                     "required": [
@@ -9168,7 +9361,9 @@
                                         "currency",
                                         "status",
                                         "reason",
-                                        "createdAt"
+                                        "createdAt",
+                                        "destination",
+                                        "traderName"
                                     ]
                                 }
                             }
@@ -9340,6 +9535,34 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "destination": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bank",
+                                                        "crypto"
+                                                    ]
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                },
+                                                "holderName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "label",
+                                                "holderName"
+                                            ]
+                                        },
+                                        "traderName": {
+                                            "type": "string",
+                                            "description": "The trader's account name, to compare with the holder name."
                                         }
                                     },
                                     "required": [
@@ -9350,7 +9573,9 @@
                                         "currency",
                                         "status",
                                         "reason",
-                                        "createdAt"
+                                        "createdAt",
+                                        "destination",
+                                        "traderName"
                                     ]
                                 }
                             }

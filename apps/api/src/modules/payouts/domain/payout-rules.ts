@@ -15,6 +15,7 @@ export interface PayoutDone {
 export type PayoutError =
     | "not_found"
     | "forbidden"
+    | "destination_not_usable"
     | "kyc_required"
     | "not_pending"
     | "not_approved"

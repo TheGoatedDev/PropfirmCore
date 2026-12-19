@@ -18,11 +18,18 @@ type CreatePayoutStatus201 = {
   status: 'pending' | 'approved' | 'rejected' | 'paid';
   reason: ('uncoverable' | 'admin') | null;
   createdAt: string;
+  destination: {
+    kind: 'bank' | 'crypto';
+    label: string;
+    holderName: string;
+  } | null;
+  traderName: string;
 }
 
 type CreatePayoutOptions = {
   body: ({
   amount: number;
+  destinationId?: string;
 });
   path: ({
   id: string;

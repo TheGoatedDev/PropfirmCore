@@ -1,7 +1,11 @@
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
-import type { Payout, PayoutOut } from "@propfirmcore/contracts/payouts";
+import type {
+    DestinationDetails,
+    Payout,
+    PayoutOut,
+} from "@propfirmcore/contracts/payouts";
 import {
     payoutListSchema,
     payoutOutSchema,
@@ -12,17 +16,20 @@ import {
     idParamSchema,
     toMinor,
 } from "@propfirmcore/contracts/shared";
+import type { Db } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import type { AppEnv } from "@/container.ts";
 import type { Payouts } from "@/modules/payouts/application/payouts.service.ts";
 import { payoutsCsv } from "@/modules/payouts/infrastructure/payout-csv.ts";
+import type { PayoutExtras } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 import {
     accountOwner,
     getPayout,
     listApprovedForExport,
     listPayouts,
+    payoutExtras,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
-import { orProblem } from "@/shared/errors.ts";
+import { orProblem, toProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -31,13 +38,24 @@ import { Problem, problem } from "@/shared/problem.ts";
 import { roleOf } from "@/shared/session.ts";
 
 /** Money on the wire is integer minor units with an upper-case ISO code. */
-function payoutOut(p: Payout): PayoutOut {
+function payoutOut(p: Payout, extras: Map<string, PayoutExtras>): PayoutOut {
     return {
         ...p,
         amount: toMinor(p.amount, p.currency),
         currency: p.currency.toUpperCase(),
         createdAt: p.createdAt.toISOString(),
+        destination: extras.get(p.id)?.destination ?? null,
+        traderName: extras.get(p.id)?.traderName ?? "",
     };
+}
+
+async function outOne(db: Db, p: Payout) {
+    return payoutOut(p, await payoutExtras(db, [p]));
+}
+
+async function outPage<T extends { data: Payout[] }>(db: Db, page: T) {
+    const extras = await payoutExtras(db, page.data);
+    return { ...page, data: page.data.map((p) => payoutOut(p, extras)) };
 }
 
 export function mountPayouts(app: OpenAPIHono<AppEnv>) {
@@ -76,7 +94,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, firm, payouts } = c.var.scope.cradle;
+            const { auth, db, firm, payouts } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -84,16 +102,17 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(401);
             }
             const { id } = c.req.valid("param");
-            const { amount } = c.req.valid("json");
+            const { amount, destinationId } = c.req.valid("json");
             const { payout } = orProblem(
                 await payouts.request({
                     userId: session.user.id,
                     tradingAccountId: id,
                     amount: fromMinor(amount, firm.checkout.currency),
+                    destinationId,
                 })
             );
             c.header("Location", v1Path(`/payouts/${payout.id}`));
-            return c.json(payoutOut(payout), 201);
+            return c.json(await outOne(db, payout), 201);
         }
     );
 
@@ -148,7 +167,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 c.req.valid("query")
             );
             event.set({ "app.payout.count": page.data.length });
-            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
+            return c.json(await outPage(db, page), 200);
         }
     );
 
@@ -188,7 +207,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 c.req.valid("query")
             );
             event.set({ "app.payout.count": page.data.length });
-            return c.json({ ...page, data: page.data.map(payoutOut) }, 200);
+            return c.json(await outPage(db, page), 200);
         }
     );
 
@@ -200,7 +219,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             operationId: "exportApprovedPayouts",
             summary: "Export approved payouts as CSV",
             description:
-                "Every approved payout, oldest first, for the firm's bank batch. Mark each paid once the cash is sent.",
+                "Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.",
             tags: [tags.payouts],
             responses: {
                 200: {
@@ -209,6 +228,9 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 },
                 401: problem(httpDesc.unauthorized),
                 403: problem(httpDesc.forbidden),
+                503: problem(
+                    "DATA_ENCRYPTION_KEY is not set, so destinations cannot be read."
+                ),
             },
         }),
         async (c) => {
@@ -223,9 +245,23 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(403);
             }
             const rows = await listApprovedForExport(db);
+            const { dataKey } = c.var.scope.cradle;
+            if (rows.some((r) => r.details) && !dataKey) {
+                throw toProblem("destinations_unavailable");
+            }
+            // Full account details: this export is the manual rail (payout:pay only).
+            const csvRows = rows.map((r) => ({
+                ...r,
+                destination:
+                    r.details && dataKey
+                        ? (JSON.parse(
+                              dataKey.decrypt(r.details)
+                          ) as DestinationDetails)
+                        : null,
+            }));
             event.set({ "app.payout.count": rows.length });
             const day = new Date().toISOString().slice(0, 10);
-            return c.body(payoutsCsv(rows), 200, {
+            return c.body(payoutsCsv(csvRows), 200, {
                 "Content-Type": "text/csv; charset=utf-8",
                 "Content-Disposition": `attachment; filename="approved-payouts-${day}.csv"`,
                 "Cache-Control": "no-store",
@@ -275,7 +311,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
             if (!(own || roleHasPermission(role, "payout", "read"))) {
                 throw new Problem(404);
             }
-            return c.json(payoutOut(payout), 200);
+            return c.json(await outOne(db, payout), 200);
         }
     );
 
@@ -313,7 +349,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 },
             }),
             async (c) => {
-                const { auth, payouts } = c.var.scope.cradle;
+                const { auth, db, payouts } = c.var.scope.cradle;
                 const session = await auth.api.getSession({
                     headers: c.req.raw.headers,
                 });
@@ -331,7 +367,7 @@ export function mountPayouts(app: OpenAPIHono<AppEnv>) {
                 }
                 const { id } = c.req.valid("param");
                 const { payout } = orProblem(await run(payouts)(id));
-                return c.json(payoutOut(payout), 200);
+                return c.json(await outOne(db, payout), 200);
             }
         );
     }

@@ -28,6 +28,12 @@ type GetPayoutStatus200 = {
   status: 'pending' | 'approved' | 'rejected' | 'paid';
   reason: ('uncoverable' | 'admin') | null;
   createdAt: string;
+  destination: {
+    kind: 'bank' | 'crypto';
+    label: string;
+    holderName: string;
+  } | null;
+  traderName: string;
 }
 
 export const getPayoutQueryKey = ({ path }: Omit<GetPayoutOptions, 'headers'>) => [{ url: '/payouts/:id', params: path }] as const

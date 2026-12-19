@@ -31,7 +31,14 @@ import {
 } from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { Banknote, Check, Download, SquareMousePointer, X } from "lucide-react";
+import {
+    Banknote,
+    Check,
+    Download,
+    SquareMousePointer,
+    TriangleAlert,
+    X,
+} from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
@@ -45,9 +52,11 @@ type Updater<T> = T | ((old: T) => T);
 interface Row {
     amount: number;
     currency: string;
+    destination: { kind: string; label: string; holderName: string } | null;
     id: string;
     reason: string | null;
     status: string;
+    traderName: string;
     tradingAccountId: string;
 }
 
@@ -71,6 +80,38 @@ const payoutToasts = {
     reject: "Payout rejected",
     pay: "Payout paid",
 } as const;
+
+const spaces = /\s+/gu;
+const sameName = (a: string, b: string) =>
+    a.trim().replace(spaces, " ").toLowerCase() ===
+    b.trim().replace(spaces, " ").toLowerCase();
+
+/** Masked destination, with the holder name beside the trader's account name. */
+function DestinationCell({ row }: { row: Row }) {
+    const d = row.destination;
+    if (!d) {
+        return <span className="text-muted-foreground">By hand</span>;
+    }
+    const differs = !sameName(d.holderName, row.traderName);
+    return (
+        <span className="block space-y-0.5">
+            <span className="block font-mono">{d.label}</span>
+            <span
+                className="text-muted-foreground flex items-center gap-1 text-xs"
+                data-testid={`payout-holder-${row.id}`}
+            >
+                {differs ? (
+                    <TriangleAlert
+                        aria-label="Holder name differs from the account name"
+                        className="text-warning size-3.5"
+                    />
+                ) : null}
+                {d.holderName}
+                {differs ? ` · account: ${row.traderName}` : ""}
+            </span>
+        </span>
+    );
+}
 
 export function PayoutsTable() {
     const setError = useUi((s) => s.setError);
@@ -256,6 +297,11 @@ export function PayoutsTable() {
                 col.accessor("tradingAccountId", {
                     header: "Trading account",
                     enableSorting: false,
+                }),
+                col.accessor("destination", {
+                    header: "Destination",
+                    enableSorting: false,
+                    cell: ({ row }) => <DestinationCell row={row.original} />,
                 }),
                 col.accessor("amount", {
                     header: () => (

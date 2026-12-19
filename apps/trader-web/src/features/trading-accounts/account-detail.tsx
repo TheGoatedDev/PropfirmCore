@@ -5,6 +5,8 @@ import {
     fetchAll,
     getTradingAccountQueryKey,
     getTradingAccountQueryOptions,
+    listPayoutDestinations,
+    listPayoutDestinationsQueryKey,
     listProductsQueryOptions,
     listTradingAccountBreaches,
     listTradingAccountBreachesQueryKey,
@@ -40,6 +42,13 @@ import {
     EmptyNote,
     PageSection,
 } from "@propfirmcore/ui/components/page-section";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@propfirmcore/ui/components/select";
 import { useShowMore } from "@propfirmcore/ui/components/show-more";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
@@ -58,6 +67,7 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect } from "react";
 import type {
     ControllerFieldState,
     ControllerRenderProps,
@@ -66,7 +76,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
-import { requestPayoutFormSchema } from "./payout-form.ts";
+import { noDestination, requestPayoutFormSchema } from "./payout-form.ts";
 
 interface Fill {
     externalId: string;
@@ -112,6 +122,49 @@ function renderAmount({
                 value={String(field.value ?? "")}
             />
             <FormMessage>{fieldState.error?.message}</FormMessage>
+        </FormItem>
+    );
+}
+
+type PayoutFormValues = z.input<typeof requestPayoutFormSchema>;
+
+function DestinationSelect({
+    field,
+    usable,
+}: {
+    field: ControllerRenderProps<PayoutFormValues, "destinationId">;
+    usable: { id: string; label: string }[];
+}) {
+    const labelOf = useCallback(
+        (v: unknown) =>
+            usable.find((d) => d.id === v)?.label ?? "Firm pays by hand",
+        [usable]
+    );
+    return (
+        <FormItem>
+            <FormLabel htmlFor="destinationId">Send to</FormLabel>
+            <Select
+                onValueChange={field.onChange}
+                value={field.value ?? noDestination}
+            >
+                <SelectTrigger
+                    className="w-56"
+                    data-testid="payout-destination"
+                    id="destinationId"
+                >
+                    <SelectValue>{labelOf}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                    {usable.map((d) => (
+                        <SelectItem key={d.id} value={d.id}>
+                            {d.label}
+                        </SelectItem>
+                    ))}
+                    <SelectItem value={noDestination}>
+                        Firm pays by hand
+                    </SelectItem>
+                </SelectContent>
+            </Select>
         </FormItem>
     );
 }
@@ -173,22 +226,45 @@ export function AccountDetail({ id }: { id: string }) {
         select: (data) => data.data,
     });
 
+    const destinations = useQuery({
+        queryKey: listPayoutDestinationsQueryKey(),
+        queryFn: () => listPayoutDestinations(),
+        select: (data) => data.data.filter((d) => d.status === "usable"),
+    });
+    const usable = destinations.data ?? [];
     const payoutForm = useForm<
-        z.input<typeof requestPayoutFormSchema>,
+        PayoutFormValues,
         unknown,
         z.output<typeof requestPayoutFormSchema>
     >({
         resolver: zodResolver(requestPayoutFormSchema),
-        defaultValues: { amount: "" },
+        defaultValues: { amount: "", destinationId: noDestination },
     });
+    const firstUsable = usable[0]?.id;
+    useEffect(() => {
+        if (firstUsable && !payoutForm.getValues("destinationId")) {
+            payoutForm.setValue("destinationId", firstUsable);
+        }
+    }, [firstUsable, payoutForm]);
+    const renderDestination = useCallback(
+        ({
+            field,
+        }: {
+            field: ControllerRenderProps<PayoutFormValues, "destinationId">;
+        }) => <DestinationSelect field={field} usable={usable} />,
+        [usable]
+    );
 
     const requestPayout = useMutation({
-        mutationFn: async (amount: number) => {
+        mutationFn: async (input: z.output<typeof requestPayoutFormSchema>) => {
             const currency = account.data?.currency ?? "USD";
             await createPayout({
                 path: { id },
                 headers: idempotent(),
-                body: { amount: toMinor(amount, currency) },
+                body: {
+                    amount: toMinor(input.amount, currency),
+                    destinationId: input.destinationId,
+                },
             });
         },
         onSuccess: async () => {
@@ -242,7 +318,7 @@ export function AccountDetail({ id }: { id: string }) {
 
     function submitPayout(input: z.output<typeof requestPayoutFormSchema>) {
         setError(null);
-        requestPayout.mutate(input.amount);
+        requestPayout.mutate(input);
     }
 
     return (
@@ -326,7 +402,7 @@ export function AccountDetail({ id }: { id: string }) {
                 {funded ? (
                     <Form {...payoutForm}>
                         <form
-                            className="flex items-end gap-3"
+                            className="flex flex-wrap items-end gap-3"
                             noValidate
                             onSubmit={payoutForm.handleSubmit(submitPayout)}
                         >
@@ -335,6 +411,13 @@ export function AccountDetail({ id }: { id: string }) {
                                 name="amount"
                                 render={renderAmount}
                             />
+                            {usable.length > 0 ? (
+                                <FormField
+                                    control={payoutForm.control}
+                                    name="destinationId"
+                                    render={renderDestination}
+                                />
+                            ) : null}
                             <Button
                                 disabled={requestPayout.isPending}
                                 type="submit"
@@ -354,6 +437,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 <TableHead className="text-right">
                                     Amount
                                 </TableHead>
+                                <TableHead>Destination</TableHead>
                                 <TableHead>Status</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -365,6 +449,9 @@ export function AccountDetail({ id }: { id: string }) {
                                         {formatAmount(
                                             fromMinor(p.amount, p.currency)
                                         )}
+                                    </TableCell>
+                                    <TableCell className="font-mono">
+                                        {p.destination?.label ?? "By hand"}
                                     </TableCell>
                                     <TableCell>
                                         <StatusBadge status={p.status} />

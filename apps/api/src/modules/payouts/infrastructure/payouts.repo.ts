@@ -1,11 +1,13 @@
+import type { Payout } from "@propfirmcore/contracts/payouts";
 import type { Db, Exec } from "@propfirmcore/db";
 import {
+    payoutDestinationCopies,
     payouts,
     tradingAccountFromRow,
     tradingAccounts,
     user,
 } from "@propfirmcore/db";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 import { byCreatedAt, toPage } from "@/shared/pagination.ts";
 
@@ -87,7 +89,7 @@ export async function accountOwner(
     return rows[0]?.userId;
 }
 
-/** Every approved payout with its trader's name and email, oldest first. */
+/** Every approved payout with its trader and destination copy, oldest first. */
 export async function listApprovedForExport(db: Db) {
     return await db
         .select({
@@ -98,9 +100,75 @@ export async function listApprovedForExport(db: Db) {
             amount: payouts.amount,
             currency: payouts.currency,
             createdAt: payouts.createdAt,
+            holderName: payoutDestinationCopies.holderName,
+            kind: payoutDestinationCopies.kind,
+            details: payoutDestinationCopies.details,
         })
         .from(payouts)
         .innerJoin(user, eq(user.id, payouts.userId))
+        .leftJoin(
+            payoutDestinationCopies,
+            eq(payoutDestinationCopies.payoutId, payouts.id)
+        )
         .where(eq(payouts.status, "approved"))
         .orderBy(asc(payouts.createdAt), asc(payouts.id));
+}
+
+export interface PayoutExtras {
+    destination: {
+        kind: "bank" | "crypto";
+        label: string;
+        holderName: string;
+    } | null;
+    traderName: string;
+}
+
+/** Each payout's masked destination copy and its trader's name, by payout id. */
+export async function payoutExtras(
+    db: Db,
+    list: Payout[]
+): Promise<Map<string, PayoutExtras>> {
+    if (list.length === 0) {
+        return new Map();
+    }
+    const [copies, names] = await Promise.all([
+        db
+            .select({
+                payoutId: payoutDestinationCopies.payoutId,
+                kind: payoutDestinationCopies.kind,
+                label: payoutDestinationCopies.label,
+                holderName: payoutDestinationCopies.holderName,
+            })
+            .from(payoutDestinationCopies)
+            .where(
+                inArray(
+                    payoutDestinationCopies.payoutId,
+                    list.map((p) => p.id)
+                )
+            ),
+        db
+            .select({ id: user.id, name: user.name })
+            .from(user)
+            .where(inArray(user.id, [...new Set(list.map((p) => p.userId))])),
+    ]);
+    const copyOf = new Map(copies.map((c) => [c.payoutId, c]));
+    const nameOf = new Map(names.map((n) => [n.id, n.name]));
+    return new Map(
+        list.map((p) => {
+            const c = copyOf.get(p.id);
+            return [
+                p.id,
+                {
+                    destination: c
+                        ? {
+                              kind: c.kind,
+                              label: c.label,
+                              holderName: c.holderName,
+                          }
+                        : null,
+                    traderName: nameOf.get(p.userId) ?? "",
+                },
+            ];
+        })
+    );
 }

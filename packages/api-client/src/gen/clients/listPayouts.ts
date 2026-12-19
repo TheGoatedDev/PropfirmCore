@@ -18,6 +18,12 @@ type ListPayoutsResponses = {
     status: 'pending' | 'approved' | 'rejected' | 'paid';
     reason: ('uncoverable' | 'admin') | null;
     createdAt: string;
+    destination: {
+      kind: 'bank' | 'crypto';
+      label: string;
+      holderName: string;
+    } | null;
+    traderName: string;
   }[];
   nextCursor: string | null;
 });

@@ -12,12 +12,13 @@ type ExportApprovedPayoutsResponses = {
   '401': Problem;
   '403': Problem;
   '406': Problem;
+  '503': Problem;
   '504': Problem;
 }
 
 /**
  * `GET /payouts/export`
- * @description Every approved payout, oldest first, for the firm's bank batch. Mark each paid once the cash is sent.
+ * @description Every approved payout, oldest first, with full destination details, for the firm's bank batch. Mark each paid once the cash is sent.
  * @summary Export approved payouts as CSV
  */
 export function exportApprovedPayouts<ThrowOnError extends boolean = true>(options: Options<({

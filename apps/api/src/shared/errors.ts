@@ -69,6 +69,10 @@ const expected = {
         "Payout destinations need SMTP_URL and DATA_ENCRYPTION_KEY on the server.",
     ],
     mail_failed: [502, "The confirmation email could not be sent. Try again."],
+    destination_not_usable: [
+        409,
+        "Pick a confirmed payout destination that is past its hold.",
+    ],
     invalid_token: [
         404,
         "This confirmation link is invalid or has expired. Add the destination again.",

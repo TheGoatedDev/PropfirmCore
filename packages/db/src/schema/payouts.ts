@@ -90,3 +90,23 @@ export const payouts = pgTable(
 
 // biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<typeof payouts.$inferSelect, Payout>;
+
+/**
+ * The destination as it was when the payout was requested. Approve and pay
+ * use this copy, so a later change to the trader's destinations cannot
+ * redirect the payout. `details` is AES-256-GCM ciphertext.
+ */
+export const payoutDestinationCopies = pgTable("payout_destination_copies", {
+    payoutId: text("payout_id")
+        .primaryKey()
+        .references(() => payouts.id),
+    destinationId: text("destination_id")
+        .notNull()
+        .references(() => payoutDestinations.id),
+    kind: destinationKindEnum("kind").notNull(),
+    format: text("format").notNull(),
+    holderName: text("holder_name").notNull(),
+    label: text("label").notNull(),
+    details: text("details").notNull(),
+    providerRef: text("provider_ref"),
+});
