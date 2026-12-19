@@ -70,6 +70,8 @@ export async function deliver(
             // biome-ignore lint/performance/noAwaitInLoops: retry backoff must wait between attempts
             await sleep(250 * 2 ** (n - 2));
         }
+        // Tag the outcome: @hono/node-server swaps the global Response, so
+        // `instanceof Response` is false for what fetch returns.
         const outcome = await withEvent(
             `webhook ${payloadEvent.type}`,
             {
@@ -127,13 +129,16 @@ export async function deliver(
                 throw new DeliveryError(`bridge ${res.status}`, { retry });
             },
             links
-        ).catch((err: unknown) => err);
-        if (outcome instanceof Response) {
+        ).then(
+            (res) => ({ ok: true as const, res }),
+            (err: unknown) => ({ ok: false as const, err })
+        );
+        if (outcome.ok) {
             await report(target.health?.succeeded());
-            return outcome;
+            return outcome.res;
         }
-        last = outcome;
-        if (outcome instanceof DeliveryError && !outcome.retry) {
+        last = outcome.err;
+        if (outcome.err instanceof DeliveryError && !outcome.err.retry) {
             break;
         }
     }
