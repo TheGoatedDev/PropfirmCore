@@ -10,7 +10,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     const visitor = await browser.newPage();
     const out = await raw(visitor, "/");
     expect(out.status()).toBe(307);
-    expect(out.headers().location).toMatch(/\/signin$/);
+    expect(out.headers().location).toMatch(/\/signin$/u);
 
     // localhost cookies are shared across ports: a trader session reaches admin.
     const trader = await (await browser.newContext()).newPage();
@@ -24,7 +24,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     await expect(trader).toHaveURL(`${traderUrl}/`);
     const notStaff = await raw(trader, "/");
     expect(notStaff.status()).toBe(307);
-    expect(notStaff.headers().location).toMatch(/\/signin$/);
+    expect(notStaff.headers().location).toMatch(/\/signin$/u);
 
     const admin = await (await browser.newContext()).newPage();
     await admin.goto(`${adminUrl}/signin`);
@@ -34,7 +34,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     await expect(admin.getByTestId("home-heading")).toBeVisible();
     const home = await raw(admin, "/signin");
     expect(home.status()).toBe(307);
-    expect(home.headers().location).toMatch(/\/$/);
+    expect(home.headers().location).toMatch(/\/$/u);
 
     const meCalls: string[] = [];
     admin.on("request", (r) => {

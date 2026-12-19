@@ -111,12 +111,12 @@ async function setRole(id: string, role: string) {
     await db.update(user).set({ role }).where(eq(user.id, id));
 }
 
-type RoleOut = {
-    name: string;
+interface RoleOut {
     builtin: boolean;
+    name: string;
     permissions: Record<string, string[]>;
     userCount: number;
-};
+}
 
 test("Role CRUD keeps Staff within their own Role", async () => {
     const admin = await signIn("admin@example.com", "changeme");
@@ -137,7 +137,7 @@ test("Role CRUD keeps Staff within their own Role", async () => {
     expect(created.status).toBe(201);
     const lead1 = (await created.json()) as RoleOut & { id: string };
     // New Roles get a CUID2 id; the URL uses it, not the name.
-    expect(lead1.id).toMatch(/^[a-z0-9]{24,}$/);
+    expect(lead1.id).toMatch(/^[a-z0-9]{24,}$/u);
     expect(created.headers.get("location")).toBe(`/v1/roles/${lead1.id}`);
     expect(lead1.permissions).toEqual({
         user: ["list"],

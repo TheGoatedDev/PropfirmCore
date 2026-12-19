@@ -14,12 +14,12 @@ export type Step =
     | { kind: "snapshot"; equity: number; balance: number; ts: string }
     | { kind: "fills"; ts: string };
 
-export type Path = {
-    steps: Step[];
-    lastEquity: number;
+export interface Path {
     lastBalance: number;
+    lastEquity: number;
     lastTs: string;
-};
+    steps: Step[];
+}
 
 const utc = tz("UTC");
 

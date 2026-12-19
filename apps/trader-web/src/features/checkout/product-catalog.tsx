@@ -32,10 +32,11 @@ import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
-type Product = {
+interface Product {
+    brokers: { id: string; name: string }[];
     id: string;
     name: string;
-    brokers: { id: string; name: string }[];
+    payout?: { split: number };
     phases: {
         name: string;
         balance: number;
@@ -47,8 +48,7 @@ type Product = {
             minTradingDays: number;
         };
     }[];
-    payout?: { split: number };
-};
+}
 
 // The terms a trader weighs before buying, from the first phase.
 function productTerms(p: Product): [string, string][] {

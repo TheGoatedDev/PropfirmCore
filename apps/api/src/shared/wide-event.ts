@@ -23,7 +23,7 @@ export function operationIds(
                 d.type === "route" && d.route.operationId
                     ? [
                           [
-                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/g, ":$1")}`,
+                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`,
                               d.route.operationId,
                           ] as const,
                       ]

@@ -8,14 +8,14 @@ import type { Auth } from "@/shared/auth.ts";
 
 export const ingestKeyPrefix = "pfc_ik_";
 
-export type BrokerSecret = {
-    hasIngestKey: boolean;
+export interface BrokerSecret {
+    bridgeDisabledAt?: Date | null;
     bridgeKey: string | null;
+    hasIngestKey: boolean;
     /** The key a rotation replaced, signed with until `previousUntil`. */
     previousBridgeKey?: string | null;
     previousUntil?: Date | null;
-    bridgeDisabledAt?: Date | null;
-};
+}
 
 /** Failed deliveries in a row that disable a Broker's bridge. */
 export const bridgeFailureLimit = 5;
@@ -205,10 +205,10 @@ export function enableBridge(
 }
 
 /** What a webhook bridge reports after each delivery's last attempt. */
-export type BridgeHealth = {
-    succeeded(): Promise<void>;
-    failed(): Promise<void>;
-};
+export interface BridgeHealth {
+    failed: () => Promise<void>;
+    succeeded: () => Promise<void>;
+}
 
 /**
  * Counts failed deliveries in a row on the Broker row. The one that reaches

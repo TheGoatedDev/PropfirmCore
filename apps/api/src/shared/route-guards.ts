@@ -4,14 +4,17 @@ import type { Context, Env, MiddlewareHandler } from "hono";
 import { matchedRoutes } from "hono/route";
 import { notFound, problemResponse } from "./problem.ts";
 
-type RouteInfo = { method: string; path: string };
+interface RouteInfo {
+    method: string;
+    path: string;
+}
 
 const toRegExp = (path: string) =>
     new RegExp(
         `^${path
-            .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
-            .replace(/:\w+/g, "[^/]+")
-            .replace(/\*/g, ".*")}$`
+            .replace(/[.+?^${}()|[\]\\]/gu, "\\$&")
+            .replace(/:\w+/gu, "[^/]+")
+            .replace(/\*/gu, ".*")}$`
     );
 
 /** Methods some handler answers on `path`; middleware (ALL) does not count. */
@@ -66,7 +69,7 @@ export function requireDeclaredMediaType(
                 return d.type === "route" && content
                     ? [
                           [
-                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/g, ":$1")}`,
+                              `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`,
                               Object.keys(content),
                           ] as const,
                       ]
@@ -136,13 +139,13 @@ export function requireAcceptableJson(): MiddlewareHandler {
     };
 }
 
-type Schema = {
+interface Schema {
     safeParse: (v: unknown) => {
         success: boolean;
         data?: unknown;
         error?: { issues: { path: PropertyKey[]; message: string }[] };
     };
-};
+}
 
 /**
  * Parses each JSON response with its route's documented schema, so what goes
@@ -163,7 +166,7 @@ export function validateResponses(
                 if (d.type !== "route") {
                     return [];
                 }
-                const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/g, ":$1")}`;
+                const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/gu, ":$1")}`;
                 return Object.entries(d.route.responses).flatMap(
                     ([status, r]) => {
                         const schema = (

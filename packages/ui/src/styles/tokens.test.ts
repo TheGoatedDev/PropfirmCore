@@ -8,7 +8,7 @@ function block(selector: string): Record<string, string> {
     const start = css.indexOf(`${selector} {`);
     const body = css.slice(start, css.indexOf("}", start));
     return Object.fromEntries(
-        [...body.matchAll(/--([a-z-]+):\s*([^;]+);/g)].map((m) => [
+        [...body.matchAll(/--([a-z-]+):\s*([^;]+);/gu)].map((m) => [
             m[1],
             m[2]?.trim(),
         ])

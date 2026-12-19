@@ -70,7 +70,7 @@ export function firmAccess() {
 }
 
 // Only what we call: the full AuthContext is generic over the auth options.
-type HasContext = {
+interface HasContext {
     $context: Promise<{
         internalAdapter: Pick<
             AuthContext["internalAdapter"],
@@ -78,7 +78,7 @@ type HasContext = {
         >;
         password: Pick<AuthContext["password"], "hash">;
     }>;
-};
+}
 
 /**
  * Create a User with a credential login and a Role. Skips sign-up hooks and

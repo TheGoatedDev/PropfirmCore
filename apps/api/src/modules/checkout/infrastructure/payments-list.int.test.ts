@@ -62,7 +62,11 @@ async function buyPaid(trader: string): Promise<string> {
     return body.payment.id;
 }
 
-type Payment = { id: string; userId: string; status: string };
+interface Payment {
+    id: string;
+    status: string;
+    userId: string;
+}
 
 test("lists payments: admin sees all, a trader sees only their own", async () => {
     const anon = await fetch(`${base}/payments`);
@@ -102,10 +106,10 @@ test("pages payments by createdAt, newest first with sort=-createdAt", async () 
     const first = await buyPaid(trader);
     const second = await buyPaid(trader);
 
-    type Page = {
+    interface Page {
         data: (Payment & { createdAt: string })[];
         nextCursor: string | null;
-    };
+    }
     const list = async (query: string): Promise<Page> => {
         const res = await fetch(`${base}/payments?${query}`, {
             headers: { cookie: trader },
@@ -116,7 +120,7 @@ test("pages payments by createdAt, newest first with sort=-createdAt", async () 
 
     const oldest = await list("limit=1");
     expect(oldest.data.map((p) => p.id)).toEqual([first]);
-    expect(oldest.data[0]?.createdAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
+    expect(oldest.data[0]?.createdAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/u);
 
     const newest = await list("limit=1&sort=-createdAt");
     expect(newest.data.map((p) => p.id)).toEqual([second]);

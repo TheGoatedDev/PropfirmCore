@@ -3,7 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { routeTree } from "@/routeTree.gen.ts";
 
-const basepath = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
+const basepath = import.meta.env.BASE_URL.replace(/\/$/u, "") || undefined;
 
 /** Start calls this once per request on the server and once in the browser. */
 export function getRouter() {

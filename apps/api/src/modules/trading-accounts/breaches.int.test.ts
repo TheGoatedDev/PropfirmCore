@@ -29,7 +29,10 @@ async function send(
     });
 }
 
-type Breach = { ruleId: string; severity: string };
+interface Breach {
+    ruleId: string;
+    severity: string;
+}
 
 test("traders see warnings on their account; admins also see flags", async () => {
     const signin = await send("POST", "/auth/sign-in/email", {

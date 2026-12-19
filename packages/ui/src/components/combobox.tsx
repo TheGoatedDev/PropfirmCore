@@ -3,12 +3,12 @@ import { cn } from "@propfirmcore/ui/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
 import type * as React from "react";
 
-export type ComboboxOption = {
-    value: string;
-    label: string;
+export interface ComboboxOption {
     /** Muted text on the right, e.g. a UTC offset. Also searchable. */
     hint?: string;
-};
+    label: string;
+    value: string;
+}
 
 /**
  * Searchable single select over a fixed list. Use instead of `Select` when

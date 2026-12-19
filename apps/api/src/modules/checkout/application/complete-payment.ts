@@ -24,10 +24,10 @@ export type CompletePaymentError =
     | "unknown_bridge"
     | "bridge_failed";
 
-export type PaymentDone = {
+export interface PaymentDone {
     payment: typeof payments.$inferSelect;
     tradingAccount: TradingAccount | null;
-};
+}
 
 export function completePayment(
     db: Db,

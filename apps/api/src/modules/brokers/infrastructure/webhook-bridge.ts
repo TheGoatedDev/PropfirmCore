@@ -22,15 +22,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const retryable = (status: number) => status === 429 || status >= 500;
 
 /** Where a webhook bridge delivers, and how it reports each outcome. */
-export type WebhookTarget = {
-    url: string;
+export interface WebhookTarget {
     /** The Broker the endpoint belongs to. */
     brokerId: string;
-    /** Signing keys: the current one first, then a replaced one in overlap. */
-    keys?: string[];
     currency?: string;
     health?: BridgeHealth;
-};
+    /** Signing keys: the current one first, then a replaced one in overlap. */
+    keys?: string[];
+    url: string;
+}
 
 class DeliveryError extends Error {
     constructor(

@@ -138,7 +138,7 @@ test("lists trading accounts with page and q", async () => {
         nextCursor: string | null;
     };
     expect(ownPage.data.map((a) => a.id)).toEqual([tradingAccount.id]);
-    expect(ownPage.data[0]?.currency).toMatch(/^[A-Z]{3}$/);
+    expect(ownPage.data[0]?.currency).toMatch(/^[A-Z]{3}$/u);
     expect(ownPage.nextCursor).toBeNull();
     const theirs = await fetch(`${base}/users/${me.id}/trading-accounts`, {
         headers: { cookie: cookie(other) },

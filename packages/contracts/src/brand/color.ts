@@ -1,9 +1,13 @@
 /** sRGB channels, 0 to 1, gamma encoded. */
 export type Rgb = [number, number, number];
-export type Oklch = { l: number; c: number; h: number };
+export interface Oklch {
+    c: number;
+    h: number;
+    l: number;
+}
 
 export function parseHex(hex: string): Rgb | null {
-    const m = /^#([0-9a-f]{6})$/i.exec(hex);
+    const m = /^#([0-9a-f]{6})$/iu.exec(hex);
     if (!m?.[1]) {
         return null;
     }
@@ -88,7 +92,7 @@ export function parseColor(value: string): Rgb | null {
         return hex;
     }
     const m =
-        /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/[^)]*)?\)$/i.exec(
+        /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/[^)]*)?\)$/iu.exec(
             value.trim()
         );
     if (!m) {

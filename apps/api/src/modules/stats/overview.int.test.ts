@@ -28,9 +28,11 @@ async function post(
     });
 }
 
-type Bucket = { count: number; amount: number };
-type Overview = {
-    currency: string;
+interface Bucket {
+    amount: number;
+    count: number;
+}
+interface Overview {
     accounts: {
         active: number;
         passed: number;
@@ -42,13 +44,14 @@ type Overview = {
             failed: number;
         }[];
     };
-    payments: Record<"pending" | "paid" | "failed" | "canceled", Bucket>;
-    payouts: Record<"pending" | "approved" | "rejected" | "paid", Bucket>;
+    breaches: { warn: number[]; flag: number[] };
+    currency: string;
     days: string[];
     fills: number[];
+    payments: Record<"pending" | "paid" | "failed" | "canceled", Bucket>;
+    payouts: Record<"pending" | "approved" | "rejected" | "paid", Bucket>;
     signups: number[];
-    breaches: { warn: number[]; flag: number[] };
-};
+}
 
 test("admin overview counts accounts, money and recent activity", async () => {
     expect((await fetch(`${base}/stats`)).status).toBe(401);

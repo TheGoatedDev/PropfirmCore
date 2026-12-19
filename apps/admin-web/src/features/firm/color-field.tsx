@@ -25,9 +25,9 @@ export function ColorField({
     describedBy?: string;
     testId?: string;
 }) {
-    const swatch = /^#[0-9a-f]{6}$/i.test(value)
+    const swatch = /^#[0-9a-f]{6}$/iu.test(value)
         ? value
-        : /^#[0-9a-f]{6}$/i.test(placeholder ?? "")
+        : /^#[0-9a-f]{6}$/iu.test(placeholder ?? "")
           ? (placeholder as string)
           : "#000000";
     return (

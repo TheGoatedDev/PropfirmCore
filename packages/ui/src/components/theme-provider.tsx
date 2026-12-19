@@ -4,16 +4,16 @@ import { useBrand } from "./brand";
 
 type Theme = "dark" | "light" | "system";
 
-type ThemeProviderProps = {
+interface ThemeProviderProps {
     children: ReactNode;
     defaultTheme?: Theme;
     storageKey?: string;
-};
+}
 
-type ThemeProviderState = {
-    theme: Theme;
+interface ThemeProviderState {
     setTheme: (theme: Theme) => void;
-};
+    theme: Theme;
+}
 
 const initialState: ThemeProviderState = {
     theme: "system",

@@ -3,7 +3,9 @@ import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // Looser than `Permissions` (@propfirmcore/contracts/roles): stored Roles may
 // name actions a later release removed. Access cleans them on every read.
-type StoredPermissions = { readonly [resource: string]: readonly string[] };
+interface StoredPermissions {
+    readonly [resource: string]: readonly string[];
+}
 
 export const firmRoles = pgTable("firm_role", {
     // Roles made before CUID2 keep their name as id (migration 0019).

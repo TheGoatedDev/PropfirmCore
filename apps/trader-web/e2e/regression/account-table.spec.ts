@@ -15,5 +15,5 @@ test("account table shows empty chrome and writes q", async ({ page }) => {
     await expect(page.getByTestId("table-empty")).toBeVisible();
 
     await page.getByTestId("table-filter").fill("active");
-    await expect(page).toHaveURL(/[?&]q=active/);
+    await expect(page).toHaveURL(/[?&]q=active/u);
 });

@@ -50,10 +50,10 @@ function actionOf(
     }
 }
 
-export type BridgeResult = {
-    status: number;
+export interface BridgeResult {
     body?: { login: string; password: string };
-};
+    status: number;
+}
 
 /** `secret` is the Bridge key: the API signs with it (Standard Webhooks). */
 export function handleBridge(

@@ -5,7 +5,7 @@ import { Problem } from "@/shared/problem.ts";
 
 /** The key from `Authorization: Bearer <key>`. */
 export function bearerKey(header: string | undefined): string | undefined {
-    const m = header?.match(/^Bearer\s+(\S+)$/i);
+    const m = header?.match(/^Bearer\s+(\S+)$/iu);
     return m?.[1];
 }
 

@@ -107,7 +107,7 @@ describe("webhookBridge", () => {
             type: "account.deposited",
             data: { accountId: "a1", amount: 240_000, currency: "USD" },
         });
-        expect(call.headers["webhook-id"]).toMatch(/^msg_/);
+        expect(call.headers["webhook-id"]).toMatch(/^msg_/u);
         expect(call.headers["webhook-signature"]).toBeUndefined();
     });
 
@@ -294,7 +294,7 @@ describe("webhook delivery health and events", () => {
             { "app.webhook.attempt": 2, "app.webhook.will_retry": true },
             { "app.webhook.attempt": 3, "app.webhook.will_retry": false },
         ]);
-        expect(events[0]?.attributes["app.webhook.id"]).toMatch(/^msg_/);
+        expect(events[0]?.attributes["app.webhook.id"]).toMatch(/^msg_/u);
         expect(events[2]?.attributes["app.webhook.age_ms"]).toBeGreaterThan(0);
         expect(
             events.every((e) => e.status.code === SpanStatusCode.ERROR)

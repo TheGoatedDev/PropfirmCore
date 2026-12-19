@@ -12,7 +12,7 @@ describe("hashKey", () => {
         expect(hashKey("dev")).toBe(
             Buffer.from(hex, "hex").toString("base64url")
         );
-        expect(hashKey("dev")).toMatch(/^[\w-]{43}$/);
+        expect(hashKey("dev")).toMatch(/^[\w-]{43}$/u);
     });
 });
 

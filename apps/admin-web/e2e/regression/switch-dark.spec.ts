@@ -5,7 +5,7 @@ test("an on switch uses the brand colour in dark mode", async ({ page }) => {
     await page.goto(`${adminUrl}/signin`);
     await page.evaluate(() => localStorage.setItem("vite-ui-theme", "dark"));
     await page.reload();
-    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator("html")).toHaveClass(/dark/u);
     await page.getByTestId("sign-in-email").fill("admin@example.com");
     await page.getByTestId("sign-in-password").fill("changeme");
     await page.getByTestId("sign-in-submit").click();

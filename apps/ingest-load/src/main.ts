@@ -39,7 +39,7 @@ const profileSchema = z.object({
     productId: z.string().min(1),
     accounts: z.number().int().positive(),
     rps: z.number().positive(),
-    duration: z.string().regex(/^\d+(ms|s|m|h)$/),
+    duration: z.string().regex(/^\d+(ms|s|m|h)$/u),
     mix: z
         .array(
             z.object({
@@ -52,24 +52,28 @@ const profileSchema = z.object({
 
 type Profile = z.infer<typeof profileSchema>;
 
-type Book = {
-    mock: MockBook;
+interface Book {
     behavior: Behavior;
-    queue: Step[];
-    lastEquity: number;
     lastBalance: number;
+    lastEquity: number;
     lastTs: string;
-};
+    mock: MockBook;
+    queue: Step[];
+}
 
-type WorkerStart = {
-    baseUrl: string;
+interface WorkerStart {
     apiKey: string;
-    rps: number;
-    durationMs: number;
+    baseUrl: string;
     books: Book[];
-};
+    durationMs: number;
+    rps: number;
+}
 
-type Progress = { accepted: number; errors: number; inFlight: number };
+interface Progress {
+    accepted: number;
+    errors: number;
+    inFlight: number;
+}
 
 function die(msg: string): never {
     log.error(msg);
@@ -85,7 +89,7 @@ function flag(name: string): string | undefined {
 }
 
 function parseDuration(s: string): number {
-    const m = /^(\d+)(ms|s|m|h)$/.exec(s);
+    const m = /^(\d+)(ms|s|m|h)$/u.exec(s);
     if (!m) {
         throw new Error(`bad duration: ${s}`);
     }
@@ -103,7 +107,7 @@ function pickBehavior(mix: Profile["mix"]): Behavior {
             return x.behavior;
         }
     }
-    return mix[mix.length - 1].behavior;
+    return (mix.at(-1) ?? mix[0]).behavior;
 }
 
 function cookieJar() {
@@ -291,7 +295,7 @@ function spawnWorker(payload: WorkerStart): {
         ): void;
         on(event: "exit", cb: (code: number | null) => void): void;
         on(event: "error", cb: (err: Error) => void): void;
-        send(msg: WorkerStart): boolean;
+        send: (msg: WorkerStart) => boolean;
     };
     const done = new Promise<Progress>((resolve, reject) => {
         child.on("message", (msg) => {

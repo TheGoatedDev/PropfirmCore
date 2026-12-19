@@ -38,18 +38,18 @@ import { idempotent } from "@/lib/api.ts";
 
 const paymentStatuses = ["pending", "paid", "failed", "canceled"] as const;
 
-type Row = {
+interface Row {
+    amount: number;
+    brokerId: string;
+    currency: string;
     id: string;
-    userId: string;
     productId: string;
     productName?: string;
-    amount: number;
-    currency: string;
     provider: string;
     status: string;
-    brokerId: string;
     tradingAccountId: string | null;
-};
+    userId: string;
+}
 
 const col = createDataTableColumnHelper<Row>();
 export const paymentSearchSchema = tableSearchSchema.extend({

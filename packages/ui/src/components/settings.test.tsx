@@ -51,6 +51,6 @@ describe("SaveBar", () => {
     it("has an opaque background so its text keeps contrast", () => {
         render(<SaveBar dirty={false} onDiscard={() => {}} saving={false} />);
         const bar = screen.getByText("All changes saved").parentElement;
-        expect(bar?.className).toMatch(/(^|\s)bg-background(\s|$)/);
+        expect(bar?.className).toMatch(/(^|\s)bg-background(\s|$)/u);
     });
 });

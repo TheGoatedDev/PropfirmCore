@@ -72,7 +72,7 @@ describe("BrandingForm", () => {
 
         expect(
             (await screen.findByTestId("brand-color-error")).textContent
-        ).toMatch(/on background is .* in light mode; needs 3:1/);
+        ).toMatch(/on background is .* in light mode; needs 3:1/u);
         expect(onSave).not.toHaveBeenCalled();
     });
 });
@@ -117,7 +117,7 @@ describe("ThemeEditor", () => {
         expect(onSave).not.toHaveBeenCalled();
         expect(
             await screen.findByText(
-                /muted-foreground on background is .* in light mode/
+                /muted-foreground on background is .* in light mode/u
             )
         ).toBeTruthy();
     });

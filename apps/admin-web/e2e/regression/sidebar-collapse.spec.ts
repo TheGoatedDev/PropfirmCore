@@ -52,7 +52,7 @@ test("sidebar collapse keeps icon rail and nav works", async ({ page }) => {
         "aria-expanded",
         "false"
     );
-    await expect(navLabel).toHaveClass(/\bsr-only\b/);
+    await expect(navLabel).toHaveClass(/\bsr-only\b/u);
     await expect(page.getByTestId("nav-trading-accounts")).toBeVisible();
 
     await page.getByTestId("nav-firm").click();
@@ -60,5 +60,5 @@ test("sidebar collapse keeps icon rail and nav works", async ({ page }) => {
 
     await page.getByTestId("sidebar-toggle").click();
     await expect(navLabel).toBeVisible();
-    await expect(navLabel).not.toHaveClass(/\bsr-only\b/);
+    await expect(navLabel).not.toHaveClass(/\bsr-only\b/u);
 });

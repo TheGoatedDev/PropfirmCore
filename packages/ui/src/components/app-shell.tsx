@@ -20,7 +20,10 @@ import {
     TooltipTrigger,
 } from "./tooltip";
 
-export type Crumb = { label: string; to: string };
+export interface Crumb {
+    label: string;
+    to: string;
+}
 
 /** True while the sidebar is the icon rail. */
 export const SidebarCollapsedContext = createContext(false);

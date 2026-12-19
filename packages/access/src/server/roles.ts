@@ -14,21 +14,24 @@ import {
 import type { AccessDb } from "./index.ts";
 import { loadRoles, permissionsFor, roleHasPermission } from "./index.ts";
 
-export type Actor = { id: string; role: string };
+export interface Actor {
+    id: string;
+    role: string;
+}
 
-export type RoleOut = {
+export interface RoleOut {
+    builtin: boolean;
     /** CUID2 for a Role made through the API; builtin and older Roles use their name. */
     id: string;
     name: string;
-    builtin: boolean;
     permissions: Permissions;
     userCount: number;
-};
+}
 
 // Only what we call: the full AuthContext is generic over the auth options.
-export type HasAdapter = {
+export interface HasAdapter {
     $context: Promise<{ adapter: Pick<AuthContext["adapter"], "count"> }>;
-};
+}
 
 export type RoleError = "forbidden" | "not_found" | "exists" | "role_in_use";
 type Denied = "forbidden" | "not_found";

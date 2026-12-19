@@ -60,7 +60,10 @@ export function describeError(
     return entry && { status: entry[0], detail: entry[1] };
 }
 
-type FieldError = { path: string; message: string };
+interface FieldError {
+    message: string;
+    path: string;
+}
 
 /** An expected failure, optionally with a detail (and 422 errors) of its own. */
 export type AppFailure =

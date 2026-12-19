@@ -66,20 +66,20 @@ import {
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
-type Fill = {
+interface Fill {
     externalId: string;
-    symbol: string;
-    qty: number;
     price: number;
+    qty: number;
     side: string;
+    symbol: string;
     ts: string;
-};
-type Snapshot = {
-    externalId: string;
-    equity: number;
+}
+interface Snapshot {
     balance: number;
+    equity: number;
+    externalId: string;
     ts: string;
-};
+}
 
 function Figure({
     label,

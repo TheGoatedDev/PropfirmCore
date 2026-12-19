@@ -50,7 +50,9 @@ export type DataTableFilterMeta =
     | { variant: "text" }
     | { variant: "select"; options: { label: string; value: string }[] };
 
-type ColumnMeta = { filter?: DataTableFilterMeta };
+interface ColumnMeta {
+    filter?: DataTableFilterMeta;
+}
 
 function filterMeta(column: {
     columnDef: { meta?: unknown };
@@ -180,16 +182,16 @@ function ColumnFilter<TData extends RowData>({
     );
 }
 
-export type DataTableRowAction = {
-    label: string;
-    icon?: ReactNode;
-    onSelect: () => void;
-    variant?: "default" | "destructive";
+export interface DataTableRowAction {
     disabled?: boolean;
     /** Leave the action out, e.g. when the user lacks the Permission. */
     hidden?: boolean;
+    icon?: ReactNode;
+    label: string;
+    onSelect: () => void;
     testId?: string;
-};
+    variant?: "default" | "destructive";
+}
 
 // Inline up to this many row actions; the rest go in the overflow menu.
 const INLINE_ROW_ACTIONS = 5;

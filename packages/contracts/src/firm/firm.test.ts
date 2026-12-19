@@ -395,7 +395,7 @@ describe("brand", () => {
         });
         expect(r.success).toBe(false);
         expect(r.error?.issues[0]?.path).toEqual(["brand", "color"]);
-        expect(r.error?.issues[0]?.message).toMatch(/needs 3:1/);
+        expect(r.error?.issues[0]?.message).toMatch(/needs 3:1/u);
     });
 
     it("defaults to empty on a config without one", () => {

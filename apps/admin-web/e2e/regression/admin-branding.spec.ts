@@ -30,7 +30,7 @@ test("admin brands the firm; signed-out trader sees it", async ({
     const admin = await browser.newPage();
     await signInAdmin(admin);
     await admin.getByTestId("nav-branding").click();
-    await expect(admin).toHaveTitle(/^Branding · .+ Admin$/);
+    await expect(admin).toHaveTitle(/^Branding · .+ Admin$/u);
 
     await admin.getByTestId("brand-logoUrl").fill("/e2e-logo.svg");
     await admin.getByTestId("brand-supportEmail").fill("help@e2e.test");
@@ -72,8 +72,8 @@ test("admin brands the firm; signed-out trader sees it", async ({
     // The server ships the brand in the HTML itself: no neutral first frame.
     for (const url of [`${traderUrl}/signin`, `${adminUrl}/signin`]) {
         const html = await (await request.get(url)).text();
-        expect(html).toMatch(/<style id="firm-brand">[^<]*--brand:#e11d48;/);
-        expect(html).not.toMatch(/<title>(Trader|Admin)<\/title>/);
+        expect(html).toMatch(/<style id="firm-brand">[^<]*--brand:#e11d48;/u);
+        expect(html).not.toMatch(/<title>(Trader|Admin)<\/title>/u);
     }
 
     await admin.getByTestId("brand-color").fill("#fff59d");

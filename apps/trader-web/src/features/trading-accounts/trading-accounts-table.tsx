@@ -43,13 +43,13 @@ export const accountSearchDefaults = {
 type AccountSearch = z.infer<typeof accountSearchSchema>;
 const route = getRouteApi("/_app/");
 
-type Account = {
+interface Account {
+    equity: number;
     id: string;
     productId: string;
     productName?: string;
     status: string;
-    equity: number;
-};
+}
 
 const col = createDataTableColumnHelper<Account>();
 const columns = col.columns([

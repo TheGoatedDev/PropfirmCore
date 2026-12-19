@@ -28,7 +28,7 @@ async function ignoreExists(p: Promise<unknown>) {
         await p;
     } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        if (!/already (in use|exists)/i.test(msg)) {
+        if (!/already (in use|exists)/iu.test(msg)) {
             throw e;
         }
     }

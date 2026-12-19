@@ -12,16 +12,16 @@ import {
 
 import { Button } from "./button";
 
-export type ConfirmOptions = {
-    title: string;
-    description?: ReactNode;
+export interface ConfirmOptions {
+    cancelLabel?: string;
     /** Names the action, e.g. "Delete broker". Never "OK" or "Yes". */
     confirmLabel: string;
-    cancelLabel?: string;
-    variant?: "default" | "destructive";
+    description?: ReactNode;
     /** data-testid on the confirm button. */
     testId?: string;
-};
+    title: string;
+    variant?: "default" | "destructive";
+}
 
 type Confirm = (options: ConfirmOptions) => Promise<boolean>;
 

@@ -238,7 +238,7 @@ describe("api", () => {
             }
             for (const [method, op] of Object.entries(item)) {
                 const where = `${method} ${path}`;
-                expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/);
+                expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/u);
                 expect(op.summary, where).toBeTruthy();
                 expect(op.tags, where).toHaveLength(1);
                 const errors = Object.entries(op.responses).filter(

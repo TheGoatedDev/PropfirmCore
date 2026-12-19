@@ -57,8 +57,8 @@ const acronyms: Record<string, string> = { kyc: "KYC" };
 // Display label for an enum value. The stored value stays as the API sends it.
 export function formatEnum(value: string): string {
     const words = value
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .split(/[\s_-]+/)
+        .replace(/([a-z0-9])([A-Z])/gu, "$1 $2")
+        .split(/[\s_-]+/u)
         .filter(Boolean)
         .map((w) => acronyms[w.toLowerCase()] ?? w.toLowerCase());
     const [first = "", ...rest] = words;

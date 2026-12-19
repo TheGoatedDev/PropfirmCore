@@ -114,7 +114,10 @@ function recordSettle(
     });
 }
 
-type Settled = { account: TradingAccount; closes: SettleClose[] };
+interface Settled {
+    account: TradingAccount;
+    closes: SettleClose[];
+}
 
 export function ingestSnapshot(
     db: Db,
@@ -258,7 +261,8 @@ async function settleFills(
                 .where(inArray(fills.externalId, ids));
             const seen = new Set(seenRows.map((r) => r.id));
             const newFills = incoming.filter((f) => !seen.has(f.externalId));
-            if (newFills.length === 0) {
+            const lastFill = newFills.at(-1);
+            if (!lastFill) {
                 event.set({ "app.ingest.duplicate": true });
                 return ok({ account, closes: [] });
             }
@@ -283,7 +287,7 @@ async function settleFills(
                 newFills,
                 product,
                 firm.dailyClose,
-                newFills[newFills.length - 1].ts,
+                lastFill.ts,
                 prior,
                 mayAdvance
             );
@@ -298,7 +302,7 @@ async function settleFills(
                 tx,
                 id,
                 account.phaseIndex,
-                newFills[newFills.length - 1].ts,
+                lastFill.ts,
                 settled.breaches
             );
             recordSettle(account, settled.account, settled);

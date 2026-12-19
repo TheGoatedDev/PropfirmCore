@@ -19,16 +19,16 @@ import {
 import { z } from "zod";
 
 /** The branding form: every field a string, blank meaning "unset". */
-export type BrandForm = {
-    logoUrl: string;
-    logoDarkUrl: string;
-    faviconUrl: string;
-    supportEmail: string;
+export interface BrandForm {
     color: string;
     defaultMode: ColorMode;
+    faviconUrl: string;
+    logoDarkUrl: string;
+    logoUrl: string;
     radius: string;
+    supportEmail: string;
     tokens: Record<ThemeMode, Record<BrandToken, string>>;
-};
+}
 
 const blank = z.literal("");
 const tokenFields = z.object(
@@ -46,7 +46,7 @@ const formSchema = z.object({
         blank,
         z
             .string()
-            .regex(/^\d*\.?\d+$/, "Use a number of rem")
+            .regex(/^\d*\.?\d+$/u, "Use a number of rem")
             .refine((v) => Number(v) <= 2, "At most 2 rem"),
     ]),
     tokens: z.object({ light: tokenFields, dark: tokenFields }),

@@ -27,13 +27,13 @@ import {
  * the SVG legend is hidden from assistive tech.
  */
 
-export type ChartSeries = {
-    key: string;
-    label: string;
+export interface ChartSeries {
     /** A CSS colour, normally a `var(--chart-*)` token. */
     color: string;
     icon?: ReactNode;
-};
+    key: string;
+    label: string;
+}
 
 const compact = new Intl.NumberFormat("en-US", {
     notation: "compact",
@@ -247,12 +247,12 @@ export function StackedBars({
     );
 }
 
-export type ChartReference = {
+export interface ChartReference {
+    color: string;
     key: string;
     label: string;
     value: number;
-    color: string;
-};
+}
 
 /**
  * A value over real time (x is epoch ms), with dashed reference lines for

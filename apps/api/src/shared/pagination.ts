@@ -50,7 +50,10 @@ export const listUserTradingAccountsQuerySchema = cursorQuerySchema.extend({
     status: tradingAccountStatusSchema.optional(),
 });
 
-export type CursorQuery = { limit: number; cursor?: string };
+export interface CursorQuery {
+    cursor?: string;
+    limit: number;
+}
 export type CreatedAtQuery = CursorQuery & { sort: "createdAt" | "-createdAt" };
 
 const badCursor = "The cursor is not one this list issued.";

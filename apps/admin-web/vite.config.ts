@@ -20,7 +20,7 @@ export default defineConfig(({ command }) => ({
         proxy: {
             "/api": {
                 target: `http://localhost:${process.env.API_PORT ?? 3000}`,
-                rewrite: (p) => p.replace(/^\/api/, ""),
+                rewrite: (p) => p.replace(/^\/api/u, ""),
             },
         },
     },

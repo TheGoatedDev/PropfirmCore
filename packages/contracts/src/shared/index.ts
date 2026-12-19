@@ -24,12 +24,15 @@ export function sortSchema<const F extends string>(fields: readonly F[]) {
     return z.enum(fields.flatMap((f) => [f, `-${f}`]) as [F | `-${F}`]);
 }
 
-export type CursorPage<T> = { data: T[]; nextCursor: string | null };
+export interface CursorPage<T> {
+    data: T[];
+    nextCursor: string | null;
+}
 
 /** ISO 4217 code on the wire, upper case: `USD`. */
 export const currencyCodeSchema = z
     .string()
-    .regex(/^[A-Z]{3}$/)
+    .regex(/^[A-Z]{3}$/u)
     .describe("ISO 4217 currency code.");
 
 /** Money on the wire: integer minor units of `currency` (cents for USD). */

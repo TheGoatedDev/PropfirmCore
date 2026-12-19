@@ -38,14 +38,14 @@ import { idempotent } from "@/lib/api.ts";
 
 const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
 
-type Row = {
-    id: string;
-    tradingAccountId: string;
+interface Row {
     amount: number;
     currency: string;
-    status: string;
+    id: string;
     reason: string | null;
-};
+    status: string;
+    tradingAccountId: string;
+}
 
 const col = createDataTableColumnHelper<Row>();
 export const payoutSearchSchema = tableSearchSchema.extend({

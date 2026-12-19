@@ -46,12 +46,12 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
     );
     await admin.getByTestId("broker-save").click();
     await savedBroker;
-    await expect(admin).toHaveURL(/\/brokers\/[a-z][a-z0-9]{23}$/);
+    await expect(admin).toHaveURL(/\/brokers\/[a-z][a-z0-9]{23}$/u);
     await expect(admin.getByTestId("broker-id")).toHaveValue(
-        /^[a-z][a-z0-9]{23}$/
+        /^[a-z][a-z0-9]{23}$/u
     );
     await expect(admin.getByTestId("broker-ingest-key")).toHaveValue(
-        /^pfc_ik_/
+        /^pfc_ik_/u
     );
     await expect(admin.getByTestId("broker-ingest-status")).toHaveText("Set");
 
@@ -67,7 +67,7 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
     );
     await admin.getByTestId("product-save").click();
     await savedProduct;
-    await expect(admin).toHaveURL(/\/products\/[a-z][a-z0-9]{23}$/);
+    await expect(admin).toHaveURL(/\/products\/[a-z][a-z0-9]{23}$/u);
     const productId = admin.url().split("/").pop() ?? "";
 
     const trader = await browser.newPage();
@@ -90,11 +90,11 @@ test("broker rows open via the Inspect action, not a row click", async ({
 }) => {
     await signInAdmin(page);
     await page.getByTestId("nav-brokers").click();
-    await expect(page).toHaveURL(/\/brokers$/);
+    await expect(page).toHaveURL(/\/brokers$/u);
     await page.getByTestId("table-row-0").click();
-    await expect(page).toHaveURL(/\/brokers$/);
+    await expect(page).toHaveURL(/\/brokers$/u);
     await page.getByTestId("broker-inspect-loopback").click();
-    await expect(page).toHaveURL(/\/brokers\/loopback$/);
+    await expect(page).toHaveURL(/\/brokers\/loopback$/u);
 });
 
 test("admin rotates and revokes a broker ingest key", async ({ page }) => {
@@ -104,14 +104,14 @@ test("admin rotates and revokes a broker ingest key", async ({ page }) => {
     await page.getByTestId("broker-name").fill("E2E keys");
     await page.getByTestId("broker-save").click();
     const key = page.getByTestId("broker-ingest-key");
-    await expect(key).toHaveValue(/^pfc_ik_/);
+    await expect(key).toHaveValue(/^pfc_ik_/u);
     const first = await key.inputValue();
     await page.getByTestId("broker-ingest-done").click();
     await expect(key).toBeHidden();
 
     await page.getByTestId("broker-ingest-rotate").click();
     await page.getByTestId("broker-ingest-rotate-confirm").click();
-    await expect(key).toHaveValue(/^pfc_ik_/);
+    await expect(key).toHaveValue(/^pfc_ik_/u);
     expect(await key.inputValue()).not.toBe(first);
     await page.getByTestId("broker-ingest-done").click();
 

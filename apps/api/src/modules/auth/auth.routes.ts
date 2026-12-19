@@ -15,7 +15,7 @@ import { roleOf } from "@/shared/session.ts";
 export function validationErrors(message = "") {
     return message
         .split("; ")
-        .map((part) => part.match(/^\[(?:body|query)\.?([^\]]*)\] (.*)$/s))
+        .map((part) => part.match(/^\[(?:body|query)\.?([^\]]*)\] (.*)$/su))
         .filter((m) => m !== null)
         .map(([, path, msg]) => ({ path: path ?? "", message: msg ?? "" }));
 }

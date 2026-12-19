@@ -240,7 +240,7 @@ test("PUT /firm needs the current ETag as If-Match", async () => {
     };
     const got = await fetch(`${base}/firm`, { headers });
     const etag = got.headers.get("etag");
-    expect(etag).toMatch(/^"[0-9a-f]+"$/);
+    expect(etag).toMatch(/^"[0-9a-f]+"$/u);
     const live = await got.json();
 
     const missing = await fetch(`${base}/firm`, {
@@ -297,7 +297,7 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
 
     const pub = await fetch(`${base}/firm/brand`);
     expect(pub.status).toBe(200);
-    expect(pub.headers.get("etag")).toMatch(/^"[0-9a-f]+"$/);
+    expect(pub.headers.get("etag")).toMatch(/^"[0-9a-f]+"$/u);
     expect(pub.headers.get("cache-control")).toBe("no-cache");
     const body = (await pub.json()) as Record<string, unknown>;
     expect(body).toMatchObject({ name: live.name, ...brand });
@@ -325,7 +325,7 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
         errors: { path: string; message: string }[];
     };
     expect(problem.errors[0]?.path).toBe("brand.color");
-    expect(problem.errors[0]?.message).toMatch(/needs 3:1/);
+    expect(problem.errors[0]?.message).toMatch(/needs 3:1/u);
 
     const colored = await fetch(`${base}/firm`, {
         method: "PUT",

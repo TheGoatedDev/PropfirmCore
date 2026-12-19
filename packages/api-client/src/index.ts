@@ -7,12 +7,12 @@ export * from "./gen/index.ts";
  * Links a call to the client's analytics session (PostHog), so the server's
  * wide event can be found from a session replay and back.
  */
-export type ClientLink = {
-    sessionId: () => string | undefined;
-    distinctId: () => string | undefined;
+export interface ClientLink {
     /** A failed call, with the X-Request-Id of its response (the trace). */
     captureError: (error: unknown, requestId: string | undefined) => void;
-};
+    distinctId: () => string | undefined;
+    sessionId: () => string | undefined;
+}
 
 /** Points the shared client at the API and tags every call with the app. */
 export function configureApiClient(options: {
@@ -99,7 +99,10 @@ export function byUrl(url: string) {
     };
 }
 
-type Page<T> = { data: T[]; nextCursor: string | null };
+interface Page<T> {
+    data: T[];
+    nextCursor: string | null;
+}
 
 /** Every row of a cursor-paginated list, following nextCursor. */
 export async function fetchAll<T>(

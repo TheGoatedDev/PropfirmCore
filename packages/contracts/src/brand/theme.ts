@@ -102,16 +102,16 @@ export const defaultTokens: Record<ThemeMode, Record<Token, string>> = {
 };
 
 export type TokenMap = Partial<Record<BrandToken, string>>;
-export type ThemeInput = {
+export interface ThemeInput {
     color?: string;
-    tokens?: Partial<Record<ThemeMode, TokenMap>>;
     radius?: number;
-};
-export type Theme = {
-    light: TokenMap;
+    tokens?: Partial<Record<ThemeMode, TokenMap>>;
+}
+export interface Theme {
     dark: TokenMap;
+    light: TokenMap;
     radius: string | null;
-};
+}
 
 const lightText = "#fafafa";
 const darkText = "#0a0a0a";
@@ -159,7 +159,11 @@ export function resolveTheme(input: ThemeInput): Theme {
     };
 }
 
-type Pair = { bg: Token; fg: Token; min: number };
+interface Pair {
+    bg: Token;
+    fg: Token;
+    min: number;
+}
 
 /** Text pairs need 4.5:1; primary and brand against the page need 3:1 (WCAG 2.2 AA). */
 export const contrastPairs: Pair[] = [
@@ -176,16 +180,16 @@ export const contrastPairs: Pair[] = [
     ...statusTokens.map((fg) => ({ bg: "background" as const, fg, min: 4.5 })),
 ];
 
-export type ContrastResult = {
-    mode: ThemeMode;
+export interface ContrastResult {
     bg: Token;
     fg: Token;
-    ratio: number;
     min: number;
+    mode: ThemeMode;
     pass: boolean;
     /** Where to point the error: the override, else the brand colour. */
     path: (string | number)[];
-};
+    ratio: number;
+}
 
 const isBrandToken = (t: Token): t is BrandToken =>
     (brandTokens as readonly string[]).includes(t);

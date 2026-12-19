@@ -61,10 +61,7 @@ test("makes the server span the wide event", async () => {
 
 test("records the guard redirect target", async () => {
     const root = await serve(
-        new Response(null, {
-            status: 307,
-            headers: { location: "http://localhost/admin/signin" },
-        })
+        Response.redirect("http://localhost/admin/signin", 307)
     );
     expect(root?.attributes["app.guard.redirect"]).toBe("/admin/signin");
 });

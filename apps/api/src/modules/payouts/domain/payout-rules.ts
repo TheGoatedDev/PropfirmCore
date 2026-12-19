@@ -7,10 +7,10 @@ export function productPayout(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId)?.payout;
 }
 
-export type PayoutDone = {
+export interface PayoutDone {
     payout: Payout;
     tradingAccount: TradingAccount | null;
-};
+}
 
 export type PayoutError =
     | "not_found"

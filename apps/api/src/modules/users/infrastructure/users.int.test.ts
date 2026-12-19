@@ -38,7 +38,7 @@ async function signIn(email: string) {
     return cookie(res);
 }
 
-type Listed = {
+interface Listed {
     data: {
         id: string;
         email: string;
@@ -46,7 +46,7 @@ type Listed = {
         banned: boolean;
     }[];
     total: number;
-};
+}
 
 test("scopes list, create, ban, and role", async () => {
     const admin = await signIn("admin@example.com");

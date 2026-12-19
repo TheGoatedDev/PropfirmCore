@@ -44,8 +44,8 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     await completed;
 
     await trader.reload();
-    await trader.getByTestId(/^trading-account-inspect-/).click();
-    await expect(trader).toHaveURL(/\/trading-accounts\/[^/]+$/);
+    await trader.getByTestId(/^trading-account-inspect-/u).click();
+    await expect(trader).toHaveURL(/\/trading-accounts\/[^/]+$/u);
     const id = new URL(trader.url()).pathname.split("/").pop() ?? "";
 
     await admin.getByTestId("nav-trading-accounts").click();

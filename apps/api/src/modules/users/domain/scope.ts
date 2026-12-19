@@ -8,14 +8,14 @@ import {
 import type { Result } from "neverthrow";
 import { err, ok } from "neverthrow";
 
-export type UserRow = {
-    id: string;
-    email: string;
-    name: string;
-    role: string;
+export interface UserRow {
     banned: boolean;
     createdAt: Date;
-};
+    email: string;
+    id: string;
+    name: string;
+    role: string;
+}
 
 export type ListScope = "all" | "none";
 

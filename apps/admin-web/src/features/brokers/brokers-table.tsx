@@ -30,13 +30,13 @@ import { z } from "zod";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
-type Row = {
+interface Row {
+    bridgeDisabled: boolean;
     id: string;
+    ingestKey: "Set" | "Missing";
     name: string;
     provider: string;
-    bridgeDisabled: boolean;
-    ingestKey: "Set" | "Missing";
-};
+}
 
 const col = createDataTableColumnHelper<Row>();
 const textFilter = { filter: { variant: "text" as const } };

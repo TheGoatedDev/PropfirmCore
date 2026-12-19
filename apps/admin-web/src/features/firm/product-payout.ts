@@ -5,10 +5,10 @@ export const defaultPayout = {
     mode: "debitOnApprove",
 } as const satisfies NonNullable<ProductWrite["payout"]>;
 
-type WithPayout = {
-    phases: readonly { kind: string }[];
+interface WithPayout {
     payout?: { split?: number; mode?: string };
-};
+    phases: readonly { kind: string }[];
+}
 
 /**
  * A payout spec belongs to products with a funded phase, and only to them

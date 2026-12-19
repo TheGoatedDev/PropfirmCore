@@ -80,7 +80,7 @@ export class Problem extends Error {
 
 /** Dereferenceable problem type: broker bridges are third-party consumers. */
 export function problemType(base: string, code: string): string {
-    return `${base.replace(/\/$/, "")}/problems/${code.replaceAll("_", "-")}`;
+    return `${base.replace(/\/$/u, "")}/problems/${code.replaceAll("_", "-")}`;
 }
 
 /** Set per request from the container; a default keeps tests and probes working. */

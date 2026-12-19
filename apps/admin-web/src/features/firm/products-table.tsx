@@ -24,7 +24,11 @@ import { z } from "zod";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
-type Row = { id: string; name: string; phases: number };
+interface Row {
+    id: string;
+    name: string;
+    phases: number;
+}
 
 const col = createDataTableColumnHelper<Row>();
 const textFilter = { filter: { variant: "text" as const } };

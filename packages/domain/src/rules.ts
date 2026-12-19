@@ -5,32 +5,32 @@ import { isWeekend } from "./calendar.ts";
 
 export type RuleResult = "pass" | "fail" | "continue" | "warn" | "flag";
 
-export type ExistingBreach = {
+export interface ExistingBreach {
     ruleId: string;
-    subjectId: string;
     severity: "warn" | "flag";
-};
+    subjectId: string;
+}
 
-export type RuleContext = {
-    tradingAccount: TradingAccount;
-    ruleset: Ruleset;
+export interface RuleContext {
     dailyClose: DailyClose;
-    positions: Position[];
-    fills: Fill[];
     existing: ExistingBreach[];
-};
+    fills: Fill[];
+    positions: Position[];
+    ruleset: Ruleset;
+    tradingAccount: TradingAccount;
+}
 
-export type RuleEval = {
+export interface RuleEval {
+    close?: boolean;
+    positionId?: string;
     result: RuleResult;
     subjectId?: string;
-    positionId?: string;
-    close?: boolean;
-};
+}
 
-export type Rule = {
-    id: string;
+export interface Rule {
     evaluate: (ctx: RuleContext) => RuleEval[];
-};
+    id: string;
+}
 
 function frac(n: number, d: number): number {
     return d === 0 ? 0 : n / d;

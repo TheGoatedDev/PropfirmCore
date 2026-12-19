@@ -7,7 +7,7 @@ import {
     toMinor,
 } from "#/shared/index.ts";
 
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u);
 
 const fraction = z.number().min(0).max(1);
 
@@ -199,7 +199,7 @@ export function isTimeZone(tz: string): boolean {
 const isoCurrencies = new Set(Intl.supportedValuesOf("currency"));
 
 export function isCurrency(code: string): boolean {
-    return /^[a-z]{3}$/i.test(code) && isoCurrencies.has(code.toUpperCase());
+    return /^[a-z]{3}$/iu.test(code) && isoCurrencies.has(code.toUpperCase());
 }
 
 /** `tz` is an IANA zone; `refineFirmSettings` checks it is a known one. */
@@ -214,7 +214,7 @@ export const checkoutProviders = ["manual"] as const;
 /** `currency` in either case on write; `refineFirmSettings` checks ISO 4217. */
 export const checkoutSchema = z.object({
     provider: z.enum(checkoutProviders),
-    currency: z.string().regex(/^[A-Za-z]{3}$/),
+    currency: z.string().regex(/^[A-Za-z]{3}$/u),
 });
 
 export const brokerSchema = z.object({
@@ -239,7 +239,7 @@ export const brokerSeedSchema = brokerSchema.extend({
 });
 
 /** A CUID2 for a new firm; older firms keep their slug. Fixed once made. */
-export const firmIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+export const firmIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/u);
 
 /** The name is not blank, the timezone and currency are real. */
 export function refineFirmSettings(
@@ -441,7 +441,9 @@ export type FirmConfig = z.infer<typeof firmConfigSchema>;
 export type FirmSettings = z.infer<typeof firmSettingsSchema>;
 export type FirmConfigWrite = z.infer<typeof firmConfigWriteSchema>;
 
-type WithPhases = { phases: { balance: number; fee?: number }[] };
+interface WithPhases {
+    phases: { balance: number; fee?: number }[];
+}
 
 function mapPhaseMoney<P extends WithPhases>(
     product: P,

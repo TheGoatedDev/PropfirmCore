@@ -5,7 +5,7 @@ import { traderUrl } from "@propfirmcore/test-utils/ports";
 test("server redirects by session before rendering", async ({ page }) => {
     const out = await page.request.get(`${traderUrl}/`, { maxRedirects: 0 });
     expect(out.status()).toBe(307);
-    expect(out.headers().location).toMatch(/\/signin$/);
+    expect(out.headers().location).toMatch(/\/signin$/u);
 
     await page.goto(`${traderUrl}/signup`);
     await page.getByTestId("sign-up-name").fill("Trader");
@@ -20,7 +20,7 @@ test("server redirects by session before rendering", async ({ page }) => {
         maxRedirects: 0,
     });
     expect(guest.status()).toBe(307);
-    expect(guest.headers().location).toMatch(/\/$/);
+    expect(guest.headers().location).toMatch(/\/$/u);
 
     // A signed-in reload renders home without asking /me from the browser.
     const meCalls: string[] = [];

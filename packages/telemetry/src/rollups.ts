@@ -7,7 +7,12 @@ import type {
 } from "@opentelemetry/sdk-trace";
 import { rootSpan } from "./event.ts";
 
-type Counts = { db: number; dbMs: number; http: number; httpMs: number };
+interface Counts {
+    db: number;
+    dbMs: number;
+    http: number;
+    httpMs: number;
+}
 
 const ms = ([s, ns]: [number, number]) => s * 1e3 + ns / 1e6;
 

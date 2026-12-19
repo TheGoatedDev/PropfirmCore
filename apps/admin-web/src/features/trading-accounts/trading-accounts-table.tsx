@@ -47,13 +47,13 @@ import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
-type Account = {
-    id: string;
-    userId: string;
-    status: string;
+interface Account {
     brokerId: string;
+    id: string;
     kycVerified?: boolean;
-};
+    status: string;
+    userId: string;
+}
 
 const col = createDataTableColumnHelper<Account>();
 const sortIds = ["id", "status", "equity", "productId", "userId"] as const;

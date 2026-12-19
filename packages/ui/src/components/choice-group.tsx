@@ -3,7 +3,11 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 
 import { cn } from "@propfirmcore/ui/lib/utils";
 
-export type Choice = { value: string; label: string; description?: string };
+export interface Choice {
+    description?: string;
+    label: string;
+    value: string;
+}
 
 /**
  * Radio cards for a small set of options that each need a sentence of

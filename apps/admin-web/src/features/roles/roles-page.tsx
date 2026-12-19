@@ -50,12 +50,12 @@ import { fetchRoles } from "@/lib/api.ts";
 
 type Role = Awaited<ReturnType<typeof fetchRoles>>[number];
 type RoleBody = z.infer<typeof createRoleBodySchema>;
-type Draft = {
+interface Draft {
+    editing: boolean;
     id?: string;
     name: string;
     permissions: Permissions;
-    editing: boolean;
-};
+}
 
 const col = createDataTableColumnHelper<Role>();
 

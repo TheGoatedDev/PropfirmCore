@@ -5,27 +5,29 @@ import { tradingDayKey } from "./calendar.ts";
 import type { ExistingBreach, RuleEval } from "./rules.ts";
 import { builtinRules } from "./rules.ts";
 
-export type RuleBreach = {
+export interface RuleBreach {
+    positionId?: string;
     ruleId: string;
     severity: "warn" | "flag";
     subjectId: string;
-    positionId?: string;
-};
+}
 
-export type SettleClose = { positionId: string };
+export interface SettleClose {
+    positionId: string;
+}
 
-export type SettleResult = {
+export interface SettleResult {
     account: TradingAccount;
     breaches: RuleBreach[];
     closes: SettleClose[];
-};
+}
 
-export type SettleInput = {
-    positions?: Position[];
-    fills?: Fill[];
+export interface SettleInput {
     existing?: ExistingBreach[];
+    fills?: Fill[];
     mayAdvance?: boolean;
-};
+    positions?: Position[];
+}
 
 function emptyResult(account: TradingAccount): SettleResult {
     return { account, breaches: [], closes: [] };

@@ -1,21 +1,21 @@
-type Operation = {
-    tags?: string[];
-    operationId?: string;
-    summary?: string;
+interface Operation {
     description?: string;
+    operationId?: string;
     requestBody?: unknown;
     responses?: Record<string, unknown>;
-};
+    summary?: string;
+    tags?: string[];
+}
 type PathItem = Record<string, unknown>;
 
-type Spec = {
-    paths?: Record<string, PathItem>;
+interface Spec {
     components?: {
         schemas?: Record<string, unknown>;
         securitySchemes?: Record<string, unknown>;
     };
+    paths?: Record<string, PathItem>;
     tags?: { name: string; description?: string }[];
-};
+}
 
 const httpMethods = new Set([
     "get",
@@ -101,7 +101,7 @@ const pathVerbs = new Set([
 /** camelCase verbNoun from method + path: POST /revoke-session → revokeSession. */
 export function deriveOperationId(method: string, path: string): string {
     const words = path
-        .replace(/^\/auth/, "")
+        .replace(/^\/auth/u, "")
         .split("/")
         .filter((s) => s && !s.startsWith("{"))
         .flatMap((s) => s.split("-"));

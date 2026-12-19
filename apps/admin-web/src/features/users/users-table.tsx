@@ -44,14 +44,14 @@ import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchRoles } from "@/lib/api.ts";
 
-type User = {
-    id: string;
-    email: string;
-    name: string;
-    role: string;
+interface User {
     banned: boolean;
     createdAt: string;
-};
+    email: string;
+    id: string;
+    name: string;
+    role: string;
+}
 
 const col = createDataTableColumnHelper<User>();
 const sortIds = ["email", "createdAt"] as const;
