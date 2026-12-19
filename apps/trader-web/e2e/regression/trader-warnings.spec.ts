@@ -48,7 +48,7 @@ test("trader sees warnings but not flags on their account", async ({
             ],
         },
     });
-    expect(put.ok()).toBe(true);
+    expect(put.ok(), await put.text()).toBe(true);
     const productId = ((await put.json()) as typeof live).products.find(
         (p) => p.name === name,
     )?.id;
