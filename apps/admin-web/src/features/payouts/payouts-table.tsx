@@ -8,6 +8,7 @@ import {
     payPayout,
     rejectPayout,
 } from "@propfirmcore/api-client";
+import { payoutStatuses } from "@propfirmcore/contracts/payouts";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { buttonVariants } from "@propfirmcore/ui/components/button";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
@@ -45,8 +46,6 @@ import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
-const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
-
 type Updater<T> = T | ((old: T) => T);
 
 interface Row {
@@ -54,6 +53,8 @@ interface Row {
     currency: string;
     destination: { kind: string; label: string; holderName: string } | null;
     id: string;
+    providerRef: string | null;
+    rail: string | null;
     reason: string | null;
     status: string;
     traderName: string;
@@ -75,11 +76,12 @@ const payoutCalls = {
     reject: rejectPayout,
     pay: payPayout,
 } as const;
-const payoutToasts = {
-    approve: "Payout approved",
-    reject: "Payout rejected",
-    pay: "Payout paid",
-} as const;
+const payoutToasts: Record<string, string> = {
+    approved: "Payout approved",
+    rejected: "Payout rejected",
+    paid: "Payout paid",
+    sending: "Payout sent to the rail",
+};
 
 const spaces = /\s+/gu;
 const sameName = (a: string, b: string) =>
@@ -109,6 +111,29 @@ function DestinationCell({ row }: { row: Row }) {
                 {d.holderName}
                 {differs ? ` · account: ${row.traderName}` : ""}
             </span>
+        </span>
+    );
+}
+
+/** Status, plus the rail and its reference once a rail has the payout. */
+function StatusCell({ row }: { row: Row }) {
+    return (
+        <span className="block space-y-0.5">
+            <StatusBadge
+                data-testid={`payout-status-${row.id}`}
+                status={row.status}
+            />
+            {row.rail ? (
+                <span
+                    className="text-muted-foreground block text-xs"
+                    data-testid={`payout-rail-${row.id}`}
+                >
+                    {formatEnum(row.rail)}
+                    {row.providerRef ? (
+                        <span className="font-mono"> · {row.providerRef}</span>
+                    ) : null}
+                </span>
+            ) : null}
         </span>
     );
 }
@@ -152,10 +177,13 @@ export function PayoutsTable() {
             action: "approve" | "reject" | "pay";
         }) => {
             const call = payoutCalls[input.action];
-            await call({ path: { id: input.id }, headers: idempotent() });
+            return await call({
+                path: { id: input.id },
+                headers: idempotent(),
+            });
         },
-        onSuccess: async (_, { action }) => {
-            toast.success(payoutToasts[action]);
+        onSuccess: async (payout) => {
+            toast.success(payoutToasts[payout.status] ?? "Payout updated");
             await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
         onError: (error) => setError(errorMessage(error, "Action failed")),
@@ -244,7 +272,7 @@ export function PayoutsTable() {
                 onSelect: () => run(row.id, "approve"),
             },
             {
-                label: "Mark paid",
+                label: "Pay",
                 icon: <Banknote />,
                 testId: `payout-pay-${row.id}`,
                 hidden: !can("payout", "pay"),
@@ -331,12 +359,7 @@ export function PayoutsTable() {
                             })),
                         },
                     },
-                    cell: ({ row }) => (
-                        <StatusBadge
-                            data-testid={`payout-status-${row.original.id}`}
-                            status={row.original.status}
-                        />
-                    ),
+                    cell: ({ row }) => <StatusCell row={row.original} />,
                 }),
                 col.accessor("reason", {
                     header: "Reason",

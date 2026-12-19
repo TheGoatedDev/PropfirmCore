@@ -79,11 +79,28 @@ key.
 
 ## Payouts
 
-PropfirmCore does not send cash. Approve a payout, send the money from your
-bank, then mark it paid. On the admin Payouts page, Export approved downloads
-a CSV of every approved payout (trader name and email, trading account,
-amount in major units, currency) for your bank batch. The export needs the
+By default PropfirmCore does not send cash. Approve a payout, send the money
+from your bank, then Pay it to mark it paid. On the admin Payouts page,
+Export approved downloads a CSV of every approved payout paid by hand
+(trader name and email, trading account, amount in major units, currency,
+full destination details) for your bank batch. The export needs the
 `payout:pay` permission.
+
+To have Pay send the cash, run a payer service and set the webhook rail:
+
+1. Firm settings, Webhook rail secret: save a Standard Webhooks secret
+   (`whsec_…`) that your service also holds.
+2. Firm settings, Payouts: choose Signed webhook for bank or crypto payouts
+   and set the payer service URL.
+
+Pay then POSTs `{ type: "payout.send", key, payoutId, attempt, amount,
+currency, destination }`, signed, with `webhook-id` set to `key`. Amount is
+in minor units. Dedupe on `key`. Reply 2xx (optionally `{ ref }`), or 4xx to
+refuse. A refused attempt goes back to approved. Once the cash moves (or
+cannot), POST `{ type: "payout.sent" | "payout.failed", key, ref? }`, signed
+with the same secret, to `/v1/payout-webhooks/webhook`. Answer
+`GET <url>/<key>` with `{ status: "sent" | "failed" | "pending" }`, or 404
+for a key you never received.
 
 Traders save their bank account or USDC wallet under Payout destinations.
 That needs two settings in `.env`:

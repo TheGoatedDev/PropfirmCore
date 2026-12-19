@@ -30,7 +30,7 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { Switch } from "@propfirmcore/ui/components/switch";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
-import type { ComponentProps } from "react";
+import type { ChangeEvent, ComponentProps } from "react";
 import { useCallback, useMemo } from "react";
 import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
@@ -77,6 +77,112 @@ const uncoverableChoices: Choice[] = onUncoverablePolicies.map((p) => ({
             ? "Approving fails and the payout stays pending."
             : "The payout is rejected with reason Uncoverable.",
 }));
+
+// Only rails with a working adapter; Wise and USDC join when they ship.
+const railChoices = [
+    { value: "manual", label: "By hand (CSV export)" },
+    { value: "webhook", label: "Signed webhook" },
+] as const;
+
+function RailSelect({
+    id,
+    value,
+    onChange,
+}: {
+    id: string;
+    value: string | undefined;
+    onChange: (v: "webhook" | undefined) => void;
+}) {
+    const onValueChange = useCallback(
+        (v: string | null) => onChange(v === "webhook" ? v : undefined),
+        [onChange]
+    );
+    return (
+        <Select onValueChange={onValueChange} value={value ?? "manual"}>
+            <SelectTrigger className="w-full" data-testid={id} id={id}>
+                <SelectValue>
+                    {(v: string) =>
+                        railChoices.find((c) => c.value === v)?.label ?? v
+                    }
+                </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+                {railChoices.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                        {c.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+const renderBankRail: ControllerProps<
+    FirmSettings,
+    "payout.rails.bank"
+>["render"] = ({ field }) => (
+    <FormItem>
+        <FormLabel htmlFor="rail-bank">Bank payouts</FormLabel>
+        <RailSelect
+            id="rail-bank"
+            onChange={field.onChange}
+            value={field.value}
+        />
+    </FormItem>
+);
+
+const renderCryptoRail: ControllerProps<
+    FirmSettings,
+    "payout.rails.crypto"
+>["render"] = ({ field }) => (
+    <FormItem>
+        <FormLabel htmlFor="rail-crypto">Crypto payouts</FormLabel>
+        <RailSelect
+            id="rail-crypto"
+            onChange={field.onChange}
+            value={field.value}
+        />
+    </FormItem>
+);
+
+/** An optional text field: empty means unset, not "". */
+function OptionalInput({
+    value,
+    onChange,
+    ...props
+}: Omit<ComponentProps<typeof Input>, "onChange" | "value"> & {
+    value: string | undefined;
+    onChange: (v: string | undefined) => void;
+}) {
+    const change = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) =>
+            onChange(e.target.value || undefined),
+        [onChange]
+    );
+    return <Input {...props} onChange={change} value={value ?? ""} />;
+}
+
+const renderWebhookUrl: ControllerProps<
+    FirmSettings,
+    "payout.webhookUrl"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel htmlFor="payout-webhook-url">Payer service URL</FormLabel>
+        <OptionalInput
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="payout-webhook-url"
+            id="payout-webhook-url"
+            inputMode="url"
+            placeholder="https://payer.example.com/payouts"
+            {...field}
+        />
+        <FormDescription>
+            Pay POSTs each payout here, signed. Your service calls back
+            /v1/payout-webhooks/webhook with payout.sent or payout.failed.
+        </FormDescription>
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
 
 const kycGateChoices: Choice[] = kycGates.map((g) => ({
     value: g,
@@ -342,6 +448,8 @@ export function FirmSettingsForm({
     });
     const dirty = form.formState.isDirty;
     const kycOn = form.watch("modules.kyc.enabled");
+    const rails = form.watch("payout.rails");
+    const webhookOn = rails?.bank === "webhook" || rails?.crypto === "webhook";
     const tz = form.watch("dailyClose.tz");
     const time = form.watch("dailyClose.time");
     const discard = useCallback(() => form.reset(settings), [form, settings]);
@@ -419,7 +527,7 @@ export function FirmSettingsForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    description="What approving does when the account can no longer cover the requested amount. A product can override this."
+                    description="What approving does when the account can no longer cover the requested amount, and how cash reaches traders. A destination kind with no rail is paid by hand from the CSV export."
                     title="Payouts"
                 >
                     <FormField
@@ -427,6 +535,23 @@ export function FirmSettingsForm({
                         name="payout.onUncoverable"
                         render={renderPayoutOnUncoverable}
                     />
+                    <FormField
+                        control={form.control}
+                        name="payout.rails.bank"
+                        render={renderBankRail}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="payout.rails.crypto"
+                        render={renderCryptoRail}
+                    />
+                    {webhookOn ? (
+                        <FormField
+                            control={form.control}
+                            name="payout.webhookUrl"
+                            render={renderWebhookUrl}
+                        />
+                    ) : null}
                 </SettingsSection>
 
                 <SettingsSection
