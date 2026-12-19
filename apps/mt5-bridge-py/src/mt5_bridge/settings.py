@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # Symbol path prefixes to asset classes, e.g. `Crypto\\=crypto,Futures\\=futures`.
     # Anything else is fx.
     symbol_classes: str = ""
+    # MT5_CLIENT=fake only: the fake group's currency, to try a mismatch. Default: the firm's.
+    fake_mt5_currency: str | None = None
 
     snapshot_interval_s: float = 5.0
     reconcile_interval_s: float = 300.0

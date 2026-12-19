@@ -2,7 +2,8 @@ from decimal import Decimal
 
 import pytest
 from conftest import GROUP, Send, provision
-from mt5_bridge.main import ConfigError, create_app
+from fastapi.testclient import TestClient
+from mt5_bridge.main import ConfigError, create_app, make_client
 from mt5_bridge.modules.mt5.client import COMMENT_MAX, deal_comment
 from mt5_bridge.modules.mt5.fake import FakeMt5
 from mt5_bridge.settings import Settings
@@ -125,3 +126,18 @@ def test_long_keys_are_hashed_into_the_comment_limit() -> None:
     assert len(long) == COMMENT_MAX
     assert long.startswith("h:")
     assert long == deal_comment("msg_" + "x" * 40)
+
+
+def test_dev_drop_sinks_stops_the_live_feed(client: TestClient, mt5: FakeMt5) -> None:
+    seen: list[object] = []
+    mt5.subscribe_deals(seen.append)
+    assert client.post("/dev/sinks/drop").status_code == 204
+    login = mt5.add_user("acc1", GROUP, 100, "pw")
+    mt5.open_position(login, "EURUSD", "buy", 1)
+    assert seen == []
+
+
+def test_a_fake_group_in_another_currency_stops_startup(settings: Settings) -> None:
+    bad = settings.model_copy(update={"fake_mt5_currency": "EUR"})
+    with pytest.raises(ConfigError, match="uses EUR"):
+        create_app(bad, make_client(bad))

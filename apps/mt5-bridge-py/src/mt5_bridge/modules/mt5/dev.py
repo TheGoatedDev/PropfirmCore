@@ -61,6 +61,11 @@ def dev_router(mt5: FakeMt5) -> APIRouter:
         mt5.fail_next(body.op, body.times)
         return {body.op: body.times}
 
+    @router.post("/sinks/drop", operation_id="devDropSinks", status_code=204)
+    def drop_sinks() -> None:
+        """Deals stop reaching the live feed, as after a lost connection. Reconcile backfills."""
+        mt5.unsubscribe_all()
+
     @router.get("/state", operation_id="devState")
     def state() -> dict[str, object]:
         return {

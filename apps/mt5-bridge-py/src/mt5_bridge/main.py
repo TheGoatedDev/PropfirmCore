@@ -38,7 +38,10 @@ def check_config(settings: Settings, client: Mt5Client) -> None:
 
 def make_client(settings: Settings) -> Mt5Client:
     if settings.mt5_client == "fake":
-        return FakeMt5(currency=settings.firm_currency, groups=(settings.mt5_group,))
+        return FakeMt5(
+            currency=settings.fake_mt5_currency or settings.firm_currency,
+            groups=(settings.mt5_group,),
+        )
     from mt5_bridge.modules.mt5.manager import ManagerApiClient
 
     return ManagerApiClient(
