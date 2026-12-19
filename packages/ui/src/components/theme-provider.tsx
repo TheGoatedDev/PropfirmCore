@@ -42,16 +42,18 @@ export function ThemeProvider({
     useEffect(() => {
         const root = window.document.documentElement;
         root.classList.remove("light", "dark");
-        if (theme === "system") {
-            const systemTheme = window.matchMedia(
-                "(prefers-color-scheme: dark)",
-            ).matches
-                ? "dark"
-                : "light";
-            root.classList.add(systemTheme);
+        if (theme !== "system") {
+            root.classList.add(theme);
             return;
         }
-        root.classList.add(theme);
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            root.classList.toggle("dark", media.matches);
+            root.classList.toggle("light", !media.matches);
+        };
+        apply();
+        media.addEventListener("change", apply);
+        return () => media.removeEventListener("change", apply);
     }, [theme]);
 
     return (
