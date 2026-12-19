@@ -54,7 +54,6 @@ function Shell({ children }: { children: ReactNode }) {
             <head>
                 <HeadContent />
                 <script
-                    // biome-ignore lint/security/noDangerouslySetInnerHtml: static script from our own code
                     dangerouslySetInnerHTML={{
                         __html: modeScript(brand?.defaultMode ?? "system"),
                     }}
