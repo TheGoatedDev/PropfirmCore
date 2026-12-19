@@ -70,12 +70,12 @@ export function SignInForm() {
                                 <FormItem>
                                     <FormLabel htmlFor="email">Email</FormLabel>
                                     <Input
-                                        id="email"
-                                        type="email"
-                                        data-testid="sign-in-email"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
+                                        data-testid="sign-in-email"
+                                        id="email"
+                                        type="email"
                                         {...field}
                                     />
                                     <FormMessage>
@@ -93,12 +93,12 @@ export function SignInForm() {
                                         Password
                                     </FormLabel>
                                     <Input
-                                        id="password"
-                                        type="password"
-                                        data-testid="sign-in-password"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
+                                        data-testid="sign-in-password"
+                                        id="password"
+                                        type="password"
                                         {...field}
                                     />
                                     <FormMessage>
@@ -107,13 +107,13 @@ export function SignInForm() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" data-testid="sign-in-submit">
+                        <Button data-testid="sign-in-submit" type="submit">
                             Sign in
                         </Button>
                     </form>
                 </Form>
                 <p className="mt-3 text-sm">
-                    <Link to="/signup" className="underline">
+                    <Link className="underline" to="/signup">
                         Sign up
                     </Link>
                 </p>

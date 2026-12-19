@@ -6,7 +6,7 @@ name: release-images
 # by hand to rebuild or re-tag its images.
 on:
     release:
-        types: [published]
+        types: [ published ]
     workflow_dispatch:
         inputs:
             tag:

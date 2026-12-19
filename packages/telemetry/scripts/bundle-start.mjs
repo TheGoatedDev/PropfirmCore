@@ -6,7 +6,7 @@ import { build } from "esbuild";
 await build({
     entryPoints: [
         fileURLToPath(
-            new URL("../src/start-instrumentation.ts", import.meta.url),
+            new URL("../src/start-instrumentation.ts", import.meta.url)
         ),
     ],
     outfile: process.argv[2],

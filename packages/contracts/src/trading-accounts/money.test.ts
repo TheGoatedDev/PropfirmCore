@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { firmFromWire, firmToWire } from "#/firm/index.ts";
-import {
-    type TradingAccount,
-    tradingAccountFromWire,
-    tradingAccountToWire,
-} from "./index.ts";
+import type { TradingAccount } from "./index.ts";
+import { tradingAccountFromWire, tradingAccountToWire } from "./index.ts";
 
 const account: TradingAccount = {
     id: "a1",
@@ -49,11 +46,11 @@ describe("trading account money on the wire", () => {
     it("converts firm phase balance and fee in the firm currency", () => {
         const firm = {
             checkout: { currency: "jpy" },
-            products: [{ phases: [{ balance: 5_000_000, fee: 9_900 }] }],
+            products: [{ phases: [{ balance: 5_000_000, fee: 9900 }] }],
         };
         expect(firmToWire(firm).products[0]?.phases[0]).toEqual({
             balance: 5_000_000,
-            fee: 9_900,
+            fee: 9900,
         });
         const usd = { ...firm, checkout: { currency: "USD" } };
         const wire = firmToWire(usd);
@@ -67,7 +64,7 @@ describe("trading account money on the wire", () => {
     it("sends a trading day key not yet set as null", () => {
         const wire = tradingAccountToWire(
             { ...account, tradingDayKey: "" },
-            "USD",
+            "USD"
         );
         expect(wire.tradingDayKey).toBeNull();
         expect(tradingAccountFromWire(wire).tradingDayKey).toBe("");

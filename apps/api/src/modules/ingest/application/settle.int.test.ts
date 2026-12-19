@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -12,7 +12,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -28,7 +28,7 @@ async function post(
     });
 }
 
-it("ingest snapshot settles on worker", async () => {
+test("ingest snapshot settles on worker", async () => {
     const email = `i${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -43,7 +43,7 @@ it("ingest snapshot settles on worker", async () => {
         { brokerId: "loopback" },
         {
             cookie: trader.cookie,
-        },
+        }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -58,7 +58,7 @@ it("ingest snapshot settles on worker", async () => {
     const done = await post(
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        { cookie: admin.cookie },
+        { cookie: admin.cookie }
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
@@ -76,7 +76,7 @@ it("ingest snapshot settles on worker", async () => {
             ts: new Date().toISOString(),
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(snap.status).toBe(202);
 
@@ -90,7 +90,7 @@ it("ingest snapshot settles on worker", async () => {
                         "idempotency-key": crypto.randomUUID(),
                         ...ingest,
                     },
-                },
+                }
             );
             const body = (await g.json()) as { equity: number };
             return body.equity;

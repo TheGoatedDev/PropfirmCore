@@ -1,4 +1,5 @@
-import { type Context, type Span, SpanKind } from "@opentelemetry/api";
+import type { Context, Span } from "@opentelemetry/api";
+import { SpanKind } from "@opentelemetry/api";
 import type {
     ReadableSpan,
     Span as SdkSpan,
@@ -28,13 +29,17 @@ export class RollupSpanProcessor implements SpanProcessor {
     onEnd(span: ReadableSpan): void {
         const id = span.spanContext().spanId;
         const root = this.rootOf.get(id);
-        if (!root) return;
+        if (!root) {
+            return;
+        }
         this.rootOf.delete(id);
         const isDb = span.attributes["db.system.name"] !== undefined;
         const isHttp =
             span.kind === SpanKind.CLIENT &&
             span.attributes["http.request.method"] !== undefined;
-        if (!isDb && !isHttp) return;
+        if (!(isDb || isHttp)) {
+            return;
+        }
         const c = this.counts.get(root) ?? {
             db: 0,
             dbMs: 0,

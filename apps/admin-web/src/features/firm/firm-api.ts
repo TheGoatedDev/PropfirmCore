@@ -6,9 +6,8 @@ import {
     revokeIngestKey as revokeIngestKeyCall,
     rotateIngestKey as rotateIngestKeyCall,
 } from "@propfirmcore/api-client";
+import type { FirmConfigWrite, FirmView } from "@propfirmcore/contracts/firm";
 import {
-    type FirmConfigWrite,
-    type FirmView,
     firmConfigWriteSchema,
     firmFromWire,
     firmToWire,
@@ -20,7 +19,9 @@ export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
     return {
         ...cfg,
         products: cfg.products.map((p) => {
-            if (p.phases.some((ph) => ph.kind === "funded")) return p;
+            if (p.phases.some((ph) => ph.kind === "funded")) {
+                return p;
+            }
             const { payout: _, ...rest } = p;
             return rest;
         }),
@@ -29,7 +30,9 @@ export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
 
 async function fetchFirmVersion(): Promise<{ firm: FirmView; etag: string }> {
     const res = await getFirm({ throwOnError: false });
-    if (res.error) throw res.error;
+    if (res.error) {
+        throw res.error;
+    }
     // Phase money is minor units on the wire; the editor works in major units.
     return {
         firm: firmFromWire(firmViewWireSchema.parse(res.data)),
@@ -46,7 +49,7 @@ const firmConfigWriteInput =
     firmConfigWriteSchema.superRefine(refineFirmConfig);
 
 export async function saveFirmSlice(
-    patch: (firm: FirmView) => FirmConfigWrite,
+    patch: (firm: FirmView) => FirmConfigWrite
 ): Promise<FirmView> {
     // The slice applies to the live config; If-Match refuses a write in between.
     const { firm: current, etag } = await fetchFirmVersion();
@@ -75,7 +78,7 @@ export async function revokeIngestKey(brokerId: string): Promise<void> {
 
 export async function setBridgeKey(
     brokerId: string,
-    key: string | null,
+    key: string | null
 ): Promise<void> {
     await replaceBridgeKey({
         path: { id: brokerId },

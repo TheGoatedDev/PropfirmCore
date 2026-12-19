@@ -24,10 +24,12 @@ let loadApplied = 0;
 export async function loadRoles(db: AccessDb): Promise<void> {
     const seq = ++loadsStarted;
     const rows = await db.select().from(firmRoles);
-    if (seq < loadApplied) return;
+    if (seq < loadApplied) {
+        return;
+    }
     loadApplied = seq;
     setRoles(
-        new Map(rows.map((r) => [r.name, cleanPermissions(r.permissions)])),
+        new Map(rows.map((r) => [r.name, cleanPermissions(r.permissions)]))
     );
 }
 
@@ -42,7 +44,7 @@ export function permissionsFor(role: string): Permissions {
 export function roleHasPermission<R extends Resource>(
     role: string,
     resource: R,
-    action: Action<R>,
+    action: Action<R>
 ): boolean {
     return hasPermission(permissionsFor(role), resource, action);
 }

@@ -50,7 +50,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
         Object.entries(keys).map(([id, k]) => [
             id,
             { hasIngestKey: Boolean(k), bridgeKey: null },
-        ]),
+        ])
     );
 }
 
@@ -106,7 +106,7 @@ const fill = {
 
 function app(
     publish: IngestPublish,
-    secrets: BrokerSecrets = secretsOf({ loopback: "secret" }),
+    secrets: BrokerSecrets = secretsOf({ loopback: "secret" })
 ) {
     return createApp(
         createAppContainer().register({
@@ -116,7 +116,7 @@ function app(
             secrets: asValue(secrets),
             publish: asValue(publish),
             payouts: asValue({ fillsFrozen } as unknown as Payouts),
-        }),
+        })
     );
 }
 
@@ -138,7 +138,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(404);
         expect(publish.snapshot).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(await res.json()).toEqual({
@@ -182,7 +182,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ ...snapshot, currency: "EUR" }),
-            },
+            }
         );
         expect(res.status).toBe(422);
         expect((await res.json()).code).toBe("currency_mismatch");
@@ -201,7 +201,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ fills: [fill] }),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(await res.json()).toEqual({
@@ -227,7 +227,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify({ fills: [fill] }),
-            },
+            }
         );
         expect(res.status).toBe(409);
         expect(publish.fills).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(202);
         expect(publish.snapshot).toHaveBeenCalled();
@@ -267,7 +267,7 @@ describe("ingest http", () => {
                     "content-type": "application/json",
                 },
                 body: JSON.stringify(body),
-            },
+            }
         );
         expect(res.status).toBe(422);
         const problem = (await res.json()) as { errors: { path: string }[] };
@@ -284,7 +284,7 @@ describe("ingest http", () => {
         };
         const res = await app(
             publish,
-            secretsOf({ loopback: "secret", mock: "other" }),
+            secretsOf({ loopback: "secret", mock: "other" })
         ).request("/v1/ingest/trading-accounts/acc_1/snapshots", {
             method: "POST",
             headers: {
@@ -312,7 +312,7 @@ describe("ingest http", () => {
                 method: "POST",
                 headers: { ...key, "content-type": "application/json" },
                 body: JSON.stringify(snapshot),
-            },
+            }
         );
         expect(res.status).toBe(503);
     });

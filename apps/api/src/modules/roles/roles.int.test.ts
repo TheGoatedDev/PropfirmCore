@@ -1,6 +1,6 @@
 import { createDb, firmRoles, user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
-import { afterAll, expect, inject, it } from "vitest";
+import { afterAll, expect, inject, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const { db, pool } = createDb(inject("databaseUrl"));
@@ -17,7 +17,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -45,13 +45,15 @@ async function signUp(prefix: string) {
 
 async function until(check: () => Promise<boolean>) {
     for (let i = 0; i < 40; i++) {
-        if (await check()) return;
+        if (await check()) {
+            return;
+        }
         await new Promise((r) => setTimeout(r, 50));
     }
     throw new Error("condition never held");
 }
 
-it("a custom Role grants its Permissions after NOTIFY", async () => {
+test("a custom Role grants its Permissions after NOTIFY", async () => {
     const lister = await signUp("lister");
     const listUsers = () =>
         fetch(`${base}/users`, {
@@ -83,7 +85,7 @@ async function call(
     method: string,
     path: string,
     session: string,
-    body?: unknown,
+    body?: unknown
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method,
@@ -116,7 +118,7 @@ type RoleOut = {
     userCount: number;
 };
 
-it("Role CRUD keeps Staff within their own Role", async () => {
+test("Role CRUD keeps Staff within their own Role", async () => {
     const admin = await signIn("admin@example.com", "changeme");
     const lead = await signUp("lead");
     const junior = await signUp("junior");
@@ -160,7 +162,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 name: "odd",
                 permissions: { session: ["list"] },
             })
-        ).status,
+        ).status
     ).toBe(422);
     expect(
         (
@@ -168,7 +170,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 name: "finance",
                 permissions: { payout: ["read", "pay"] },
             })
-        ).status,
+        ).status
     ).toBe(201);
 
     await setRole(lead.id, "support-lead");
@@ -183,7 +185,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
         await call("GET", "/roles", lead.session)
     ).json()) as { data: RoleOut[] };
     expect(listed.map((r) => r.name)).toEqual(
-        expect.arrayContaining(["trader", "admin", "support-lead", "finance"]),
+        expect.arrayContaining(["trader", "admin", "support-lead", "finance"])
     );
     expect(listed.find((r) => r.name === "admin")?.builtin).toBe(true);
     expect(listed.find((r) => r.name === "support-lead")?.userCount).toBe(1);
@@ -194,7 +196,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 name: "support-junior",
                 permissions: { payout: ["read"] },
             })
-        ).status,
+        ).status
     ).toBe(201);
     expect(
         (
@@ -202,7 +204,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 name: "sneaky",
                 permissions: { firm: ["write"] },
             })
-        ).status,
+        ).status
     ).toBe(403);
 
     expect(
@@ -210,11 +212,11 @@ it("Role CRUD keeps Staff within their own Role", async () => {
             await call("PUT", `/roles/${await idOf("finance")}`, lead.session, {
                 permissions: { payout: ["read"] },
             })
-        ).status,
+        ).status
     ).toBe(403);
     expect(
         (await call("DELETE", `/roles/${await idOf("finance")}`, lead.session))
-            .status,
+            .status
     ).toBe(403);
     expect(
         (
@@ -224,25 +226,25 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 lead.session,
                 {
                     permissions: leadPerms,
-                },
+                }
             )
-        ).status,
+        ).status
     ).toBe(403);
     expect(
         (
             await call(
                 "DELETE",
                 `/roles/${await idOf("support-lead")}`,
-                lead.session,
+                lead.session
             )
-        ).status,
+        ).status
     ).toBe(403);
     expect(
         (
             await call("PUT", `/roles/${await idOf("admin")}`, admin, {
                 permissions: {},
             })
-        ).status,
+        ).status
     ).toBe(403);
     expect((await call("DELETE", "/roles/ghost", admin)).status).toBe(404);
 
@@ -252,7 +254,7 @@ it("Role CRUD keeps Staff within their own Role", async () => {
         lead.session,
         {
             permissions: { payout: ["read", "list"] },
-        },
+        }
     );
     expect(edited.status).toBe(200);
     expect(
@@ -263,9 +265,9 @@ it("Role CRUD keeps Staff within their own Role", async () => {
                 lead.session,
                 {
                     permissions: { payout: ["pay"] },
-                },
+                }
             )
-        ).status,
+        ).status
     ).toBe(403);
 
     await setRole(junior.id, "support-junior");
@@ -274,9 +276,9 @@ it("Role CRUD keeps Staff within their own Role", async () => {
             await call(
                 "DELETE",
                 `/roles/${await idOf("support-junior")}`,
-                lead.session,
+                lead.session
             )
-        ).status,
+        ).status
     ).toBe(409);
     await setRole(junior.id, "trader");
     expect(
@@ -284,15 +286,15 @@ it("Role CRUD keeps Staff within their own Role", async () => {
             await call(
                 "DELETE",
                 `/roles/${await idOf("support-junior")}`,
-                lead.session,
+                lead.session
             )
-        ).status,
+        ).status
     ).toBe(204);
 
     await setRole(lead.id, "trader");
     for (const name of ["support-lead", "finance"]) {
         expect(
-            (await call("DELETE", `/roles/${await idOf(name)}`, admin)).status,
+            (await call("DELETE", `/roles/${await idOf(name)}`, admin)).status
         ).toBe(204);
     }
 });

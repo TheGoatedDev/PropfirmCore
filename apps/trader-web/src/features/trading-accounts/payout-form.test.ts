@@ -10,10 +10,10 @@ describe("requestPayoutFormSchema", () => {
 
     it("rejects an empty or zero amount", () => {
         expect(requestPayoutFormSchema.safeParse({ amount: "0" }).success).toBe(
-            false,
+            false
         );
         expect(requestPayoutFormSchema.safeParse({ amount: "" }).success).toBe(
-            false,
+            false
         );
     });
 });

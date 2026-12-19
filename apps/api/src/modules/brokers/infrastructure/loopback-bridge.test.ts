@@ -45,7 +45,7 @@ describe("loopbackBridge", () => {
 
     it("provision returns loopback creds", async () => {
         await expect(
-            loopbackBridge.provision(account, 50_000),
+            loopbackBridge.provision(account, 50_000)
         ).resolves.toEqual({ login: "a1", password: "loopback" });
     });
 });

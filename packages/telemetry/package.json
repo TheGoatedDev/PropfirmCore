@@ -1,31 +1,31 @@
 {
-    "name": "@propfirmcore/telemetry",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "dependencies": {
-        "@opentelemetry/api": "catalog:",
-        "@opentelemetry/exporter-trace-otlp-proto": "catalog:",
-        "@opentelemetry/instrumentation-http": "catalog:",
-        "@opentelemetry/instrumentation-undici": "catalog:",
-        "@opentelemetry/sdk-node": "catalog:",
-        "@opentelemetry/sdk-trace": "catalog:",
-        "pino": "catalog:",
-        "pino-pretty": "catalog:"
-    },
-    "devDependencies": {
-        "@opentelemetry/context-async-hooks": "catalog:",
-        "@opentelemetry/core": "catalog:",
-        "@types/node": "catalog:",
-        "esbuild": "catalog:",
-        "typescript": "catalog:"
-    }
+  "name": "@propfirmcore/telemetry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-proto": "catalog:",
+    "@opentelemetry/instrumentation-http": "catalog:",
+    "@opentelemetry/instrumentation-undici": "catalog:",
+    "@opentelemetry/sdk-node": "catalog:",
+    "@opentelemetry/sdk-trace": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:"
+  },
+  "devDependencies": {
+    "@opentelemetry/context-async-hooks": "catalog:",
+    "@opentelemetry/core": "catalog:",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:"
+  }
 }

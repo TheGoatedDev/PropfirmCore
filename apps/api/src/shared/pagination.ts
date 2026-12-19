@@ -1,6 +1,8 @@
-import { type CursorPage, sortSchema } from "@propfirmcore/contracts/shared";
+import type { CursorPage } from "@propfirmcore/contracts/shared";
+import { sortSchema } from "@propfirmcore/contracts/shared";
 import { tradingAccountStatusSchema } from "@propfirmcore/contracts/trading-accounts";
-import { type AnyColumn, asc, desc, type SQL, sql } from "drizzle-orm";
+import type { AnyColumn, SQL } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { z } from "zod";
 import { Problem } from "./problem.ts";
 
@@ -38,7 +40,7 @@ export const listUsersQuerySchema = z.object({
 export const listTradingAccountsQuerySchema = z.object({
     ...offsetQuery,
     sort: sortSchema(["id", "status", "equity", "productId", "userId"]).default(
-        "id",
+        "id"
     ),
     status: tradingAccountStatusSchema.optional(),
 });
@@ -72,7 +74,7 @@ function decodeCursor(cursor: string, length: number): unknown[] {
 export function pageOf<R>(
     items: R[],
     page: CursorQuery,
-    idOf: (row: R) => string,
+    idOf: (row: R) => string
 ): CursorPage<R> {
     let start = 0;
     if (page.cursor) {
@@ -87,7 +89,7 @@ export function pageOf<R>(
     return toPage(
         items.slice(start, start + page.limit + 1),
         page.limit,
-        (r) => [idOf(r)],
+        (r) => [idOf(r)]
     );
 }
 
@@ -95,14 +97,16 @@ export function pageOf<R>(
 export function afterCursor(
     cols: AnyColumn[],
     cursor: string | undefined,
-    dir: "asc" | "desc" = "asc",
+    dir: "asc" | "desc" = "asc"
 ): SQL | undefined {
-    if (!cursor) return undefined;
+    if (!cursor) {
+        return undefined;
+    }
     const values = decodeCursor(cursor, cols.length);
     const op = dir === "asc" ? sql`>` : sql`<`;
     return sql`(${sql.join(cols, sql`, `)}) ${op} (${sql.join(
         values.map((v) => sql`${v}`),
-        sql`, `,
+        sql`, `
     )})`;
 }
 
@@ -110,7 +114,7 @@ export function afterCursor(
 export function toPage<R>(
     rows: R[],
     limit: number,
-    keyOf: (row: R) => unknown[],
+    keyOf: (row: R) => unknown[]
 ): CursorPage<R> {
     const data = rows.slice(0, limit);
     const last = data.at(-1);
@@ -126,7 +130,7 @@ export function toPage<R>(
 /** Keyset page over (createdAt, id), oldest first or, with `-createdAt`, newest. */
 export function byCreatedAt(
     cols: { createdAt: AnyColumn; id: AnyColumn },
-    page: CreatedAtQuery,
+    page: CreatedAtQuery
 ) {
     const dir = page.sort === "-createdAt" ? "desc" : "asc";
     const key = [cols.createdAt, cols.id];
@@ -143,7 +147,7 @@ export function byCreatedAt(
 /** `?sort=-field` as a Drizzle order. */
 export function orderOf<F extends string>(
     sort: F | `-${F}`,
-    columns: Record<F, AnyColumn>,
+    columns: Record<F, AnyColumn>
 ) {
     const desc_ = sort.startsWith("-");
     const col = columns[(desc_ ? sort.slice(1) : sort) as F];

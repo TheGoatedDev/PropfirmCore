@@ -12,7 +12,9 @@ export const Route = createFileRoute("/_app")({
             queryFn: loadMe,
             staleTime: "static",
         });
-        if (!me) throw redirect({ to: "/signin" });
+        if (!me) {
+            throw redirect({ to: "/signin" });
+        }
         return { me };
     },
     pendingComponent: Pending,

@@ -10,7 +10,9 @@ import {
 
 const rgb = (hex: string) => {
     const v = parseHex(hex);
-    if (!v) throw new Error(hex);
+    if (!v) {
+        throw new Error(hex);
+    }
     return v;
 };
 
@@ -46,7 +48,7 @@ describe("parseColor", () => {
         expect(toHex(parseColor("#E11D48") ?? [0, 0, 0])).toBe("#e11d48");
         expect(toHex(parseColor("oklch(1 0 0)") ?? [0, 0, 0])).toBe("#ffffff");
         expect(toHex(parseColor("oklch(0.145 0 0)") ?? [0, 0, 0])).toBe(
-            "#0a0a0a",
+            "#0a0a0a"
         );
         expect(parseColor("oklch(1 0 0 / 10%)")).not.toBeNull();
         expect(parseColor("oklch(50% 0.1 200)")).not.toBeNull();

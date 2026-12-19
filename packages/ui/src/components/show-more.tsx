@@ -10,14 +10,14 @@ function useShowMore<T>(items: readonly T[], limit = 20) {
         visible,
         footer:
             items.length > limit ? (
-                <div className="flex items-center justify-between gap-3 pt-2 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex items-center justify-between gap-3 pt-2 text-sm">
                     <span>
                         Showing {visible.length} of {items.length}
                     </span>
                     <Button
-                        variant="ghost"
-                        size="sm"
                         onClick={() => setAll((a) => !a)}
+                        size="sm"
+                        variant="ghost"
                     >
                         {all ? "Show less" : "Show all"}
                     </Button>

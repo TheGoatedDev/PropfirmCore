@@ -34,7 +34,7 @@ describe("planPath", () => {
             originTs: origin,
         });
         expect(
-            p.steps.filter((s) => s.kind === "snapshot").at(-1)?.equity,
+            p.steps.filter((s) => s.kind === "snapshot").at(-1)?.equity
         ).toBe(47_500);
     });
 
@@ -46,7 +46,7 @@ describe("planPath", () => {
             originTs: origin,
         });
         expect(
-            p.steps.filter((s) => s.kind === "snapshot").at(-1)?.equity,
+            p.steps.filter((s) => s.kind === "snapshot").at(-1)?.equity
         ).toBe(49_000);
     });
 });

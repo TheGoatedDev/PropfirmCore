@@ -12,11 +12,11 @@ afterEach(cleanup);
 function renderForm(onSave = vi.fn()) {
     render(
         <ProductForm
-            product={emptyProduct()}
             brokers={[{ id: "b1", name: "Broker one" }]}
             onSave={onSave}
+            product={emptyProduct()}
             saving={false}
-        />,
+        />
     );
     return onSave;
 }
@@ -52,7 +52,7 @@ describe("ProductForm", () => {
         // Dirty the form without fixing the name so Create is enabled.
         await userEvent.click(screen.getByTestId("product-broker-b1"));
         await userEvent.click(
-            screen.getByRole("button", { name: "Create product" }),
+            screen.getByRole("button", { name: "Create product" })
         );
 
         expect(await screen.findByText("Name is required")).toBeTruthy();

@@ -89,8 +89,8 @@ describe("webhookBridge", () => {
         expect(
             new Webhook("secret", { format: "raw" }).verify(
                 call.raw,
-                call.headers,
-            ),
+                call.headers
+            )
         ).toMatchObject({ type: "account.withdrawn" });
     });
 
@@ -134,7 +134,7 @@ describe("webhookBridge", () => {
         const fetchMock = vi
             .fn()
             .mockImplementation(
-                async () => new Response(null, { status: 500 }),
+                async () => new Response(null, { status: 500 })
             );
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge(target);
@@ -144,7 +144,7 @@ describe("webhookBridge", () => {
         await failed;
         expect(fetchMock).toHaveBeenCalledTimes(3);
         const ids = [0, 1, 2].map(
-            (i) => sent(fetchMock, i).headers["webhook-id"],
+            (i) => sent(fetchMock, i).headers["webhook-id"]
         );
         expect(new Set(ids).size).toBe(1);
     });
@@ -156,7 +156,7 @@ describe("webhookBridge", () => {
         vi.stubGlobal("fetch", fetchMock);
         const bridge = createWebhookBridge(target);
         await expect(bridge.withdraw(account, 2400)).rejects.toThrow(
-            "bridge 400",
+            "bridge 400"
         );
         expect(fetchMock).toHaveBeenCalledOnce();
     });
@@ -194,11 +194,11 @@ describe("webhookBridge", () => {
     it("provision rejects a bad body", async () => {
         vi.stubGlobal(
             "fetch",
-            vi.fn().mockResolvedValue(new Response("{}", { status: 200 })),
+            vi.fn().mockResolvedValue(new Response("{}", { status: 200 }))
         );
         const bridge = createWebhookBridge(target);
         await expect(bridge.provision(account, 50_000)).rejects.toThrow(
-            "bridge bad provision",
+            "bridge bad provision"
         );
     });
 });
@@ -216,7 +216,7 @@ describe("webhook delivery health and events", () => {
             .sort(
                 (a, b) =>
                     Number(a.attributes["app.webhook.attempt"]) -
-                    Number(b.attributes["app.webhook.attempt"]),
+                    Number(b.attributes["app.webhook.attempt"])
             );
     };
     const health = () => ({
@@ -226,7 +226,7 @@ describe("webhook delivery health and events", () => {
 
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         trace.setGlobalTracerProvider(provider);
     });
@@ -244,7 +244,7 @@ describe("webhook delivery health and events", () => {
         const fetchMock = ok();
         vi.stubGlobal("fetch", fetchMock);
         await createWebhookBridge({ ...target, keys: ["new", "old"] }).freeze(
-            account,
+            account
         );
         const call = sent(fetchMock);
         expect(call.headers["webhook-signature"].split(" ")).toHaveLength(2);
@@ -252,8 +252,8 @@ describe("webhook delivery health and events", () => {
             expect(
                 new Webhook(key, { format: "raw" }).verify(
                     call.raw,
-                    call.headers,
-                ),
+                    call.headers
+                )
             ).toMatchObject({ type: "account.frozen" });
         }
     });
@@ -265,12 +265,12 @@ describe("webhook delivery health and events", () => {
             vi
                 .fn()
                 .mockImplementation(
-                    async () => new Response(null, { status: 503 }),
-                ),
+                    async () => new Response(null, { status: 503 })
+                )
         );
         const h = health();
         const out = createWebhookBridge({ ...target, health: h }).freeze(
-            account,
+            account
         );
         const failed = expect(out).rejects.toThrow("bridge 503");
         await vi.runAllTimersAsync();
@@ -281,7 +281,7 @@ describe("webhook delivery health and events", () => {
         const events = await attemptsOf();
         expect(events).toHaveLength(3);
         expect(new Set(events.map((e) => e.spanContext().traceId)).size).toBe(
-            3,
+            3
         );
         expect(events.map((e) => e.attributes)).toMatchObject([
             {
@@ -297,7 +297,7 @@ describe("webhook delivery health and events", () => {
         expect(events[0]?.attributes["app.webhook.id"]).toMatch(/^msg_/);
         expect(events[2]?.attributes["app.webhook.age_ms"]).toBeGreaterThan(0);
         expect(
-            events.every((e) => e.status.code === SpanStatusCode.ERROR),
+            events.every((e) => e.status.code === SpanStatusCode.ERROR)
         ).toBe(true);
     });
 
@@ -321,7 +321,7 @@ describe("webhook delivery health and events", () => {
         const h = health();
         h.succeeded.mockRejectedValue(new Error("db down"));
         await expect(
-            createWebhookBridge({ ...target, health: h }).freeze(account),
+            createWebhookBridge({ ...target, health: h }).freeze(account)
         ).resolves.toBeUndefined();
     });
 
@@ -330,10 +330,10 @@ describe("webhook delivery health and events", () => {
         vi.stubGlobal("fetch", fetchMock);
         const bridge = disabledBridge("w");
         await expect(bridge.withdraw(account, 10)).rejects.toThrow(
-            "bridge disabled",
+            "bridge disabled"
         );
         await expect(bridge.provision(account, 10)).rejects.toThrow(
-            "bridge disabled",
+            "bridge disabled"
         );
         expect(fetchMock).not.toHaveBeenCalled();
     });

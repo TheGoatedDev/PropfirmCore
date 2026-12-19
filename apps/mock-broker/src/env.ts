@@ -23,7 +23,7 @@ export const env = createEnv({
                 s
                     .split(",")
                     .map((id) => id.trim())
-                    .filter(Boolean),
+                    .filter(Boolean)
             ),
     },
     runtimeEnv: process.env,

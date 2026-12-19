@@ -93,7 +93,7 @@ export const bridgeSchema = z.object({
 export function refineBridge(
     val: { provider: string; url?: string },
     ctx: z.RefinementCtx,
-    path: (string | number)[] = [],
+    path: (string | number)[] = []
 ) {
     if (val.provider === "webhook" && !val.url) {
         ctx.addIssue({
@@ -107,7 +107,7 @@ export function refineBridge(
 /** For a broker form: `refineBridge` on its `bridge`. */
 export function refineBroker(
     val: { bridge: { provider: string; url?: string } },
-    ctx: z.RefinementCtx,
+    ctx: z.RefinementCtx
 ) {
     refineBridge(val.bridge, ctx, ["bridge"]);
 }
@@ -116,7 +116,7 @@ export function refineBroker(
 export function refineProduct(
     val: { phases: { kind: string }[]; payout?: unknown },
     ctx: z.RefinementCtx,
-    path: (string | number)[] = [],
+    path: (string | number)[] = []
 ) {
     const funded = val.phases.some((p) => p.kind === "funded");
     if (funded && !val.payout) {
@@ -157,7 +157,7 @@ export const productWireSchema = productWireFields;
 export const productViewSchema = productWireFields.extend({
     brokers: z.array(z.object({ id: z.string(), name: z.string() })),
     currency: currencyCodeSchema.describe(
-        "ISO 4217 code that balances, fees and payouts are in.",
+        "ISO 4217 code that balances, fees and payouts are in."
     ),
 });
 
@@ -248,7 +248,7 @@ export function refineFirmSettings(
         dailyClose: { tz: string };
         checkout: { currency: string };
     },
-    ctx: z.RefinementCtx,
+    ctx: z.RefinementCtx
 ) {
     if (!val.name.trim()) {
         ctx.addIssue({
@@ -279,11 +279,13 @@ export function refineBrokerRefs(
         brokers: { id?: string }[];
         products: { brokers: string[] }[];
     },
-    ctx: z.RefinementCtx,
+    ctx: z.RefinementCtx
 ) {
     const ids = new Set<string>();
     for (const [i, b] of val.brokers.entries()) {
-        if (!b.id) continue;
+        if (!b.id) {
+            continue;
+        }
         if (ids.has(b.id)) {
             ctx.addIssue({
                 code: "custom",
@@ -319,7 +321,7 @@ export function refineFirmConfig(
             payout?: unknown;
         }[];
     },
-    ctx: z.RefinementCtx,
+    ctx: z.RefinementCtx
 ) {
     refineFirmSettings(val, ctx);
     for (const [i, b] of val.brokers.entries()) {
@@ -380,7 +382,7 @@ export const brokerViewSchema = brokerSchema.extend({
         .datetime()
         .nullable()
         .describe(
-            "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it.",
+            "When repeated failed deliveries disabled the bridge. Null while it works; an Admin re-enables it."
         ),
 });
 
@@ -443,7 +445,7 @@ type WithPhases = { phases: { balance: number; fee?: number }[] };
 
 function mapPhaseMoney<P extends WithPhases>(
     product: P,
-    f: (n: number) => number,
+    f: (n: number) => number
 ): P {
     return {
         ...product,
@@ -458,7 +460,7 @@ function mapPhaseMoney<P extends WithPhases>(
 /** Product phases from major units to integer minor units of `currency`. */
 export function productToWire<P extends WithPhases>(
     product: P,
-    currency: string,
+    currency: string
 ): P {
     return mapPhaseMoney(product, (n) => toMinor(n, currency));
 }
@@ -466,7 +468,7 @@ export function productToWire<P extends WithPhases>(
 /** Product phases from integer minor units of `currency` to major units. */
 export function productFromWire<P extends WithPhases>(
     product: P,
-    currency: string,
+    currency: string
 ): P {
     return mapPhaseMoney(product, (n) => fromMinor(n, currency));
 }

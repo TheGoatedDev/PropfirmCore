@@ -3,7 +3,7 @@ import {
     addProductInUse,
     putFirm as putFirmWithEtag,
 } from "@propfirmcore/test-utils/firm-fixture";
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -18,7 +18,7 @@ async function post(
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
-    method = "POST",
+    method = "POST"
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method,
@@ -55,12 +55,12 @@ async function getFirm(cookieHeader: string): Promise<FirmConfig> {
     return (await res.json()) as FirmConfig;
 }
 
-it("kyc payout gate blocks cash until admin verifies", async () => {
+test("kyc payout gate blocks cash until admin verifies", async () => {
     const admin = cookie(
         await post("/auth/sign-in/email", {
             email: "admin@example.com",
             password: "changeme",
-        }),
+        })
     );
 
     const email = `kyc${Date.now()}@example.com`;
@@ -119,21 +119,21 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/users/${offWho.id}/kyc`,
             { kycVerified: true },
             { cookie: trader },
-            "PUT",
+            "PUT"
         );
         expect(forbidden.status).toBe(403);
 
         const buy = await post(
             "/products/50k/buy",
             { brokerId: "loopback" },
-            { cookie: trader },
+            { cookie: trader }
         );
         expect(buy.ok).toBe(true);
         const bought = (await buy.json()) as { payment: { id: string } };
         const done = await post(
             `/payments/${bought.payment.id}/complete`,
             undefined,
-            { cookie: admin },
+            { cookie: admin }
         );
         expect(done.ok).toBe(true);
         const { tradingAccount } = (await done.json()) as {
@@ -152,7 +152,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                 ts: "2026-01-15T16:00:00.000Z",
                 positions: [],
             },
-            ingest,
+            ingest
         );
         expect(snap.status).toBe(202);
         const days = [
@@ -178,7 +178,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                     currency: "USD",
                 })),
             },
-            ingest,
+            ingest
         );
         expect(fills.status).toBe(202);
         await expect
@@ -190,7 +190,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                     const acc = (await res.json()) as { phaseIndex: number };
                     return acc.phaseIndex;
                 },
-                { timeout: 10_000 },
+                { timeout: 10_000 }
             )
             .toBe(1);
 
@@ -204,7 +204,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                 ts: "2026-01-16T16:00:00.000Z",
                 positions: [],
             },
-            ingest,
+            ingest
         );
         expect(fundedSnap.status).toBe(202);
         await expect
@@ -216,18 +216,18 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
                     const acc = (await res.json()) as { equity: number };
                     return acc.equity;
                 },
-                { timeout: 10_000 },
+                { timeout: 10_000 }
             )
             .toBe(5_300_000);
 
         const blocked = await post(
             `/trading-accounts/${id}/payouts`,
             { amount: 10_000 },
-            { cookie: trader },
+            { cookie: trader }
         );
         expect(blocked.status).toBe(403);
         expect(blocked.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         expect(await blocked.json()).toMatchObject({
             type: expect.stringMatching(/\/problems\/kyc-required$/),
@@ -239,7 +239,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
             `/users/${offWho.id}/kyc`,
             { kycVerified: true },
             { cookie: admin },
-            "PUT",
+            "PUT"
         );
         expect(verified.ok).toBe(true);
 
@@ -254,7 +254,7 @@ it("kyc payout gate blocks cash until admin verifies", async () => {
         const okReq = await post(
             `/trading-accounts/${id}/payouts`,
             { amount: 10_000 },
-            { cookie: trader },
+            { cookie: trader }
         );
         expect(okReq.ok, await okReq.clone().text()).toBe(true);
     } finally {

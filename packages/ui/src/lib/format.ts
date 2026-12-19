@@ -34,7 +34,9 @@ const dateTimeMedWithSeconds: Intl.DateTimeFormatOptions = {
 
 export function formatDateTime(iso: string, zone?: string): string {
     const dt = parseISO(iso);
-    if (!isValid(dt)) return iso;
+    if (!isValid(dt)) {
+        return iso;
+    }
     try {
         // formatToParts keeps ICU's narrow no-break space before AM/PM.
         return new Intl.DateTimeFormat(locale, {

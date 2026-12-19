@@ -11,7 +11,7 @@ const toRegExp = (path: string) =>
         `^${path
             .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
             .replace(/:\w+/g, "[^/]+")
-            .replace(/\*/g, ".*")}$`,
+            .replace(/\*/g, ".*")}$`
     );
 
 /** Methods some handler answers on `path`; middleware (ALL) does not count. */
@@ -22,9 +22,13 @@ export function allowedMethods(routes: RouteInfo[], path: string): string[] {
             methods.add(r.method);
         }
     }
-    if (methods.size === 0) return [];
+    if (methods.size === 0) {
+        return [];
+    }
     // Hono answers HEAD for GET routes; the CORS middleware answers OPTIONS.
-    if (methods.has("GET")) methods.add("HEAD");
+    if (methods.has("GET")) {
+        methods.add("HEAD");
+    }
     methods.add("OPTIONS");
     return [...methods];
 }
@@ -35,13 +39,15 @@ export function notFoundOrMethodNotAllowed(app: {
 }): (c: Context) => Response {
     return (c) => {
         const allow = allowedMethods(app.routes, c.req.path);
-        if (allow.length === 0) return notFound(c);
+        if (allow.length === 0) {
+            return notFound(c);
+        }
         c.header("Allow", allow.join(", "));
         return problemResponse(
             c,
             405,
             "method_not_allowed",
-            `${c.req.method} is not allowed on ${c.req.path}.`,
+            `${c.req.method} is not allowed on ${c.req.path}.`
         );
     };
 }
@@ -49,7 +55,7 @@ export function notFoundOrMethodNotAllowed(app: {
 /** 415 when a body is sent to a route in a media type its spec does not declare. */
 export function requireDeclaredMediaType(
     api: OpenAPIHono<Env>,
-    prefix: string,
+    prefix: string
 ): MiddlewareHandler {
     let accepts: Map<string, string[]> | undefined;
     return async (c, next) => {
@@ -65,13 +71,15 @@ export function requireDeclaredMediaType(
                           ] as const,
                       ]
                     : [];
-            }),
+            })
         );
         const route = matchedRoutes(c)
             .filter((r) => r.method !== "ALL")
             .at(-1);
         const types = route && accepts.get(`${c.req.method} ${route.path}`);
-        if (!types) return next();
+        if (!types) {
+            return next();
+        }
         const type = c.req
             .header("content-type")
             ?.split(";")[0]
@@ -87,7 +95,7 @@ export function requireDeclaredMediaType(
                 c,
                 415,
                 "unsupported_media_type",
-                `Send the body as ${types.join(" or ")}.`,
+                `Send the body as ${types.join(" or ")}.`
             );
         }
         return next();
@@ -105,7 +113,9 @@ const produced = new Set([
 export function requireAcceptableJson(): MiddlewareHandler {
     return async (c, next) => {
         const accept = c.req.header("accept");
-        if (!accept?.trim()) return next();
+        if (!accept?.trim()) {
+            return next();
+        }
         const ok = accept.split(",").some((range) => {
             const [type, ...params] = range.split(";").map((s) => s.trim());
             const q = params.find((p) => p.startsWith("q="));
@@ -114,12 +124,14 @@ export function requireAcceptableJson(): MiddlewareHandler {
                 (!q || Number(q.slice(2)) > 0)
             );
         });
-        if (ok) return next();
+        if (ok) {
+            return next();
+        }
         return problemResponse(
             c,
             406,
             "not_acceptable",
-            "This API answers in application/json or application/problem+json.",
+            "This API answers in application/json or application/problem+json."
         );
     };
 }
@@ -141,14 +153,16 @@ type Schema = {
 export function validateResponses(
     api: OpenAPIHono<Env>,
     prefix: string,
-    strict: boolean,
+    strict: boolean
 ): MiddlewareHandler {
     let schemas: Map<string, Schema> | undefined;
     return async (c, next) => {
         await next();
         schemas ??= new Map(
             api.openAPIRegistry.definitions.flatMap((d) => {
-                if (d.type !== "route") return [];
+                if (d.type !== "route") {
+                    return [];
+                }
                 const key = `${d.route.method.toUpperCase()} ${prefix}${d.route.path.replace(/\{(\w+)\}/g, ":$1")}`;
                 return Object.entries(d.route.responses).flatMap(
                     ([status, r]) => {
@@ -162,9 +176,9 @@ export function validateResponses(
                             "safeParse" in schema
                             ? [[`${key} ${status}`, schema as Schema] as const]
                             : [];
-                    },
+                    }
                 );
-            }),
+            })
         );
         if (
             !c.res.headers.get("content-type")?.startsWith("application/json")
@@ -177,7 +191,9 @@ export function validateResponses(
         const schema =
             route &&
             schemas.get(`${c.req.method} ${route.path} ${c.res.status}`);
-        if (!schema) return;
+        if (!schema) {
+            return;
+        }
         const parsed = schema.safeParse(await c.res.clone().json());
         if (parsed.success) {
             const headers = new Headers(c.res.headers);
@@ -192,7 +208,9 @@ export function validateResponses(
             .map((i) => `${i.path.join(".")}: ${i.message}`)
             .join("; ");
         event.exception(new Error(`response does not match spec: ${issues}`));
-        if (!strict) return;
+        if (!strict) {
+            return;
+        }
         c.res = problemResponse(c, 500, "response_invalid", issues);
     };
 }

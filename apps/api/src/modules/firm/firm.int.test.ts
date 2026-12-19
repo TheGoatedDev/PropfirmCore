@@ -3,7 +3,7 @@ import {
     addProductInUse,
     putFirm,
 } from "@propfirmcore/test-utils/firm-fixture";
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "./firm.repo.ts";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
@@ -18,7 +18,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -34,7 +34,7 @@ async function post(
     });
 }
 
-it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => {
+test("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => {
     const seed = loadFirmFromPath(defaultFirmPath());
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
@@ -119,7 +119,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     const buy = await post(
         "/products/load/buy",
         { brokerId: "loopback" },
-        { cookie: trader.cookie },
+        { cookie: trader.cookie }
     );
     expect(buy.ok).toBe(true);
 
@@ -153,7 +153,7 @@ it("seed GET /firm; admin PUT; trader 403; in-use product blocked", async () => 
     expect(restored.status).toBe(200);
 });
 
-it("PUT /firm mints ids; rejects unknown ids", async () => {
+test("PUT /firm mints ids; rejects unknown ids", async () => {
     const seed = loadFirmFromPath(defaultFirmPath());
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
@@ -228,7 +228,7 @@ it("PUT /firm mints ids; rejects unknown ids", async () => {
     expect(unknown.status).toBe(422);
 });
 
-it("PUT /firm needs the current ETag as If-Match", async () => {
+test("PUT /firm needs the current ETag as If-Match", async () => {
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
         password: "changeme",
@@ -268,7 +268,7 @@ it("PUT /firm needs the current ETag as If-Match", async () => {
     expect(ok.headers.get("etag")).toBe(etag);
 });
 
-it("GET /firm/brand is public and sends only brand fields", async () => {
+test("GET /firm/brand is public and sends only brand fields", async () => {
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
         password: "changeme",

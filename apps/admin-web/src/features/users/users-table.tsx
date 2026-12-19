@@ -9,20 +9,22 @@ import {
     unbanUser,
 } from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
     DataTableColumnHeader,
-    type PaginationState,
-    type SortingState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -34,7 +36,8 @@ import {
 } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Ban } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 import { nextUserSort } from "@/features/users/users-sort.ts";
 import { useAssignableRoles, useCan } from "@/hooks/use-access.ts";
@@ -94,7 +97,7 @@ export function UsersTable({
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const [filter, setFilter] = useState(q);
     const pagination: PaginationState = { pageIndex: page, pageSize };
@@ -111,7 +114,9 @@ export function UsersTable({
     useEffect(() => {
         const t = setTimeout(() => {
             const next = filter.trim();
-            if (next === q) return;
+            if (next === q) {
+                return;
+            }
             void setSearch({ q: next, page: 0 });
         }, 300);
         return () => clearTimeout(t);
@@ -162,6 +167,7 @@ export function UsersTable({
     return (
         <DataTable
             actions={actions}
+            columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("email", {
                     header: ({ column }) => (
@@ -192,13 +198,11 @@ export function UsersTable({
                             <select
                                 className={selectClass}
                                 data-testid={`user-role-${row.original.id}`}
-                                value={roleValue}
                                 disabled={
                                     self ||
                                     !reachable ||
                                     !can("user", "set-role")
                                 }
-                                onClick={(ev) => ev.stopPropagation()}
                                 onChange={(ev) => {
                                     setError(null);
                                     setRole.mutate({
@@ -206,6 +210,8 @@ export function UsersTable({
                                         role: ev.target.value,
                                     });
                                 }}
+                                onClick={(ev) => ev.stopPropagation()}
+                                value={roleValue}
                             >
                                 {reachable ? null : (
                                     <option value={roleValue}>
@@ -249,35 +255,8 @@ export function UsersTable({
                 }),
             ])}
             data={users.data?.data ?? []}
-            total={users.data?.total ?? 0}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            sorting={sorting}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const { sort: nextSort, order: nextOrder } = nextUserSort(
-                    sorting,
-                    next,
-                );
-                void setSearch({
-                    sort: nextSort,
-                    order: nextOrder,
-                    page: 0,
-                });
-            }}
             filter={filter}
-            onFilterChange={setFilter}
-            columnFilters={columnFilters}
+            loading={users.isFetching}
             onColumnFiltersChange={(updater) => {
                 const next =
                     typeof updater === "function"
@@ -295,7 +274,31 @@ export function UsersTable({
                     page: 0,
                 });
             }}
-            loading={users.isFetching}
+            onFilterChange={setFilter}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            onSortingChange={(updater) => {
+                const next =
+                    typeof updater === "function" ? updater(sorting) : updater;
+                const { sort: nextSort, order: nextOrder } = nextUserSort(
+                    sorting,
+                    next
+                );
+                void setSearch({
+                    sort: nextSort,
+                    order: nextOrder,
+                    page: 0,
+                });
+            }}
+            pagination={pagination}
             rowActions={(row) => [
                 {
                     label: row.banned ? "Unban" : "Ban",
@@ -306,14 +309,16 @@ export function UsersTable({
                     hidden: !can("user", "ban"),
                     onSelect: async () => {
                         if (
-                            !row.banned &&
-                            !(await confirm({
-                                title: `Ban ${row.email}?`,
-                                description:
-                                    "They are signed out and cannot sign in until you unban them.",
-                                confirmLabel: "Ban user",
-                                variant: "destructive",
-                            }))
+                            !(
+                                row.banned ||
+                                (await confirm({
+                                    title: `Ban ${row.email}?`,
+                                    description:
+                                        "They are signed out and cannot sign in until you unban them.",
+                                    confirmLabel: "Ban user",
+                                    variant: "destructive",
+                                }))
+                            )
                         ) {
                             return;
                         }
@@ -325,6 +330,8 @@ export function UsersTable({
                     },
                 },
             ]}
+            sorting={sorting}
+            total={users.data?.total ?? 0}
         />
     );
 }

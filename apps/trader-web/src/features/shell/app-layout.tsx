@@ -52,14 +52,12 @@ export function AppLayout() {
 
     return (
         <AppShell
-            title={name}
-            user={me}
+            crumbs={crumbs}
             error={error}
-            onSignOut={() => void handleSignOut()}
             logo={
                 <Link
-                    to="/"
                     className="flex min-w-0 items-center gap-2 text-lg font-semibold"
+                    to="/"
                 >
                     <BrandLogo />
                     <span className={brand?.logoUrl ? "sr-only" : undefined}>
@@ -67,22 +65,24 @@ export function AppLayout() {
                     </span>
                 </Link>
             }
+            onCrumb={(to) => void navigate({ to })}
+            onSignOut={() => void handleSignOut()}
             sidebar={
                 <nav aria-label="Main" className="space-y-1">
                     <Link
-                        to="/"
                         activeOptions={{ exact: true }}
-                        className="block rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                        className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
+                        to="/"
                     >
                         <SidebarItem icon={<House />}>Home</SidebarItem>
                     </Link>
                 </nav>
             }
-            crumbs={crumbs}
-            onCrumb={(to) => void navigate({ to })}
+            title={name}
+            user={me}
         >
             {me.kyc && !me.kycVerified ? (
-                <Alert variant="warning" data-testid="kyc-banner">
+                <Alert data-testid="kyc-banner" variant="warning">
                     <ShieldAlert aria-hidden />
                     <AlertTitle>KYC required</AlertTitle>
                 </Alert>

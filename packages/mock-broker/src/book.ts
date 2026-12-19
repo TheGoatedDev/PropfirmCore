@@ -75,7 +75,9 @@ export function nextExternalId(book: MockBook): string {
 }
 
 export function drift(book: MockBook): void {
-    if (book.frozen) return;
+    if (book.frozen) {
+        return;
+    }
     const d = (Math.random() - 0.45) * 10;
     book.account = {
         ...book.account,

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -12,7 +12,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -28,7 +28,7 @@ async function post(
     });
 }
 
-it("lists trading accounts with page and q", async () => {
+test("lists trading accounts with page and q", async () => {
     const email = `l${Date.now()}@example.com`;
     const signup = await post("/auth/sign-up/email", {
         name: "Trader",
@@ -43,7 +43,7 @@ it("lists trading accounts with page and q", async () => {
         { brokerId: "loopback" },
         {
             cookie: trader.cookie,
-        },
+        }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -58,7 +58,7 @@ it("lists trading accounts with page and q", async () => {
     const done = await post(
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        { cookie: admin.cookie },
+        { cookie: admin.cookie }
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
@@ -78,7 +78,7 @@ it("lists trading accounts with page and q", async () => {
 
     const q = await fetch(
         `${base}/trading-accounts?q=${encodeURIComponent(tradingAccount.id)}`,
-        { headers: { cookie: trader.cookie } },
+        { headers: { cookie: trader.cookie } }
     );
     expect(q.ok).toBe(true);
     const found = (await q.json()) as {
@@ -116,7 +116,7 @@ it("lists trading accounts with page and q", async () => {
     for (const path of ["", "/fills", "/snapshots", "/breaches", "/payouts"]) {
         const res = await fetch(
             `${base}/trading-accounts/${tradingAccount.id}${path}`,
-            { headers: { cookie: cookie(other) } },
+            { headers: { cookie: cookie(other) } }
         );
         expect(res.status, path).toBe(404);
     }

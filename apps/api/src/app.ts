@@ -53,7 +53,7 @@ export function createApp(container: AppContainer) {
                 const url = new URL(c.req.url);
                 return `${url.origin}${url.pathname}`;
             },
-        }),
+        })
     );
     // Before wideEvent, so the id is on the event (and on jobs it enqueues).
     app.use("*", requestId({ generator: traceIdOrUuid }));
@@ -97,7 +97,7 @@ export function createApp(container: AppContainer) {
                 "RateLimit",
                 "RateLimit-Policy",
             ],
-        }),
+        })
     );
 
     v1.openAPIRegistry.registerComponent("securitySchemes", "ingestKey", {
@@ -118,7 +118,7 @@ export function createApp(container: AppContainer) {
                 c,
                 503,
                 "not_ready",
-                "Database unreachable.",
+                "Database unreachable."
             );
         }
         return c.json({ ok: true });
@@ -133,12 +133,12 @@ export function createApp(container: AppContainer) {
             return new HTTPException(504, {
                 message: "The request took too long.",
             });
-        }),
+        })
     );
     // Innermost on the way out: check what the handler returned.
     v1.use(
         "*",
-        validateResponses(v1 as never, "/v1", container.cradle.strictResponses),
+        validateResponses(v1 as never, "/v1", container.cradle.strictResponses)
     );
     v1.use("*", requireAcceptableJson());
     v1.use("*", requireDeclaredMediaType(v1 as never, "/v1"));
@@ -160,10 +160,7 @@ export function createApp(container: AppContainer) {
     app.get("/openapi.json", async (c) => {
         const spec = v1.getOpenAPIDocument(openApiInfo);
         return c.json(
-            await withAuthOpenAPI(
-                spec as never,
-                container.cradle.auth as never,
-            ),
+            await withAuthOpenAPI(spec as never, container.cradle.auth as never)
         );
     });
     app.get("/docs", Scalar({ url: "/openapi.json" }));

@@ -23,7 +23,7 @@ async function only() {
 describe("reloadJob", () => {
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         trace.setGlobalTracerProvider(provider);
     });
@@ -49,7 +49,7 @@ describe("reloadJob", () => {
         await expect(
             reloadJob("roles_reload", async () => {
                 throw new Error("db down");
-            }),
+            })
         ).resolves.toBeUndefined();
         const span = await only();
         expect(span.status.code).toBe(SpanStatusCode.ERROR);

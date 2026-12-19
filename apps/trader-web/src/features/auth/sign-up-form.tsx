@@ -70,12 +70,12 @@ export function SignUpForm() {
                                 <FormItem>
                                     <FormLabel htmlFor="name">Name</FormLabel>
                                     <Input
-                                        id="name"
-                                        type="text"
-                                        data-testid="sign-up-name"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
+                                        data-testid="sign-up-name"
+                                        id="name"
+                                        type="text"
                                         {...field}
                                     />
                                     <FormMessage>
@@ -91,12 +91,12 @@ export function SignUpForm() {
                                 <FormItem>
                                     <FormLabel htmlFor="email">Email</FormLabel>
                                     <Input
-                                        id="email"
-                                        type="email"
-                                        data-testid="sign-up-email"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
+                                        data-testid="sign-up-email"
+                                        id="email"
+                                        type="email"
                                         {...field}
                                     />
                                     <FormMessage>
@@ -114,12 +114,12 @@ export function SignUpForm() {
                                         Password
                                     </FormLabel>
                                     <Input
-                                        id="password"
-                                        type="password"
-                                        data-testid="sign-up-password"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
+                                        data-testid="sign-up-password"
+                                        id="password"
+                                        type="password"
                                         {...field}
                                     />
                                     <FormMessage>
@@ -128,13 +128,13 @@ export function SignUpForm() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" data-testid="sign-up-submit">
+                        <Button data-testid="sign-up-submit" type="submit">
                             Sign up
                         </Button>
                     </form>
                 </Form>
                 <p className="mt-3 text-sm">
-                    <Link to="/signin" className="underline">
+                    <Link className="underline" to="/signin">
                         Sign in
                     </Link>
                 </p>

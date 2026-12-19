@@ -33,7 +33,7 @@ export default defineConfig({
                     fileParallelism: false,
                     globalSetup: [
                         require.resolve(
-                            "@propfirmcore/test-utils/vitest-global-setup",
+                            "@propfirmcore/test-utils/vitest-global-setup"
                         ),
                     ],
                 },

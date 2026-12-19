@@ -43,7 +43,7 @@ test("a custom Role limits what Staff see", async ({ browser }) => {
     await expect(staff.getByTestId("nav-firm")).toHaveCount(0);
     await expect(staff.getByTestId("nav-users")).toHaveCount(0);
     await expect(
-        staff.getByText("Pick a section from the menu."),
+        staff.getByText("Pick a section from the menu.")
     ).toBeVisible();
 
     await staff.goto(`${adminUrl}/firm`);

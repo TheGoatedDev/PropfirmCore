@@ -1,9 +1,9 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
 import {
     createContext,
-    type ReactNode,
     useCallback,
     useContext,
     useRef,
@@ -55,10 +55,10 @@ function ConfirmProvider({ children }: { children: ReactNode }) {
         <ConfirmContext.Provider value={confirm}>
             {children}
             <ConfirmDialog
+                onCancel={() => settle(false)}
+                onConfirm={() => settle(true)}
                 open={open}
                 options={options}
-                onConfirm={() => settle(true)}
-                onCancel={() => settle(false)}
             />
         </ConfirmContext.Provider>
     );
@@ -66,7 +66,9 @@ function ConfirmProvider({ children }: { children: ReactNode }) {
 
 function useConfirm(): Confirm {
     const confirm = useContext(ConfirmContext);
-    if (!confirm) throw new Error("useConfirm needs a ConfirmProvider");
+    if (!confirm) {
+        throw new Error("useConfirm needs a ConfirmProvider");
+    }
     return confirm;
 }
 
@@ -84,20 +86,22 @@ function ConfirmDialog({
     const destructive = options?.variant === "destructive";
     return (
         <AlertDialog.Root
-            open={open}
             onOpenChange={(next) => {
-                if (!next) onCancel();
+                if (!next) {
+                    onCancel();
+                }
             }}
+            open={open}
         >
             <AlertDialog.Portal>
                 <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-150 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none dark:bg-black/60" />
                 <AlertDialog.Popup
+                    className="bg-popover text-popover-foreground ring-foreground/10 fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-5 text-sm shadow-lg ring-1 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none"
                     data-testid="confirm-dialog"
-                    className="fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-5 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none"
                 >
                     <div className="flex gap-3">
                         {destructive ? (
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive-subtle text-destructive">
+                            <span className="bg-destructive-subtle text-destructive flex size-8 shrink-0 items-center justify-center rounded-lg">
                                 <TriangleAlert aria-hidden className="size-4" />
                             </span>
                         ) : null}
@@ -114,25 +118,25 @@ function ConfirmDialog({
                     </div>
                     <div
                         className={cn(
-                            "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+                            "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
                         )}
                     >
                         <AlertDialog.Close
                             render={
                                 <Button
-                                    variant="outline"
                                     data-testid="confirm-dialog-cancel"
+                                    variant="outline"
                                 />
                             }
                         >
                             {options?.cancelLabel ?? "Cancel"}
                         </AlertDialog.Close>
                         <Button
-                            variant={destructive ? "destructive" : "default"}
                             data-testid={
                                 options?.testId ?? "confirm-dialog-confirm"
                             }
                             onClick={onConfirm}
+                            variant={destructive ? "destructive" : "default"}
                         >
                             {options?.confirmLabel}
                         </Button>

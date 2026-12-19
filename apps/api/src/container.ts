@@ -1,26 +1,13 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
-import {
-    type AwilixContainer,
-    asFunction,
-    asValue,
-    createContainer,
-    type InferCradleFromResolvers,
-    InjectionMode,
-} from "awilix";
-import {
-    type BridgeOf,
-    type BrokerSecrets,
-    brokerSecrets,
-    brokersModule,
-} from "@/modules/brokers/index.ts";
+import type { AwilixContainer, InferCradleFromResolvers } from "awilix";
+import { asFunction, asValue, createContainer, InjectionMode } from "awilix";
+import type { BridgeOf, BrokerSecrets } from "@/modules/brokers/index.ts";
+import { brokerSecrets, brokersModule } from "@/modules/brokers/index.ts";
 import { checkoutModule } from "@/modules/checkout/index.ts";
 import { firmModule } from "@/modules/firm/index.ts";
-import {
-    type IngestPublish,
-    ingestModule,
-    noopIngestPublish,
-} from "@/modules/ingest/index.ts";
+import type { IngestPublish } from "@/modules/ingest/index.ts";
+import { ingestModule, noopIngestPublish } from "@/modules/ingest/index.ts";
 import { kycModule } from "@/modules/kyc/index.ts";
 import { payoutsModule } from "@/modules/payouts/index.ts";
 import { rolesModule } from "@/modules/roles/index.ts";
@@ -90,7 +77,7 @@ export function createAppContainer(): AppContainer {
     });
     container.register({
         firm: asFunction(
-            ({ firmHolder }: Cradle) => firmHolder.current,
+            ({ firmHolder }: Cradle) => firmHolder.current
         ).scoped(),
         secrets: asValue(brokerSecrets),
         publish: asValue(noopIngestPublish),

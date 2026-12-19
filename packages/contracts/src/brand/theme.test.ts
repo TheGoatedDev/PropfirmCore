@@ -13,7 +13,9 @@ import {
 const ratio = (a: string, b: string) => {
     const x = parseColor(a);
     const y = parseColor(b);
-    if (!x || !y) throw new Error(`${a} ${b}`);
+    if (!(x && y)) {
+        throw new Error(`${a} ${b}`);
+    }
     return contrast(x, y);
 };
 
@@ -38,10 +40,10 @@ describe("deriveTokens", () => {
         for (const mode of ["light", "dark"] as const) {
             const t = d[mode];
             expect(
-                ratio(t.brand ?? "", t["brand-foreground"] ?? ""),
+                ratio(t.brand ?? "", t["brand-foreground"] ?? "")
             ).toBeGreaterThanOrEqual(4.5);
             expect(
-                ratio(t.primary ?? "", t["primary-foreground"] ?? ""),
+                ratio(t.primary ?? "", t["primary-foreground"] ?? "")
             ).toBeGreaterThanOrEqual(4.5);
         }
     });
@@ -50,7 +52,7 @@ describe("deriveTokens", () => {
         const d = deriveTokens("#1e3a8a");
         expect(d.light.brand).toBe("#1e3a8a");
         expect(ratio(d.dark.brand ?? "", "oklch(0.145 0 0)")).toBeGreaterThan(
-            ratio("#1e3a8a", "oklch(0.145 0 0)"),
+            ratio("#1e3a8a", "oklch(0.145 0 0)")
         );
     });
 });
@@ -72,7 +74,7 @@ describe("contrastIssues", () => {
             tokens: { dark: { background: "#ffffff" } },
         });
         expect(
-            issues.some((i) => i.path.join(".") === "tokens.dark.background"),
+            issues.some((i) => i.path.join(".") === "tokens.dark.background")
         ).toBe(true);
     });
 });
@@ -100,7 +102,7 @@ describe("themeCss", () => {
             radius: "0.25rem",
         });
         expect(css).toBe(
-            ":root:root{--radius:0.25rem;}:root:not(.dark){--background:#fafafa;}:root.dark{--brand:#88ccff;}",
+            ":root:root{--radius:0.25rem;}:root:not(.dark){--background:#fafafa;}:root.dark{--brand:#88ccff;}"
         );
     });
 });
@@ -122,7 +124,7 @@ describe("formatRatio", () => {
                 min: 4.5,
                 pass: false,
                 path: [],
-            }),
+            })
         ).toBe("foreground on background is 4.49:1 in light mode; needs 4.5:1");
     });
 });

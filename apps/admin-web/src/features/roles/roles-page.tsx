@@ -8,11 +8,10 @@ import {
     listRolesQueryKey,
     replaceRole,
 } from "@propfirmcore/api-client";
+import type { Permissions, Resource } from "@propfirmcore/contracts/roles";
 import {
     catalog,
     createRoleBodySchema,
-    type Permissions,
-    type Resource,
     resources,
 } from "@propfirmcore/contracts/roles";
 import { Badge } from "@propfirmcore/ui/components/badge";
@@ -25,10 +24,10 @@ import {
 } from "@propfirmcore/ui/components/card";
 import { Checkbox } from "@propfirmcore/ui/components/checkbox";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type { PaginationState } from "@propfirmcore/ui/components/data-table";
 import {
     createDataTableColumnHelper,
     DataTable,
-    type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import {
     Form,
@@ -68,7 +67,7 @@ function toggle(
     p: Permissions,
     resource: Resource,
     action: string,
-    on: boolean,
+    on: boolean
 ): Permissions {
     const current = (p[resource] ?? []) as readonly string[];
     const next = on
@@ -143,7 +142,9 @@ export function RolesPage() {
     });
 
     function submit(input: RoleBody) {
-        if (!draft) return;
+        if (!draft) {
+            return;
+        }
         setError(null);
         save.mutate({ ...input, id: draft.id, editing: draft.editing });
     }
@@ -151,7 +152,7 @@ export function RolesPage() {
     const rows = roles.data ?? [];
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
-        (pagination.pageIndex + 1) * pagination.pageSize,
+        (pagination.pageIndex + 1) * pagination.pageSize
     );
 
     return (
@@ -185,13 +186,13 @@ export function RolesPage() {
                                                     Name
                                                 </FormLabel>
                                                 <Input
-                                                    id="role-name"
-                                                    data-testid="role-name"
-                                                    placeholder="support-lead"
                                                     aria-invalid={
                                                         fieldState.invalid ||
                                                         undefined
                                                     }
+                                                    data-testid="role-name"
+                                                    id="role-name"
+                                                    placeholder="support-lead"
                                                     {...field}
                                                 />
                                                 <FormMessage>
@@ -210,8 +211,8 @@ export function RolesPage() {
                                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                             {resources.map((r) => (
                                                 <fieldset
-                                                    key={r}
                                                     className="space-y-2"
+                                                    key={r}
                                                 >
                                                     <legend className="text-sm font-medium">
                                                         {formatEnum(r)}
@@ -222,29 +223,29 @@ export function RolesPage() {
                                                             hasPermission(
                                                                 me.permissions,
                                                                 r,
-                                                                a,
+                                                                a
                                                             );
                                                         return (
                                                             <label
-                                                                key={a}
+                                                                className="has-disabled:text-muted-foreground flex items-center gap-2 text-sm"
                                                                 htmlFor={id}
-                                                                className="flex items-center gap-2 text-sm has-disabled:text-muted-foreground"
+                                                                key={a}
                                                             >
                                                                 <Checkbox
-                                                                    id={id}
+                                                                    checked={hasPermission(
+                                                                        field.value,
+                                                                        r,
+                                                                        a
+                                                                    )}
                                                                     data-testid={
                                                                         id
                                                                     }
                                                                     disabled={
                                                                         !held
                                                                     }
-                                                                    checked={hasPermission(
-                                                                        field.value,
-                                                                        r,
-                                                                        a,
-                                                                    )}
+                                                                    id={id}
                                                                     onCheckedChange={(
-                                                                        v,
+                                                                        v
                                                                     ) =>
                                                                         field.onChange(
                                                                             toggle(
@@ -252,8 +253,8 @@ export function RolesPage() {
                                                                                 r,
                                                                                 a,
                                                                                 v ===
-                                                                                    true,
-                                                                            ),
+                                                                                    true
+                                                                            )
                                                                         )
                                                                     }
                                                                 />
@@ -266,22 +267,22 @@ export function RolesPage() {
                                         </div>
                                     )}
                                 />
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-muted-foreground text-sm">
                                     You can only grant Permissions your own Role
                                     holds.
                                 </p>
                                 <div className="flex gap-2">
                                     <Button
-                                        type="submit"
                                         data-testid="role-save"
                                         disabled={save.isPending}
+                                        type="submit"
                                     >
                                         Save
                                     </Button>
                                     <Button
+                                        onClick={() => setDraft(null)}
                                         type="button"
                                         variant="outline"
-                                        onClick={() => setDraft(null)}
                                     >
                                         Cancel
                                     </Button>
@@ -295,8 +296,8 @@ export function RolesPage() {
                 actions={
                     canWrite && (
                         <Button
-                            data-testid="role-create"
                             aria-expanded={draft !== null && !draft.editing}
+                            data-testid="role-create"
                             onClick={() =>
                                 setDraft(
                                     draft && !draft.editing
@@ -305,7 +306,7 @@ export function RolesPage() {
                                               name: "",
                                               permissions: {},
                                               editing: false,
-                                          },
+                                          }
                                 )
                             }
                         >
@@ -338,16 +339,15 @@ export function RolesPage() {
                     }),
                 ])}
                 data={pageRows}
-                total={rows.length}
-                pagination={pagination}
+                loading={roles.isFetching}
                 onPaginationChange={(updater) =>
                     setPagination(
                         typeof updater === "function"
                             ? updater(pagination)
-                            : updater,
+                            : updater
                     )
                 }
-                loading={roles.isFetching}
+                pagination={pagination}
                 rowActions={(row) => [
                     {
                         label: "Edit",
@@ -377,12 +377,15 @@ export function RolesPage() {
                                 confirmLabel: "Delete role",
                                 variant: "destructive",
                             });
-                            if (!ok) return;
+                            if (!ok) {
+                                return;
+                            }
                             setError(null);
                             remove.mutate(row.id);
                         },
                     },
                 ]}
+                total={rows.length}
             />
         </section>
     );

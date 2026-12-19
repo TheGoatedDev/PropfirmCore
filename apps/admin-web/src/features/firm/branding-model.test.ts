@@ -23,7 +23,7 @@ describe("branding form model", () => {
                 color: "#e11d48",
                 tokens: { light: { background: "#fafafa" } },
             },
-            "light",
+            "light"
         );
         expect(v.background).toBe("#fafafa");
         expect(v.brand).toBe("#e11d48");

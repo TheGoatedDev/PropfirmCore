@@ -29,22 +29,22 @@ test("trader buys, admin completes", async ({ browser }) => {
     await admin.getByTestId("nav-payments").click();
     // Routes load lazily: wait for the page before using its filter.
     await expect(
-        admin.getByRole("navigation", { name: "breadcrumb" }),
+        admin.getByRole("navigation", { name: "breadcrumb" })
     ).toContainText("Payments");
     await admin.getByTestId("table-filter").fill(paymentId ?? "");
     const completed = admin.waitForResponse(
-        (r) => r.url().includes("/complete") && r.ok(),
+        (r) => r.url().includes("/complete") && r.ok()
     );
     await admin.getByTestId(`payment-complete-${paymentId}`).click();
     await admin.getByTestId("confirm-dialog-confirm").click();
     await completed;
     await admin.getByTestId("nav-trading-accounts").click();
     await expect(admin.getByTestId("account-status").first()).toHaveText(
-        "Active",
+        "Active"
     );
 
     await trader.reload();
     await expect(trader.getByTestId("account-status").first()).toHaveText(
-        "Active",
+        "Active"
     );
 });

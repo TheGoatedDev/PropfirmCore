@@ -1,5 +1,5 @@
+import type { Actor } from "@propfirmcore/access/server";
 import {
-    type Actor,
     createRole,
     deleteRole,
     listRoles,
@@ -18,7 +18,7 @@ export function makeRoles({ db, auth }: Pick<Infra, "db" | "auth">) {
             }),
         create: (
             who: Actor,
-            input: { name: string; permissions: Permissions },
+            input: { name: string; permissions: Permissions }
         ) => {
             event.set({ "app.role.name": input.name });
             return createRole(db, who, input);
@@ -26,7 +26,7 @@ export function makeRoles({ db, auth }: Pick<Infra, "db" | "auth">) {
         update: (
             who: Actor,
             id: string,
-            input: { permissions: Permissions },
+            input: { permissions: Permissions }
         ) => {
             event.set({ "app.role.id": id });
             return updateRole(db, auth, who, id, input);

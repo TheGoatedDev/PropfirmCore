@@ -72,7 +72,7 @@ export class Problem extends Error {
         readonly status: ContentfulStatusCode,
         readonly code: string = codes[status] ?? "error",
         readonly detail?: string,
-        readonly errors?: { path: string; message: string }[],
+        readonly errors?: { path: string; message: string }[]
     ) {
         super(detail ?? code);
     }
@@ -98,7 +98,7 @@ export function problemBody(
     status: number,
     code: string,
     detail?: string,
-    errors?: ProblemBody["errors"],
+    errors?: ProblemBody["errors"]
 ): ProblemBody {
     return {
         type: problemType(problemBaseOf(c), code),
@@ -116,13 +116,13 @@ export function problemResponse(
     status: ContentfulStatusCode,
     code: string,
     detail?: string,
-    errors?: ProblemBody["errors"],
+    errors?: ProblemBody["errors"]
 ): Response {
     event.set({ "app.error.code": code });
     return c.body(
         JSON.stringify(problemBody(c, status, code, detail, errors)),
         status,
-        { "Content-Type": "application/problem+json" },
+        { "Content-Type": "application/problem+json" }
     );
 }
 
@@ -136,7 +136,7 @@ export function onError(err: Error, c: Context): Response {
             c,
             status,
             codes[status] ?? "error",
-            err.message,
+            err.message
         );
     }
     // @hono/otel records `err` (c.error) on the server span as a 5xx.
@@ -148,16 +148,18 @@ export function notFound(c: Context): Response {
         c,
         404,
         "not_found",
-        `No route for ${c.req.method} ${c.req.path}.`,
+        `No route for ${c.req.method} ${c.req.path}.`
     );
 }
 
 /** `@hono/zod-openapi` defaultHook: validation failures are 422 problems. */
 export function defaultHook(
     result: { success: boolean; error?: unknown },
-    c: Context,
+    c: Context
 ): Response | undefined {
-    if (result.success) return undefined;
+    if (result.success) {
+        return undefined;
+    }
     const issues =
         (
             result.error as {
@@ -172,7 +174,7 @@ export function defaultHook(
         issues.map((i) => ({
             path: i.path.map(String).join("."),
             message: i.message,
-        })),
+        }))
     );
 }
 

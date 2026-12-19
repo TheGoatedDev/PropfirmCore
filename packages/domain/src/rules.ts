@@ -45,7 +45,7 @@ export const profitTarget: Rule = {
     evaluate: ({ tradingAccount, ruleset }) =>
         frac(
             tradingAccount.equity - tradingAccount.startBalance,
-            tradingAccount.startBalance,
+            tradingAccount.startBalance
         ) >= ruleset.profitTarget
             ? one("pass")
             : one("continue"),
@@ -56,7 +56,7 @@ export const maxDrawdown: Rule = {
     evaluate: ({ tradingAccount, ruleset }) =>
         frac(
             tradingAccount.startBalance - tradingAccount.equity,
-            tradingAccount.startBalance,
+            tradingAccount.startBalance
         ) >= ruleset.maxDrawdown
             ? one("fail")
             : one("pass"),
@@ -67,7 +67,7 @@ export const dailyDrawdown: Rule = {
     evaluate: ({ tradingAccount, ruleset }) =>
         frac(
             tradingAccount.dailyStartEquity - tradingAccount.equity,
-            tradingAccount.dailyStartEquity,
+            tradingAccount.dailyStartEquity
         ) >= ruleset.dailyDrawdown
             ? one("fail")
             : one("pass"),
@@ -85,9 +85,13 @@ export const consistency: Rule = {
     id: "consistency",
     evaluate: ({ tradingAccount, ruleset, positions }) => {
         const spec = ruleset.consistency;
-        if (!spec) return one("pass");
+        if (!spec) {
+            return one("pass");
+        }
         const total = tradingAccount.equity - tradingAccount.startBalance;
-        if (total <= 0) return one("pass");
+        if (total <= 0) {
+            return one("pass");
+        }
         const currentDay = {
             day: tradingAccount.tradingDayKey,
             pnl: tradingAccount.equity - tradingAccount.dailyStartEquity,
@@ -100,9 +104,11 @@ export const consistency: Rule = {
                       0,
                       ...positions
                           .filter((p) => p.closedAt && p.realizedPnl != null)
-                          .map((p) => p.realizedPnl ?? 0),
+                          .map((p) => p.realizedPnl ?? 0)
                   );
-        if (best / total <= spec.threshold) return one("pass");
+        if (best / total <= spec.threshold) {
+            return one("pass");
+        }
         if (spec.mode === "bestDay") {
             const day =
                 days.find((d) => d.pnl === best)?.day ??
@@ -116,7 +122,7 @@ export const consistency: Rule = {
             ];
         }
         const pos = positions.find(
-            (p) => p.closedAt && (p.realizedPnl ?? 0) === best,
+            (p) => p.closedAt && (p.realizedPnl ?? 0) === best
         );
         return [
             {
@@ -133,9 +139,13 @@ export const weekend: Rule = {
     id: "weekend",
     evaluate: ({ ruleset, fills, dailyClose }) => {
         const spec = ruleset.weekend;
-        if (!spec) return one("pass");
+        if (!spec) {
+            return one("pass");
+        }
         const hits = fills.filter((f) => isWeekend(f.ts, dailyClose.tz));
-        if (hits.length === 0) return one("pass");
+        if (hits.length === 0) {
+            return one("pass");
+        }
         return hits.map((f) => ({
             result: spec.onBreach,
             subjectId: f.externalId,
@@ -149,11 +159,15 @@ export const maxLot: Rule = {
     id: "maxLot",
     evaluate: ({ ruleset, positions }) => {
         const spec = ruleset.maxLot;
-        if (!spec) return one("pass");
+        if (!spec) {
+            return one("pass");
+        }
         const hits = positions.filter(
-            (p) => p.closedAt == null && Math.abs(p.qty) >= spec.qty,
+            (p) => p.closedAt == null && Math.abs(p.qty) >= spec.qty
         );
-        if (hits.length === 0) return one("pass");
+        if (hits.length === 0) {
+            return one("pass");
+        }
         return hits.map((p) => ({
             result: spec.onBreach,
             subjectId: p.id,

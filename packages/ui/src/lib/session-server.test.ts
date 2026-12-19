@@ -16,7 +16,7 @@ describe("fetchServerSession", () => {
         expect(got).toEqual(me);
         expect(fetch).toHaveBeenCalledWith(
             "http://api:3000/v1/auth/me",
-            expect.objectContaining({ headers: { cookie: "session=abc" } }),
+            expect.objectContaining({ headers: { cookie: "session=abc" } })
         );
     });
 
@@ -27,7 +27,7 @@ describe("fetchServerSession", () => {
                 url: "http://api",
                 cookie: undefined,
                 fetch,
-            }),
+            })
         ).toBeNull();
         expect(fetch).not.toHaveBeenCalled();
     });
@@ -35,15 +35,15 @@ describe("fetchServerSession", () => {
     it("treats 401 and junk as signed out", async () => {
         const args = { url: "http://api", cookie: "s=1" };
         expect(
-            await fetchServerSession({ ...args, fetch: json({}, 401) }),
+            await fetchServerSession({ ...args, fetch: json({}, 401) })
         ).toBeNull();
         expect(
             await fetchServerSession({
                 ...args,
                 fetch: vi.fn(
-                    async () => new Response("<html>", { status: 200 }),
+                    async () => new Response("<html>", { status: 200 })
                 ),
-            }),
+            })
         ).toBeNull();
     });
 
@@ -54,9 +54,9 @@ describe("fetchServerSession", () => {
                 (_: string, init?: RequestInit) =>
                     new Promise<Response>((_, reject) =>
                         init?.signal?.addEventListener("abort", () =>
-                            reject(new Error("aborted")),
-                        ),
-                    ),
+                            reject(new Error("aborted"))
+                        )
+                    )
             );
             const pending = fetchServerSession({
                 url: "http://api",

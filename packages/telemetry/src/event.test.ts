@@ -39,7 +39,7 @@ const named = (name: string) => finished.find((s) => s.name === name);
 
 beforeAll(() => {
     context.setGlobalContextManager(
-        new AsyncLocalStorageContextManager().enable(),
+        new AsyncLocalStorageContextManager().enable()
     );
     propagation.setGlobalPropagator(new W3CTraceContextPropagator());
     trace.setGlobalTracerProvider(provider);
@@ -56,7 +56,7 @@ describe("wide event", () => {
         await withEvent("job settle", { "app.job.name": "settle" }, () =>
             businessSpan("settle", async () => {
                 event.set({ "app.trading_account.id": "a1" });
-            }),
+            })
         );
         await flush();
         expect(named("job settle")?.attributes).toMatchObject({
@@ -64,7 +64,7 @@ describe("wide event", () => {
             "app.trading_account.id": "a1",
         });
         expect(named("settle")?.attributes["app.trading_account.id"]).toBe(
-            undefined,
+            undefined
         );
     });
 
@@ -80,7 +80,7 @@ describe("wide event", () => {
         await expect(
             withEvent("job boom", {}, async () => {
                 throw new RangeError("boom");
-            }),
+            })
         ).rejects.toThrow("boom");
         await flush();
         const root = named("job boom");
@@ -129,10 +129,10 @@ describe("wide event", () => {
             "user.id": "u1",
         });
         expect(job?.links[0]?.context.traceId).toBe(
-            named("request")?.spanContext().traceId,
+            named("request")?.spanContext().traceId
         );
         expect(job?.spanContext().traceId).not.toBe(
-            named("request")?.spanContext().traceId,
+            named("request")?.spanContext().traceId
         );
     });
 });

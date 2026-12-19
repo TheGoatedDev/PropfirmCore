@@ -1,10 +1,5 @@
-import {
-    createContext,
-    type ReactNode,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useBrand } from "./brand";
 
 type Theme = "dark" | "light" | "system";
@@ -35,7 +30,7 @@ export function ThemeProvider({
     const brand = useBrand();
     // The user's own pick wins; until then follow the Firm's default mode.
     const [stored, setStored] = useState<Theme | null>(
-        () => localStorage.getItem(storageKey) as Theme | null,
+        () => localStorage.getItem(storageKey) as Theme | null
     );
     const theme = stored ?? defaultTheme ?? brand?.defaultMode ?? "system";
 

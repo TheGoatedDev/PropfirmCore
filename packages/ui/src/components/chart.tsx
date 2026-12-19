@@ -5,7 +5,8 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { Table2 } from "lucide-react";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { Button } from "./button";
 import {
@@ -48,9 +49,9 @@ const surfaceGap = { stroke: "var(--card)", strokeWidth: 2 } as const;
 
 export function ChartLegend({ series }: { series: ChartSeries[] }) {
     return (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
             {series.map((s) => (
-                <li key={s.key} className="flex items-center gap-1.5">
+                <li className="flex items-center gap-1.5" key={s.key}>
                     <span
                         aria-hidden
                         className="size-2.5 rounded-[3px]"
@@ -98,7 +99,7 @@ export function ColumnChart({
                     series.length === 1 && emphasizeLast && i === last
                         ? "var(--foreground)"
                         : s.color,
-            })),
+            }))
         );
         // Every third day, counted back from today, so labels never collide.
         const tickDays = labels.filter((_, i) => (last - i) % 3 === 0);
@@ -153,11 +154,11 @@ export function ColumnChart({
 
     return (
         <Chart
+            ariaDescription="Use the table view for exact values."
+            ariaLabel={title}
+            className={chartClass}
             definition={definition}
             height={height}
-            ariaLabel={title}
-            ariaDescription="Use the table view for exact values."
-            className={chartClass}
         />
     );
 }
@@ -179,7 +180,7 @@ export function StackedBars({
                 series: s.label,
                 value: r.values[s.key] ?? 0,
                 fill: s.color,
-            })),
+            }))
         );
         const totals = rows.map((r) => ({
             category: r.label,
@@ -237,11 +238,11 @@ export function StackedBars({
 
     return (
         <Chart
+            ariaDescription="Use the table view for exact values."
+            ariaLabel={title}
+            className={chartClass}
             definition={definition}
             height={Math.max(96, rows.length * 44 + 32)}
-            ariaLabel={title}
-            ariaDescription="Use the table view for exact values."
-            className={chartClass}
         />
     );
 }
@@ -286,7 +287,7 @@ export function LineChart({
                             strokeOpacity: 0.9,
                             strokeWidth: 1.5,
                             strokeDasharray: "4 3",
-                        }),
+                        })
                     ),
                     lineY(points, {
                         x: "t",
@@ -333,15 +334,15 @@ export function LineChart({
                     ],
                 },
             }),
-        [points, references, label, formatValue, formatTime],
+        [points, references, label, formatValue, formatTime]
     );
     return (
         <Chart
+            ariaDescription="Use the table view for exact values."
+            ariaLabel={title}
+            className={chartClass}
             definition={definition}
             height={height}
-            ariaLabel={title}
-            ariaDescription="Use the table view for exact values."
-            className={chartClass}
         />
     );
 }
@@ -355,23 +356,23 @@ export function ReferenceLegend({
     formatValue: (v: number) => string;
 }) {
     return (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <li className="flex items-center gap-1.5">
                 <span
                     aria-hidden
-                    className="h-0.5 w-4 rounded-full bg-foreground"
+                    className="bg-foreground h-0.5 w-4 rounded-full"
                 />
                 Equity
             </li>
             {references.map((r) => (
-                <li key={r.key} className="flex items-center gap-1.5">
+                <li className="flex items-center gap-1.5" key={r.key}>
                     <span
                         aria-hidden
                         className="w-4 border-t-[1.5px] border-dashed"
                         style={{ borderColor: r.color }}
                     />
                     {r.label}
-                    <span className="font-medium text-foreground tabular-nums">
+                    <span className="text-foreground font-medium tabular-nums">
                         {formatValue(r.value)}
                     </span>
                 </li>
@@ -410,10 +411,10 @@ export function ChartCard({
                 ) : null}
                 <CardAction>
                     <Button
-                        variant="ghost"
-                        size="xs"
                         aria-pressed={asTable}
                         onClick={() => setAsTable((v) => !v)}
+                        size="xs"
+                        variant="ghost"
                     >
                         <Table2 />
                         {asTable ? "Chart" : "Table"}
@@ -428,14 +429,14 @@ export function ChartCard({
                             className="w-full text-sm tabular-nums"
                         >
                             <thead>
-                                <tr className="border-b text-left text-muted-foreground">
+                                <tr className="text-muted-foreground border-b text-left">
                                     {table.columns.map((c, i) => (
                                         <th
-                                            key={c}
                                             className={cn(
                                                 "py-1.5 font-medium",
-                                                i > 0 && "text-right",
+                                                i > 0 && "text-right"
                                             )}
+                                            key={c}
                                         >
                                             {c}
                                         </th>
@@ -445,16 +446,16 @@ export function ChartCard({
                             <tbody>
                                 {table.rows.map((r) => (
                                     <tr
-                                        key={String(r[0])}
                                         className="border-b last:border-0"
+                                        key={String(r[0])}
                                     >
                                         {r.map((v, i) => (
                                             <td
-                                                key={`${r[0]}-${table.columns[i]}`}
                                                 className={cn(
                                                     "py-1.5",
-                                                    i > 0 && "text-right",
+                                                    i > 0 && "text-right"
                                                 )}
+                                                key={`${r[0]}-${table.columns[i]}`}
                                             >
                                                 {typeof v === "number"
                                                     ? whole.format(v)

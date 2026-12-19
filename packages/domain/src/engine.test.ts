@@ -90,7 +90,7 @@ function fill(ts: string, id: string): Fill {
         side: "buy",
         ts,
         multiplier: 100_000,
-        tickSize: 0.00001,
+        tickSize: 0.000_01,
         currency: "USD",
     };
 }
@@ -98,10 +98,10 @@ function fill(ts: string, id: string): Fill {
 describe("tradingDayKey", () => {
     it("rolls at daily close", () => {
         expect(tradingDayKey("2026-01-15T21:59:00.000Z", dailyClose)).toBe(
-            "2026-01-15",
+            "2026-01-15"
         );
         expect(tradingDayKey("2026-01-15T22:00:00.000Z", dailyClose)).toBe(
-            "2026-01-16",
+            "2026-01-16"
         );
     });
 });
@@ -114,7 +114,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         expect(a.status).toBe("active");
         expect(a.startBalance).toBe(50_000);
@@ -129,13 +129,13 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const next = applySnapshot(
             a,
             snap(47_500),
             oneStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(next.status).toBe("failed");
     });
@@ -147,13 +147,13 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const next = applySnapshot(
             a,
             snap(49_000),
             oneStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(next.status).toBe("failed");
     });
@@ -165,13 +165,13 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const rich = applySnapshot(
             a,
             snap(53_000),
             oneStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(rich.status).toBe("active");
         const d1 = applyFills(
@@ -179,7 +179,7 @@ describe("engine", () => {
             [fill(t0, "f1")],
             oneStep,
             dailyClose,
-            t0,
+            t0
         ).account;
         expect(d1.status).toBe("active");
         const d2 = applyFills(
@@ -187,7 +187,7 @@ describe("engine", () => {
             [fill("2026-01-16T16:00:00.000Z", "f2")],
             oneStep,
             dailyClose,
-            "2026-01-16T16:00:00.000Z",
+            "2026-01-16T16:00:00.000Z"
         ).account;
         expect(d2.status).toBe("passed");
     });
@@ -199,13 +199,13 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const next = applySnapshot(
             a,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(next.status).toBe("active");
         expect(next.phaseIndex).toBe(1);
@@ -220,7 +220,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const next = applySnapshot(
             a,
@@ -228,7 +228,7 @@ describe("engine", () => {
             twoStep,
             dailyClose,
             [],
-            false,
+            false
         ).account;
         expect(next.status).toBe("active");
         expect(next.phaseIndex).toBe(0);
@@ -242,19 +242,19 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const funded = applySnapshot(
             a,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const rich = applySnapshot(
             funded,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(rich.status).toBe("active");
         expect(rich.phaseIndex).toBe(1);
@@ -267,13 +267,13 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const day1 = applySnapshot(
             a,
             snap(49_500, t0),
             oneStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(day1.status).toBe("active");
         expect(day1.dailyStartEquity).toBe(50_000);
@@ -281,7 +281,7 @@ describe("engine", () => {
             day1,
             snap(49_500, "2026-01-15T22:00:00.000Z"),
             oneStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(day2.status).toBe("active");
         expect(day2.dailyStartEquity).toBe(49_500);
@@ -294,14 +294,14 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         expect(onFundedPhase(evalBook, twoStep)).toBe(false);
         const funded = applySnapshot(
             evalBook,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(onFundedPhase(funded, twoStep)).toBe(true);
         expect(onFundedPhase(funded, oneStep)).toBe(false);
@@ -314,31 +314,31 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const funded = applySnapshot(
             a,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const rich = applySnapshot(
             funded,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const peak = applySnapshot(
             rich,
             snap(53_000, "2026-01-15T22:00:00.000Z"),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const next = applySnapshot(
             peak,
             snap(50_600, "2026-01-15T22:00:00.000Z"),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(next.status).toBe("failed");
     });
@@ -350,32 +350,32 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const funded = applySnapshot(
             a,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const rich = applySnapshot(
             funded,
             snap(53_000),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const peak = applySnapshot(
             rich,
             snap(53_000, "2026-01-15T22:00:00.000Z"),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         const debited = applyPayout(peak, 2400);
         const next = applySnapshot(
             debited,
             snap(50_600, "2026-01-15T22:00:00.000Z"),
             twoStep,
-            dailyClose,
+            dailyClose
         ).account;
         expect(next.status).toBe("active");
         expect(next.dailyStartEquity).toBe(50_600);
@@ -402,7 +402,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const tight: Product = {
             ...product,
@@ -417,13 +417,13 @@ describe("engine", () => {
             ],
         };
         expect(
-            applySnapshot(a, snap(49_000), tight, dailyClose).account.status,
+            applySnapshot(a, snap(49_000), tight, dailyClose).account.status
         ).toBe("active");
         const resynced = resyncRuleset(a, tight);
         expect(resynced.ruleset.maxDrawdown).toBe(0.01);
         expect(
             applySnapshot(resynced, snap(49_000), tight, dailyClose).account
-                .status,
+                .status
         ).toBe("failed");
     });
 
@@ -447,7 +447,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const sat = "2026-01-17T16:00:00.000Z";
         const filled = applyFills(
@@ -455,7 +455,7 @@ describe("engine", () => {
             [fill(sat, "f1")],
             product,
             dailyClose,
-            sat,
+            sat
         );
         expect(filled.account.status).toBe("active");
         expect(filled.breaches).toEqual([
@@ -471,7 +471,7 @@ describe("engine", () => {
             filled.account,
             snap(53_000, sat),
             product,
-            dailyClose,
+            dailyClose
         );
         expect(rich.account.status).toBe("passed");
     });
@@ -496,7 +496,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const result = applySnapshot(
             a,
@@ -515,7 +515,7 @@ describe("engine", () => {
                 ],
             },
             product,
-            dailyClose,
+            dailyClose
         );
         expect(result.account.status).toBe("failed");
         expect(result.closes).toEqual([{ positionId: "p1" }]);
@@ -549,7 +549,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const rich = applySnapshot(a, snap(53_000), product, dailyClose);
         expect(rich.account.status).toBe("failed");
@@ -564,7 +564,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         expect(forceFail(a).status).toBe("failed");
         expect(forcePass(a).status).toBe("passed");
@@ -578,7 +578,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         expect(canForceFail(a)).toBe(true);
         expect(canForceFail(forcePass(a))).toBe(false);
@@ -592,7 +592,7 @@ describe("engine", () => {
             dailyClose,
             t0,
             "u1",
-            "loopback",
+            "loopback"
         );
         const failed = forceFail(a);
         expect(canReactivate(failed)).toBe(true);

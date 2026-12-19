@@ -1,24 +1,24 @@
 {
-    "name": "@propfirmcore/mock-broker",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "dependencies": {
-        "@propfirmcore/api-client": "workspace:*",
-        "@propfirmcore/contracts": "workspace:*",
-        "@propfirmcore/domain": "workspace:*",
-        "standardwebhooks": "catalog:",
-        "zod": "catalog:"
-    },
-    "devDependencies": {
-        "typescript": "catalog:"
-    }
+  "name": "@propfirmcore/mock-broker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@propfirmcore/api-client": "workspace:*",
+    "@propfirmcore/contracts": "workspace:*",
+    "@propfirmcore/domain": "workspace:*",
+    "standardwebhooks": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
 }

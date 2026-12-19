@@ -13,7 +13,9 @@ export const Route = createFileRoute("/_guest")({
             queryFn: loadMe,
             staleTime: "static",
         });
-        if (me && isStaff(me.permissions)) throw redirect({ to: "/" });
+        if (me && isStaff(me.permissions)) {
+            throw redirect({ to: "/" });
+        }
         return { me };
     },
     pendingComponent: Pending,

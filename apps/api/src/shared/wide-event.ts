@@ -14,7 +14,7 @@ export function traceIdOrUuid(): string {
 /** "METHOD /v1/route/:id" → operationId, from the registered OpenAPI routes. */
 export function operationIds(
     api: OpenAPIHono<Env>,
-    prefix: string,
+    prefix: string
 ): (c: Context) => string | undefined {
     let byRoute: Map<string, string> | undefined;
     return (c) => {
@@ -27,8 +27,8 @@ export function operationIds(
                               d.route.operationId,
                           ] as const,
                       ]
-                    : [],
-            ),
+                    : []
+            )
         );
         return byRoute.get(`${c.req.method} ${routePath(c)}`);
     };
@@ -39,17 +39,19 @@ export function operationIds(
  * Sets the baseline request fields; handlers add the rest with event.set().
  */
 export function wideEvent(
-    operationIdOf: (c: Context) => string | undefined,
+    operationIdOf: (c: Context) => string | undefined
 ): MiddlewareHandler {
     return async (c, next) => {
         const root = trace.getActiveSpan();
-        if (!root) return next();
+        if (!root) {
+            return next();
+        }
         return withRoot(root, async () => {
             event.set({
                 "app.request.id": c.get("requestId"),
                 "app.posthog.session_id": c.req.header("x-posthog-session-id"),
                 "app.posthog.distinct_id": c.req.header(
-                    "x-posthog-distinct-id",
+                    "x-posthog-distinct-id"
                 ),
                 "app.client.version": c.req.header("x-client-version"),
                 "app.client.platform": c.req.header("x-client-platform"),

@@ -10,7 +10,9 @@ import {
 
 function inZone(iso: string, tz: string): TZDate {
     const dt = new TZDate(parseISO(iso).getTime(), tz);
-    if (!isValid(dt)) throw new Error(`bad ts: ${iso}`);
+    if (!isValid(dt)) {
+        throw new Error(`bad ts: ${iso}`);
+    }
     return dt;
 }
 

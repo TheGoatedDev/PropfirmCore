@@ -1,13 +1,9 @@
-import { type BrandView, themeCss } from "@propfirmcore/contracts/brand";
+import type { BrandView } from "@propfirmcore/contracts/brand";
+import { themeCss } from "@propfirmcore/contracts/brand";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { Building2 } from "lucide-react";
-import {
-    createContext,
-    type ReactNode,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { SidebarCollapsedContext } from "./app-shell";
 
 const BrandContext = createContext<BrandView | null>(null);
@@ -57,15 +53,19 @@ export function BrandProvider({
     const [needsLoad] = useState(!initial);
 
     useEffect(() => {
-        if (!needsLoad) return;
+        if (!needsLoad) {
+            return;
+        }
         let live = true;
         load().then(
             (next) => {
-                if (live) setBrand(next);
+                if (live) {
+                    setBrand(next);
+                }
             },
             () => {
                 // Keep the neutral brand; the app still works.
-            },
+            }
         );
         return () => {
             live = false;
@@ -73,7 +73,9 @@ export function BrandProvider({
     }, [load, needsLoad]);
 
     useEffect(() => {
-        if (!brand) return;
+        if (!brand) {
+            return;
+        }
         setFavicon(brand.faviconUrl);
         applyTheme(brand.theme);
     }, [brand]);
@@ -103,7 +105,7 @@ export function useSetBrand(): (brand: BrandView) => void {
 export function brandHead(
     brand: BrandView | null,
     fallback: string,
-    suffix?: string,
+    suffix?: string
 ) {
     return {
         meta: [
@@ -129,7 +131,9 @@ export function documentTitle(page: string | undefined, suffix: string) {
 
 export function useDocumentTitle(page: string | undefined, suffix: string) {
     useEffect(() => {
-        if (suffix) document.title = documentTitle(page, suffix);
+        if (suffix) {
+            document.title = documentTitle(page, suffix);
+        }
     }, [page, suffix]);
 }
 
@@ -141,10 +145,10 @@ export function BrandLogo({ className }: { className?: string }) {
     if (rail && brand?.logoUrl && brand.faviconUrl) {
         return (
             <img
-                src={brand.faviconUrl}
                 alt={brand.name}
                 className={cn("size-8 shrink-0 object-contain", className)}
                 data-testid="brand-icon"
+                src={brand.faviconUrl}
             />
         );
     }
@@ -152,12 +156,12 @@ export function BrandLogo({ className }: { className?: string }) {
         return (
             <span
                 className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground",
-                    className,
+                    "bg-brand text-brand-foreground flex size-8 shrink-0 items-center justify-center rounded-lg",
+                    className
                 )}
                 data-testid="brand-mark"
             >
-                <Building2 className="size-5" aria-hidden />
+                <Building2 aria-hidden className="size-5" />
             </span>
         );
     }
@@ -165,19 +169,19 @@ export function BrandLogo({ className }: { className?: string }) {
     // Shrinks to fit beside a label such as "Admin"; never wider than 10rem.
     const img = "h-8 w-auto max-w-full min-w-0 object-contain object-left";
     return (
-        <span className={cn("flex min-w-0 max-w-40 items-center", className)}>
+        <span className={cn("flex max-w-40 min-w-0 items-center", className)}>
             <img
-                src={brand.logoUrl}
                 alt={brand.name}
                 className={cn(img, dark && "dark:hidden")}
                 data-testid="brand-logo"
+                src={brand.logoUrl}
             />
             {dark ? (
                 <img
-                    src={dark}
                     alt={brand.name}
                     className={cn(img, "hidden dark:block")}
                     data-testid="brand-logo-dark"
+                    src={dark}
                 />
             ) : null}
         </span>
@@ -211,7 +215,7 @@ export function GuestBrand({
             {children}
             {brand?.supportEmail ? (
                 <p
-                    className="text-sm text-muted-foreground"
+                    className="text-muted-foreground text-sm"
                     data-testid="support-email"
                 >
                     Help:{" "}

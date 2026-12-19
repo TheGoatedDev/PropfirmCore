@@ -10,6 +10,6 @@ export const useUi = create<{
             error: null,
             setError: (error) => set({ error }),
         }),
-        { name: "admin-ui", enabled: import.meta.env.DEV },
-    ),
+        { name: "admin-ui", enabled: import.meta.env.DEV }
+    )
 );

@@ -35,7 +35,7 @@ describe("createStaffUser", () => {
         });
         expect(internalAdapter.createUser).toHaveBeenCalledWith(
             { email: "a@x.com", name: "A", role: "trader" },
-            { method: "admin" },
+            { method: "admin" }
         );
         expect(internalAdapter.deleteUser).not.toHaveBeenCalled();
     });
@@ -46,7 +46,7 @@ describe("createStaffUser", () => {
             id: "u0",
         } as never);
         expect((await createStaffUser(auth, input))._unsafeUnwrapErr()).toBe(
-            "exists",
+            "exists"
         );
         expect(internalAdapter.createUser).not.toHaveBeenCalled();
     });

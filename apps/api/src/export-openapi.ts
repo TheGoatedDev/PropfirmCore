@@ -19,7 +19,7 @@ const app = createApp(
         db: asValue(db),
         auth: asValue(auth),
         firmHolder: asValue({ current: firm }),
-    }),
+    })
 );
 
 const res = await app.request("/openapi.json");
@@ -27,7 +27,7 @@ const spec = await res.json();
 
 const out = new URL(
     "../../../packages/api-client/openapi.json",
-    import.meta.url,
+    import.meta.url
 );
 writeFileSync(out, `${JSON.stringify(spec, null, 4)}\n`);
 console.log(`wrote ${out.pathname}`);

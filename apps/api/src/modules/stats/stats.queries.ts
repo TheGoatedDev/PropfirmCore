@@ -1,6 +1,6 @@
 import { TZDate } from "@date-fns/tz";
+import type { Db } from "@propfirmcore/db";
 import {
-    type Db,
     fills,
     payments,
     payouts,
@@ -18,10 +18,12 @@ const DAYS = 14;
 
 function buckets<K extends string>(
     keys: readonly K[],
-    rows: { status: string; n: number; total: string | number | null }[],
+    rows: { status: string; n: number; total: string | number | null }[]
 ): Record<K, { count: number; amount: number }> {
     const out = {} as Record<K, { count: number; amount: number }>;
-    for (const k of keys) out[k] = { count: 0, amount: 0 };
+    for (const k of keys) {
+        out[k] = { count: 0, amount: 0 };
+    }
     for (const r of rows) {
         if (r.status in out) {
             out[r.status as K] = { count: r.n, amount: Number(r.total ?? 0) };
@@ -40,7 +42,7 @@ export async function statsOverview(db: Db, tz: string) {
     const today = startOfDay(TZDate.tz(tz));
     const start = subDays(today, DAYS - 1);
     const days = Array.from({ length: DAYS }, (_, i) =>
-        format(addDays(start, i), "yyyy-MM-dd"),
+        format(addDays(start, i), "yyyy-MM-dd")
     );
     const since = new Date(start.getTime()).toISOString();
 
@@ -89,7 +91,7 @@ export async function statsOverview(db: Db, tz: string) {
             .select({ day: signupDay, n: count() })
             .from(user)
             .where(
-                sql`(${user.createdAt} at time zone 'UTC') >= ${since}::timestamptz`,
+                sql`(${user.createdAt} at time zone 'UTC') >= ${since}::timestamptz`
             )
             .groupBy(sql`1`),
         db
@@ -100,7 +102,7 @@ export async function statsOverview(db: Db, tz: string) {
             })
             .from(ruleBreaches)
             .where(
-                sql`${ruleBreaches.ts}::timestamptz >= ${since}::timestamptz`,
+                sql`${ruleBreaches.ts}::timestamptz >= ${since}::timestamptz`
             )
             .groupBy(sql`1`, sql`2`),
     ]);
@@ -137,11 +139,11 @@ export async function statsOverview(db: Db, tz: string) {
         },
         payments: buckets(
             ["pending", "paid", "failed", "canceled"] as const,
-            paymentRows,
+            paymentRows
         ),
         payouts: buckets(
             ["pending", "approved", "rejected", "paid"] as const,
-            payoutRows,
+            payoutRows
         ),
         days,
         fills: perDay(days, fillRows),
@@ -149,11 +151,11 @@ export async function statsOverview(db: Db, tz: string) {
         breaches: {
             warn: perDay(
                 days,
-                breachRows.filter((r) => r.severity === "warn"),
+                breachRows.filter((r) => r.severity === "warn")
             ),
             flag: perDay(
                 days,
-                breachRows.filter((r) => r.severity === "flag"),
+                breachRows.filter((r) => r.severity === "flag")
             ),
         },
     };

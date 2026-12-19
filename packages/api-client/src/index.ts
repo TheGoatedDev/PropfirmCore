@@ -31,7 +31,9 @@ export function configureApiClient(options: {
         },
     });
     const link = options.link;
-    if (!link) return;
+    if (!link) {
+        return;
+    }
     client.interceptors.request.use((request) => {
         const sessionId = link.sessionId();
         const distinctId = link.distinctId();
@@ -49,14 +51,16 @@ export function configureApiClient(options: {
             error,
             ResponseError.is(error)
                 ? (error.headers.get("x-request-id") ?? undefined)
-                : undefined,
+                : undefined
         );
     });
 }
 
 /** The RFC 9457 problem a failed call threw, if it was one. Branch on `code`. */
 export function problemOf(error: unknown): Problem | undefined {
-    if (!ResponseError.is(error)) return undefined;
+    if (!ResponseError.is(error)) {
+        return undefined;
+    }
     const data: unknown = error.data;
     if (data && typeof data === "object" && "code" in data) {
         return data as Problem;
@@ -68,9 +72,15 @@ export function problemOf(error: unknown): Problem | undefined {
 export function errorMessage(error: unknown, fallback: string): string {
     const body: unknown = ResponseError.is(error) ? error.data : error;
     if (body && typeof body === "object") {
-        if ("detail" in body && body.detail) return String(body.detail);
-        if ("title" in body && body.title) return String(body.title);
-        if ("message" in body && body.message) return String(body.message);
+        if ("detail" in body && body.detail) {
+            return String(body.detail);
+        }
+        if ("title" in body && body.title) {
+            return String(body.title);
+        }
+        if ("message" in body && body.message) {
+            return String(body.message);
+        }
     }
     return fallback;
 }
@@ -93,7 +103,7 @@ type Page<T> = { data: T[]; nextCursor: string | null };
 
 /** Every row of a cursor-paginated list, following nextCursor. */
 export async function fetchAll<T>(
-    page: (cursor: string | undefined) => Promise<Page<T>>,
+    page: (cursor: string | undefined) => Promise<Page<T>>
 ): Promise<T[]> {
     const rows: T[] = [];
     let cursor: string | undefined;

@@ -53,10 +53,10 @@ describe("byUrl", () => {
         expect(
             match({
                 queryKey: getTradingAccountQueryKey({ path: { id: "a" } }),
-            }),
+            })
         ).toBe(true);
         expect(match({ queryKey: [{ url: "/trading-accounts-x" }] })).toBe(
-            false,
+            false
         );
         expect(match({ queryKey: ["trading-accounts"] })).toBe(false);
     });

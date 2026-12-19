@@ -1,45 +1,45 @@
 {
-    "name": "@propfirmcore/trader-web",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "dev": "vite",
-        "build": "vite build && node ../../packages/telemetry/scripts/bundle-start.mjs .output/instrumentation.cjs",
-        "start": "node --require ./.output/instrumentation.cjs .output/server/index.mjs",
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "dependencies": {
-        "@hookform/resolvers": "catalog:",
-        "@propfirmcore/api-client": "workspace:*",
-        "@propfirmcore/telemetry": "workspace:*",
-        "@propfirmcore/contracts": "workspace:*",
-        "@propfirmcore/ui": "workspace:*",
-        "@tanstack/react-query": "catalog:",
-        "@tanstack/react-query-devtools": "catalog:",
-        "@tanstack/react-router": "catalog:",
-        "@tanstack/react-router-ssr-query": "catalog:",
-        "@tanstack/react-start": "catalog:",
-        "lucide-react": "catalog:",
-        "nitro": "catalog:",
-        "posthog-js": "catalog:",
-        "react": "catalog:",
-        "react-dom": "catalog:",
-        "react-hook-form": "catalog:",
-        "zod": "catalog:",
-        "zustand": "catalog:"
-    },
-    "devDependencies": {
-        "@propfirmcore/test-utils": "workspace:*",
-        "@tailwindcss/vite": "catalog:",
-        "@types/node": "catalog:",
-        "@types/react": "catalog:",
-        "@types/react-dom": "catalog:",
-        "@vitejs/plugin-react": "catalog:",
-        "tailwindcss": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:"
-    }
+  "name": "@propfirmcore/trader-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && node ../../packages/telemetry/scripts/bundle-start.mjs .output/instrumentation.cjs",
+    "dev": "vite",
+    "lint": "biome check .",
+    "start": "node --require ./.output/instrumentation.cjs .output/server/index.mjs",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "catalog:",
+    "@propfirmcore/api-client": "workspace:*",
+    "@propfirmcore/contracts": "workspace:*",
+    "@propfirmcore/telemetry": "workspace:*",
+    "@propfirmcore/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-query-devtools": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-router-ssr-query": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "lucide-react": "catalog:",
+    "nitro": "catalog:",
+    "posthog-js": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@propfirmcore/test-utils": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
 }

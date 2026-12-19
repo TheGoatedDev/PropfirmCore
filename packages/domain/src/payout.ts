@@ -5,12 +5,16 @@ const openStatuses = new Set(["pending", "approved"]);
 
 export function reservedAmount(
     payouts: Pick<Payout, "id" | "status" | "amount">[],
-    exceptId?: string,
+    exceptId?: string
 ): number {
     let n = 0;
     for (const p of payouts) {
-        if (exceptId && p.id === exceptId) continue;
-        if (openStatuses.has(p.status)) n += p.amount;
+        if (exceptId && p.id === exceptId) {
+            continue;
+        }
+        if (openStatuses.has(p.status)) {
+            n += p.amount;
+        }
     }
     return n;
 }
@@ -18,17 +22,17 @@ export function reservedAmount(
 export function availablePayout(
     account: TradingAccount,
     split: number,
-    reserved: number,
+    reserved: number
 ): number {
     return Math.max(
         0,
-        (account.equity - account.startBalance) * split - reserved,
+        (account.equity - account.startBalance) * split - reserved
     );
 }
 
 export function fillsFrozen(
     mode: string | undefined,
-    payouts: Pick<Payout, "status">[],
+    payouts: Pick<Payout, "status">[]
 ): boolean {
     return (
         mode === "freezeUntilApproved" &&
@@ -38,7 +42,7 @@ export function fillsFrozen(
 
 export function applyPayout(
     account: TradingAccount,
-    amount: number,
+    amount: number
 ): TradingAccount {
     return {
         ...account,

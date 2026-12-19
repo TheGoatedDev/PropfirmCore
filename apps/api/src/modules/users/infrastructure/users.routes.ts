@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
@@ -47,7 +48,9 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const who = actorOf(session.user);
             if (!roleHasPermission(who.role, "user", "list")) {
                 throw new Problem(403);
@@ -69,7 +72,7 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             });
             event.set({ "app.user.count": listed.data.length });
             return c.json(listed, 200);
-        },
+        }
     );
 
     app.openapi(
@@ -107,14 +110,16 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const body = c.req.valid("json");
             const user = orProblem(
-                await users.create(actorOf(session.user), body),
+                await users.create(actorOf(session.user), body)
             );
             c.header("Location", v1Path(`/users/${user.id}`));
             return c.json(user, 201);
-        },
+        }
     );
 
     app.openapi(
@@ -142,15 +147,19 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (listScope(actorOf(session.user)) === "none") {
                 throw new Problem(403);
             }
             event.set({ "app.target_user.id": c.req.valid("param").id });
             const found = await getUser(db, c.req.valid("param").id);
-            if (!found) throw new Problem(404);
+            if (!found) {
+                throw new Problem(404);
+            }
             return c.json(found, 200);
-        },
+        }
     );
 
     for (const [action, banned] of [
@@ -183,16 +192,18 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
                 const session = await auth.api.getSession({
                     headers: c.req.raw.headers,
                 });
-                if (!session) throw new Problem(401);
+                if (!session) {
+                    throw new Problem(401);
+                }
                 const user = orProblem(
                     await users.setBanned(
                         actorOf(session.user),
                         c.req.valid("param").id,
-                        banned,
-                    ),
+                        banned
+                    )
                 );
                 return c.json(user, 200);
-            },
+            }
         );
     }
 
@@ -232,15 +243,17 @@ export function mountUsers(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const user = orProblem(
                 await users.setRole(
                     actorOf(session.user),
                     c.req.valid("param").id,
-                    c.req.valid("json").role,
-                ),
+                    c.req.valid("json").role
+                )
             );
             return c.json(user, 200);
-        },
+        }
     );
 }

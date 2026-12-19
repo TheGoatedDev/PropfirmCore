@@ -1,5 +1,6 @@
 import type { Actor } from "@propfirmcore/access/server";
-import { type Db, session, user } from "@propfirmcore/db";
+import type { Db } from "@propfirmcore/db";
+import { session, user } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
 import { banPlan, userOut } from "@/modules/users/domain/scope.ts";
@@ -15,14 +16,16 @@ export function setUserBanned(
     db: Db,
     who: Actor,
     id: string,
-    banned: boolean,
+    banned: boolean
 ): ResultAsync<ReturnType<typeof userOut>, SetUserBannedError> {
     return new ResultAsync(
         db.transaction(async (tx) => {
             await lockUserAdmin(tx);
             const target = await byId(tx, id);
             const plan = banPlan(who, target);
-            if (plan.isErr()) return err(plan.error);
+            if (plan.isErr()) {
+                return err(plan.error);
+            }
             if (
                 banned &&
                 target?.role === "admin" &&
@@ -35,8 +38,10 @@ export function setUserBanned(
                 await tx.delete(session).where(eq(session.userId, id));
             }
             const row = await byId(tx, id);
-            if (!row) return err("not_found" as const);
+            if (!row) {
+                return err("not_found" as const);
+            }
             return ok(userOut(row));
-        }),
+        })
     );
 }

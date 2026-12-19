@@ -1,4 +1,5 @@
-import { type Actor, setRoles } from "@propfirmcore/access/server";
+import type { Actor } from "@propfirmcore/access/server";
+import { setRoles } from "@propfirmcore/access/server";
 import { err, ok } from "neverthrow";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -27,7 +28,7 @@ beforeEach(() => {
         new Map([
             ["user-ops", { user: ["list", "create", "ban", "set-role"] }],
             ["finance", { payout: ["pay"] }],
-        ]),
+        ])
     );
 });
 
@@ -50,7 +51,7 @@ describe("listScope", () => {
 describe("createPlan", () => {
     it("Role must exist and be within the actor", () => {
         expect(createPlan(admin, { role: "ghost" })).toEqual(
-            err("unknown_role"),
+            err("unknown_role")
         );
         expect(createPlan(admin, { role: "finance" })).toEqual(ok());
         expect(createPlan(ops, { role: "user-ops" })).toEqual(ok());
@@ -60,7 +61,7 @@ describe("createPlan", () => {
 
     it("trader cannot create", () => {
         expect(createPlan(trader, { role: "trader" })).toEqual(
-            err("forbidden"),
+            err("forbidden")
         );
     });
 });
@@ -68,7 +69,7 @@ describe("createPlan", () => {
 describe("banPlan", () => {
     it("blocks self, stronger targets, missing targets", () => {
         expect(banPlan(admin, row(admin.id, "admin"))).toEqual(
-            err("forbidden"),
+            err("forbidden")
         );
         expect(banPlan(ops, row("a2", "admin"))).toEqual(err("forbidden"));
         expect(banPlan(ops, row("o2", "user-ops"))).toEqual(ok());
@@ -79,17 +80,17 @@ describe("banPlan", () => {
 describe("setRolePlan", () => {
     it("current and new Role must both be within the actor", () => {
         expect(setRolePlan(ops, row("a2", "admin"), "trader")).toEqual(
-            err("forbidden"),
+            err("forbidden")
         );
         expect(setRolePlan(ops, row("t2", "trader"), "finance")).toEqual(
-            err("forbidden"),
+            err("forbidden")
         );
         expect(setRolePlan(ops, row("t2", "trader"), "user-ops")).toEqual(ok());
         expect(setRolePlan(admin, row("t2", "trader"), "ghost")).toEqual(
-            err("unknown_role"),
+            err("unknown_role")
         );
         expect(setRolePlan(admin, row(admin.id, "admin"), "trader")).toEqual(
-            err("forbidden"),
+            err("forbidden")
         );
     });
 });

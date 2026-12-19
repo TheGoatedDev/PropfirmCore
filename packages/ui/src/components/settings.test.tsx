@@ -11,10 +11,10 @@ describe("SaveBar", () => {
         render(
             <SaveBar
                 dirty={false}
-                saving={false}
                 onDiscard={() => {}}
+                saving={false}
                 testId="save"
-            />,
+            />
         );
 
         expect(screen.getByText("All changes saved")).toBeTruthy();
@@ -25,12 +25,7 @@ describe("SaveBar", () => {
     it("enables save and offers discard once dirty", async () => {
         const onDiscard = vi.fn();
         render(
-            <SaveBar
-                dirty
-                saving={false}
-                onDiscard={onDiscard}
-                testId="save"
-            />,
+            <SaveBar dirty onDiscard={onDiscard} saving={false} testId="save" />
         );
 
         expect(screen.getByText("Unsaved changes")).toBeTruthy();
@@ -40,21 +35,21 @@ describe("SaveBar", () => {
     });
 
     it("locks both buttons while saving", () => {
-        render(<SaveBar dirty saving onDiscard={() => {}} testId="save" />);
+        render(<SaveBar dirty onDiscard={() => {}} saving testId="save" />);
 
         expect(screen.getByTestId("save").textContent).toBe("Saving…");
         expect(screen.getByTestId("save").hasAttribute("disabled")).toBe(true);
         expect(
             screen
                 .getByRole("button", { name: "Discard" })
-                .hasAttribute("disabled"),
+                .hasAttribute("disabled")
         ).toBe(true);
     });
 
     // Content scrolls under the sticky bar; a see-through bar let dark
     // content (the theme preview) drop its muted text below 4.5:1.
     it("has an opaque background so its text keeps contrast", () => {
-        render(<SaveBar dirty={false} saving={false} onDiscard={() => {}} />);
+        render(<SaveBar dirty={false} onDiscard={() => {}} saving={false} />);
         const bar = screen.getByText("All changes saved").parentElement;
         expect(bar?.className).toMatch(/(^|\s)bg-background(\s|$)/);
     });

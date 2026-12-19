@@ -1,11 +1,11 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { BrandInput } from "@propfirmcore/contracts/brand";
+import type { Ruleset } from "@propfirmcore/contracts/firm";
 import {
     kycGates,
     onUncoverablePolicies,
     payoutModes,
     phaseKinds,
-    type Ruleset,
 } from "@propfirmcore/contracts/firm";
 import {
     boolean,
@@ -22,7 +22,7 @@ export const phaseKindEnum = pgEnum("phase_kind", phaseKinds);
 export const payoutModeEnum = pgEnum("payout_mode", payoutModes);
 export const onUncoverableEnum = pgEnum(
     "on_uncoverable",
-    onUncoverablePolicies,
+    onUncoverablePolicies
 );
 export const kycGateEnum = pgEnum("kyc_gate", kycGates);
 
@@ -59,7 +59,7 @@ export const productBrokers = pgTable(
         productId: text("product_id").notNull(),
         brokerId: text("broker_id").notNull(),
     },
-    (t) => [primaryKey({ columns: [t.productId, t.brokerId] })],
+    (t) => [primaryKey({ columns: [t.productId, t.brokerId] })]
 );
 
 export const phases = pgTable(
@@ -80,5 +80,5 @@ export const phases = pgTable(
         weekend: jsonb("weekend").$type<Ruleset["weekend"]>(),
         maxLot: jsonb("max_lot").$type<Ruleset["maxLot"]>(),
     },
-    (t) => [primaryKey({ columns: [t.productId, t.idx] })],
+    (t) => [primaryKey({ columns: [t.productId, t.idx] })]
 );

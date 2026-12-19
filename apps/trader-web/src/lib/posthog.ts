@@ -20,7 +20,9 @@ export const postHogLink: ClientLink = {
     sessionId: () => (key ? posthog.get_session_id() : undefined),
     distinctId: () => (key ? posthog.get_distinct_id() : undefined),
     captureError: (error, requestId) => {
-        if (key) posthog.captureException(error, { request_id: requestId });
+        if (key) {
+            posthog.captureException(error, { request_id: requestId });
+        }
     },
 };
 

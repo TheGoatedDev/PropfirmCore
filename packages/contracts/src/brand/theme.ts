@@ -119,7 +119,9 @@ const darkText = "#0a0a0a";
 /** The text colour, near white or near black, that reads best on `bg`. */
 export function foregroundFor(bg: string): string {
     const rgb = parseHex(bg);
-    if (!rgb) return darkText;
+    if (!rgb) {
+        return darkText;
+    }
     const light = parseHex(lightText) as NonNullable<
         ReturnType<typeof parseHex>
     >;
@@ -130,7 +132,9 @@ export function foregroundFor(bg: string): string {
 /** Brand, primary and ring for each mode from one hex. Dark mode lifts lightness. */
 export function deriveTokens(color: string): Record<ThemeMode, TokenMap> {
     const rgb = parseHex(color);
-    if (!rgb) return { light: {}, dark: {} };
+    if (!rgb) {
+        return { light: {}, dark: {} };
+    }
     const c = rgbToOklch(rgb);
     const dark = oklchToHex({ ...c, l: Math.min(0.9, Math.max(0.72, c.l)) });
     const set = (hex: string): TokenMap => ({
@@ -195,14 +199,16 @@ export function checkContrast(input: ThemeInput): ContrastResult[] {
         for (const { bg, fg, min } of contrastPairs) {
             const a = parseColor(tokens[bg]);
             const b = parseColor(tokens[fg]);
-            if (!a || !b) continue;
+            if (!(a && b)) {
+                continue;
+            }
             const ratio = contrast(a, b);
             const own = input.tokens?.[mode] ?? {};
             const overridden = [fg, bg].find(
-                (t) => isBrandToken(t) && own[t] !== undefined,
+                (t) => isBrandToken(t) && own[t] !== undefined
             );
             const fromColor = [fg, bg].some(
-                (t) => isBrandToken(t) && derived?.[mode][t] !== undefined,
+                (t) => isBrandToken(t) && derived?.[mode][t] !== undefined
             );
             out.push({
                 mode,
@@ -233,7 +239,7 @@ export function contrastMessage(r: ContrastResult): string {
 
 /** Every pair that fails, as Zod issue inputs. */
 export function contrastIssues(
-    input: ThemeInput,
+    input: ThemeInput
 ): { path: (string | number)[]; message: string }[] {
     return checkContrast(input)
         .filter((r) => !r.pass)

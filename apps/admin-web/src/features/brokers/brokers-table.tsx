@@ -6,23 +6,26 @@ import {
 } from "@propfirmcore/ui/components/alert";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
-    type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { SquareMousePointer, Trash2 } from "lucide-react";
-import { type ReactNode, useCallback, useMemo } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { useUi } from "@/hooks/use-ui.ts";
@@ -65,7 +68,7 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const columnFilters: ColumnFiltersState = [
@@ -119,12 +122,12 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
     }, [q, id, name, firm.data]);
 
     const disabled = (firm.data?.brokers ?? []).filter(
-        (b) => b.bridgeDisabledAt,
+        (b) => b.bridgeDisabledAt
     );
 
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
-        pagination.pageIndex * pagination.pageSize + pagination.pageSize,
+        pagination.pageIndex * pagination.pageSize + pagination.pageSize
     );
 
     return (
@@ -134,8 +137,8 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
             ) : null}
             {disabled.length ? (
                 <Alert
-                    variant="destructive"
                     data-testid="brokers-bridge-disabled"
+                    variant="destructive"
                 >
                     <AlertTitle>
                         {disabled.length === 1
@@ -151,6 +154,7 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
             ) : null}
             <DataTable
                 actions={actions}
+                columnFilters={columnFilters}
                 columns={col.columns([
                     col.accessor("id", {
                         header: "ID",
@@ -170,8 +174,8 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                                 {c.getValue()}
                                 {c.row.original.bridgeDisabled ? (
                                     <Badge
-                                        variant="destructive"
                                         data-testid={`broker-bridge-disabled-${c.row.original.id}`}
+                                        variant="destructive"
                                     >
                                         Disabled
                                     </Badge>
@@ -184,12 +188,12 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                         enableSorting: false,
                         cell: (c) => (
                             <Badge
+                                data-testid={`broker-ingest-status-${c.row.original.id}`}
                                 variant={
                                     c.getValue() === "Set"
                                         ? "success"
                                         : "destructive"
                                 }
-                                data-testid={`broker-ingest-status-${c.row.original.id}`}
                             >
                                 {c.getValue()}
                             </Badge>
@@ -197,23 +201,8 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                     }),
                 ])}
                 data={pageRows}
-                total={rows.length}
-                pagination={pagination}
-                onPaginationChange={(updater) => {
-                    const next =
-                        typeof updater === "function"
-                            ? updater(pagination)
-                            : updater;
-                    void setSearch({
-                        page: next.pageIndex,
-                        pageSize: next.pageSize,
-                    });
-                }}
                 filter={q}
-                onFilterChange={(v) => {
-                    void setSearch({ q: v, page: 0 });
-                }}
-                columnFilters={columnFilters}
+                loading={firm.isFetching}
                 onColumnFiltersChange={(updater) => {
                     const next =
                         typeof updater === "function"
@@ -227,7 +216,20 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                         page: 0,
                     });
                 }}
-                loading={firm.isFetching}
+                onFilterChange={(v) => {
+                    void setSearch({ q: v, page: 0 });
+                }}
+                onPaginationChange={(updater) => {
+                    const next =
+                        typeof updater === "function"
+                            ? updater(pagination)
+                            : updater;
+                    void setSearch({
+                        page: next.pageIndex,
+                        pageSize: next.pageSize,
+                    });
+                }}
+                pagination={pagination}
                 rowActions={(row) => [
                     {
                         label: "Inspect",
@@ -252,12 +254,15 @@ export function BrokersTable({ actions }: { actions?: ReactNode }) {
                                 confirmLabel: "Delete broker",
                                 variant: "destructive",
                             });
-                            if (!ok) return;
+                            if (!ok) {
+                                return;
+                            }
                             setError(null);
                             remove.mutate(row.id);
                         },
                     },
                 ]}
+                total={rows.length}
             />
         </>
     );

@@ -1,6 +1,7 @@
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 import { describe, expect, it } from "vitest";
-import { applyAction, type MockBook } from "./book.ts";
+import type { MockBook } from "./book.ts";
+import { applyAction } from "./book.ts";
 
 const account: TradingAccount = {
     id: "a1",

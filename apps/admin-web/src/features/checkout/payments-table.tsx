@@ -9,18 +9,20 @@ import {
 } from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
-    type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -75,7 +77,7 @@ export function PaymentsTable() {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const columnFilters: ColumnFiltersState = status
@@ -86,7 +88,7 @@ export function PaymentsTable() {
         queryKey: listPaymentsQueryKey(),
         queryFn: () =>
             fetchAll((cursor) =>
-                listPayments({ query: { limit: 200, cursor } }),
+                listPayments({ query: { limit: 200, cursor } })
             ),
     });
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
@@ -106,13 +108,15 @@ export function PaymentsTable() {
 
     const rows = useMemo(() => {
         const names = new Map(
-            (firm.data?.products ?? []).map((p) => [p.id, p.name]),
+            (firm.data?.products ?? []).map((p) => [p.id, p.name])
         );
         const needle = q.trim().toLowerCase();
         return (payments.data ?? [])
             .map((p) => ({ ...p, productName: names.get(p.productId) }))
             .filter((p) => {
-                if (status && p.status !== status) return false;
+                if (status && p.status !== status) {
+                    return false;
+                }
                 if (
                     needle &&
                     !p.id.toLowerCase().includes(needle) &&
@@ -126,11 +130,12 @@ export function PaymentsTable() {
 
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
-        pagination.pageIndex * pagination.pageSize + pagination.pageSize,
+        pagination.pageIndex * pagination.pageSize + pagination.pageSize
     );
 
     return (
         <DataTable
+            columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("id", { header: "ID", enableSorting: false }),
                 col.accessor("userId", {
@@ -153,8 +158,8 @@ export function PaymentsTable() {
                             {formatAmount(
                                 fromMinor(
                                     row.original.amount,
-                                    row.original.currency,
-                                ),
+                                    row.original.currency
+                                )
                             )}{" "}
                             <span className="text-muted-foreground">
                                 {row.original.currency.toUpperCase()}
@@ -188,24 +193,9 @@ export function PaymentsTable() {
                 }),
             ])}
             data={pageRows}
-            total={rows.length}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
+            empty="No payments."
             filter={q}
-            onFilterChange={(v) => {
-                void setSearch({ q: v, page: 0 });
-            }}
-            placeholder="Search by payment or user ID…"
-            columnFilters={columnFilters}
+            loading={payments.isFetching || complete.isPending}
             onColumnFiltersChange={(updater) => {
                 const next =
                     typeof updater === "function"
@@ -217,8 +207,21 @@ export function PaymentsTable() {
                     page: 0,
                 });
             }}
-            loading={payments.isFetching || complete.isPending}
-            empty="No payments."
+            onFilterChange={(v) => {
+                void setSearch({ q: v, page: 0 });
+            }}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            pagination={pagination}
+            placeholder="Search by payment or user ID…"
             rowActions={(row) => [
                 {
                     label: "Complete",
@@ -233,7 +236,9 @@ export function PaymentsTable() {
                                 "Only do this once the cash has arrived. A trading account opens for the trader straight away.",
                             confirmLabel: "Mark paid",
                         });
-                        if (!ok) return;
+                        if (!ok) {
+                            return;
+                        }
                         setError(null);
                         complete.mutate(row.id);
                     },
@@ -245,7 +250,9 @@ export function PaymentsTable() {
                     hidden: !can("tradingAccount", "read"),
                     disabled: !row.tradingAccountId,
                     onSelect: () => {
-                        if (!row.tradingAccountId) return;
+                        if (!row.tradingAccountId) {
+                            return;
+                        }
                         void navigate({
                             to: "/trading-accounts/$id",
                             params: { id: row.tradingAccountId },
@@ -253,6 +260,7 @@ export function PaymentsTable() {
                     },
                 },
             ]}
+            total={rows.length}
         />
     );
 }

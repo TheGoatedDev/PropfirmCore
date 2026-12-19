@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { productListSchema, productToWire } from "@propfirmcore/contracts/firm";
 import { snapshotToWire } from "@propfirmcore/contracts/ingest";
@@ -38,9 +39,11 @@ import {
 
 function canRead(
     who: { id: string; role: string },
-    account: { userId: string },
+    account: { userId: string }
 ) {
-    if (account.userId === who.id) return true;
+    if (account.userId === who.id) {
+        return true;
+    }
     return roleHasPermission(who.role, "tradingAccount", "read");
 }
 
@@ -73,7 +76,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const products = firm.products.map((p) => ({
                 ...productToWire(p, firm.checkout.currency),
                 currency: firm.checkout.currency.toUpperCase(),
@@ -84,9 +89,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }));
             return c.json(
                 pageOf(products, c.req.valid("query"), (p) => p.id),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -115,7 +120,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const query = c.req.valid("query");
             const who = actorOf(session.user);
             const listed = await listAccounts(db, {
@@ -130,7 +137,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const kyc = await kycByUserIds(
                 db,
-                listed.data.map((a) => a.userId),
+                listed.data.map((a) => a.userId)
             );
             return c.json(
                 {
@@ -140,9 +147,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                     })),
                     total: listed.total,
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -177,7 +184,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const { id } = c.req.valid("param");
             event.set({ "app.target_user.id": id });
             if (!canRead(actorOf(session.user), { userId: id })) {
@@ -189,12 +198,12 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 {
                     nextCursor: page.nextCursor,
                     data: page.data.map((a) =>
-                        tradingAccountToWire(a, firm.checkout.currency),
+                        tradingAccountToWire(a, firm.checkout.currency)
                     ),
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -221,22 +230,28 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const account = await getById(db, c.req.valid("param").id);
             event.set({ "app.trading_account.id": c.req.valid("param").id });
-            if (!account) throw new Problem(404);
+            if (!account) {
+                throw new Problem(404);
+            }
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
                 throw new Problem(404);
             }
             const wire = tradingAccountToWire(account, firm.checkout.currency);
-            if (!canSeeKyc(who.role)) return c.json(wire, 200);
+            if (!canSeeKyc(who.role)) {
+                return c.json(wire, 200);
+            }
             const kyc = await kycByUserIds(db, [account.userId]);
             return c.json(
                 { ...wire, kycVerified: kyc.get(account.userId) ?? false },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -264,11 +279,15 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const { id } = c.req.valid("param");
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
-            if (!account) throw new Problem(404);
+            if (!account) {
+                throw new Problem(404);
+            }
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(404);
             }
@@ -282,9 +301,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                         currency: f.currency.toUpperCase(),
                     })),
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -313,11 +332,15 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const { id } = c.req.valid("param");
             event.set({ "app.trading_account.id": id });
             const account = await getById(db, id);
-            if (!account) throw new Problem(404);
+            if (!account) {
+                throw new Problem(404);
+            }
             if (!canRead(actorOf(session.user), account)) {
                 throw new Problem(404);
             }
@@ -327,12 +350,12 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 {
                     ...page,
                     data: page.data.map((s) =>
-                        snapshotToWire(s, firm.checkout.currency),
+                        snapshotToWire(s, firm.checkout.currency)
                     ),
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -363,24 +386,26 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
                     "tradingAccount",
-                    "fail",
+                    "fail"
                 )
             ) {
                 throw new Problem(403);
             }
             const account = orProblem(
-                await tradingAccounts.fail(c.req.valid("param").id),
+                await tradingAccounts.fail(c.req.valid("param").id)
             );
             return c.json(
                 tradingAccountToWire(account, firm.checkout.currency),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -413,24 +438,26 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
                     "tradingAccount",
-                    "reactivate",
+                    "reactivate"
                 )
             ) {
                 throw new Problem(403);
             }
             const account = orProblem(
-                await tradingAccounts.reactivate(c.req.valid("param").id),
+                await tradingAccounts.reactivate(c.req.valid("param").id)
             );
             return c.json(
                 tradingAccountToWire(account, firm.checkout.currency),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -460,24 +487,26 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
                     "tradingAccount",
-                    "pass",
+                    "pass"
                 )
             ) {
                 throw new Problem(403);
             }
             const account = orProblem(
-                await tradingAccounts.pass(c.req.valid("param").id),
+                await tradingAccounts.pass(c.req.valid("param").id)
             );
             return c.json(
                 tradingAccountToWire(account, firm.checkout.currency),
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -506,10 +535,14 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             const account = await getById(db, c.req.valid("param").id);
             event.set({ "app.trading_account.id": c.req.valid("param").id });
-            if (!account) throw new Problem(404);
+            if (!account) {
+                throw new Problem(404);
+            }
             const who = actorOf(session.user);
             if (!canRead(who, account)) {
                 throw new Problem(404);
@@ -519,7 +552,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 db,
                 account.id,
                 staff,
-                c.req.valid("query"),
+                c.req.valid("query")
             );
             event.set({ "app.trading_account.breach_count": page.data.length });
             return c.json(
@@ -534,9 +567,9 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                         ts: new Date(r.ts).toISOString(),
                     })),
                 },
-                200,
+                200
             );
-        },
+        }
     );
 
     app.openapi(
@@ -567,23 +600,25 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(
                     actorOf(session.user).role,
                     "tradingAccount",
-                    "resync",
+                    "resync"
                 )
             ) {
                 throw new Problem(403);
             }
             const next = orProblem(
-                await tradingAccounts.resyncRuleset(c.req.valid("param").id),
+                await tradingAccounts.resyncRuleset(c.req.valid("param").id)
             );
             return c.json(
                 tradingAccountToWire(next, firm.checkout.currency),
-                200,
+                200
             );
-        },
+        }
     );
 }

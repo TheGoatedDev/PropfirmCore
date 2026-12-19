@@ -1,6 +1,8 @@
+import type {
+    IngestFillsMsg,
+    IngestSnapshotMsg,
+} from "@propfirmcore/contracts/ingest";
 import {
-    type IngestFillsMsg,
-    type IngestSnapshotMsg,
     ingestFillsMsg,
     ingestSnapshotMsg,
 } from "@propfirmcore/contracts/ingest";

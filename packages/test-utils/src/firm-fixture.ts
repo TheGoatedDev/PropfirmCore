@@ -17,7 +17,7 @@ function headers(cookie: string): Record<string, string> {
  */
 export async function putFirm(
     url: string,
-    init: RequestInit,
+    init: RequestInit
 ): Promise<Response> {
     const headers = new Headers(init.headers);
     const got = await fetch(url, { headers });
@@ -33,7 +33,7 @@ export async function putFirm(
  */
 export async function addProductInUse(
     admin: string,
-    trader: string,
+    trader: string
 ): Promise<string> {
     const live = (await (
         await fetch(`${base}/firm`, { headers: headers(admin) })
@@ -67,15 +67,21 @@ export async function addProductInUse(
             ],
         }),
     });
-    if (!put.ok) throw new Error(`add product: ${put.status}`);
+    if (!put.ok) {
+        throw new Error(`add product: ${put.status}`);
+    }
     const after = (await put.json()) as typeof live;
     const id = after.products.find((p) => p.name === name)?.id;
-    if (!id) throw new Error("product not created");
+    if (!id) {
+        throw new Error("product not created");
+    }
     const buy = await fetch(`${base}/products/${id}/buy`, {
         method: "POST",
         headers: headers(trader),
         body: JSON.stringify({ brokerId: "loopback" }),
     });
-    if (!buy.ok) throw new Error(`buy: ${buy.status}`);
+    if (!buy.ok) {
+        throw new Error(`buy: ${buy.status}`);
+    }
     return id;
 }

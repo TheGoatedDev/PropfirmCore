@@ -47,7 +47,7 @@ describe("BrandProvider", () => {
                 }}
             >
                 <Name />
-            </BrandProvider>,
+            </BrandProvider>
         );
         expect(screen.getByTestId("name").textContent).toBe("Acme");
         expect(loads).toBe(0);
@@ -57,15 +57,15 @@ describe("BrandProvider", () => {
         render(
             <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
                 <Name />
-            </BrandProvider>,
+            </BrandProvider>
         );
         await waitFor(() =>
-            expect(screen.getByTestId("name").textContent).toBe("Acme"),
+            expect(screen.getByTestId("name").textContent).toBe("Acme")
         );
         expect(
             document
                 .querySelector<HTMLLinkElement>('link[rel="icon"]')
-                ?.getAttribute("href"),
+                ?.getAttribute("href")
         ).toBe("/favicon.ico");
     });
 
@@ -73,7 +73,7 @@ describe("BrandProvider", () => {
         render(
             <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
                 <Name />
-            </BrandProvider>,
+            </BrandProvider>
         );
         await screen.findByText("Acme");
         expect(localStorage.length).toBe(0);
@@ -86,7 +86,7 @@ describe("BrandProvider", () => {
                 load={() => Promise.reject(new Error("down"))}
             >
                 <Name />
-            </BrandProvider>,
+            </BrandProvider>
         );
         await Promise.resolve();
         expect(screen.getByTestId("name").textContent).toBe("none");
@@ -130,13 +130,13 @@ describe("BrandLogo", () => {
         render(
             <BrandProvider initial={null} load={() => Promise.resolve(b)}>
                 <BrandLogo />
-            </BrandProvider>,
+            </BrandProvider>
         );
 
     it("falls back to the neutral mark without a logo", async () => {
         withBrand({ ...acme, logoUrl: null });
         await waitFor(() =>
-            expect(screen.getByTestId("brand-mark")).toBeTruthy(),
+            expect(screen.getByTestId("brand-mark")).toBeTruthy()
         );
     });
 
@@ -161,7 +161,7 @@ describe("BrandLogo", () => {
                 <SidebarCollapsedContext.Provider value>
                     <BrandLogo />
                 </SidebarCollapsedContext.Provider>
-            </BrandProvider>,
+            </BrandProvider>
         );
 
     it("shows the favicon instead of a wide logo in the collapsed rail", async () => {
@@ -175,7 +175,7 @@ describe("BrandLogo", () => {
     it("falls back to the neutral mark in the collapsed rail without a favicon", async () => {
         collapsed({ ...acme, faviconUrl: null });
         await waitFor(() =>
-            expect(screen.getByTestId("brand-mark")).toBeTruthy(),
+            expect(screen.getByTestId("brand-mark")).toBeTruthy()
         );
         expect(screen.queryByTestId("brand-logo")).toBeNull();
     });
@@ -198,12 +198,12 @@ describe("theme", () => {
                 }
             >
                 <Name />
-            </BrandProvider>,
+            </BrandProvider>
         );
         await waitFor(() =>
             expect(document.getElementById(brandStyleId)?.textContent).toBe(
-                ":root:not(.dark){--brand:#e11d48;}:root.dark{--brand:#ff8fa3;}",
-            ),
+                ":root:not(.dark){--brand:#e11d48;}:root.dark{--brand:#ff8fa3;}"
+            )
         );
     });
 
@@ -219,13 +219,13 @@ describe("theme", () => {
                 <ThemeProvider>
                     <Mode />
                 </ThemeProvider>
-            </BrandProvider>,
+            </BrandProvider>
         );
 
     it("follows the Firm default mode until the user picks", async () => {
         dark();
         await waitFor(() =>
-            expect(screen.getByTestId("mode").textContent).toBe("dark"),
+            expect(screen.getByTestId("mode").textContent).toBe("dark")
         );
         expect(document.documentElement.classList.contains("dark")).toBe(true);
     });
@@ -242,7 +242,7 @@ describe("theme", () => {
 describe("documentTitle", () => {
     it("joins page and suffix", () => {
         expect(documentTitle("Payouts", "Acme Admin")).toBe(
-            "Payouts · Acme Admin",
+            "Payouts · Acme Admin"
         );
     });
 
@@ -267,14 +267,14 @@ describe("GuestBrand", () => {
                 <GuestBrand suffix="Admin">
                     <p>form</p>
                 </GuestBrand>
-            </BrandProvider>,
+            </BrandProvider>
         );
         await screen.findByText("Acme Admin");
         expect(document.title).toBe("Acme Admin");
         expect(
             screen
                 .getByRole("link", { name: "help@acme.test" })
-                .getAttribute("href"),
+                .getAttribute("href")
         ).toBe("mailto:help@acme.test");
     });
 });
@@ -287,7 +287,7 @@ describe("brandHead", () => {
                 theme: { light: { brand: "#e11d48" }, dark: {}, radius: null },
             },
             "Admin",
-            "Admin",
+            "Admin"
         );
         expect(head.meta).toEqual([{ title: "Acme Admin" }]);
         expect(head.links).toEqual([{ rel: "icon", href: "/favicon.ico" }]);

@@ -1,10 +1,9 @@
-import {
-    type Action,
-    catalog,
-    type Permissions,
-    type Resource,
-    resources,
+import type {
+    Action,
+    Permissions,
+    Resource,
 } from "@propfirmcore/contracts/roles";
+import { catalog, resources } from "@propfirmcore/contracts/roles";
 
 /**
  * Keep only catalog Permissions, deduped, in catalog order. Stored Roles may
@@ -12,12 +11,18 @@ import {
  */
 export function cleanPermissions(raw: unknown): Permissions {
     const out: Record<string, string[]> = {};
-    if (!raw || typeof raw !== "object") return out;
+    if (!raw || typeof raw !== "object") {
+        return out;
+    }
     for (const r of resources) {
         const actions = (raw as Record<string, unknown>)[r];
-        if (!Array.isArray(actions)) continue;
+        if (!Array.isArray(actions)) {
+            continue;
+        }
         const kept = catalog[r].filter((a) => actions.includes(a));
-        if (kept.length) out[r] = kept;
+        if (kept.length) {
+            out[r] = kept;
+        }
     }
     return out as Permissions;
 }
@@ -36,7 +41,7 @@ export function isBuiltinRole(name: string): name is BuiltinRole {
 export function hasPermission<R extends Resource>(
     perms: Permissions,
     resource: R,
-    action: Action<R>,
+    action: Action<R>
 ): boolean {
     const actions = perms[resource] as readonly string[] | undefined;
     return actions?.includes(action) ?? false;
@@ -45,7 +50,7 @@ export function hasPermission<R extends Resource>(
 /** True when every Permission in `perms` is also in `holder`. */
 export function within(perms: Permissions, holder: Permissions): boolean {
     return resources.every((r) =>
-        (perms[r] ?? []).every((a) => hasPermission(holder, r, a)),
+        (perms[r] ?? []).every((a) => hasPermission(holder, r, a))
     );
 }
 
@@ -55,8 +60,10 @@ export function isStaff(perms: Permissions): boolean {
 
 export function permissionsOf(
     role: string,
-    custom: ReadonlyMap<string, Permissions>,
+    custom: ReadonlyMap<string, Permissions>
 ): Permissions {
-    if (isBuiltinRole(role)) return builtinRoles[role];
+    if (isBuiltinRole(role)) {
+        return builtinRoles[role];
+    }
     return custom.get(role) ?? {};
 }

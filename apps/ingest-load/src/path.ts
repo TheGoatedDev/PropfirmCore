@@ -25,7 +25,9 @@ const utc = tz("UTC");
 
 function parse(iso: string): Date {
     const dt = parseISO(iso);
-    if (!isValid(dt)) throw new Error(`bad ts: ${iso}`);
+    if (!isValid(dt)) {
+        throw new Error(`bad ts: ${iso}`);
+    }
     return dt;
 }
 
@@ -44,7 +46,9 @@ function snap(equity: number, ts: string): Step {
 function lastSnapshot(steps: Step[]): Extract<Step, { kind: "snapshot" }> {
     for (let i = steps.length - 1; i >= 0; i--) {
         const s = steps[i];
-        if (s?.kind === "snapshot") return s;
+        if (s?.kind === "snapshot") {
+            return s;
+        }
     }
     throw new Error("path has no snapshot");
 }

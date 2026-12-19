@@ -8,10 +8,12 @@ import { loadOpen } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 export async function fillsFrozenForAccount(
     db: Exec,
     firm: FirmConfig,
-    account: TradingAccount,
+    account: TradingAccount
 ): Promise<boolean> {
     const spec = productPayout(firm, account.productId);
-    if (!spec) return false;
+    if (!spec) {
+        return false;
+    }
     const open = await loadOpen(db, account.id);
     return fillsFrozen(spec.mode, open);
 }

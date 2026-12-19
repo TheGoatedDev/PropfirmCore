@@ -16,10 +16,8 @@ import {
     resyncTradingAccountRuleset,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
-import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Badge } from "@propfirmcore/ui/components/badge";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
@@ -28,9 +26,9 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import type { ChartReference } from "@propfirmcore/ui/components/chart";
 import {
     ChartCard,
-    type ChartReference,
     LineChart,
     ReferenceLegend,
 } from "@propfirmcore/ui/components/chart";
@@ -94,9 +92,9 @@ function Figure({
 }) {
     return (
         <div className="space-y-1">
-            <div className="text-sm text-muted-foreground">{label}</div>
+            <div className="text-muted-foreground text-sm">{label}</div>
             <div className="text-2xl font-semibold tracking-tight">{value}</div>
-            <div className="text-sm text-muted-foreground">{detail}</div>
+            <div className="text-muted-foreground text-sm">{detail}</div>
         </div>
     );
 }
@@ -120,7 +118,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountBreaches({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const fills = useQuery({
@@ -130,7 +128,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountFills({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const snapshots = useQuery({
@@ -141,7 +139,7 @@ export function AccountDetail({ id }: { id: string }) {
                     listTradingAccountSnapshots({
                         path: { id },
                         query: { limit: 200, cursor },
-                    }),
+                    })
                 // Money is minor units on the wire; display works in major.
             ).then((rows) => rows.map(snapshotFromWire)),
     });
@@ -149,7 +147,7 @@ export function AccountDetail({ id }: { id: string }) {
 
     const act = useMutation({
         mutationFn: async (
-            action: "pass" | "fail" | "resync" | "reactivate",
+            action: "pass" | "fail" | "resync" | "reactivate"
         ) => {
             const call =
                 action === "pass"
@@ -170,7 +168,7 @@ export function AccountDetail({ id }: { id: string }) {
                       ? "Account failed"
                       : action === "reactivate"
                         ? "Account reactivated"
-                        : "Ruleset resynced",
+                        : "Ruleset resynced"
             );
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
@@ -181,16 +179,18 @@ export function AccountDetail({ id }: { id: string }) {
 
     // ISO timestamps sort lexically; newest first.
     const recentFills = [...(fills.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
     const recentSnapshots = [...(snapshots.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
 
     if (account.isError) {
         return <EmptyNote>Trading account not found.</EmptyNote>;
     }
-    if (!account.data) return <EmptyNote>Loading…</EmptyNote>;
+    if (!account.data) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
 
     const acc = account.data;
     const product = firm.data?.products.find((p) => p.id === acc.productId);
@@ -203,7 +203,7 @@ export function AccountDetail({ id }: { id: string }) {
     const floor = start * (1 - r.maxDrawdown);
     const dailyFloor = acc.dailyStartEquity - start * r.dailyDrawdown;
     const warnings = (breaches.data ?? []).filter(
-        (b) => b.severity === "warn",
+        (b) => b.severity === "warn"
     ).length;
     const currency = (firm.data?.checkout.currency ?? "").toUpperCase();
 
@@ -281,8 +281,9 @@ export function AccountDetail({ id }: { id: string }) {
                     ? "Met"
                     : `${r.minTradingDays - acc.tradingDays.length} to go`,
         },
-        ...(r.maxWarnings !== undefined
-            ? [
+        ...(r.maxWarnings === undefined
+            ? []
+            : [
                   {
                       rule: "Max warnings",
                       limit: String(r.maxWarnings),
@@ -293,8 +294,7 @@ export function AccountDetail({ id }: { id: string }) {
                               ? `${r.maxWarnings - warnings} left`
                               : "Reached",
                   },
-              ]
-            : []),
+              ]),
     ];
 
     return (
@@ -317,17 +317,17 @@ export function AccountDetail({ id }: { id: string }) {
                             </Badge>
                         ) : null}
                     </div>
-                    <p className="truncate font-mono text-xs text-muted-foreground">
+                    <p className="text-muted-foreground truncate font-mono text-xs">
                         {acc.id}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     {can("tradingAccount", "resync") && (
                         <Button
-                            variant="outline"
                             data-testid="account-resync"
                             disabled={act.isPending}
                             onClick={() => act.mutate("resync")}
+                            variant="outline"
                         >
                             <RefreshCw />
                             Resync ruleset
@@ -335,10 +335,10 @@ export function AccountDetail({ id }: { id: string }) {
                     )}
                     {can("tradingAccount", "pass") && (
                         <Button
-                            variant="outline"
                             data-testid="account-pass"
                             disabled={!active || act.isPending}
                             onClick={() => act.mutate("pass")}
+                            variant="outline"
                         >
                             <CircleCheck />
                             Pass
@@ -347,7 +347,6 @@ export function AccountDetail({ id }: { id: string }) {
                     {acc.status === "failed"
                         ? can("tradingAccount", "reactivate") && (
                               <Button
-                                  variant="outline"
                                   data-testid="account-reactivate"
                                   disabled={act.isPending}
                                   onClick={async () => {
@@ -355,6 +354,7 @@ export function AccountDetail({ id }: { id: string }) {
                                           act.mutate("reactivate");
                                       }
                                   }}
+                                  variant="outline"
                               >
                                   <RotateCcw />
                                   Reactivate
@@ -362,13 +362,14 @@ export function AccountDetail({ id }: { id: string }) {
                           )
                         : can("tradingAccount", "fail") && (
                               <Button
-                                  variant="destructive"
                                   data-testid="account-fail"
                                   disabled={!active || act.isPending}
                                   onClick={async () => {
-                                      if (await confirm(failConfirm))
+                                      if (await confirm(failConfirm)) {
                                           act.mutate("fail");
+                                      }
                                   }}
+                                  variant="destructive"
                               >
                                   <CircleX />
                                   Fail
@@ -380,54 +381,53 @@ export function AccountDetail({ id }: { id: string }) {
             <Card>
                 <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <Figure
+                        detail={`${currency} sim`}
                         label="Equity"
                         value={formatAmount(acc.equity)}
-                        detail={`${currency} sim`}
                     />
                     <Figure
+                        detail={`${pnl >= 0 ? "+" : "−"}${formatPercent(Math.abs(pnl) / start)} of ${formatAmount(start)}`}
                         label="P&L since start"
                         value={`${pnl >= 0 ? "+" : "−"}${formatAmount(Math.abs(pnl))}`}
-                        detail={`${pnl >= 0 ? "+" : "−"}${formatPercent(Math.abs(pnl) / start)} of ${formatAmount(start)}`}
                     />
                     <Figure
+                        detail={`Day started at ${formatAmount(acc.dailyStartEquity)}`}
                         label="Balance"
                         value={formatAmount(acc.balance)}
-                        detail={`Day started at ${formatAmount(acc.dailyStartEquity)}`}
                     />
                     <Figure
+                        detail={`of ${r.minTradingDays} required`}
                         label="Trading days"
                         value={String(acc.tradingDays.length)}
-                        detail={`of ${r.minTradingDays} required`}
                     />
                 </CardContent>
             </Card>
 
             <div className="grid gap-4 lg:grid-cols-3">
                 <ChartCard
-                    className="lg:col-span-2"
-                    title="Equity"
-                    description="Every snapshot from the broker, with the rule limits for this phase."
-                    legend={
-                        <ReferenceLegend
-                            references={references}
-                            formatValue={formatAmount}
-                        />
-                    }
                     chart={
                         equityPoints.length > 1 ? (
                             <LineChart
-                                title="Equity over time"
+                                formatTime={(t) => format(t, "MMM d, HH:mm")}
+                                formatValue={formatAmount}
                                 label="Equity"
                                 points={equityPoints}
                                 references={references}
-                                formatValue={formatAmount}
-                                formatTime={(t) => format(t, "MMM d, HH:mm")}
+                                title="Equity over time"
                             />
                         ) : (
                             <EmptyNote>
                                 Not enough snapshots to chart yet.
                             </EmptyNote>
                         )
+                    }
+                    className="lg:col-span-2"
+                    description="Every snapshot from the broker, with the rule limits for this phase."
+                    legend={
+                        <ReferenceLegend
+                            formatValue={formatAmount}
+                            references={references}
+                        />
                     }
                     table={{
                         columns: ["Time", "Equity"],
@@ -439,6 +439,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 formatAmount(p.value),
                             ]),
                     }}
+                    title="Equity"
                 />
                 <Card>
                     <CardHeader>
@@ -495,7 +496,7 @@ export function AccountDetail({ id }: { id: string }) {
                                 <TableCell
                                     className={
                                         row.headroom === "Breached"
-                                            ? "text-right font-medium text-destructive"
+                                            ? "text-destructive text-right font-medium"
                                             : "text-right"
                                     }
                                 >

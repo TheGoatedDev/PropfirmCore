@@ -25,7 +25,9 @@ test("server redirects by session before rendering", async ({ page }) => {
     // A signed-in reload renders home without asking /me from the browser.
     const meCalls: string[] = [];
     page.on("request", (r) => {
-        if (r.url().includes("/auth/me")) meCalls.push(r.url());
+        if (r.url().includes("/auth/me")) {
+            meCalls.push(r.url());
+        }
     });
     await page.reload();
     await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();

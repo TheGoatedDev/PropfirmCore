@@ -17,7 +17,9 @@ type WithPayout = {
  */
 export function productForSave<T extends WithPayout>(p: T): T {
     const funded = p.phases.some((ph) => ph.kind === "funded");
-    if (funded) return { ...p, payout: p.payout ?? { ...defaultPayout } };
+    if (funded) {
+        return { ...p, payout: p.payout ?? { ...defaultPayout } };
+    }
     const { payout: _, ...rest } = p;
     return rest as T;
 }

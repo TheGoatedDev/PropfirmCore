@@ -42,7 +42,7 @@ describe("createBrandSource", () => {
         expect(await brand()).toEqual(acme);
         expect(fetch).toHaveBeenCalledWith(
             "http://api:3000/v1/firm/brand",
-            expect.objectContaining({ signal: expect.any(AbortSignal) }),
+            expect.objectContaining({ signal: expect.any(AbortSignal) })
         );
     });
 
@@ -55,7 +55,7 @@ describe("createBrandSource", () => {
             now: () => now,
         });
         await brand();
-        now = 9_999;
+        now = 9999;
         await brand();
         expect(fetch).toHaveBeenCalledTimes(1);
         now = 10_000;
@@ -70,9 +70,9 @@ describe("createBrandSource", () => {
                 (_: string, init?: RequestInit) =>
                     new Promise<Response>((_, reject) =>
                         init?.signal?.addEventListener("abort", () =>
-                            reject(new Error("aborted")),
-                        ),
-                    ),
+                            reject(new Error("aborted"))
+                        )
+                    )
             );
             const brand = createBrandSource({ url: "http://api", fetch });
             const pending = brand();

@@ -13,13 +13,15 @@ export function bearerKey(header: string | undefined): string | undefined {
 export function requireIngestKey(): MiddlewareHandler<AppEnv> {
     return async (c, next) => {
         const key = bearerKey(c.req.header("authorization"));
-        if (!key) throw new Problem(401);
+        if (!key) {
+            throw new Problem(401);
+        }
         const verified = await c.var.scope.cradle.auth.api.verifyApiKey({
             body: { key },
         });
         const found = verified.valid ? verified.key : null;
         // Only a Broker's key counts, whatever else the plugin holds.
-        if (!found || !c.var.scope.cradle.secrets.has(found.referenceId)) {
+        if (!(found && c.var.scope.cradle.secrets.has(found.referenceId))) {
             throw new Problem(401);
         }
         c.set("brokerId", found.referenceId);

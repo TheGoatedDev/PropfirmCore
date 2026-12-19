@@ -11,7 +11,7 @@ import { roleOf } from "./session.ts";
 
 export function createAuth(
     db: Db,
-    opts: { secret: string; baseURL: string; trustedOrigins?: string[] },
+    opts: { secret: string; baseURL: string; trustedOrigins?: string[] }
 ) {
     const auth = betterAuth({
         secret: opts.secret,

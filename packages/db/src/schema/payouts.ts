@@ -1,9 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
-import {
-    type Payout,
-    payoutReasons,
-    payoutStatuses,
-} from "@propfirmcore/contracts/payouts";
+import type { Payout } from "@propfirmcore/contracts/payouts";
+import { payoutReasons, payoutStatuses } from "@propfirmcore/contracts/payouts";
 import {
     doublePrecision,
     index,
@@ -41,7 +38,7 @@ export const payouts = pgTable(
             .notNull()
             .defaultNow(),
     },
-    (t) => [index("payouts_created_at_id_idx").on(t.createdAt, t.id)],
+    (t) => [index("payouts_created_at_id_idx").on(t.createdAt, t.id)]
 );
 
 true satisfies Same<typeof payouts.$inferSelect, Payout>;

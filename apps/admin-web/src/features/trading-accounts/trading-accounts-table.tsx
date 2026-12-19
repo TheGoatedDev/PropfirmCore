@@ -9,20 +9,22 @@ import {
     replaceUserKyc,
 } from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
     DataTableColumnHeader,
-    type PaginationState,
-    type SortingState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -98,7 +100,7 @@ export function TradingAccountsTable() {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const [filter, setFilter] = useState(q);
     const pagination: PaginationState = { pageIndex: page, pageSize };
@@ -113,7 +115,9 @@ export function TradingAccountsTable() {
     useEffect(() => {
         const t = setTimeout(() => {
             const next = filter.trim();
-            if (next === q) return;
+            if (next === q) {
+                return;
+            }
             void setSearch({ q: next, page: 0 });
         }, 300);
         return () => clearTimeout(t);
@@ -175,7 +179,7 @@ export function TradingAccountsTable() {
                     ? "Account passed"
                     : action === "fail"
                       ? "Account failed"
-                      : "Account reactivated",
+                      : "Account reactivated"
             );
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
@@ -186,6 +190,7 @@ export function TradingAccountsTable() {
 
     return (
         <DataTable
+            columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("id", {
                     header: ({ column }) => (
@@ -223,33 +228,8 @@ export function TradingAccountsTable() {
                 }),
             ])}
             data={accounts.data?.data ?? []}
-            total={accounts.data?.total ?? 0}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            sorting={sorting}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const col = next[0];
-                const id = sortIds.find((s) => s === col?.id);
-                void setSearch({
-                    sort: id ?? null,
-                    order: col ? (col.desc ? "desc" : "asc") : null,
-                    page: 0,
-                });
-            }}
             filter={filter}
-            onFilterChange={setFilter}
-            columnFilters={columnFilters}
+            loading={accounts.isFetching}
             onColumnFiltersChange={(updater) => {
                 const next =
                     typeof updater === "function"
@@ -262,7 +242,29 @@ export function TradingAccountsTable() {
                     page: 0,
                 });
             }}
-            loading={accounts.isFetching}
+            onFilterChange={setFilter}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            onSortingChange={(updater) => {
+                const next =
+                    typeof updater === "function" ? updater(sorting) : updater;
+                const col = next[0];
+                const id = sortIds.find((s) => s === col?.id);
+                void setSearch({
+                    sort: id ?? null,
+                    order: col ? (col.desc ? "desc" : "asc") : null,
+                    page: 0,
+                });
+            }}
+            pagination={pagination}
             rowActions={(row) => [
                 {
                     label: "Inspect",
@@ -308,7 +310,9 @@ export function TradingAccountsTable() {
                           hidden: !can("tradingAccount", "reactivate"),
                           onSelect: async () => {
                               const ok = await confirm(reactivateConfirm);
-                              if (!ok) return;
+                              if (!ok) {
+                                  return;
+                              }
                               setError(null);
                               force.mutate({
                                   id: row.id,
@@ -325,12 +329,16 @@ export function TradingAccountsTable() {
                           disabled: row.status !== "active",
                           onSelect: async () => {
                               const ok = await confirm(failConfirm);
-                              if (!ok) return;
+                              if (!ok) {
+                                  return;
+                              }
                               setError(null);
                               force.mutate({ id: row.id, action: "fail" });
                           },
                       },
             ]}
+            sorting={sorting}
+            total={accounts.data?.total ?? 0}
         />
     );
 }

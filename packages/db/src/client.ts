@@ -15,7 +15,7 @@ export function createDb(url: string) {
         listen: (
             channel: string,
             onNotify: () => unknown,
-            onConnect?: () => unknown,
+            onConnect?: () => unknown
         ) => listen(url, channel, onNotify, onConnect),
     };
 }
@@ -29,25 +29,31 @@ async function listen(
     url: string,
     channel: string,
     onNotify: () => unknown,
-    onConnect?: () => unknown,
+    onConnect?: () => unknown
 ): Promise<() => Promise<void>> {
     let client: pg.Client | undefined;
     let stopped = false;
     const connect = async (): Promise<void> => {
         const c = new pg.Client({ connectionString: url });
         c.on("notification", (n) => {
-            if (n.channel === channel) void onNotify();
+            if (n.channel === channel) {
+                void onNotify();
+            }
         });
         c.on("error", () => {
-            if (stopped) return;
+            if (stopped) {
+                return;
+            }
             client = undefined;
             void c.end().catch(() => undefined);
-            setTimeout(() => void connect().catch(() => undefined), 1_000);
+            setTimeout(() => void connect().catch(() => undefined), 1000);
         });
         await c.connect();
         await c.query(`LISTEN ${pg.escapeIdentifier(channel)}`);
         client = c;
-        if (onConnect) void onConnect();
+        if (onConnect) {
+            void onConnect();
+        }
     };
     await connect();
     return async () => {

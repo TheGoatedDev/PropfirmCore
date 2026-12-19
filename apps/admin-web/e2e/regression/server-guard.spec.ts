@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
 const raw = (page: Page, path: string) =>
@@ -37,7 +38,9 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
 
     const meCalls: string[] = [];
     admin.on("request", (r) => {
-        if (r.url().includes("/auth/me")) meCalls.push(r.url());
+        if (r.url().includes("/auth/me")) {
+            meCalls.push(r.url());
+        }
     });
     await admin.reload();
     await expect(admin.getByTestId("home-heading")).toBeVisible();

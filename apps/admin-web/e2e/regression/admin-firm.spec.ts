@@ -22,7 +22,7 @@ test("admin renames firm and it sticks", async ({ page }) => {
         (r) =>
             r.url().includes("/firm") &&
             r.request().method() === "PUT" &&
-            r.ok(),
+            r.ok()
     );
     await page.getByTestId("firm-save").click();
     await saved;
@@ -42,16 +42,16 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
         (r) =>
             r.url().includes("/firm") &&
             r.request().method() === "PUT" &&
-            r.ok(),
+            r.ok()
     );
     await admin.getByTestId("broker-save").click();
     await savedBroker;
     await expect(admin).toHaveURL(/\/brokers\/[a-z][a-z0-9]{23}$/);
     await expect(admin.getByTestId("broker-id")).toHaveValue(
-        /^[a-z][a-z0-9]{23}$/,
+        /^[a-z][a-z0-9]{23}$/
     );
     await expect(admin.getByTestId("broker-ingest-key")).toHaveValue(
-        /^pfc_ik_/,
+        /^pfc_ik_/
     );
     await expect(admin.getByTestId("broker-ingest-status")).toHaveText("Set");
 
@@ -63,7 +63,7 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
         (r) =>
             r.url().includes("/firm") &&
             r.request().method() === "PUT" &&
-            r.ok(),
+            r.ok()
     );
     await admin.getByTestId("product-save").click();
     await savedProduct;
@@ -81,7 +81,7 @@ test("admin adds broker and product; trader can buy", async ({ browser }) => {
     await expect(trader.getByText("E2E free", { exact: true })).toBeVisible();
     await trader.getByTestId(`product-buy-${productId}`).click();
     await expect(trader.getByTestId("account-status").first()).toHaveText(
-        "Active",
+        "Active"
     );
 });
 
@@ -118,9 +118,9 @@ test("admin rotates and revokes a broker ingest key", async ({ page }) => {
     await page.getByTestId("broker-ingest-revoke").click();
     await page.getByTestId("broker-ingest-revoke-confirm").click();
     await expect(page.getByTestId("broker-ingest-status")).toHaveText(
-        "Missing",
+        "Missing"
     );
     await expect(page.getByTestId("broker-ingest-rotate")).toHaveText(
-        "Generate",
+        "Generate"
     );
 });

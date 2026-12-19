@@ -2,20 +2,22 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { isAbsolute } from "node:path";
 import { createId } from "@paralleldrive/cuid2";
+import type {
+    BrokerWrite,
+    FirmConfig,
+    FirmConfigWrite,
+    FirmSeed,
+    ProductWrite,
+} from "@propfirmcore/contracts/firm";
 import {
-    type BrokerWrite,
-    type FirmConfig,
-    type FirmConfigWrite,
-    type FirmSeed,
     firmConfigSchema,
     firmSeedSchema,
-    type ProductWrite,
     refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
+import type { Db } from "@propfirmcore/db";
 import {
     apikey,
     brokers,
-    type Db,
     firms,
     payments,
     phases,
@@ -43,22 +45,20 @@ export function loadFirmFromPath(path: string): FirmConfig {
 
 /** An absolute path, or a package specifier such as `@propfirmcore/config/firm.mock.json`. */
 export function defaultFirmPath(
-    fromEnv = "@propfirmcore/config/firm.example.json",
+    fromEnv = "@propfirmcore/config/firm.example.json"
 ): string {
     return isAbsolute(fromEnv) ? fromEnv : require.resolve(fromEnv);
 }
 
 export function missingInUse(
     next: FirmConfigWrite,
-    used: { products: string[]; brokers: string[] },
+    used: { products: string[]; brokers: string[] }
 ): string[] {
     const p = new Set(
-        next.products
-            .map((x) => x.id)
-            .filter((id): id is string => Boolean(id)),
+        next.products.map((x) => x.id).filter((id): id is string => Boolean(id))
     );
     const b = new Set(
-        next.brokers.map((x) => x.id).filter((id): id is string => Boolean(id)),
+        next.brokers.map((x) => x.id).filter((id): id is string => Boolean(id))
     );
     return [
         ...used.products
@@ -70,7 +70,7 @@ export function missingInUse(
 
 export function unknownIds(
     next: FirmConfigWrite,
-    current: { brokers: { id: string }[]; products: { id: string }[] },
+    current: { brokers: { id: string }[]; products: { id: string }[] }
 ): string[] {
     const b = new Set(current.brokers.map((x) => x.id));
     const p = new Set(current.products.map((x) => x.id));
@@ -154,15 +154,15 @@ export function assembleFirm(input: {
                         name: ph.name,
                         kind: ph.kind,
                         balance: ph.balance,
-                        ...(ph.fee != null ? { fee: ph.fee } : {}),
+                        ...(ph.fee == null ? {} : { fee: ph.fee }),
                         ruleset: {
                             profitTarget: ph.profitTarget,
                             maxDrawdown: ph.maxDrawdown,
                             dailyDrawdown: ph.dailyDrawdown,
                             minTradingDays: ph.minTradingDays,
-                            ...(ph.maxWarnings != null
-                                ? { maxWarnings: ph.maxWarnings }
-                                : {}),
+                            ...(ph.maxWarnings == null
+                                ? {}
+                                : { maxWarnings: ph.maxWarnings }),
                             ...(ph.consistency
                                 ? { consistency: ph.consistency }
                                 : {}),
@@ -181,7 +181,9 @@ export async function loadFirm(db: Db, id: string): Promise<FirmConfig> {
         .from(firms)
         .where(eq(firms.id, id))
         .limit(1);
-    if (!row) throw new Error(`firm ${id} not found`);
+    if (!row) {
+        throw new Error(`firm ${id} not found`);
+    }
     const [brokerRows, productRows, pbRows, phaseRows] = await Promise.all([
         db.select().from(brokers),
         db.select().from(products),
@@ -206,7 +208,7 @@ export async function loadLiveFirm(db: Db): Promise<FirmConfig> {
 }
 
 export async function usedIds(
-    db: Db,
+    db: Db
 ): Promise<{ products: string[]; brokers: string[] }> {
     const [acc, pay] = await Promise.all([
         db
@@ -253,11 +255,13 @@ type SeedKeys = Map<
 export function seedKeys(seed: FirmSeed): SeedKeys {
     const out: SeedKeys = new Map();
     for (const br of seed.brokers) {
-        if (!br.ingestKey && !br.bridgeKey) continue;
+        if (!(br.ingestKey || br.bridgeKey)) {
+            continue;
+        }
         if (br.ingestKey && !br.ingestKey.startsWith(ingestKeyPrefix)) {
             log.warn(
                 { brokerId: br.id },
-                `seed ingest key is not ${ingestKeyPrefix}-prefixed; use only for dev`,
+                `seed ingest key is not ${ingestKeyPrefix}-prefixed; use only for dev`
             );
         }
         out.set(br.id, {
@@ -271,7 +275,7 @@ export function seedKeys(seed: FirmSeed): SeedKeys {
 export async function replaceFirm(
     db: Db,
     cfg: FirmConfigWrite,
-    keys: SeedKeys = new Map(),
+    keys: SeedKeys = new Map()
 ): Promise<void> {
     await db.transaction(async (tx) => {
         await tx
@@ -307,14 +311,12 @@ export async function replaceFirm(
                 },
             });
         const existingBrokers = new Set(
-            (await tx.select({ id: brokers.id }).from(brokers)).map(
-                (r) => r.id,
-            ),
+            (await tx.select({ id: brokers.id }).from(brokers)).map((r) => r.id)
         );
         const existingProducts = new Set(
             (await tx.select({ id: products.id }).from(products)).map(
-                (r) => r.id,
-            ),
+                (r) => r.id
+            )
         );
         const keepBrokerIds: string[] = [];
         for (const br of cfg.brokers) {
@@ -330,7 +332,9 @@ export async function replaceFirm(
                     .insert(brokers)
                     .values(row)
                     .returning({ id: brokers.id });
-                if (!inserted) throw new Error("broker insert returned no id");
+                if (!inserted) {
+                    throw new Error("broker insert returned no id");
+                }
                 keepBrokerIds.push(inserted.id);
             }
         }
@@ -339,7 +343,9 @@ export async function replaceFirm(
                 .update(brokers)
                 .set({ bridgeKey: k.bridgeKey })
                 .where(eq(brokers.id, id));
-            if (k.ingestKey) await putIngestKey(tx, id, k.ingestKey);
+            if (k.ingestKey) {
+                await putIngestKey(tx, id, k.ingestKey);
+            }
         }
         const keepProductIds: string[] = [];
         for (const p of cfg.products) {
@@ -355,7 +361,9 @@ export async function replaceFirm(
                     .insert(products)
                     .values(row)
                     .returning({ id: products.id });
-                if (!inserted) throw new Error("product insert returned no id");
+                if (!inserted) {
+                    throw new Error("product insert returned no id");
+                }
                 keepProductIds.push(inserted.id);
             }
         }
@@ -373,9 +381,11 @@ export async function replaceFirm(
             p.brokers.map((brokerId) => ({
                 productId: keepProductIds[i] ?? "",
                 brokerId,
-            })),
+            }))
         );
-        if (pb.length) await tx.insert(productBrokers).values(pb);
+        if (pb.length) {
+            await tx.insert(productBrokers).values(pb);
+        }
         await tx.insert(phases).values(
             cfg.products.flatMap((p, i) =>
                 p.phases.map((ph, idx) => ({
@@ -393,8 +403,8 @@ export async function replaceFirm(
                     consistency: ph.ruleset.consistency ?? null,
                     weekend: ph.ruleset.weekend ?? null,
                     maxLot: ph.ruleset.maxLot ?? null,
-                })),
-            ),
+                }))
+            )
         );
         await tx.execute(sql`notify firm_config`);
     });
@@ -402,14 +412,14 @@ export async function replaceFirm(
 
 export async function ensureFirm(
     db: Db,
-    fromEnv?: string,
+    fromEnv?: string
 ): Promise<FirmConfig> {
     const rows = await db.select({ id: firms.id }).from(firms);
     if (rows.length > 1) {
         throw new Error(`expected 1 firm, got ${rows.length}`);
     }
     const seed: FirmSeed = firmSeedInput.parse(
-        JSON.parse(readFileSync(defaultFirmPath(fromEnv), "utf8")) as unknown,
+        JSON.parse(readFileSync(defaultFirmPath(fromEnv), "utf8")) as unknown
     );
     if (rows.length === 1) {
         const [product] = await db
@@ -429,10 +439,10 @@ export async function ensureFirm(
             ...rest,
             id,
             brokers: seedBrokers.map(
-                ({ ingestKey: _i, bridgeKey: _b, ...br }) => br,
+                ({ ingestKey: _i, bridgeKey: _b, ...br }) => br
             ),
         },
-        seedKeys(seed),
+        seedKeys(seed)
     );
     return loadFirm(db, id);
 }

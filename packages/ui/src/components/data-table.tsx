@@ -22,20 +22,17 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@propfirmcore/ui/components/tooltip";
-import {
-    type DataTableFeatures,
-    features,
-} from "@propfirmcore/ui/lib/data-table-features";
-import {
-    type Column,
-    type ColumnDef,
-    type ColumnFiltersState,
-    createColumnHelper,
-    type PaginationState,
-    type RowData,
-    type SortingState,
-    useTable,
+import type { DataTableFeatures } from "@propfirmcore/ui/lib/data-table-features";
+import { features } from "@propfirmcore/ui/lib/data-table-features";
+import type {
+    Column,
+    ColumnDef,
+    ColumnFiltersState,
+    PaginationState,
+    RowData,
+    SortingState,
 } from "@tanstack/react-table";
+import { createColumnHelper, useTable } from "@tanstack/react-table";
 import {
     ArrowDown,
     ArrowUp,
@@ -72,7 +69,9 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
     column: Column<DataTableFeatures, TData, TValue>;
     title: string;
 }) {
-    if (!column.getCanSort()) return title;
+    if (!column.getCanSort()) {
+        return title;
+    }
     const sorted = column.getIsSorted();
     const Icon =
         sorted === "asc"
@@ -82,7 +81,6 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
               : ArrowUpDown;
     return (
         <Button
-            variant="ghost"
             aria-label={`${title}, ${
                 sorted === "asc"
                     ? "sorted ascending"
@@ -91,6 +89,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                       : "sortable"
             }`}
             onClick={() => column.toggleSorting()}
+            variant="ghost"
         >
             {title}
             <Icon />
@@ -104,18 +103,20 @@ function ColumnFilterControl<TData extends RowData>({
     column: Column<DataTableFeatures, TData, unknown>;
 }) {
     const meta = filterMeta(column);
-    if (!meta) return null;
+    if (!meta) {
+        return null;
+    }
     const value = String(column.getFilterValue() ?? "");
     if (meta.variant === "select") {
         return (
             <select
                 aria-label={`Filter ${column.id}`}
-                className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm"
-                value={value}
+                className="border-input h-8 w-full rounded-lg border bg-transparent px-2 text-sm"
+                data-testid={`table-filter-${column.id}`}
                 onChange={(event) =>
                     column.setFilterValue(event.target.value || undefined)
                 }
-                data-testid={`table-filter-${column.id}`}
+                value={value}
             >
                 <option value="">All</option>
                 {meta.options.map((opt) => (
@@ -129,11 +130,11 @@ function ColumnFilterControl<TData extends RowData>({
     return (
         <Input
             aria-label={`Filter ${column.id}`}
-            value={value}
+            data-testid={`table-filter-${column.id}`}
             onChange={(event) =>
                 column.setFilterValue(event.target.value || undefined)
             }
-            data-testid={`table-filter-${column.id}`}
+            value={value}
         />
     );
 }
@@ -143,19 +144,21 @@ function ColumnFilter<TData extends RowData>({
 }: {
     column: Column<DataTableFeatures, TData, unknown>;
 }) {
-    if (!filterMeta(column)) return null;
+    if (!filterMeta(column)) {
+        return null;
+    }
     const active = String(column.getFilterValue() ?? "") !== "";
     return (
         <Popover.Root>
             <Popover.Trigger
                 render={
                     <Button
-                        variant="ghost"
-                        size="icon-xs"
                         aria-label={`Filter ${column.id}`}
                         aria-pressed={active}
                         className={active ? undefined : "text-muted-foreground"}
                         data-testid={`table-filter-toggle-${column.id}`}
+                        size="icon-xs"
+                        variant="ghost"
                     />
                 }
             >
@@ -163,12 +166,12 @@ function ColumnFilter<TData extends RowData>({
             </Popover.Trigger>
             <Popover.Portal>
                 <Popover.Positioner
+                    align="start"
                     className="isolate z-50"
                     side="bottom"
-                    align="start"
                     sideOffset={4}
                 >
-                    <Popover.Popup className="w-48 rounded-lg bg-popover p-2 shadow-md ring-1 ring-foreground/10">
+                    <Popover.Popup className="bg-popover ring-foreground/10 w-48 rounded-lg p-2 shadow-md ring-1">
                         <ColumnFilterControl column={column} />
                     </Popover.Popup>
                 </Popover.Positioner>
@@ -198,7 +201,9 @@ function RowActionsMenu({
     items: DataTableRowAction[];
     testId: string;
 }) {
-    if (!items.length) return null;
+    if (!items.length) {
+        return null;
+    }
     const inline = items.slice(0, INLINE_ROW_ACTIONS);
     const overflow = items.slice(INLINE_ROW_ACTIONS);
     return (
@@ -208,20 +213,20 @@ function RowActionsMenu({
                     <TooltipTrigger
                         render={
                             <Button
-                                variant="ghost"
-                                size="icon-sm"
                                 aria-label={item.label}
-                                disabled={item.disabled}
-                                data-testid={item.testId}
                                 className={
                                     item.variant === "destructive"
                                         ? "text-destructive hover:bg-destructive-subtle hover:text-destructive"
                                         : undefined
                                 }
+                                data-testid={item.testId}
+                                disabled={item.disabled}
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     item.onSelect();
                                 }}
+                                size="icon-sm"
+                                variant="ghost"
                             />
                         }
                     >
@@ -235,11 +240,11 @@ function RowActionsMenu({
                     <DropdownMenuTrigger
                         render={
                             <Button
-                                variant="ghost"
-                                size="icon-sm"
                                 aria-label="More actions"
                                 data-testid={testId}
                                 onClick={(event) => event.stopPropagation()}
+                                size="icon-sm"
+                                variant="ghost"
                             />
                         }
                     >
@@ -251,11 +256,11 @@ function RowActionsMenu({
                     >
                         {overflow.map((item) => (
                             <DropdownMenuItem
-                                key={item.label}
-                                variant={item.variant ?? "default"}
-                                disabled={item.disabled}
                                 data-testid={item.testId}
+                                disabled={item.disabled}
+                                key={item.label}
                                 onClick={() => item.onSelect()}
+                                variant={item.variant ?? "default"}
                             >
                                 {item.icon}
                                 {item.label}
@@ -291,17 +296,17 @@ export function DataTable<TData extends RowData>({
     total: number;
     pagination: PaginationState;
     onPaginationChange: (
-        updater: PaginationState | ((old: PaginationState) => PaginationState),
+        updater: PaginationState | ((old: PaginationState) => PaginationState)
     ) => void;
     sorting?: SortingState;
     onSortingChange?: (
-        updater: SortingState | ((old: SortingState) => SortingState),
+        updater: SortingState | ((old: SortingState) => SortingState)
     ) => void;
     columnFilters?: ColumnFiltersState;
     onColumnFiltersChange?: (
         updater:
             | ColumnFiltersState
-            | ((old: ColumnFiltersState) => ColumnFiltersState),
+            | ((old: ColumnFiltersState) => ColumnFiltersState)
     ) => void;
     filter?: string;
     onFilterChange?: (value: string) => void;
@@ -365,16 +370,16 @@ export function DataTable<TData extends RowData>({
                     <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                         {onFilterChange ? (
                             <div className="relative w-full max-w-sm">
-                                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
                                 <Input
-                                    placeholder={placeholder}
                                     aria-label={placeholder}
-                                    value={filter ?? ""}
+                                    className="pl-8"
+                                    data-testid="table-filter"
                                     onChange={(event) =>
                                         onFilterChange(event.target.value)
                                     }
-                                    className="pl-8"
-                                    data-testid="table-filter"
+                                    placeholder={placeholder}
+                                    value={filter ?? ""}
                                 />
                             </div>
                         ) : null}
@@ -398,7 +403,6 @@ export function DataTable<TData extends RowData>({
                                             header.column.getIsSorted();
                                         return (
                                             <TableHead
-                                                key={header.id}
                                                 aria-sort={
                                                     header.column.getCanSort()
                                                         ? sorted === "asc"
@@ -408,6 +412,7 @@ export function DataTable<TData extends RowData>({
                                                               : "none"
                                                         : undefined
                                                 }
+                                                key={header.id}
                                             >
                                                 {header.isPlaceholder ? null : (
                                                     <div className="flex items-center gap-1">
@@ -432,9 +437,9 @@ export function DataTable<TData extends RowData>({
                         <TableBody>
                             {loading && !rows.length ? (
                                 ["s1", "s2", "s3", "s4", "s5"].map((id) => (
-                                    <TableRow key={id} aria-hidden>
+                                    <TableRow aria-hidden key={id}>
                                         <TableCell colSpan={columns.length}>
-                                            <div className="h-4 animate-pulse rounded bg-muted" />
+                                            <div className="bg-muted h-4 animate-pulse rounded" />
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -452,8 +457,8 @@ export function DataTable<TData extends RowData>({
                                     if (!items.length) {
                                         return (
                                             <TableRow
-                                                key={row.id}
                                                 data-testid={`table-row-${row.index}`}
+                                                key={row.id}
                                             >
                                                 {cells}
                                             </TableRow>
@@ -475,22 +480,22 @@ export function DataTable<TData extends RowData>({
                                                     className="isolate z-50 outline-none"
                                                     sideOffset={4}
                                                 >
-                                                    <ContextMenu.Popup className="z-50 min-w-32 origin-(--transform-origin) rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10">
+                                                    <ContextMenu.Popup className="bg-popover text-popover-foreground ring-foreground/10 z-50 min-w-32 origin-(--transform-origin) rounded-lg p-1 shadow-md ring-1">
                                                         {items.map((item) => (
                                                             <ContextMenu.Item
-                                                                key={item.label}
-                                                                disabled={
-                                                                    item.disabled
+                                                                className={
+                                                                    item.variant ===
+                                                                    "destructive"
+                                                                        ? "text-destructive focus:bg-destructive/10 flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
+                                                                        : "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none [&_svg]:size-4 [&_svg]:shrink-0"
                                                                 }
                                                                 data-testid={
                                                                     item.testId
                                                                 }
-                                                                className={
-                                                                    item.variant ===
-                                                                    "destructive"
-                                                                        ? "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm text-destructive outline-hidden select-none focus:bg-destructive/10 [&_svg]:size-4 [&_svg]:shrink-0"
-                                                                        : "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+                                                                disabled={
+                                                                    item.disabled
                                                                 }
+                                                                key={item.label}
                                                                 onClick={() =>
                                                                     item.onSelect()
                                                                 }
@@ -508,8 +513,8 @@ export function DataTable<TData extends RowData>({
                             ) : (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={columns.length}
                                         className="h-24 text-center"
+                                        colSpan={columns.length}
                                     >
                                         <span data-testid="table-empty">
                                             {empty}
@@ -525,15 +530,15 @@ export function DataTable<TData extends RowData>({
                         {showPageSize ? (
                             <select
                                 aria-label="Rows per page"
-                                className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
-                                value={pagination.pageSize}
+                                className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
+                                data-testid="table-page-size"
                                 onChange={(event) => {
                                     onPaginationChange({
                                         pageIndex: 0,
                                         pageSize: Number(event.target.value),
                                     });
                                 }}
-                                data-testid="table-page-size"
+                                value={pagination.pageSize}
                             >
                                 {[10, 20, 50, 100].map((n) => (
                                     <option key={n} value={n}>
@@ -552,20 +557,20 @@ export function DataTable<TData extends RowData>({
                         ) : null}
                         {canPrev ? (
                             <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => table.previousPage()}
                                 data-testid="table-prev"
+                                onClick={() => table.previousPage()}
+                                size="sm"
+                                variant="outline"
                             >
                                 Previous
                             </Button>
                         ) : null}
                         {canNext ? (
                             <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => table.nextPage()}
                                 data-testid="table-next"
+                                onClick={() => table.nextPage()}
+                                size="sm"
+                                variant="outline"
                             >
                                 Next
                             </Button>

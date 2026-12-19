@@ -1,13 +1,8 @@
 import { Label } from "@propfirmcore/ui/components/label";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import type { ComponentProps } from "react";
-import {
-    Controller,
-    type ControllerProps,
-    type FieldPath,
-    type FieldValues,
-    FormProvider,
-} from "react-hook-form";
+import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
+import { Controller, FormProvider } from "react-hook-form";
 
 const Form = FormProvider;
 
@@ -29,18 +24,20 @@ function FormLabel({ className, ...props }: ComponentProps<"label">) {
 function FormDescription({ className, ...props }: ComponentProps<"p">) {
     return (
         <p
-            className={cn("text-sm text-muted-foreground", className)}
+            className={cn("text-muted-foreground text-sm", className)}
             {...props}
         />
     );
 }
 
 function FormMessage({ className, children, ...props }: ComponentProps<"p">) {
-    if (!children) return null;
+    if (!children) {
+        return null;
+    }
     return (
         <p
+            className={cn("text-destructive text-sm", className)}
             role="alert"
-            className={cn("text-sm text-destructive", className)}
             {...props}
         >
             {children}

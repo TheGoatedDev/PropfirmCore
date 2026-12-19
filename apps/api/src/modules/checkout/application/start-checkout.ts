@@ -1,20 +1,24 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
-import { type Db, payments } from "@propfirmcore/db";
+import type { Db } from "@propfirmcore/db";
+import { payments } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
-import { err, ok, type ResultAsync, safeTry } from "neverthrow";
+import type { ResultAsync } from "neverthrow";
+import { err, ok, safeTry } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
-import {
-    type CompletePaymentError,
-    completePayment,
-    type PaymentDone,
+import type {
+    CompletePaymentError,
+    PaymentDone,
 } from "@/modules/checkout/application/complete-payment.ts";
+import { completePayment } from "@/modules/checkout/application/complete-payment.ts";
 import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
 export function productFee(firm: FirmConfig, productId: string): number | null {
     const product = firm.products.find((p) => p.id === productId);
-    if (!product) return null;
+    if (!product) {
+        return null;
+    }
     return product.phases[0]?.fee ?? 0;
 }
 
@@ -27,14 +31,16 @@ export function startCheckout(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    input: { userId: string; productId: string; brokerId: string },
+    input: { userId: string; productId: string; brokerId: string }
 ): ResultAsync<
     PaymentDone & { redirectUrl: string | null },
     StartCheckoutError
 > {
     return safeTry(async function* () {
         const fee = productFee(firm, input.productId);
-        if (fee === null) return err("unknown_product" as const);
+        if (fee === null) {
+            return err("unknown_product" as const);
+        }
         const product = firm.products.find((p) => p.id === input.productId);
         if (!product?.brokers.includes(input.brokerId)) {
             return err("unknown_broker" as const);
@@ -43,14 +49,16 @@ export function startCheckout(
             kycBlocksInstantFunded(
                 firm,
                 await kycVerifiedOf(db, input.userId),
-                product,
+                product
             )
         ) {
             return err("kyc_required" as const);
         }
         const provider = firm.checkout.provider;
         const adapter = getAdapter(provider);
-        if (!adapter) return err("unknown_provider" as const);
+        if (!adapter) {
+            return err("unknown_provider" as const);
+        }
         const paymentId = createId();
         await db.insert(payments).values({
             id: paymentId,

@@ -67,7 +67,7 @@ describe("reservedAmount", () => {
                     status: "rejected",
                     amount: 999,
                 },
-            ]),
+            ])
         ).toBe(150);
     });
 
@@ -78,8 +78,8 @@ describe("reservedAmount", () => {
                     { id: "1", status: "pending", amount: 100 },
                     { id: "2", status: "pending", amount: 50 },
                 ],
-                "1",
-            ),
+                "1"
+            )
         ).toBe(50);
     });
 });
@@ -91,7 +91,7 @@ describe("fillsFrozen", () => {
         expect(
             fillsFrozen("freezeUntilApproved", [
                 { id: "1", status: "approved", amount: 1 },
-            ]),
+            ])
         ).toBe(false);
         expect(fillsFrozen("debitOnApprove", pending)).toBe(false);
         expect(fillsFrozen(undefined, pending)).toBe(false);

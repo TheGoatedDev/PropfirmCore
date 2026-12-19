@@ -1,6 +1,8 @@
-import { type Actor, createStaffUser } from "@propfirmcore/access/server";
+import type { Actor } from "@propfirmcore/access/server";
+import { createStaffUser } from "@propfirmcore/access/server";
 import type { Db } from "@propfirmcore/db";
-import { ok, type ResultAsync, safeTry } from "neverthrow";
+import type { ResultAsync } from "neverthrow";
+import { ok, safeTry } from "neverthrow";
 import { createPlan, userOut } from "@/modules/users/domain/scope.ts";
 import { byId } from "@/modules/users/infrastructure/users.repo.ts";
 import type { Auth } from "@/shared/auth.ts";
@@ -16,7 +18,7 @@ export function createListedUser(
         name: string;
         password: string;
         role: string;
-    },
+    }
 ): ResultAsync<ReturnType<typeof userOut>, CreateListedUserError> {
     return safeTry(async function* () {
         yield* createPlan(who, input);
@@ -27,7 +29,9 @@ export function createListedUser(
             role: input.role,
         });
         const row = await byId(db, created.id);
-        if (!row) throw new Error("created user not found");
+        if (!row) {
+            throw new Error("created user not found");
+        }
         return ok(userOut(row));
     });
 }

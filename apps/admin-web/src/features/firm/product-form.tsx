@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ProductWrite } from "@propfirmcore/contracts/firm";
 import {
-    type ProductWrite,
     payoutModes,
     phaseKinds,
     productWriteSchema,
@@ -8,10 +8,8 @@ import {
 } from "@propfirmcore/contracts/firm";
 import { Button } from "@propfirmcore/ui/components/button";
 import { Checkbox } from "@propfirmcore/ui/components/checkbox";
-import {
-    type Choice,
-    ChoiceGroup,
-} from "@propfirmcore/ui/components/choice-group";
+import type { Choice } from "@propfirmcore/ui/components/choice-group";
+import { ChoiceGroup } from "@propfirmcore/ui/components/choice-group";
 import {
     Form,
     FormDescription,
@@ -31,7 +29,8 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
 import { Plus, Trash2 } from "lucide-react";
-import { type Resolver, useFieldArray, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import type { z } from "zod";
 import {
     defaultPayout,
@@ -68,7 +67,7 @@ const zodProduct = zodResolver(productWriteSchema.superRefine(refineProduct));
 const resolver: Resolver<ProductInput, unknown, ProductWrite> = (
     values,
     context,
-    options,
+    options
 ) => zodProduct(productForSave(values), context, options);
 
 const payoutModeChoices: Choice[] = payoutModes.map((m) => ({
@@ -102,19 +101,19 @@ function NumberInput({
     return (
         <div className="relative">
             <Input
-                id={id}
-                type="number"
-                inputMode="decimal"
-                min={min}
-                step={step}
                 aria-invalid={invalid || undefined}
                 className={suffix ? "pr-8 tabular-nums" : "tabular-nums"}
-                value={value === undefined || Number.isNaN(value) ? "" : value}
+                id={id}
+                inputMode="decimal"
+                min={min}
                 onBlur={onBlur}
                 onChange={(e) => onChange(e.target.valueAsNumber)}
+                step={step}
+                type="number"
+                value={value === undefined || Number.isNaN(value) ? "" : value}
             />
             {suffix ? (
-                <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">
+                <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm">
                     {suffix}
                 </span>
             ) : null}
@@ -139,16 +138,16 @@ function PercentInput({
     return (
         <NumberInput
             id={id}
-            step={0.1}
-            suffix="%"
             invalid={invalid}
             onBlur={onBlur}
+            onChange={(pct) => onChange(pct / 100)}
+            step={0.1}
+            suffix="%"
             value={
                 value === undefined
                     ? undefined
                     : Math.round(value * 10_000) / 100
             }
-            onChange={(pct) => onChange(pct / 100)}
         />
     );
 }
@@ -187,8 +186,8 @@ export function ProductForm({
                 onSubmit={form.handleSubmit((v) => onSave(productForSave(v)))}
             >
                 <SettingsSection
-                    title="Identity"
                     description="The name traders see on the product list and their accounts."
+                    title="Identity"
                 >
                     {locked ? (
                         <FormItem>
@@ -196,11 +195,11 @@ export function ProductForm({
                                 Product ID
                             </FormLabel>
                             <Input
-                                id="product-id"
-                                data-testid="product-id"
-                                value={product.id ?? ""}
-                                readOnly
                                 className="bg-muted/50 text-muted-foreground"
+                                data-testid="product-id"
+                                id="product-id"
+                                readOnly
+                                value={product.id ?? ""}
                             />
                             <FormDescription>
                                 Generated on create. It cannot change.
@@ -216,12 +215,12 @@ export function ProductForm({
                                     Name
                                 </FormLabel>
                                 <Input
-                                    id="product-name"
-                                    data-testid="product-name"
-                                    placeholder="e.g. 50k two-step"
                                     aria-invalid={
                                         fieldState.invalid || undefined
                                     }
+                                    data-testid="product-name"
+                                    id="product-name"
+                                    placeholder="e.g. 50k two-step"
                                     {...field}
                                 />
                                 <FormMessage>
@@ -235,8 +234,8 @@ export function ProductForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Brokers"
                     description="Where traders can trade this product. They pick one at purchase and keep it."
+                    title="Brokers"
                 >
                     <FormField
                         control={form.control}
@@ -248,14 +247,14 @@ export function ProductForm({
                                         const on = field.value.includes(b.id);
                                         return (
                                             <label
-                                                key={b.id}
-                                                htmlFor={`pb-${b.id}`}
+                                                className="border-input has-data-checked:border-brand has-data-checked:bg-brand/8 flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors"
                                                 data-testid={`product-broker-${b.id}`}
-                                                className="flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 text-sm transition-colors has-data-checked:border-brand has-data-checked:bg-brand/8"
+                                                htmlFor={`pb-${b.id}`}
+                                                key={b.id}
                                             >
                                                 <Checkbox
-                                                    id={`pb-${b.id}`}
                                                     checked={on}
+                                                    id={`pb-${b.id}`}
                                                     onCheckedChange={(v) => {
                                                         field.onChange(
                                                             v === true
@@ -266,8 +265,8 @@ export function ProductForm({
                                                                 : field.value.filter(
                                                                       (x) =>
                                                                           x !==
-                                                                          b.id,
-                                                                  ),
+                                                                          b.id
+                                                                  )
                                                         );
                                                         field.onBlur();
                                                     }}
@@ -276,7 +275,7 @@ export function ProductForm({
                                                     <span className="block font-medium">
                                                         {b.name}
                                                     </span>
-                                                    <span className="block text-muted-foreground">
+                                                    <span className="text-muted-foreground block">
                                                         {b.id}
                                                     </span>
                                                 </span>
@@ -300,15 +299,15 @@ export function ProductForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Phases"
                     description="Traders walk these in order. Eval phases must pass their rules to advance; funded phases allow payouts. Rule limits are fractions of the phase's start balance."
                     fields="space-y-4"
+                    title="Phases"
                 >
                     {phases.fields.map((row, pi) => (
                         <fieldset
-                            key={row.id}
                             className="space-y-4 rounded-lg border p-4"
                             data-testid={`product-phase-${pi}`}
+                            key={row.id}
                         >
                             <div className="flex items-center justify-between gap-3">
                                 <legend className="text-sm font-medium">
@@ -317,17 +316,17 @@ export function ProductForm({
                                         {" "}
                                         ·{" "}
                                         {formatEnum(
-                                            watched[pi]?.kind ?? "eval",
+                                            watched[pi]?.kind ?? "eval"
                                         )}
                                     </span>
                                 </legend>
                                 <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
                                     className="text-destructive hover:text-destructive"
                                     disabled={phases.fields.length === 1}
                                     onClick={() => phases.remove(pi)}
+                                    size="sm"
+                                    type="button"
+                                    variant="ghost"
                                 >
                                     <Trash2 />
                                     Remove
@@ -345,11 +344,11 @@ export function ProductForm({
                                                 Name
                                             </FormLabel>
                                             <Input
-                                                id={`ph-${pi}-name`}
                                                 aria-invalid={
                                                     fieldState.invalid ||
                                                     undefined
                                                 }
+                                                id={`ph-${pi}-name`}
                                                 {...field}
                                             />
                                             <FormMessage>
@@ -371,12 +370,12 @@ export function ProductForm({
                                                 Kind
                                             </FormLabel>
                                             <Select
-                                                value={field.value}
                                                 onValueChange={field.onChange}
+                                                value={field.value}
                                             >
                                                 <SelectTrigger
-                                                    id={`ph-${pi}-kind`}
                                                     className="w-full"
+                                                    id={`ph-${pi}-kind`}
                                                 >
                                                     <SelectValue>
                                                         {formatEnum}
@@ -408,12 +407,12 @@ export function ProductForm({
                                             </FormLabel>
                                             <NumberInput
                                                 id={`ph-${pi}-balance`}
-                                                step={1000}
-                                                min={1}
                                                 invalid={fieldState.invalid}
-                                                value={field.value}
+                                                min={1}
                                                 onBlur={field.onBlur}
                                                 onChange={field.onChange}
+                                                step={1000}
+                                                value={field.value}
                                             />
                                             <FormMessage>
                                                 {fieldState.error
@@ -434,9 +433,9 @@ export function ProductForm({
                                             <NumberInput
                                                 id={`ph-${pi}-fee`}
                                                 invalid={fieldState.invalid}
-                                                value={field.value}
                                                 onBlur={field.onBlur}
                                                 onChange={field.onChange}
+                                                value={field.value}
                                             />
                                             <FormMessage>
                                                 {fieldState.error
@@ -456,8 +455,8 @@ export function ProductForm({
                                     ] as const
                                 ).map(([key, label]) => (
                                     <FormField
-                                        key={key}
                                         control={form.control}
+                                        key={key}
                                         name={`phases.${pi}.ruleset.${key}`}
                                         render={({ field, fieldState }) => (
                                             <FormItem>
@@ -469,9 +468,9 @@ export function ProductForm({
                                                 <PercentInput
                                                     id={`ph-${pi}-${key}`}
                                                     invalid={fieldState.invalid}
-                                                    value={field.value}
                                                     onBlur={field.onBlur}
                                                     onChange={field.onChange}
+                                                    value={field.value}
                                                 />
                                                 <FormMessage>
                                                     {fieldState.error
@@ -493,9 +492,9 @@ export function ProductForm({
                                             <NumberInput
                                                 id={`ph-${pi}-mtd`}
                                                 invalid={fieldState.invalid}
-                                                value={field.value}
                                                 onBlur={field.onBlur}
                                                 onChange={field.onChange}
+                                                value={field.value}
                                             />
                                             <FormMessage>
                                                 {fieldState.error
@@ -506,15 +505,15 @@ export function ProductForm({
                                     )}
                                 />
                             </div>
-                            <p className="text-sm text-muted-foreground tabular-nums">
+                            <p className="text-muted-foreground text-sm tabular-nums">
                                 {phaseSummary(watched[pi])}
                             </p>
                         </fieldset>
                     ))}
                     <Button
+                        onClick={() => phases.append(emptyPhase())}
                         type="button"
                         variant="outline"
-                        onClick={() => phases.append(emptyPhase())}
                     >
                         <Plus />
                         Add phase
@@ -525,8 +524,8 @@ export function ProductForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Payouts"
                     description="How much of the sim profit a funded trader keeps, and when payouts move sim."
+                    title="Payouts"
                 >
                     {funded ? (
                         <>
@@ -541,9 +540,9 @@ export function ProductForm({
                                         <PercentInput
                                             id="payout-split"
                                             invalid={fieldState.invalid}
-                                            value={field.value}
                                             onBlur={field.onBlur}
                                             onChange={field.onChange}
+                                            value={field.value}
                                         />
                                         <FormMessage>
                                             {fieldState.error ? "0–100%" : null}
@@ -562,17 +561,17 @@ export function ProductForm({
                                         <ChoiceGroup
                                             aria-labelledby="payout-mode-label"
                                             choices={payoutModeChoices}
+                                            onValueChange={field.onChange}
                                             value={
                                                 field.value ?? "debitOnApprove"
                                             }
-                                            onValueChange={field.onChange}
                                         />
                                     </FormItem>
                                 )}
                             />
                         </>
                     ) : (
-                        <p className="text-sm text-muted-foreground sm:col-span-2">
+                        <p className="text-muted-foreground text-sm sm:col-span-2">
                             No funded phase, so no payouts. Set a phase's kind
                             to Funded to configure them.
                         </p>
@@ -585,10 +584,10 @@ export function ProductForm({
                         dirty={
                             Object.keys(form.formState.dirtyFields).length > 0
                         }
-                        saving={saving}
-                        onDiscard={() => form.reset(initial)}
                         error={form.formState.errors.root?.message}
+                        onDiscard={() => form.reset(initial)}
                         saveLabel={locked ? "Save changes" : "Create product"}
+                        saving={saving}
                         testId="product-save"
                     />
                 )}
@@ -598,7 +597,9 @@ export function ProductForm({
 }
 
 function phaseSummary(p: ProductInput["phases"][0] | undefined): string {
-    if (!p) return "";
+    if (!p) {
+        return "";
+    }
     const b = p.balance || 0;
     const r = p.ruleset;
     return `On ${formatAmount(b)}: pass at ${formatAmount(b * (1 + (r.profitTarget || 0)))}, fail below ${formatAmount(b * (1 - (r.maxDrawdown || 0)))}, or after losing ${formatAmount(b * (r.dailyDrawdown || 0))} in one day.`;

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 
@@ -12,7 +12,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -46,11 +46,13 @@ async function openAccount(admin: string): Promise<string> {
         }[];
     };
     const paid = products.find((p) => (p.phases[0]?.fee ?? 0) > 0);
-    if (!paid?.brokers[0]) throw new Error("no paid product");
+    if (!paid?.brokers[0]) {
+        throw new Error("no paid product");
+    }
     const buy = await post(
         `/products/${paid.id}/buy`,
         { brokerId: paid.brokers[0].id },
-        { cookie: trader },
+        { cookie: trader }
     );
     const { payment } = (await buy.json()) as { payment: { id: string } };
     const done = await post(`/payments/${payment.id}/complete`, undefined, {
@@ -63,7 +65,7 @@ async function openAccount(admin: string): Promise<string> {
     return tradingAccount.id;
 }
 
-it("a passed account cannot be failed; a failed one can be reactivated", async () => {
+test("a passed account cannot be failed; a failed one can be reactivated", async () => {
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
         password: "changeme",
@@ -78,12 +80,12 @@ it("a passed account cannot be failed; a failed one can be reactivated", async (
             await post(`/trading-accounts/${passedId}/pass`, undefined, {
                 cookie: admin,
             })
-        ).status,
+        ).status
     ).toBe(200);
     const failPassed = await post(
         `/trading-accounts/${passedId}/fail`,
         undefined,
-        { cookie: admin },
+        { cookie: admin }
     );
     expect(failPassed.status).toBe(409);
     expect(
@@ -91,7 +93,7 @@ it("a passed account cannot be failed; a failed one can be reactivated", async (
             await post(`/trading-accounts/${passedId}/reactivate`, undefined, {
                 cookie: admin,
             })
-        ).status,
+        ).status
     ).toBe(409);
 
     // Failed can go back to active, once.
@@ -101,26 +103,26 @@ it("a passed account cannot be failed; a failed one can be reactivated", async (
             await post(`/trading-accounts/${failedId}/reactivate`, undefined, {
                 cookie: admin,
             })
-        ).status,
+        ).status
     ).toBe(409);
     expect(
         (
             await post(`/trading-accounts/${failedId}/fail`, undefined, {
                 cookie: admin,
             })
-        ).status,
+        ).status
     ).toBe(200);
     expect(
         (
             await post(`/trading-accounts/${failedId}/fail`, undefined, {
                 cookie: admin,
             })
-        ).status,
+        ).status
     ).toBe(409);
     const back = await post(
         `/trading-accounts/${failedId}/reactivate`,
         undefined,
-        { cookie: admin },
+        { cookie: admin }
     );
     expect(back.status).toBe(200);
     expect(((await back.json()) as { status: string }).status).toBe("active");
@@ -136,6 +138,6 @@ it("a passed account cannot be failed; a failed one can be reactivated", async (
             await post(`/trading-accounts/${failedId}/reactivate`, undefined, {
                 cookie: cookie(trader),
             })
-        ).status,
+        ).status
     ).toBe(403);
 });

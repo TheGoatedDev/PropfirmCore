@@ -1,13 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-    type BrokerWrite,
-    brokerWriteSchema,
-    refineBroker,
-} from "@propfirmcore/contracts/firm";
-import {
-    type Choice,
-    ChoiceGroup,
-} from "@propfirmcore/ui/components/choice-group";
+import type { BrokerWrite } from "@propfirmcore/contracts/firm";
+import { brokerWriteSchema, refineBroker } from "@propfirmcore/contracts/firm";
+import type { Choice } from "@propfirmcore/ui/components/choice-group";
+import { ChoiceGroup } from "@propfirmcore/ui/components/choice-group";
 import {
     Form,
     FormDescription,
@@ -71,19 +66,19 @@ export function BrokerForm({
         <Form {...form}>
             <form noValidate onSubmit={form.handleSubmit((v) => onSave(v))}>
                 <SettingsSection
-                    title="Identity"
                     description="How this broker appears to admins and to traders choosing where to trade."
+                    title="Identity"
                 >
                     {locked ? (
                         <FormItem>
                             <FormLabel htmlFor="broker-id">Broker ID</FormLabel>
                             <Input
-                                id="broker-id"
-                                data-testid="broker-id"
-                                value={broker.id ?? ""}
-                                readOnly
                                 aria-describedby="broker-id-desc"
                                 className="bg-muted/50 text-muted-foreground"
+                                data-testid="broker-id"
+                                id="broker-id"
+                                readOnly
+                                value={broker.id ?? ""}
                             />
                             <FormDescription id="broker-id-desc">
                                 Generated on create. It cannot change.
@@ -99,12 +94,12 @@ export function BrokerForm({
                                     Name
                                 </FormLabel>
                                 <Input
-                                    id="broker-name"
-                                    data-testid="broker-name"
-                                    placeholder="e.g. Acme MT5"
                                     aria-invalid={
                                         fieldState.invalid || undefined
                                     }
+                                    data-testid="broker-name"
+                                    id="broker-name"
+                                    placeholder="e.g. Acme MT5"
                                     {...field}
                                 />
                                 <FormMessage>
@@ -118,8 +113,8 @@ export function BrokerForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Bridge"
                     description="How the platform reaches the broker to open books and move sim. The trader picks a broker at purchase and keeps it."
+                    title="Bridge"
                 >
                     <FormField
                         control={form.control}
@@ -131,10 +126,10 @@ export function BrokerForm({
                                 </FormLabel>
                                 <ChoiceGroup
                                     aria-labelledby="bridge-label"
-                                    data-testid="broker-bridge"
                                     choices={bridgeChoices}
-                                    value={field.value ?? "loopback"}
+                                    data-testid="broker-bridge"
                                     onValueChange={field.onChange}
+                                    value={field.value ?? "loopback"}
                                 />
                             </FormItem>
                         )}
@@ -149,21 +144,21 @@ export function BrokerForm({
                                         Bridge URL
                                     </FormLabel>
                                     <Input
-                                        id="bridge-url"
-                                        type="url"
-                                        inputMode="url"
-                                        placeholder="https://bridge.example.com"
-                                        data-testid="broker-bridge-url"
                                         aria-invalid={
                                             fieldState.invalid || undefined
                                         }
-                                        value={field.value ?? ""}
+                                        data-testid="broker-bridge-url"
+                                        id="bridge-url"
+                                        inputMode="url"
                                         onBlur={field.onBlur}
                                         onChange={(e) =>
                                             field.onChange(
-                                                e.target.value || undefined,
+                                                e.target.value || undefined
                                             )
                                         }
+                                        placeholder="https://bridge.example.com"
+                                        type="url"
+                                        value={field.value ?? ""}
                                     />
                                     <FormMessage>
                                         {fieldState.error
@@ -179,10 +174,10 @@ export function BrokerForm({
                 {can("firm", "write") && (
                     <SaveBar
                         dirty={form.formState.isDirty}
-                        saving={saving}
-                        onDiscard={() => form.reset(broker)}
                         error={form.formState.errors.root?.message}
+                        onDiscard={() => form.reset(broker)}
                         saveLabel={locked ? "Save changes" : "Create broker"}
+                        saving={saving}
                         testId="broker-save"
                     />
                 )}

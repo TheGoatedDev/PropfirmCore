@@ -41,7 +41,7 @@ export const useRevealedKey = create<{
 
 function KeyStatus({ set, testId }: { set: boolean; testId: string }) {
     return (
-        <Badge variant={set ? "success" : "destructive"} data-testid={testId}>
+        <Badge data-testid={testId} variant={set ? "success" : "destructive"}>
             {set ? "Set" : "Missing"}
         </Badge>
     );
@@ -51,7 +51,7 @@ function IngestKey({ broker }: { broker: BrokerView }) {
     const setError = useUi((s) => s.setError);
     const qc = useQueryClient();
     const revealed = useRevealedKey((s) =>
-        s.revealed?.brokerId === broker.id ? s.revealed.key : null,
+        s.revealed?.brokerId === broker.id ? s.revealed.key : null
     );
     const reveal = useRevealedKey((s) => s.reveal);
     const dismiss = useRevealedKey((s) => s.dismiss);
@@ -81,7 +81,6 @@ function IngestKey({ broker }: { broker: BrokerView }) {
 
     return (
         <SettingsSection
-            title="Ingest key"
             description={
                 <>
                     The broker sends this as <code>Authorization: Bearer</code>{" "}
@@ -90,6 +89,7 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                 </>
             }
             fields="space-y-3"
+            title="Ingest key"
         >
             <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status</span>
@@ -105,29 +105,29 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                         <p>It is shown once. Rotate again if you lose it.</p>
                         <div className="flex gap-2">
                             <Input
-                                readOnly
                                 aria-label="New ingest key"
-                                data-testid="broker-ingest-key"
-                                value={revealed}
-                                onFocus={(e) => e.currentTarget.select()}
                                 className="font-mono"
+                                data-testid="broker-ingest-key"
+                                onFocus={(e) => e.currentTarget.select()}
+                                readOnly
+                                value={revealed}
                             />
                             <Button
-                                type="button"
-                                variant="outline"
                                 data-testid="broker-ingest-copy"
                                 onClick={() => {
                                     void navigator.clipboard
                                         .writeText(revealed)
                                         .then(() => setCopied(true));
                                 }}
+                                type="button"
+                                variant="outline"
                             >
                                 {copied ? "Copied" : "Copy"}
                             </Button>
                             <Button
-                                type="button"
                                 data-testid="broker-ingest-done"
                                 onClick={dismiss}
+                                type="button"
                             >
                                 Done
                             </Button>
@@ -137,9 +137,8 @@ function IngestKey({ broker }: { broker: BrokerView }) {
             ) : null}
             <div className="flex gap-2">
                 <Button
-                    type="button"
-                    variant="outline"
                     data-testid="broker-ingest-rotate"
+                    disabled={rotate.isPending}
                     onClick={async () => {
                         if (
                             broker.hasIngestKey &&
@@ -156,14 +155,13 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                         }
                         rotate.mutate();
                     }}
-                    disabled={rotate.isPending}
+                    type="button"
+                    variant="outline"
                 >
                     {broker.hasIngestKey ? "Rotate" : "Generate"}
                 </Button>
                 {broker.hasIngestKey ? (
                     <Button
-                        type="button"
-                        variant="ghost"
                         data-testid="broker-ingest-revoke"
                         disabled={revoke.isPending}
                         onClick={async () => {
@@ -175,8 +173,12 @@ function IngestKey({ broker }: { broker: BrokerView }) {
                                 variant: "destructive",
                                 testId: "broker-ingest-revoke-confirm",
                             });
-                            if (ok) revoke.mutate();
+                            if (ok) {
+                                revoke.mutate();
+                            }
                         }}
+                        type="button"
+                        variant="ghost"
                     >
                         Revoke
                     </Button>
@@ -212,7 +214,6 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
 
     return (
         <SettingsSection
-            title="Bridge key"
             description={
                 <>
                     Signs every call to the bridge URL (Standard Webhooks). A
@@ -221,13 +222,14 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
                 </>
             }
             fields="space-y-3"
+            title="Bridge key"
         >
             <Form {...form}>
                 <form
                     className="space-y-2"
                     noValidate
                     onSubmit={form.handleSubmit((v) =>
-                        save.mutate(v.bridgeKey),
+                        save.mutate(v.bridgeKey)
                     )}
                 >
                     <div className="flex items-center gap-2 text-sm">
@@ -237,7 +239,7 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
                             testId="broker-bridge-status"
                         />
                     </div>
-                    <Label htmlFor="broker-bridge-key" className="sr-only">
+                    <Label className="sr-only" htmlFor="broker-bridge-key">
                         Bridge key
                     </Label>
                     <div className="flex gap-2">
@@ -246,34 +248,34 @@ function BridgeKey({ broker }: { broker: BrokerView }) {
                             name="bridgeKey"
                             render={({ field }) => (
                                 <Input
-                                    id="broker-bridge-key"
-                                    data-testid="broker-bridge-key"
-                                    type="password"
                                     autoComplete="off"
+                                    data-testid="broker-bridge-key"
+                                    id="broker-bridge-key"
                                     placeholder={
                                         broker.hasBridgeKey
                                             ? "Replace key"
                                             : "Key"
                                     }
+                                    type="password"
                                     {...field}
                                     value={field.value ?? ""}
                                 />
                             )}
                         />
                         <Button
-                            type="submit"
                             data-testid="broker-bridge-key-save"
                             disabled={!value || save.isPending}
+                            type="submit"
                         >
                             Save
                         </Button>
                         {broker.hasBridgeKey ? (
                             <Button
-                                type="button"
-                                variant="ghost"
                                 data-testid="broker-bridge-key-clear"
                                 disabled={save.isPending}
                                 onClick={() => save.mutate(null)}
+                                type="button"
+                                variant="ghost"
                             >
                                 Clear
                             </Button>
@@ -305,7 +307,7 @@ function BridgeDisabled({
         onError: (err) => setError(errorMessage(err, "Re-enable failed")),
     });
     return (
-        <Alert variant="destructive" data-testid="broker-bridge-disabled">
+        <Alert data-testid="broker-bridge-disabled" variant="destructive">
             <AlertTitle>Bridge disabled</AlertTitle>
             <AlertDescription className="space-y-2">
                 <p>
@@ -315,11 +317,11 @@ function BridgeDisabled({
                     you fix the bridge and re-enable it.
                 </p>
                 <Button
-                    type="button"
-                    variant="outline"
                     data-testid="broker-bridge-enable"
                     disabled={enable.isPending}
                     onClick={() => enable.mutate()}
+                    type="button"
+                    variant="outline"
                 >
                     Re-enable bridge
                 </Button>

@@ -11,7 +11,7 @@ function block(selector: string): Record<string, string> {
         [...body.matchAll(/--([a-z-]+):\s*([^;]+);/g)].map((m) => [
             m[1],
             m[2]?.trim(),
-        ]),
+        ])
     );
 }
 

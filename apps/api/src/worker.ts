@@ -1,7 +1,8 @@
 import { createDb } from "@propfirmcore/db";
 import { onShutdown } from "@propfirmcore/telemetry";
 import { asValue } from "awilix";
-import { createAppContainer, type FirmHolder } from "@/container.ts";
+import type { FirmHolder } from "@/container.ts";
+import { createAppContainer } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
@@ -22,7 +23,7 @@ const unlisten = await listen("firm_config", () =>
     reloadJob("firm_reload", async () => {
         firmHolder.current = await loadLiveFirm(db);
         await loadBrokerSecrets(db, secrets);
-    }),
+    })
 );
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 const worker = await runIngestWorker(nc, container);

@@ -12,11 +12,11 @@ afterEach(cleanup);
 function renderForm(onSave = vi.fn()) {
     render(
         <BrandingForm
-            name="Acme"
             brand={{ supportEmail: "help@acme.test", defaultMode: "system" }}
+            name="Acme"
             onSave={onSave}
             saving={false}
-        />,
+        />
     );
     return onSave;
 }
@@ -45,8 +45,8 @@ describe("BrandingForm", () => {
 
         expect(
             await screen.findByText(
-                "Use an https:// URL or a path starting with /",
-            ),
+                "Use an https:// URL or a path starting with /"
+            )
         ).toBeTruthy();
         expect(logo.getAttribute("aria-invalid")).toBe("true");
         expect(onSave).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("BrandingForm", () => {
         await userEvent.click(screen.getByTestId("brand-save"));
 
         expect(
-            (await screen.findByTestId("brand-color-error")).textContent,
+            (await screen.findByTestId("brand-color-error")).textContent
         ).toMatch(/on background is .* in light mode; needs 3:1/);
         expect(onSave).not.toHaveBeenCalled();
     });
@@ -83,7 +83,7 @@ describe("ThemeEditor", () => {
         await userEvent.click(screen.getByTestId("theme-mode-dark"));
         await userEvent.type(
             screen.getByTestId("token-dark-background"),
-            "#101418",
+            "#101418"
         );
         const preview = screen.getByTestId("theme-preview");
         expect(preview.style.getPropertyValue("--background")).toBe("#101418");
@@ -105,10 +105,10 @@ describe("ThemeEditor", () => {
         const onSave = renderForm();
         await userEvent.type(
             screen.getByTestId("token-light-muted-foreground"),
-            "#dddddd",
+            "#dddddd"
         );
         const row = screen.getByTestId(
-            "contrast-muted-foreground-on-background",
+            "contrast-muted-foreground-on-background"
         );
         expect(row.getAttribute("data-pass")).toBe("false");
         expect(row.textContent).toContain("fails, needs 4.5:1");
@@ -117,8 +117,8 @@ describe("ThemeEditor", () => {
         expect(onSave).not.toHaveBeenCalled();
         expect(
             await screen.findByText(
-                /muted-foreground on background is .* in light mode/,
-            ),
+                /muted-foreground on background is .* in light mode/
+            )
         ).toBeTruthy();
     });
 });

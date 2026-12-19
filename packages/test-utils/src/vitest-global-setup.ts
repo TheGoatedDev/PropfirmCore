@@ -1,4 +1,5 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
 import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
 
@@ -6,7 +7,9 @@ async function waitHealth(): Promise<void> {
     for (let i = 0; i < 120; i++) {
         try {
             const res = await fetch(`http://localhost:${apiPort}/health`);
-            if (res.ok) return;
+            if (res.ok) {
+                return;
+            }
         } catch {
             // not up yet
         }
@@ -18,7 +21,7 @@ async function waitHealth(): Promise<void> {
 function run(
     script: string,
     env: NodeJS.ProcessEnv,
-    stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit",
+    stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit"
 ): ChildProcess {
     return spawn("pnpm", ["--filter", "@propfirmcore/api", script], {
         env,
@@ -31,7 +34,9 @@ async function waitWorker(child: ChildProcess): Promise<void> {
     await new Promise<void>((resolve, reject) => {
         let done = false;
         const t = setTimeout(() => {
-            if (done) return;
+            if (done) {
+                return;
+            }
             done = true;
             reject(new Error("worker did not start"));
         }, 120_000);
@@ -47,7 +52,9 @@ async function waitWorker(child: ChildProcess): Promise<void> {
             }
         });
         child.on("exit", (code) => {
-            if (done) return;
+            if (done) {
+                return;
+            }
             done = true;
             clearTimeout(t);
             reject(new Error(`worker exited ${code}`));
@@ -56,7 +63,9 @@ async function waitWorker(child: ChildProcess): Promise<void> {
 }
 
 function killTree(child: ChildProcess) {
-    if (child.pid == null) return;
+    if (child.pid == null) {
+        return;
+    }
     try {
         process.kill(-child.pid, "SIGKILL");
     } catch {
@@ -71,7 +80,7 @@ export async function setup(project: TestProject) {
     // that augmentation from here.
     (project.provide as (key: "databaseUrl", value: string) => void)(
         "databaseUrl",
-        infra.databaseUrl,
+        infra.databaseUrl
     );
     const env = {
         ...process.env,

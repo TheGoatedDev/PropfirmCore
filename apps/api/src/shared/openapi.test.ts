@@ -15,7 +15,7 @@ describe("withAuthOpenAPI", () => {
                         },
                     }),
                 },
-            },
+            }
         );
         const signIn = spec.paths?.["/auth/sign-in/email"]?.post as
             | { tags: string[] }
@@ -38,16 +38,16 @@ describe("describeTags", () => {
 describe("auth operations", () => {
     it("derive a camelCase verbNoun operationId", () => {
         expect(deriveOperationId("post", "/auth/revoke-session")).toBe(
-            "revokeSession",
+            "revokeSession"
         );
         expect(deriveOperationId("get", "/auth/callback/{id}")).toBe(
-            "getCallback",
+            "getCallback"
         );
         expect(deriveOperationId("post", "/auth/callback/{id}")).toBe(
-            "submitCallback",
+            "submitCallback"
         );
         expect(deriveOperationId("get", "/auth/account-info")).toBe(
-            "getAccountInfo",
+            "getAccountInfo"
         );
     });
 
@@ -76,7 +76,7 @@ describe("auth operations", () => {
                         },
                     }),
                 },
-            },
+            }
         );
         expect(Object.keys(spec.paths ?? {})).toEqual(["/auth/revoke-session"]);
         const op = spec.paths?.["/auth/revoke-session"]?.post as {
@@ -105,7 +105,7 @@ describe("cross-cutting errors", () => {
                     },
                 },
             },
-            { api: {} },
+            { api: {} }
         );
         const post = spec.paths?.["/x"]?.post as {
             responses: Record<string, unknown>;
@@ -114,7 +114,7 @@ describe("cross-cutting errors", () => {
             responses: Record<string, unknown>;
         };
         expect(Object.keys(post.responses).sort()).toEqual(
-            ["201", "406", "409", "415", "422", "504"].sort(),
+            ["201", "406", "409", "415", "422", "504"].sort()
         );
         expect(Object.keys(get.responses).sort()).toEqual([
             "200",

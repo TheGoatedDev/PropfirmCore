@@ -30,10 +30,8 @@ import {
     encodeMsg,
     ingestSnapshotSubject,
 } from "@/modules/ingest/domain/ingest-bus.ts";
-import {
-    type SettleMsg,
-    settleMessage,
-} from "@/modules/ingest/infrastructure/nats-ingest-bus.ts";
+import type { SettleMsg } from "@/modules/ingest/infrastructure/nats-ingest-bus.ts";
+import { settleMessage } from "@/modules/ingest/infrastructure/nats-ingest-bus.ts";
 
 const spans = new InMemorySpanExporter();
 const provider = new TracerProvider({
@@ -68,7 +66,7 @@ function message(): SettleMsg & { ack: () => void; nak: () => void } {
         info: {
             streamSequence: 42,
             deliveryCount: 2,
-            timestampNanos: (Date.now() - 1_000) * 1e6,
+            timestampNanos: (Date.now() - 1000) * 1e6,
         } as SettleMsg["info"],
         ack: vi.fn(),
         nak: vi.fn(),
@@ -93,7 +91,7 @@ async function root() {
 describe("worker job event", () => {
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         propagation.setGlobalPropagator(new W3CTraceContextPropagator());
         trace.setGlobalTracerProvider(provider);
@@ -109,7 +107,7 @@ describe("worker job event", () => {
         const m = message();
         await settleMessage(
             m,
-            containerWith({ snapshot: () => okAsync({} as never) }),
+            containerWith({ snapshot: () => okAsync({} as never) })
         );
         const span = await root();
         expect(span.name).toBe("job ingest.snapshot");
@@ -123,7 +121,7 @@ describe("worker job event", () => {
             "app.request.id": "req-7",
             "user.id": "u1",
         });
-        expect(span.attributes["app.job.age_ms"]).toBeGreaterThanOrEqual(1_000);
+        expect(span.attributes["app.job.age_ms"]).toBeGreaterThanOrEqual(1000);
         // A redelivery has no queue delay of its own.
         expect(span.attributes["app.job.queue_delay_ms"]).toBeUndefined();
         expect(span.links[0]?.context.traceId).toBe(publisher.traceId);
@@ -137,11 +135,11 @@ describe("worker job event", () => {
         m.info = { ...m.info, deliveryCount: 1 };
         await settleMessage(
             m,
-            containerWith({ snapshot: () => okAsync({} as never) }),
+            containerWith({ snapshot: () => okAsync({} as never) })
         );
         const span = await root();
         expect(span.attributes["app.job.queue_delay_ms"]).toBe(
-            span.attributes["app.job.age_ms"],
+            span.attributes["app.job.age_ms"]
         );
     });
 
@@ -153,7 +151,7 @@ describe("worker job event", () => {
                 snapshot: () => {
                     throw new Error("db down");
                 },
-            }),
+            })
         );
         const span = await root();
         expect(span.status.code).toBe(SpanStatusCode.ERROR);

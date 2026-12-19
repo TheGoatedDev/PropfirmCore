@@ -1,9 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
-import {
-    type BridgeEvent,
-    type BridgePayload,
-    bridgeProvisionedSchema,
+import type {
+    BridgeEvent,
+    BridgePayload,
 } from "@propfirmcore/contracts/brokers";
+import { bridgeProvisionedSchema } from "@propfirmcore/contracts/brokers";
 import { toMinor } from "@propfirmcore/contracts/shared";
 import { applyPayout } from "@propfirmcore/domain";
 import {
@@ -17,7 +17,7 @@ import type { Bridge } from "@/modules/brokers/domain/bridge.port.ts";
 import type { BridgeHealth } from "@/modules/brokers/infrastructure/credentials.ts";
 
 const attempts = 3;
-const timeoutMs = 5_000;
+const timeoutMs = 5000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const retryable = (status: number) => status === 429 || status >= 500;
 
@@ -35,7 +35,7 @@ export type WebhookTarget = {
 class DeliveryError extends Error {
     constructor(
         message: string,
-        readonly retry: boolean,
+        readonly retry: boolean
     ) {
         super(message);
     }
@@ -53,17 +53,19 @@ class DeliveryError extends Error {
  */
 export async function deliver(
     target: WebhookTarget,
-    payloadEvent: BridgeEvent,
+    payloadEvent: BridgeEvent
 ): Promise<Response> {
     const id = `msg_${createId()}`;
     const signers = (target.keys ?? []).map(
-        (k) => new Webhook(k, { format: "raw" }),
+        (k) => new Webhook(k, { format: "raw" })
     );
     const { links, fields } = linkFrom(injectLink());
     const started = Date.now();
     let last: unknown;
     for (let n = 1; n <= attempts; n++) {
-        if (n > 1) await sleep(250 * 2 ** (n - 2));
+        if (n > 1) {
+            await sleep(250 * 2 ** (n - 2));
+        }
         const outcome = await withEvent(
             `webhook ${payloadEvent.type}`,
             {
@@ -86,7 +88,7 @@ export async function deliver(
                     "content-type": "application/json",
                     "webhook-id": id,
                     "webhook-timestamp": String(
-                        Math.floor(now.getTime() / 1000),
+                        Math.floor(now.getTime() / 1000)
                     ),
                 };
                 if (signers.length) {
@@ -106,7 +108,7 @@ export async function deliver(
                     wideEvent.set({ "app.webhook.will_retry": n < attempts });
                     throw new DeliveryError(
                         err instanceof Error ? err.message : String(err),
-                        true,
+                        true
                     );
                 }
                 wideEvent.set({ "app.webhook.response_status": res.status });
@@ -120,14 +122,16 @@ export async function deliver(
                 });
                 throw new DeliveryError(`bridge ${res.status}`, retry);
             },
-            links,
+            links
         ).catch((err: unknown) => err);
         if (outcome instanceof Response) {
             await report(target.health?.succeeded());
             return outcome;
         }
         last = outcome;
-        if (outcome instanceof DeliveryError && !outcome.retry) break;
+        if (outcome instanceof DeliveryError && !outcome.retry) {
+            break;
+        }
     }
     await report(target.health?.failed());
     throw last;
@@ -191,9 +195,11 @@ export function createWebhookBridge(target: WebhookTarget): Bridge {
                 },
             });
             const parsed = bridgeProvisionedSchema.safeParse(
-                await res.json().catch(() => null),
+                await res.json().catch(() => null)
             );
-            if (!parsed.success) throw new Error("bridge bad provision");
+            if (!parsed.success) {
+                throw new Error("bridge bad provision");
+            }
             return parsed.data;
         },
         async closePosition(account, positionId) {

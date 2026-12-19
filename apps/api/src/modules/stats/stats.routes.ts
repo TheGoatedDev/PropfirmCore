@@ -1,4 +1,5 @@
-import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { statsOverviewSchema } from "@propfirmcore/contracts/stats";
 import type { AppEnv } from "@/container.ts";
@@ -31,18 +32,20 @@ export function mountStats(app: OpenAPIHono<AppEnv>) {
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
-            if (!session) throw new Problem(401);
+            if (!session) {
+                throw new Problem(401);
+            }
             if (
                 !roleHasPermission(
                     roleOf(session.user),
                     "tradingAccount",
-                    "list",
+                    "list"
                 )
             ) {
                 throw new Problem(403);
             }
 
             return c.json(await stats.overview(), 200);
-        },
+        }
     );
 }

@@ -16,10 +16,10 @@ export function ModeToggle() {
             <DropdownMenuTrigger
                 render={
                     <Button
-                        variant="outline"
-                        size="icon"
                         className="relative"
                         data-testid="theme-toggle"
+                        size="icon"
+                        variant="outline"
                     />
                 }
             >

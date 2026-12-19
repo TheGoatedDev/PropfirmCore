@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { offsetPageSchema, sortSchema } from "#/shared/index.ts";
+import { offsetPageSchema } from "#/shared/index.ts";
 
 export const userOutSchema = z.object({
     id: z.string(),

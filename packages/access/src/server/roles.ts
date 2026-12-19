@@ -2,14 +2,8 @@ import type { Permissions } from "@propfirmcore/contracts/roles";
 import { firmRoles } from "@propfirmcore/db/schema";
 import type { AuthContext } from "better-auth";
 import { eq, sql } from "drizzle-orm";
-import {
-    err,
-    errAsync,
-    ok,
-    type Result,
-    ResultAsync,
-    safeTry,
-} from "neverthrow";
+import type { Result } from "neverthrow";
+import { err, errAsync, ok, ResultAsync, safeTry } from "neverthrow";
 import {
     builtinRoles,
     cleanPermissions,
@@ -17,12 +11,8 @@ import {
     isStaff,
     within,
 } from "#/index.ts";
-import {
-    type AccessDb,
-    loadRoles,
-    permissionsFor,
-    roleHasPermission,
-} from "./index.ts";
+import type { AccessDb } from "./index.ts";
+import { loadRoles, permissionsFor, roleHasPermission } from "./index.ts";
 
 export type Actor = { id: string; role: string };
 
@@ -54,7 +44,7 @@ async function holders(auth: HasAdapter, name: string): Promise<number> {
 // Commit, then reload this process now; other replicas reload on NOTIFY.
 async function write(
     db: AccessDb,
-    change: (tx: AccessDb) => Promise<unknown>,
+    change: (tx: AccessDb) => Promise<unknown>
 ): Promise<void> {
     await db.transaction(async (tx) => {
         await change(tx);
@@ -76,32 +66,40 @@ async function rowOf(db: AccessDb, id: string) {
 function editable(
     db: AccessDb,
     who: Actor,
-    id: string,
+    id: string
 ): ResultAsync<{ name: string; permissions: Permissions }, Denied> {
     return new ResultAsync(
         (async () => {
             if (!roleHasPermission(who.role, "role", "write")) {
                 return err("forbidden" as const);
             }
-            if (isBuiltinRole(id)) return err("forbidden" as const);
+            if (isBuiltinRole(id)) {
+                return err("forbidden" as const);
+            }
             const row = await rowOf(db, id);
-            if (!row) return err("not_found" as const);
-            if (row.name === who.role) return err("forbidden" as const);
+            if (!row) {
+                return err("not_found" as const);
+            }
+            if (row.name === who.role) {
+                return err("forbidden" as const);
+            }
             const permissions = cleanPermissions(row.permissions);
             if (!within(permissions, permissionsFor(who.role))) {
                 return err("forbidden" as const);
             }
             return ok({ name: row.name, permissions });
-        })(),
+        })()
     );
 }
 
 export function listRoles(
     db: AccessDb,
     auth: HasAdapter,
-    who: Actor,
+    who: Actor
 ): ResultAsync<RoleOut[], "forbidden"> {
-    if (!isStaff(permissionsFor(who.role))) return errAsync("forbidden");
+    if (!isStaff(permissionsFor(who.role))) {
+        return errAsync("forbidden");
+    }
     return ResultAsync.fromSafePromise(allRoles(db, auth));
 }
 
@@ -125,7 +123,7 @@ async function allRoles(db: AccessDb, auth: HasAdapter): Promise<RoleOut[]> {
         all.map(async (r) => ({
             ...r,
             userCount: await holders(auth, r.name),
-        })),
+        }))
     );
     return roles;
 }
@@ -133,12 +131,14 @@ async function allRoles(db: AccessDb, auth: HasAdapter): Promise<RoleOut[]> {
 export function createRole(
     db: AccessDb,
     who: Actor,
-    input: { name: string; permissions: Permissions },
+    input: { name: string; permissions: Permissions }
 ): ResultAsync<RoleOut, "forbidden" | "exists"> {
     if (!roleHasPermission(who.role, "role", "write")) {
         return errAsync("forbidden");
     }
-    if (isBuiltinRole(input.name)) return errAsync("exists");
+    if (isBuiltinRole(input.name)) {
+        return errAsync("exists");
+    }
     const permissions = cleanPermissions(input.permissions);
     if (!within(permissions, permissionsFor(who.role))) {
         return errAsync("forbidden");
@@ -149,7 +149,7 @@ export function createRole(
 async function insertRole(
     db: AccessDb,
     name: string,
-    permissions: Permissions,
+    permissions: Permissions
 ): Promise<Result<RoleOut, "exists">> {
     let id: string | undefined;
     await write(db, async (tx) => {
@@ -160,7 +160,9 @@ async function insertRole(
             .returning({ id: firmRoles.id });
         id = rows[0]?.id;
     });
-    if (!id) return err("exists");
+    if (!id) {
+        return err("exists");
+    }
     return ok({ id, name, builtin: false, permissions, userCount: 0 });
 }
 
@@ -169,7 +171,7 @@ export function updateRole(
     auth: HasAdapter,
     who: Actor,
     id: string,
-    input: { permissions: Permissions },
+    input: { permissions: Permissions }
 ): ResultAsync<RoleOut, Denied> {
     return safeTry(async function* () {
         const { name } = yield* editable(db, who, id);
@@ -181,7 +183,7 @@ export function updateRole(
             tx
                 .update(firmRoles)
                 .set({ permissions })
-                .where(eq(firmRoles.id, id)),
+                .where(eq(firmRoles.id, id))
         );
         return ok({
             id,
@@ -199,7 +201,7 @@ export function deleteRole(
     db: AccessDb,
     auth: HasAdapter,
     who: Actor,
-    id: string,
+    id: string
 ): ResultAsync<void, Denied | "role_in_use"> {
     return safeTry(async function* () {
         const { name } = yield* editable(db, who, id);
@@ -207,7 +209,7 @@ export function deleteRole(
             return err("role_in_use" as const);
         }
         await write(db, (tx) =>
-            tx.delete(firmRoles).where(eq(firmRoles.id, id)),
+            tx.delete(firmRoles).where(eq(firmRoles.id, id))
         );
         return ok();
     });

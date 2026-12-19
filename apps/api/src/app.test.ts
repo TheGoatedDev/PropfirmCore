@@ -14,13 +14,15 @@ import {
 } from "@opentelemetry/sdk-trace";
 import type { Db } from "@propfirmcore/db";
 import { injectLink } from "@propfirmcore/telemetry";
-import { asValue, type Resolver } from "awilix";
+import type { Resolver } from "awilix";
+import { asValue } from "awilix";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BrokerSecrets } from "@/modules/brokers/index.ts";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
 import type { Auth } from "@/shared/auth.ts";
 import { createApp } from "./app.ts";
-import { type Cradle, createAppContainer } from "./container.ts";
+import type { Cradle } from "./container.ts";
+import { createAppContainer } from "./container.ts";
 
 const auth = {
     handler: () => new Response("not found", { status: 404 }),
@@ -42,7 +44,7 @@ function secretsOf(keys: Record<string, string>): BrokerSecrets {
         Object.entries(keys).map(([id, k]) => [
             id,
             { hasIngestKey: Boolean(k), bridgeKey: null },
-        ]),
+        ])
     );
 }
 
@@ -57,7 +59,7 @@ function app(over: { [K in keyof Cradle]?: Resolver<Cradle[K]> } = {}) {
             firmHolder: asValue({ current: firm }),
             secrets: asValue(secretsOf({ loopback: "secret" })),
             ...over,
-        }),
+        })
     );
 }
 
@@ -87,7 +89,7 @@ describe("api", () => {
         const res = await app().request("/v1/auth/me");
         expect(res.status).toBe(401);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
@@ -104,7 +106,7 @@ describe("api", () => {
         const a = app({ problemBaseUrl: asValue("https://api.example.com/") });
         const res = await a.request("/v1/payouts", { method: "DELETE" });
         expect((await res.json()).type).toBe(
-            "https://api.example.com/problems/method-not-allowed",
+            "https://api.example.com/problems/method-not-allowed"
         );
         const page = await a.request("/problems/method-not-allowed");
         expect(page.status).toBe(200);
@@ -117,7 +119,7 @@ describe("api", () => {
         const res = await app().request("/v1/payouts", { method: "DELETE" });
         expect(res.status).toBe(405);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         expect(res.headers.get("allow")?.split(", ").sort()).toEqual([
             "GET",
@@ -125,7 +127,7 @@ describe("api", () => {
             "OPTIONS",
         ]);
         expect(((await res.json()) as { code: string }).code).toBe(
-            "method_not_allowed",
+            "method_not_allowed"
         );
         const approve = await app().request("/v1/payouts/p1/approve", {
             method: "GET",
@@ -148,7 +150,7 @@ describe("api", () => {
         });
         expect(text.status).toBe(415);
         expect(((await text.json()) as { code: string }).code).toBe(
-            "unsupported_media_type",
+            "unsupported_media_type"
         );
         const none = await app().request(url, {
             method: "POST",
@@ -165,7 +167,7 @@ describe("api", () => {
         });
         expect(res.headers.get("x-request-id")).toBe("req-123");
         expect(((await res.json()) as { instance: string }).instance).toBe(
-            "req-123",
+            "req-123"
         );
     });
 
@@ -180,7 +182,7 @@ describe("api", () => {
                     // No Idempotency-Key, so the middleware skips the DB.
                 },
                 body: JSON.stringify({ equity: "lots" }),
-            },
+            }
         );
         expect(res.status).toBe(422);
         const body = (await res.json()) as {
@@ -203,7 +205,7 @@ describe("api", () => {
         });
         expect(res.status).toBe(404);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         const id = res.headers.get("x-request-id");
         expect(id).toBeTruthy();
@@ -231,14 +233,16 @@ describe("api", () => {
         const ids: string[] = [];
         for (const [path, item] of Object.entries(spec.paths)) {
             // Better Auth documents its own routes.
-            if (path.startsWith("/auth/") && path !== "/auth/me") continue;
+            if (path.startsWith("/auth/") && path !== "/auth/me") {
+                continue;
+            }
             for (const [method, op] of Object.entries(item)) {
                 const where = `${method} ${path}`;
                 expect(op.operationId, where).toMatch(/^[a-z]+[A-Za-z]*$/);
                 expect(op.summary, where).toBeTruthy();
                 expect(op.tags, where).toHaveLength(1);
                 const errors = Object.entries(op.responses).filter(
-                    ([code]) => Number(code) >= 400,
+                    ([code]) => Number(code) >= 400
                 );
                 expect(errors.length, where).toBeGreaterThan(0);
                 for (const [, res] of errors) {
@@ -264,17 +268,17 @@ describe("api", () => {
             },
         });
         expect(ok.headers.get("access-control-allow-origin")).toBe(
-            "http://localhost:5173",
+            "http://localhost:5173"
         );
         expect(ok.headers.get("access-control-allow-credentials")).toBe("true");
         expect(ok.headers.get("access-control-allow-headers")).toContain(
-            "Idempotency-Key",
+            "Idempotency-Key"
         );
         const get = await cors.request("/health", {
             headers: { origin: "http://localhost:5173" },
         });
         expect(get.headers.get("access-control-expose-headers")).toContain(
-            "X-Request-Id",
+            "X-Request-Id"
         );
         const evil = await cors.request("/v1/auth/me", {
             method: "OPTIONS",
@@ -335,7 +339,7 @@ describe("api", () => {
         const open = { ...auth, handler: async () => Response.json({}) };
         const res = await app({ auth: asValue(open as Auth) }).request(
             "/v1/auth/api-key/create",
-            { method: "POST" },
+            { method: "POST" }
         );
         expect(res.status).toBe(404);
     });
@@ -386,7 +390,7 @@ describe("api", () => {
         expect(spec.servers?.[0]?.url).toBe("/v1");
         expect(spec.paths["/ingest/trading-accounts"]).toBeUndefined();
         expect(
-            spec.paths["/ingest/trading-accounts/{id}/snapshots"],
+            spec.paths["/ingest/trading-accounts/{id}/snapshots"]
         ).toBeTruthy();
         expect(spec.paths["/ingest/trading-accounts/{id}/fills"]).toBeTruthy();
         expect(spec.paths["/trading-accounts"]).toBeTruthy();
@@ -416,12 +420,12 @@ describe("better auth errors", () => {
                     message:
                         "[body.email] Invalid email address; [body.password] Too small",
                 },
-                { status: 400 },
-            ),
+                { status: 400 }
+            )
         ).request("/v1/auth/sign-in/email", { method: "POST" });
         expect(res.status).toBe(422);
         expect(res.headers.get("content-type")).toBe(
-            "application/problem+json",
+            "application/problem+json"
         );
         expect(await res.json()).toMatchObject({
             code: "validation_failed",
@@ -436,8 +440,8 @@ describe("better auth errors", () => {
         const res = await authWith(
             Response.json(
                 { message: "Too many requests" },
-                { status: 429, headers: { "X-Retry-After": "12" } },
-            ),
+                { status: 429, headers: { "X-Retry-After": "12" } }
+            )
         ).request("/v1/auth/sign-in/email", { method: "POST" });
         expect(res.status).toBe(429);
         expect(res.headers.get("retry-after")).toBe("12");
@@ -459,7 +463,7 @@ describe("wide event", () => {
 
     beforeAll(() => {
         context.setGlobalContextManager(
-            new AsyncLocalStorageContextManager().enable(),
+            new AsyncLocalStorageContextManager().enable()
         );
         propagation.setGlobalPropagator(new W3CTraceContextPropagator());
         trace.setGlobalTracerProvider(provider);
@@ -526,7 +530,7 @@ describe("wide event", () => {
             ...auth,
             handler: () =>
                 new Promise<Response>((r) =>
-                    setTimeout(() => r(new Response("late")), 50),
+                    setTimeout(() => r(new Response("late")), 50)
                 ),
         } as unknown as Auth;
         const res = await app({

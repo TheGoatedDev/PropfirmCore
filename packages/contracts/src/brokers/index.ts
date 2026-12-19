@@ -13,7 +13,7 @@ export const setBridgeKeyBodySchema = z.object({
         .min(1)
         .nullable()
         .describe(
-            "Bridge key, the Standard Webhooks secret every bridge call is signed with. Null clears it.",
+            "Bridge key, the Standard Webhooks secret every bridge call is signed with. Null clears it."
         ),
 });
 
@@ -47,7 +47,7 @@ export const bridgeEventSchema = z.discriminatedUnion("type", [
 ]);
 export const bridgePayloadSchema = z.intersection(
     bridgeEventSchema,
-    z.object({ timestamp: z.iso.datetime() }),
+    z.object({ timestamp: z.iso.datetime() })
 );
 export type BridgeEvent = z.infer<typeof bridgeEventSchema>;
 export type BridgePayload = z.infer<typeof bridgePayloadSchema>;

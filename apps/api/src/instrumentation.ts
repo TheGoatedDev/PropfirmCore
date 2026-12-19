@@ -19,7 +19,7 @@ process.env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT ??= "2048";
 // ids and rollups, but export nothing and stay quiet.
 const exporting = Boolean(
     process.env.OTEL_EXPORTER_OTLP_ENDPOINT ??
-        process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
+        process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
 );
 
 const sdk = startNodeSdk({

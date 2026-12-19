@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { ClientInstance } from "@propfirmcore/api-client";
 import {
     buyProduct,
-    type ClientInstance,
     createClient,
     defaultTransport,
     listProducts,
@@ -16,8 +16,8 @@ import {
     productFromWire,
     productViewSchema,
 } from "@propfirmcore/contracts/firm";
+import type { MockBook } from "@propfirmcore/mock-broker";
 import {
-    type MockBook,
     makeIngestClient,
     postFill,
     postSnapshot,
@@ -26,14 +26,8 @@ import {
 import { z } from "zod";
 import { env } from "./env.ts";
 import { log } from "./logger.ts";
-import {
-    addMs,
-    type Behavior,
-    behaviors,
-    type Path,
-    planPath,
-    type Step,
-} from "./path.ts";
+import type { Behavior, Path, Step } from "./path.ts";
+import { addMs, behaviors, planPath } from "./path.ts";
 
 const originTs = "2026-01-15T16:00:00.000Z";
 const here = dirname(fileURLToPath(import.meta.url));
@@ -51,7 +45,7 @@ const profileSchema = z.object({
             z.object({
                 behavior: z.enum(behaviors),
                 weight: z.number().positive(),
-            }),
+            })
         )
         .min(1),
 });
@@ -84,13 +78,17 @@ function die(msg: string): never {
 
 function flag(name: string): string | undefined {
     const i = process.argv.indexOf(name);
-    if (i === -1) return undefined;
+    if (i === -1) {
+        return undefined;
+    }
     return process.argv[i + 1];
 }
 
 function parseDuration(s: string): number {
     const m = /^(\d+)(ms|s|m|h)$/.exec(s);
-    if (!m) throw new Error(`bad duration: ${s}`);
+    if (!m) {
+        throw new Error(`bad duration: ${s}`);
+    }
     const n = Number(m[1]);
     const mult = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 } as const;
     return n * mult[m[2] as keyof typeof mult];
@@ -101,7 +99,9 @@ function pickBehavior(mix: Profile["mix"]): Behavior {
     let r = Math.random() * total;
     for (const x of mix) {
         r -= x.weight;
-        if (r <= 0) return x.behavior;
+        if (r <= 0) {
+            return x.behavior;
+        }
     }
     return mix[mix.length - 1].behavior;
 }
@@ -116,7 +116,9 @@ function cookieJar() {
             for (const raw of res.headers.getSetCookie()) {
                 const nv = raw.split(";", 1)[0];
                 const eq = nv.indexOf("=");
-                if (eq > 0) bag.set(nv.slice(0, eq).trim(), nv.slice(eq + 1));
+                if (eq > 0) {
+                    bag.set(nv.slice(0, eq).trim(), nv.slice(eq + 1));
+                }
             }
         },
     };
@@ -124,7 +126,9 @@ function cookieJar() {
 
 function nextStep(book: Book): Step {
     const s = book.queue.shift();
-    if (s) return s;
+    if (s) {
+        return s;
+    }
     book.lastTs = addMs(book.lastTs, 1);
     return {
         kind: "snapshot",
@@ -140,7 +144,7 @@ function makeClient(
     baseUrl: string,
     apiKey: string,
     jar?: ReturnType<typeof cookieJar>,
-    bearer?: { token?: string },
+    bearer?: { token?: string }
 ) {
     return createClient({
         baseURL: `${baseUrl}/v1`,
@@ -150,13 +154,17 @@ function makeClient(
                 Origin: baseUrl,
             };
             const cookie = jar?.header();
-            if (cookie) headers.cookie = cookie;
+            if (cookie) {
+                headers.cookie = cookie;
+            }
             // Ingest takes the Broker key as bearer; the rest, the session.
             const ingest = new URL(request.url).pathname.startsWith(
-                "/v1/ingest/",
+                "/v1/ingest/"
             );
             const token = ingest ? apiKey : bearer?.token;
-            if (token) headers.Authorization = `Bearer ${token}`;
+            if (token) {
+                headers.Authorization = `Bearer ${token}`;
+            }
             const result = await defaultTransport({ ...request, headers });
             jar?.store(result.response);
             return result;
@@ -166,7 +174,9 @@ function makeClient(
 
 function shard<T>(items: T[], n: number): T[][] {
     const out: T[][] = Array.from({ length: n }, () => []);
-    for (let i = 0; i < items.length; i++) out[i % n].push(items[i]);
+    for (let i = 0; i < items.length; i++) {
+        out[i % n].push(items[i]);
+    }
     return out.filter((s) => s.length > 0);
 }
 
@@ -180,7 +190,9 @@ async function send(client: ClientInstance, book: Book, step: Step) {
         const status = await postSnapshot(client, book.mock, step.ts);
         return status === 202;
     }
-    if (book.mock.frozen) return true;
+    if (book.mock.frozen) {
+        return true;
+    }
     const status = await postFill(client, book.mock, step.ts);
     return status === 202 || status === 409;
 }
@@ -190,7 +202,7 @@ async function runIngest(
     books: Book[],
     rps: number,
     durationMs: number,
-    onProgress: (p: Progress) => void,
+    onProgress: (p: Progress) => void
 ): Promise<Progress> {
     const start = Date.now();
     const end = start + durationMs;
@@ -202,7 +214,9 @@ async function runIngest(
     function pick(): Book | undefined {
         for (let n = 0; n < books.length; n++) {
             const b = books[rr++ % books.length];
-            if (b && !busy.has(b.mock.account.id)) return b;
+            if (b && !busy.has(b.mock.account.id)) {
+                return b;
+            }
         }
         return undefined;
     }
@@ -214,15 +228,20 @@ async function runIngest(
         const target = Math.floor((elapsed * rps) / 1000);
         while (sent < target && Date.now() < end) {
             const book = pick();
-            if (!book) break;
+            if (!book) {
+                break;
+            }
             sent++;
             busy.add(book.mock.account.id);
             progress.inFlight++;
             const step = nextStep(book);
             void send(client, book, step)
                 .then((ok) => {
-                    if (ok) progress.accepted++;
-                    else progress.errors++;
+                    if (ok) {
+                        progress.accepted++;
+                    } else {
+                        progress.errors++;
+                    }
                 })
                 .catch(() => {
                     progress.errors++;
@@ -234,7 +253,9 @@ async function runIngest(
         }
         await sleep(5);
     }
-    while (progress.inFlight > 0) await sleep(10);
+    while (progress.inFlight > 0) {
+        await sleep(10);
+    }
     clearInterval(ticks);
     onProgress({ ...progress });
     return progress;
@@ -250,7 +271,7 @@ async function workerMain() {
         start.books,
         start.rps,
         start.durationMs,
-        (p) => process.send?.({ type: "progress", ...p }),
+        (p) => process.send?.({ type: "progress", ...p })
     );
     process.send?.({ type: "done", ...result });
 }
@@ -266,7 +287,7 @@ function spawnWorker(payload: WorkerStart): {
     }) as unknown as {
         on(
             event: "message",
-            cb: (msg: { type: string } & Progress) => void,
+            cb: (msg: { type: string } & Progress) => void
         ): void;
         on(event: "exit", cb: (code: number | null) => void): void;
         on(event: "error", cb: (err: Error) => void): void;
@@ -277,10 +298,14 @@ function spawnWorker(payload: WorkerStart): {
             progress.accepted = msg.accepted;
             progress.errors = msg.errors;
             progress.inFlight = msg.inFlight;
-            if (msg.type === "done") resolve(progress);
+            if (msg.type === "done") {
+                resolve(progress);
+            }
         });
         child.on("exit", (code) => {
-            if (code && code !== 0) reject(new Error(`worker exit ${code}`));
+            if (code && code !== 0) {
+                reject(new Error(`worker exit ${code}`));
+            }
         });
         child.on("error", reject);
     });
@@ -291,7 +316,7 @@ function spawnWorker(payload: WorkerStart): {
 async function main() {
     const profilePath = resolve(flag("--profile") ?? defaultProfile);
     const profile = profileSchema.parse(
-        JSON.parse(readFileSync(profilePath, "utf8")) as unknown,
+        JSON.parse(readFileSync(profilePath, "utf8")) as unknown
     );
     const durationMs = parseDuration(profile.duration);
     const apiKey = env.MOCK_INGEST_KEY;
@@ -300,7 +325,9 @@ async function main() {
     const client = makeClient(profile.baseUrl, apiKey, jar, bearer);
 
     const health = await fetch(`${profile.baseUrl}/health`);
-    if (!health.ok) die(`api down: ${health.status}`);
+    if (!health.ok) {
+        die(`api down: ${health.status}`);
+    }
 
     const email = `load-${Date.now()}@example.com`;
     const signed = await signUpWithEmailAndPassword({
@@ -308,24 +335,34 @@ async function main() {
         throwOnError: false,
         body: { name: "load", email, password: "password12" },
     });
-    if (signed.error || !signed.data)
+    if (signed.error || !signed.data) {
         die(`signup failed: ${JSON.stringify(signed.error)}`);
-    if (signed.data.token) bearer.token = signed.data.token;
+    }
+    if (signed.data.token) {
+        bearer.token = signed.data.token;
+    }
 
     const listed = await listProducts({ client, throwOnError: false });
-    if (listed.error || !listed.data)
+    if (listed.error || !listed.data) {
         die(`products failed: ${JSON.stringify(listed.error)}`);
+    }
     // Phase money is minor units on the wire; paths plan in major units.
     const products = z
         .array(productViewSchema)
         .parse(listed.data.data)
         .map((p) => productFromWire(p, p.currency));
     const product = products.find((p) => p.id === profile.productId);
-    if (!product) die(`unknown product ${profile.productId}`);
+    if (!product) {
+        die(`unknown product ${profile.productId}`);
+    }
     const phase = product.phases[0];
-    if ((phase.fee ?? 0) !== 0) die(`product ${product.id} fee is not 0`);
+    if ((phase.fee ?? 0) !== 0) {
+        die(`product ${product.id} fee is not 0`);
+    }
     const brokerId = product.brokers[0]?.id;
-    if (!brokerId) die(`product ${product.id} has no broker`);
+    if (!brokerId) {
+        die(`product ${product.id} has no broker`);
+    }
     const ruleset = phase.ruleset;
     const startBalance = phase.balance;
 
@@ -343,17 +380,22 @@ async function main() {
             headers: { "idempotency-key": crypto.randomUUID() },
             body: { brokerId },
         });
-        if (bought.error || !bought.data)
+        if (bought.error || !bought.data) {
             die(`buy failed: ${JSON.stringify(bought.error)}`);
+        }
         const acc = z
             .object({ id: z.string() })
             .safeParse(bought.data.tradingAccount);
-        if (!acc.success) die("buy returned no trading account");
+        if (!acc.success) {
+            die("buy returned no trading account");
+        }
         const seeded = await seedBooks(client, [acc.data.id]).catch((err) =>
-            die(String(err)),
+            die(String(err))
         );
         const mock = seeded.get(acc.data.id);
-        if (!mock) die(`seed ${acc.data.id} missing`);
+        if (!mock) {
+            die(`seed ${acc.data.id} missing`);
+        }
         const behavior = pickBehavior(profile.mix);
         assigned[behavior]++;
         const path: Path = planPath({
@@ -373,7 +415,9 @@ async function main() {
     }
 
     const want = Number(flag("--workers") ?? availableParallelism());
-    if (!Number.isInteger(want) || want < 1) die("bad --workers");
+    if (!Number.isInteger(want) || want < 1) {
+        die("bad --workers");
+    }
     const workers = Math.max(1, Math.min(want, books.length));
     const slices = shard(books, workers);
     const rpsEach = profile.rps / slices.length;
@@ -391,7 +435,9 @@ async function main() {
                 status.active = 0;
                 status.passed = 0;
                 status.failed = 0;
-                for (const a of data.data) status[a.status]++;
+                for (const a of data.data) {
+                    status[a.status]++;
+                }
                 let page = 2;
                 let seen = data.data.length;
                 while (seen < data.total) {
@@ -400,8 +446,12 @@ async function main() {
                         throwOnError: false,
                         query: { page, pageSize: 100 },
                     });
-                    if (!next.data?.data.length) break;
-                    for (const a of next.data.data) status[a.status]++;
+                    if (!next.data?.data.length) {
+                        break;
+                    }
+                    for (const a of next.data.data) {
+                        status[a.status]++;
+                    }
                     seen += next.data.data.length;
                     page += 1;
                 }
@@ -418,7 +468,7 @@ async function main() {
             rps: rpsEach,
             durationMs,
             books: slice,
-        }),
+        })
     );
 
     const ticks = setInterval(() => {
@@ -432,7 +482,7 @@ async function main() {
             inFlight += k.progress.inFlight;
         }
         process.stderr.write(
-            `ingest-load ${s}s workers=${kids.length} 202=${accepted} err=${errors} in-flight=${inFlight} active=${status.active} passed=${status.passed} failed=${status.failed}\n`,
+            `ingest-load ${s}s workers=${kids.length} 202=${accepted} err=${errors} in-flight=${inFlight} active=${status.active} passed=${status.passed} failed=${status.failed}\n`
         );
     }, 1000);
 
@@ -458,8 +508,13 @@ async function main() {
         status,
     };
     console.log(JSON.stringify(summary));
-    if (errors > 0) process.exit(1);
+    if (errors > 0) {
+        process.exit(1);
+    }
 }
 
-if (env.INGEST_LOAD_WORKER === "1") await workerMain();
-else await main();
+if (env.INGEST_LOAD_WORKER === "1") {
+    await workerMain();
+} else {
+    await main();
+}

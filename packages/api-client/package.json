@@ -1,29 +1,29 @@
 {
-    "name": "@propfirmcore/api-client",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "generate": "KUBB_DISABLE_TELEMETRY=1 kubb generate",
-        "dev": "npx --yes serve . -p 8081",
-        "swagger": "npx --yes serve . -p 8081",
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "devDependencies": {
-        "@kubb/adapter-oas": "catalog:",
-        "@kubb/plugin-fetch": "catalog:",
-        "@kubb/plugin-react-query": "catalog:",
-        "@kubb/plugin-ts": "catalog:",
-        "kubb": "catalog:",
-        "typescript": "catalog:"
-    },
-    "dependencies": {
-        "@tanstack/react-query": "catalog:",
-        "react": "catalog:"
-    }
+  "name": "@propfirmcore/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "npx --yes serve . -p 8081",
+    "generate": "KUBB_DISABLE_TELEMETRY=1 kubb generate",
+    "lint": "biome check .",
+    "swagger": "npx --yes serve . -p 8081",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@kubb/adapter-oas": "catalog:",
+    "@kubb/plugin-fetch": "catalog:",
+    "@kubb/plugin-react-query": "catalog:",
+    "@kubb/plugin-ts": "catalog:",
+    "kubb": "catalog:",
+    "typescript": "catalog:"
+  }
 }

@@ -26,12 +26,12 @@ function SettingsSection({
         <section
             className={cn(
                 "grid gap-x-10 gap-y-4 border-t py-6 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
-                className,
+                className
             )}
         >
             <div>
                 <h2 className="text-base font-medium">{title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="text-muted-foreground mt-1 text-sm">
                     {description}
                 </p>
             </div>
@@ -60,25 +60,25 @@ function SaveBar({
     testId?: string;
 }) {
     return (
-        <div className="sticky bottom-0 -mx-6 mt-2 flex items-center justify-end gap-3 border-t bg-background px-6 py-3">
+        <div className="bg-background sticky bottom-0 -mx-6 mt-2 flex items-center justify-end gap-3 border-t px-6 py-3">
             <FormMessage className="mr-auto">{error}</FormMessage>
-            <span className="text-sm text-muted-foreground" aria-live="polite">
+            <span aria-live="polite" className="text-muted-foreground text-sm">
                 {dirty ? "Unsaved changes" : "All changes saved"}
             </span>
             {dirty ? (
                 <Button
+                    disabled={saving}
+                    onClick={onDiscard}
                     type="button"
                     variant="ghost"
-                    onClick={onDiscard}
-                    disabled={saving}
                 >
                     Discard
                 </Button>
             ) : null}
             <Button
-                type="submit"
-                disabled={saving || !dirty}
                 data-testid={testId}
+                disabled={saving || !dirty}
+                type="submit"
             >
                 {saving ? "Saving…" : saveLabel}
             </Button>

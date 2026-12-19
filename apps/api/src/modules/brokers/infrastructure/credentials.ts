@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { apikey, brokers, type Db, type Exec } from "@propfirmcore/db";
+import type { Db, Exec } from "@propfirmcore/db";
+import { apikey, brokers } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { err, ok, ResultAsync } from "neverthrow";
@@ -36,10 +37,12 @@ export function hashKey(key: string): string {
 export function bridgeKeysOf(
     secrets: BrokerSecrets,
     brokerId: string,
-    now = new Date(),
+    now = new Date()
 ): string[] {
     const s = secrets.get(brokerId);
-    if (!s?.bridgeKey) return [];
+    if (!s?.bridgeKey) {
+        return [];
+    }
     const keepPrevious =
         s.previousBridgeKey && s.previousUntil && s.previousUntil > now;
     return keepPrevious
@@ -49,7 +52,7 @@ export function bridgeKeysOf(
 
 export async function loadBrokerSecrets(
     db: Db,
-    into: BrokerSecrets = brokerSecrets,
+    into: BrokerSecrets = brokerSecrets
 ): Promise<BrokerSecrets> {
     const [rows, keys] = await Promise.all([
         db
@@ -81,7 +84,7 @@ export async function loadBrokerSecrets(
 export async function putIngestKey(
     tx: Exec,
     brokerId: string,
-    key: string,
+    key: string
 ): Promise<void> {
     await tx.delete(apikey).where(eq(apikey.referenceId, brokerId));
     await tx.insert(apikey).values({
@@ -111,7 +114,7 @@ async function notify(db: Db) {
 export function rotateIngestKey(
     db: Db,
     auth: Auth,
-    brokerId: string,
+    brokerId: string
 ): ResultAsync<string, "not_found"> {
     return new ResultAsync(
         (async () => {
@@ -124,13 +127,13 @@ export function rotateIngestKey(
             });
             await notify(db);
             return ok(created.key);
-        })(),
+        })()
     );
 }
 
 export function revokeIngestKey(
     db: Db,
-    brokerId: string,
+    brokerId: string
 ): ResultAsync<void, "not_found"> {
     return new ResultAsync(
         (async () => {
@@ -140,14 +143,14 @@ export function revokeIngestKey(
             await db.delete(apikey).where(eq(apikey.referenceId, brokerId));
             await notify(db);
             return ok();
-        })(),
+        })()
     );
 }
 
 export function setBridgeKey(
     db: Db,
     brokerId: string,
-    key: string | null,
+    key: string | null
 ): ResultAsync<void, "not_found"> {
     return new ResultAsync(
         db.transaction(async (tx) => {
@@ -156,7 +159,9 @@ export function setBridgeKey(
                 .from(brokers)
                 .where(eq(brokers.id, brokerId))
                 .for("update");
-            if (!current) return err("not_found" as const);
+            if (!current) {
+                return err("not_found" as const);
+            }
             // A rotation keeps the old key signing for a while; a clear drops both.
             const rotated =
                 key !== null &&
@@ -174,14 +179,14 @@ export function setBridgeKey(
                 .where(eq(brokers.id, brokerId));
             await tx.execute(sql`notify firm_config`);
             return ok();
-        }),
+        })
     );
 }
 
 /** Clear a disabled bridge: deliveries go out again. */
 export function enableBridge(
     db: Db,
-    brokerId: string,
+    brokerId: string
 ): ResultAsync<void, "not_found"> {
     return new ResultAsync(
         db.transaction(async (tx) => {
@@ -190,10 +195,12 @@ export function enableBridge(
                 .set({ bridgeFailureCount: 0, bridgeDisabledAt: null })
                 .where(eq(brokers.id, brokerId))
                 .returning({ id: brokers.id });
-            if (!rows.length) return err("not_found" as const);
+            if (!rows.length) {
+                return err("not_found" as const);
+            }
             await tx.execute(sql`notify firm_config`);
             return ok();
-        }),
+        })
     );
 }
 
@@ -218,8 +225,8 @@ export function bridgeHealth(db: Db, brokerId: string): BridgeHealth {
                 .where(
                     and(
                         eq(brokers.id, brokerId),
-                        gt(brokers.bridgeFailureCount, 0),
-                    ),
+                        gt(brokers.bridgeFailureCount, 0)
+                    )
                 );
         },
         async failed() {

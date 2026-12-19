@@ -1,5 +1,5 @@
+import type { ClientInstance } from "@propfirmcore/api-client";
 import {
-    type ClientInstance,
     createClient,
     getIngestTradingAccount,
     submitFills,
@@ -10,11 +10,12 @@ import {
     tradingAccountFromWire,
     tradingAccountWireSchema,
 } from "@propfirmcore/contracts/trading-accounts";
-import { type MockBook, nextExternalId } from "./book.ts";
+import type { MockBook } from "./book.ts";
+import { nextExternalId } from "./book.ts";
 
 export function makeIngestClient(
     baseUrl: string,
-    apiKey: string,
+    apiKey: string
 ): ClientInstance {
     return createClient({
         baseURL: `${baseUrl}/v1`,
@@ -25,14 +26,16 @@ export function makeIngestClient(
 
 export async function trySeedBook(
     client: ClientInstance,
-    id: string,
+    id: string
 ): Promise<MockBook | null> {
     const { data, error } = await getIngestTradingAccount({
         client,
         path: { id },
         throwOnError: false,
     });
-    if (error || !data) return null;
+    if (error || !data) {
+        return null;
+    }
     const wire = tradingAccountWireSchema.parse(data);
     return {
         currency: wire.currency,
@@ -45,12 +48,14 @@ export async function trySeedBook(
 
 export async function seedBooks(
     client: ClientInstance,
-    ids: string[],
+    ids: string[]
 ): Promise<Map<string, MockBook>> {
     const books = new Map<string, MockBook>();
     for (const id of ids) {
         const book = await trySeedBook(client, id);
-        if (!book) throw new Error(`seed ${id}`);
+        if (!book) {
+            throw new Error(`seed ${id}`);
+        }
         books.set(id, book);
     }
     return books;
@@ -59,9 +64,11 @@ export async function seedBooks(
 export async function postFill(
     client: ClientInstance,
     book: MockBook,
-    ts: string,
+    ts: string
 ): Promise<number> {
-    if (book.frozen) return 409;
+    if (book.frozen) {
+        return 409;
+    }
     const id = book.account.id;
     const externalId = nextExternalId(book);
     const { status } = await submitFills({
@@ -82,20 +89,22 @@ export async function postFill(
                     side: "buy",
                     ts,
                     multiplier: 100_000,
-                    tickSize: 0.00001,
+                    tickSize: 0.000_01,
                     currency: "USD",
                 },
             ],
         },
     });
-    if (status === 409) book.frozen = true;
+    if (status === 409) {
+        book.frozen = true;
+    }
     return status;
 }
 
 export async function postSnapshot(
     client: ClientInstance,
     book: MockBook,
-    ts: string,
+    ts: string
 ): Promise<number> {
     const externalId = nextExternalId(book);
     const { status } = await submitSnapshot({
@@ -112,7 +121,7 @@ export async function postSnapshot(
                     ts,
                     positions: [],
                 },
-                book.currency ?? "USD",
+                book.currency ?? "USD"
             ),
         },
     });

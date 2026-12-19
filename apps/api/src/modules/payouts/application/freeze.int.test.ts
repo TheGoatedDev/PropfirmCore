@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const ingest = { Authorization: "Bearer dev" };
@@ -14,7 +14,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body?: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -41,7 +41,7 @@ function fill(ts: string, id: string) {
         side: "buy" as const,
         ts,
         multiplier: 100_000,
-        tickSize: 0.00001,
+        tickSize: 0.000_01,
         currency: "USD",
     };
 }
@@ -58,7 +58,7 @@ async function account(id: string) {
     }>;
 }
 
-it("freeze refuses fills until approve then withdraws", {
+test("freeze refuses fills until approve then withdraws", {
     timeout: 30_000,
 }, async () => {
     const email = `fz${Date.now()}@example.com`;
@@ -75,7 +75,7 @@ it("freeze refuses fills until approve then withdraws", {
         { brokerId: "loopback" },
         {
             cookie: trader.cookie,
-        },
+        }
     );
     expect(buy.ok).toBe(true);
     const bought = (await buy.json()) as { payment: { id: string } };
@@ -90,7 +90,7 @@ it("freeze refuses fills until approve then withdraws", {
     const done = await post(
         `/payments/${bought.payment.id}/complete`,
         undefined,
-        { cookie: admin.cookie },
+        { cookie: admin.cookie }
     );
     expect(done.ok).toBe(true);
     const { tradingAccount } = (await done.json()) as {
@@ -108,7 +108,7 @@ it("freeze refuses fills until approve then withdraws", {
             ts: "2026-01-15T16:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(snap.status).toBe(202);
 
@@ -121,7 +121,7 @@ it("freeze refuses fills until approve then withdraws", {
     const fills = await post(
         `/ingest/trading-accounts/${id}/fills`,
         { fills: days.map((ts, i) => fill(ts, `fz-f-${Date.now()}-${i}`)) },
-        ingest,
+        ingest
     );
     expect(fills.status).toBe(202);
 
@@ -139,7 +139,7 @@ it("freeze refuses fills until approve then withdraws", {
             ts: "2026-01-16T16:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(fundedSnap.status).toBe(202);
 
@@ -150,7 +150,7 @@ it("freeze refuses fills until approve then withdraws", {
     const req = await post(
         `/trading-accounts/${id}/payouts`,
         { amount: 240_000 },
-        { cookie: trader.cookie },
+        { cookie: trader.cookie }
     );
     expect(req.ok).toBe(true);
     const payout = (await req.json()) as { id: string };
@@ -158,7 +158,7 @@ it("freeze refuses fills until approve then withdraws", {
     const frozen = await post(
         `/ingest/trading-accounts/${id}/fills`,
         { fills: [fill("2026-01-16T17:00:00.000Z", `fz-block-${Date.now()}`)] },
-        ingest,
+        ingest
     );
     expect(frozen.status).toBe(409);
 
@@ -172,7 +172,7 @@ it("freeze refuses fills until approve then withdraws", {
             ts: "2026-01-16T17:00:00.000Z",
             positions: [],
         },
-        ingest,
+        ingest
     );
     expect(stillSnap.status).toBe(202);
 
@@ -188,7 +188,7 @@ it("freeze refuses fills until approve then withdraws", {
     const unfrozen = await post(
         `/ingest/trading-accounts/${id}/fills`,
         { fills: [fill("2026-01-16T18:00:00.000Z", `fz-ok-${Date.now()}`)] },
-        ingest,
+        ingest
     );
     expect(unfrozen.status).toBe(202);
 });

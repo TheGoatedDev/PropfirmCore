@@ -1,35 +1,35 @@
 {
-    "name": "@propfirmcore/access",
-    "version": "0.0.0",
-    "private": true,
-    "type": "module",
-    "exports": {
-        ".": "./src/index.ts",
-        "./server": "./src/server/index.ts"
-    },
-    "imports": {
-        "#/*": "./src/*"
-    },
-    "scripts": {
-        "typecheck": "tsc --noEmit -p tsconfig.json",
-        "lint": "biome check .",
-        "test": "vitest run --config ../../vitest.config.ts --project unit --dir ."
-    },
-    "dependencies": {
-        "@propfirmcore/contracts": "workspace:*",
-        "@propfirmcore/db": "workspace:*",
-        "neverthrow": "catalog:",
-        "zod": "catalog:"
-    },
-    "devDependencies": {
-        "@types/pg": "catalog:",
-        "better-auth": "catalog:",
-        "drizzle-orm": "catalog:",
-        "pg": "catalog:",
-        "typescript": "catalog:"
-    },
-    "peerDependencies": {
-        "better-auth": "catalog:",
-        "drizzle-orm": "catalog:"
-    }
+  "name": "@propfirmcore/access",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@propfirmcore/contracts": "workspace:*",
+    "@propfirmcore/db": "workspace:*",
+    "neverthrow": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:"
+  }
 }

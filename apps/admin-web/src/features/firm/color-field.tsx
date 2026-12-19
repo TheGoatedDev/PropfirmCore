@@ -33,35 +33,35 @@ export function ColorField({
     return (
         <div className="flex items-center gap-2">
             <input
-                type="color"
                 aria-label="Pick colour"
-                value={swatch.toLowerCase()}
-                onChange={(e) => onChange(e.target.value)}
-                onBlur={onBlur}
-                className="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5"
+                className="border-input size-9 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5"
                 data-testid={testId ? `${testId}-swatch` : undefined}
+                onBlur={onBlur}
+                onChange={(e) => onChange(e.target.value)}
+                type="color"
+                value={swatch.toLowerCase()}
             />
             <Input
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                autoComplete="off"
+                className="font-mono"
+                data-testid={testId}
                 id={id}
-                value={value}
-                onChange={(e) => onChange(e.target.value.trim())}
+                maxLength={7}
                 onBlur={onBlur}
+                onChange={(e) => onChange(e.target.value.trim())}
                 placeholder={placeholder ?? "Default"}
                 spellCheck={false}
-                autoComplete="off"
-                maxLength={7}
-                className="font-mono"
-                aria-invalid={invalid || undefined}
-                aria-describedby={describedBy}
-                data-testid={testId}
+                value={value}
             />
             {value ? (
                 <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
                     aria-label="Use default"
                     onClick={() => onChange("")}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
                 >
                     <X />
                 </Button>

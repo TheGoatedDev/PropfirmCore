@@ -11,10 +11,10 @@ import {
     CardHeader,
     CardTitle,
 } from "@propfirmcore/ui/components/card";
+import type { ChartSeries } from "@propfirmcore/ui/components/chart";
 import {
     ChartCard,
     ChartLegend,
-    type ChartSeries,
     ColumnChart,
     StackedBars,
 } from "@propfirmcore/ui/components/chart";
@@ -81,7 +81,7 @@ function useOverview() {
 
 function dayLabels(days: string[]): string[] {
     return days.map((d, i) =>
-        i === days.length - 1 ? "Today" : format(parseISO(d), "MMM d"),
+        i === days.length - 1 ? "Today" : format(parseISO(d), "MMM d")
     );
 }
 
@@ -107,31 +107,31 @@ function AttentionTile({
     const idle = count === 0;
     return (
         <Link
-            to={to}
-            search={{ status } as never}
+            className="group focus-visible:ring-ring/50 rounded-xl outline-none focus-visible:ring-3"
             data-testid={testId}
-            className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            search={{ status } as never}
+            to={to}
         >
             <Card
+                className="group-hover:bg-muted/40 h-full transition-colors"
                 size="sm"
-                className="h-full transition-colors group-hover:bg-muted/40"
             >
                 <CardContent className="flex items-start gap-3">
                     <span
                         className={
                             idle
-                                ? "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-                                : "flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning-subtle text-warning"
+                                ? "bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg"
+                                : "bg-warning-subtle text-warning flex size-8 shrink-0 items-center justify-center rounded-lg"
                         }
                     >
                         {icon}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-muted-foreground text-sm">
                             {label}
                         </div>
                         <div className="text-2xl font-semibold">{count}</div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-muted-foreground text-sm">
                             {idle
                                 ? "Nothing waiting"
                                 : `${formatAmount(fromMinor(amount, currency))} ${currency}`}
@@ -139,7 +139,7 @@ function AttentionTile({
                     </div>
                     <ArrowRight
                         aria-hidden
-                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                        className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5"
                     />
                 </CardContent>
             </Card>
@@ -160,9 +160,9 @@ function Kpi({
 }) {
     return (
         <div className="space-y-1" data-testid={testId}>
-            <div className="text-sm text-muted-foreground">{label}</div>
+            <div className="text-muted-foreground text-sm">{label}</div>
             <div className="text-3xl font-semibold tracking-tight">{value}</div>
-            <div className="text-sm text-muted-foreground">{detail}</div>
+            <div className="text-muted-foreground text-sm">{detail}</div>
         </div>
     );
 }
@@ -170,7 +170,9 @@ function Kpi({
 // The overview needs tradingAccount:list; other Staff get a pointer instead.
 export function Overview() {
     const can = useCan();
-    if (can("tradingAccount", "list")) return <AdminHome />;
+    if (can("tradingAccount", "list")) {
+        return <AdminHome />;
+    }
     return (
         <div data-testid="home-heading">
             <EmptyNote>Pick a section from the menu.</EmptyNote>
@@ -193,7 +195,7 @@ function AdminHome() {
                 <EmptyNote>
                     {errorMessage(
                         overview.error,
-                        "Could not load the overview",
+                        "Could not load the overview"
                     )}
                 </EmptyNote>
             </div>
@@ -204,7 +206,7 @@ function AdminHome() {
     const currency =
         o?.currency ?? (firm.data?.checkout.currency ?? "USD").toUpperCase();
     const names = new Map(
-        (firm.data?.products ?? []).map((p) => [p.id, p.name]),
+        (firm.data?.products ?? []).map((p) => [p.id, p.name])
     );
     const decided = o ? o.accounts.passed + o.accounts.failed : 0;
     const labels = o ? dayLabels(o.days) : [];
@@ -216,39 +218,39 @@ function AdminHome() {
             data-testid="home-heading"
         >
             <section aria-labelledby="attention" className="space-y-3">
-                <h2 id="attention" className="text-base font-medium">
+                <h2 className="text-base font-medium" id="attention">
                     Needs attention
                 </h2>
                 <div className="grid gap-3 md:grid-cols-3">
                     <AttentionTile
-                        to="/payments"
-                        status="pending"
+                        amount={o?.payments.pending.amount ?? 0}
+                        count={o?.payments.pending.count ?? 0}
+                        currency={currency}
                         icon={<Clock className="size-4" />}
                         label="Payments to complete"
-                        count={o?.payments.pending.count ?? 0}
-                        amount={o?.payments.pending.amount ?? 0}
-                        currency={currency}
+                        status="pending"
                         testId="attention-payments"
+                        to="/payments"
                     />
                     <AttentionTile
-                        to="/payouts"
-                        status="pending"
+                        amount={o?.payouts.pending.amount ?? 0}
+                        count={o?.payouts.pending.count ?? 0}
+                        currency={currency}
                         icon={<Clock className="size-4" />}
                         label="Payouts to review"
-                        count={o?.payouts.pending.count ?? 0}
-                        amount={o?.payouts.pending.amount ?? 0}
-                        currency={currency}
+                        status="pending"
                         testId="attention-payouts-pending"
+                        to="/payouts"
                     />
                     <AttentionTile
-                        to="/payouts"
-                        status="approved"
+                        amount={o?.payouts.approved.amount ?? 0}
+                        count={o?.payouts.approved.count ?? 0}
+                        currency={currency}
                         icon={<Banknote className="size-4" />}
                         label="Approved, not yet paid"
-                        count={o?.payouts.approved.count ?? 0}
-                        amount={o?.payouts.approved.amount ?? 0}
-                        currency={currency}
+                        status="approved"
                         testId="attention-payouts-approved"
+                        to="/payouts"
                     />
                 </div>
             </section>
@@ -256,68 +258,65 @@ function AdminHome() {
             <Card>
                 <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     <Kpi
-                        testId="accounts-count"
-                        label="Active trading accounts"
-                        value={
-                            o ? o.accounts.active.toLocaleString("en-US") : "–"
-                        }
                         detail={
                             o
                                 ? `${(o.accounts.active + decided).toLocaleString("en-US")} opened in total`
                                 : " "
                         }
+                        label="Active trading accounts"
+                        testId="accounts-count"
+                        value={
+                            o ? o.accounts.active.toLocaleString("en-US") : "–"
+                        }
                     />
                     <Kpi
-                        label="Pass rate"
-                        value={
-                            o && decided
-                                ? formatPercent(
-                                      Math.round(
-                                          (o.accounts.passed / decided) * 1000,
-                                      ) / 1000,
-                                  )
-                                : "–"
-                        }
                         detail={
                             o
                                 ? `${o.accounts.passed} passed, ${o.accounts.failed} failed`
                                 : " "
                         }
+                        label="Pass rate"
+                        value={
+                            o && decided
+                                ? formatPercent(
+                                      Math.round(
+                                          (o.accounts.passed / decided) * 1000
+                                      ) / 1000
+                                  )
+                                : "–"
+                        }
                     />
                     <Kpi
+                        detail={
+                            o
+                                ? `${currency} from ${o.payments.paid.count.toLocaleString("en-US")} ${o.payments.paid.count === 1 ? "payment" : "payments"}`
+                                : " "
+                        }
                         label="Fees collected"
                         value={
                             o
                                 ? formatAmount(
                                       fromMinor(
                                           o.payments.paid.amount,
-                                          currency,
-                                      ),
+                                          currency
+                                      )
                                   )
                                 : "–"
-                        }
-                        detail={
-                            o
-                                ? `${currency} from ${o.payments.paid.count.toLocaleString("en-US")} ${o.payments.paid.count === 1 ? "payment" : "payments"}`
-                                : " "
                         }
                     />
                     <Kpi
-                        label="Paid out"
-                        value={
-                            o
-                                ? formatAmount(
-                                      fromMinor(
-                                          o.payouts.paid.amount,
-                                          currency,
-                                      ),
-                                  )
-                                : "–"
-                        }
                         detail={
                             o
                                 ? `${currency} across ${o.payouts.paid.count} ${o.payouts.paid.count === 1 ? "payout" : "payouts"}`
                                 : " "
+                        }
+                        label="Paid out"
+                        value={
+                            o
+                                ? formatAmount(
+                                      fromMinor(o.payouts.paid.amount, currency)
+                                  )
+                                : "–"
                         }
                     />
                 </CardContent>
@@ -326,12 +325,11 @@ function AdminHome() {
             {o ? (
                 <div className="grid gap-4 lg:grid-cols-2">
                     <ChartCard
-                        title="Fills per day"
-                        description="Executions reported by brokers, last 14 days."
                         chart={
                             <ColumnChart
-                                title="Fills per day"
                                 categories={o.days}
+                                data={{ fills: o.fills }}
+                                emphasizeLast
                                 labels={labels}
                                 series={[
                                     {
@@ -340,22 +338,22 @@ function AdminHome() {
                                         color: "var(--chart-ink)",
                                     },
                                 ]}
-                                data={{ fills: o.fills }}
-                                emphasizeLast
+                                title="Fills per day"
                             />
                         }
+                        description="Executions reported by brokers, last 14 days."
                         table={{
                             columns: ["Day", "Fills"],
                             rows: o.days.map((d, i) => [d, o.fills[i]]),
                         }}
+                        title="Fills per day"
                     />
                     <ChartCard
-                        title="Sign-ups per day"
-                        description="New user accounts, last 14 days."
                         chart={
                             <ColumnChart
-                                title="Sign-ups per day"
                                 categories={o.days}
+                                data={{ signups: o.signups }}
+                                emphasizeLast
                                 labels={labels}
                                 series={[
                                     {
@@ -364,19 +362,17 @@ function AdminHome() {
                                         color: "var(--chart-ink)",
                                     },
                                 ]}
-                                data={{ signups: o.signups }}
-                                emphasizeLast
+                                title="Sign-ups per day"
                             />
                         }
+                        description="New user accounts, last 14 days."
                         table={{
                             columns: ["Day", "Sign-ups"],
                             rows: o.days.map((d, i) => [d, o.signups[i]]),
                         }}
+                        title="Sign-ups per day"
                     />
                     <ChartCard
-                        title="Breaches per day"
-                        description="Optional-rule breaches, last 14 days. Warnings count toward max warnings; flags are for admins only."
-                        legend={<ChartLegend series={breachSeries} />}
                         chart={
                             o.breaches.warn.every((n) => n === 0) &&
                             o.breaches.flag.every((n) => n === 0) ? (
@@ -385,14 +381,16 @@ function AdminHome() {
                                 </EmptyNote>
                             ) : (
                                 <ColumnChart
-                                    title="Breaches per day"
                                     categories={o.days}
+                                    data={o.breaches}
                                     labels={labels}
                                     series={breachSeries}
-                                    data={o.breaches}
+                                    title="Breaches per day"
                                 />
                             )
                         }
+                        description="Optional-rule breaches, last 14 days. Warnings count toward max warnings; flags are for admins only."
+                        legend={<ChartLegend series={breachSeries} />}
                         table={{
                             columns: ["Day", "Warnings", "Flags"],
                             rows: o.days.map((d, i) => [
@@ -401,25 +399,19 @@ function AdminHome() {
                                 o.breaches.flag[i],
                             ]),
                         }}
+                        title="Breaches per day"
                     />
                     <ChartCard
-                        title="Trading accounts by product"
-                        description="Every account opened, by where it stands now."
-                        legend={<ChartLegend series={accountSeries} />}
                         chart={
                             o.accounts.byProduct.length ? (
                                 <StackedBars
-                                    title="Trading accounts by product"
-                                    series={accountSeries}
                                     rows={[...o.accounts.byProduct]
                                         .sort(
                                             (a, b) =>
                                                 b.active +
                                                 b.passed +
                                                 b.failed -
-                                                (a.active +
-                                                    a.passed +
-                                                    a.failed),
+                                                (a.active + a.passed + a.failed)
                                         )
                                         .map((p) => ({
                                             key: p.productId,
@@ -432,11 +424,15 @@ function AdminHome() {
                                                 failed: p.failed,
                                             },
                                         }))}
+                                    series={accountSeries}
+                                    title="Trading accounts by product"
                                 />
                             ) : (
                                 <EmptyNote>No trading accounts yet.</EmptyNote>
                             )
                         }
+                        description="Every account opened, by where it stands now."
+                        legend={<ChartLegend series={accountSeries} />}
                         table={{
                             columns: ["Product", "Passed", "Active", "Failed"],
                             rows: o.accounts.byProduct.map((p) => [
@@ -446,6 +442,7 @@ function AdminHome() {
                                 p.failed,
                             ]),
                         }}
+                        title="Trading accounts by product"
                     />
                 </div>
             ) : (

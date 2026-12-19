@@ -4,7 +4,8 @@ import { createDb } from "@propfirmcore/db";
 import { onShutdown } from "@propfirmcore/telemetry";
 import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
-import { createAppContainer, type FirmHolder } from "@/container.ts";
+import type { FirmHolder } from "@/container.ts";
+import { createAppContainer } from "@/container.ts";
 import { bootstrapAdmin } from "@/modules/auth/index.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
@@ -27,7 +28,7 @@ const container = createAppContainer().register({
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
             trustedOrigins: env.CORS_ORIGINS,
-        }),
+        })
     ).singleton(),
     publish: asValue(natsPublish(nc)),
     corsOrigins: asValue(env.CORS_ORIGINS),
@@ -54,7 +55,7 @@ const unlistenFirm = await listen("firm_config", () =>
     reloadJob("firm_reload", async () => {
         firmHolder.current = await loadLiveFirm(db);
         await loadBrokerSecrets(db, secrets);
-    }),
+    })
 );
 
 const app = createApp(container);

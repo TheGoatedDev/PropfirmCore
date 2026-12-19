@@ -53,7 +53,9 @@ type Product = {
 // The terms a trader weighs before buying, from the first phase.
 function productTerms(p: Product): [string, string][] {
     const first = p.phases[0];
-    if (!first) return [];
+    if (!first) {
+        return [];
+    }
     const terms: [string, string][] = [
         ["Fee", first.fee === undefined ? "—" : formatAmount(first.fee)],
         ["Balance", formatAmount(first.balance)],
@@ -62,7 +64,9 @@ function productTerms(p: Product): [string, string][] {
         ["Daily drawdown", formatPercent(first.ruleset.dailyDrawdown)],
         ["Min trading days", String(first.ruleset.minTradingDays)],
     ];
-    if (p.payout) terms.push(["Payout split", formatPercent(p.payout.split)]);
+    if (p.payout) {
+        terms.push(["Payout split", formatPercent(p.payout.split)]);
+    }
     return terms;
 }
 
@@ -85,13 +89,12 @@ export function ProductCatalog() {
     });
 
     const buy = useMutation({
-        mutationFn: async (input: { id: string; brokerId: string }) => {
-            return buyProduct({
+        mutationFn: async (input: { id: string; brokerId: string }) =>
+            buyProduct({
                 path: { id: input.id },
                 headers: idempotent(),
                 body: { brokerId: input.brokerId },
-            });
-        },
+            }),
         onSuccess: async (data) => {
             if (data && "payment" in data && data.payment?.id) {
                 setPaymentId(data.payment.id);
@@ -130,17 +133,17 @@ export function ProductCatalog() {
                         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
                             <div className="min-w-0 space-y-1">
                                 <CardTitle>{p.name}</CardTitle>
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-muted-foreground text-sm">
                                     {p.phases.map((ph) => ph.name).join(" → ")}
                                 </p>
                             </div>
                             <BuyForm
-                                productId={p.id}
                                 brokers={p.brokers}
                                 onBuy={(brokerId) => {
                                     setError(null);
                                     buy.mutate({ id: p.id, brokerId });
                                 }}
+                                productId={p.id}
                             />
                         </CardHeader>
                         <CardContent>
@@ -189,7 +192,7 @@ function BuyForm({
                     render={({ field }) => (
                         <select
                             aria-label="Broker"
-                            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+                            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-8 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
                             {...field}
                         >
                             {brokers.map((b) => (
@@ -200,7 +203,7 @@ function BuyForm({
                         </select>
                     )}
                 />
-                <Button type="submit" data-testid={`product-buy-${productId}`}>
+                <Button data-testid={`product-buy-${productId}`} type="submit">
                     Buy
                 </Button>
             </form>

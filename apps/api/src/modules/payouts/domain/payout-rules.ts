@@ -30,9 +30,11 @@ export function availableFor(
     account: TradingAccount,
     firm: FirmConfig,
     open: Payout[],
-    exceptId?: string,
+    exceptId?: string
 ) {
     const spec = productPayout(firm, account.productId);
-    if (!spec) return 0;
+    if (!spec) {
+        return 0;
+    }
     return availablePayout(account, spec.split, reservedAmount(open, exceptId));
 }

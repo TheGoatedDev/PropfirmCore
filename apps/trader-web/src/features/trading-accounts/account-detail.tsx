@@ -17,10 +17,8 @@ import {
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
-import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
 import { Button } from "@propfirmcore/ui/components/button";
 import {
     Card,
@@ -104,7 +102,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountFills({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const snapshots = useQuery({
@@ -115,7 +113,7 @@ export function AccountDetail({ id }: { id: string }) {
                     listTradingAccountSnapshots({
                         path: { id },
                         query: { limit: 200, cursor },
-                    }),
+                    })
                 // Money is minor units on the wire; display works in major.
             ).then((rows) => rows.map(snapshotFromWire)),
     });
@@ -126,7 +124,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountPayouts({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const warnings = useQuery({
@@ -136,7 +134,7 @@ export function AccountDetail({ id }: { id: string }) {
                 listTradingAccountBreaches({
                     path: { id },
                     query: { limit: 200, cursor },
-                }),
+                })
             ),
     });
     const products = useQuery({
@@ -180,16 +178,18 @@ export function AccountDetail({ id }: { id: string }) {
 
     // ISO timestamps sort lexically; newest first.
     const recentFills = [...(fills.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
     const recentSnapshots = [...(snapshots.data ?? [])].sort((a, b) =>
-        b.ts.localeCompare(a.ts),
+        b.ts.localeCompare(a.ts)
     );
 
     if (account.isError) {
         return <EmptyNote>Trading account not found.</EmptyNote>;
     }
-    if (!account.data) return <EmptyNote>Loading…</EmptyNote>;
+    if (!account.data) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
 
     const acc = account.data;
     const product = products.data?.find((p) => p.id === acc.productId);
@@ -205,7 +205,9 @@ export function AccountDetail({ id }: { id: string }) {
         ["Daily drawdown", formatPercent(acc.ruleset.dailyDrawdown)],
         ["Min trading days", String(acc.ruleset.minTradingDays)],
     ];
-    if (max !== undefined) rules.push(["Max warnings", String(max)]);
+    if (max !== undefined) {
+        rules.push(["Max warnings", String(max)]);
+    }
 
     function submitPayout(input: z.output<typeof requestPayoutFormSchema>) {
         setError(null);
@@ -253,7 +255,7 @@ export function AccountDetail({ id }: { id: string }) {
             </PageSection>
             <PageSection title="Warnings">
                 <p
-                    className="text-sm text-muted-foreground"
+                    className="text-muted-foreground text-sm"
                     data-testid="account-warnings-count"
                 >
                     {max === undefined
@@ -272,8 +274,8 @@ export function AccountDetail({ id }: { id: string }) {
                         <TableBody>
                             {warned.map((w, i) => (
                                 <TableRow
-                                    key={`${w.phaseIndex}-${w.ruleId}-${w.subjectId}`}
                                     data-testid={`account-warning-${i}`}
+                                    key={`${w.phaseIndex}-${w.ruleId}-${w.subjectId}`}
                                 >
                                     <TableCell>
                                         {ruleLabels[w.ruleId] ??
@@ -306,13 +308,13 @@ export function AccountDetail({ id }: { id: string }) {
                                             Payout amount
                                         </FormLabel>
                                         <Input
-                                            id="amount"
-                                            type="number"
-                                            min="0"
-                                            step="any"
                                             aria-invalid={
                                                 fieldState.invalid || undefined
                                             }
+                                            id="amount"
+                                            min="0"
+                                            step="any"
+                                            type="number"
                                             {...field}
                                             value={String(field.value ?? "")}
                                         />
@@ -323,8 +325,8 @@ export function AccountDetail({ id }: { id: string }) {
                                 )}
                             />
                             <Button
-                                type="submit"
                                 disabled={requestPayout.isPending}
+                                type="submit"
                             >
                                 Request
                             </Button>
@@ -350,7 +352,7 @@ export function AccountDetail({ id }: { id: string }) {
                                     <TableCell>{p.id}</TableCell>
                                     <TableCell className="text-right">
                                         {formatAmount(
-                                            fromMinor(p.amount, p.currency),
+                                            fromMinor(p.amount, p.currency)
                                         )}
                                     </TableCell>
                                     <TableCell>

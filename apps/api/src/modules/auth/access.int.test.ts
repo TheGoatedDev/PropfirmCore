@@ -1,6 +1,6 @@
 import { createDb, user } from "@propfirmcore/db";
 import { and, eq } from "drizzle-orm";
-import { afterAll, expect, inject, it } from "vitest";
+import { afterAll, expect, inject, it as test } from "vitest";
 import { createAuth } from "@/shared/auth.ts";
 import { bootstrapAdmin } from "./bootstrap-admin.ts";
 
@@ -19,7 +19,7 @@ function cookie(res: Response): string {
 async function post(
     path: string,
     body: unknown,
-    headers: Record<string, string> = {},
+    headers: Record<string, string> = {}
 ): Promise<Response> {
     return fetch(`${base}${path}`, {
         method: "POST",
@@ -48,7 +48,7 @@ async function me(session: string) {
     return (await res.json()) as { id: string; role: string };
 }
 
-it("serves no Better Auth admin routes", async () => {
+test("serves no Better Auth admin routes", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const res = await fetch(`${base}/auth/admin/list-users`, {
         headers: {
@@ -60,7 +60,7 @@ it("serves no Better Auth admin routes", async () => {
     expect(res.status).toBe(404);
 });
 
-it("sign-up cannot pick a Role", async () => {
+test("sign-up cannot pick a Role", async () => {
     const email = `self${Date.now()}@example.com`;
     const res = await post("/auth/sign-up/email", {
         name: "Self",
@@ -75,13 +75,13 @@ it("sign-up cannot pick a Role", async () => {
     }
 });
 
-it("staff-created users sign in; banned users cannot", async () => {
+test("staff-created users sign in; banned users cannot", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const email = `staff${Date.now()}@example.com`;
     const created = await post(
         "/users",
         { email, name: "Staff", password: "password12", role: "admin" },
-        { cookie: admin },
+        { cookie: admin }
     );
     expect(created.ok).toBe(true);
     const { id } = (await created.json()) as { id: string };
@@ -96,11 +96,11 @@ it("staff-created users sign in; banned users cannot", async () => {
     const refused = await signIn(email, "password12");
     expect(refused.status).toBe(403);
     expect(((await refused.json()) as { code: string }).code).toBe(
-        "banned_user",
+        "banned_user"
     );
 });
 
-it("bootstrap restores an Admin when none is unbanned", async () => {
+test("bootstrap restores an Admin when none is unbanned", async () => {
     const auth = createAuth(db, {
         secret: "change-me-to-a-long-random-string",
         baseURL: base,
@@ -128,7 +128,7 @@ it("bootstrap restores an Admin when none is unbanned", async () => {
     }
 });
 
-it("bootstrap never promotes a non-Admin who owns the email", async () => {
+test("bootstrap never promotes a non-Admin who owns the email", async () => {
     const auth = createAuth(db, {
         secret: "change-me-to-a-long-random-string",
         baseURL: base,
@@ -141,7 +141,7 @@ it("bootstrap never promotes a non-Admin who owns the email", async () => {
                 email: squatter,
                 password: "password12",
             })
-        ).ok,
+        ).ok
     ).toBe(true);
     const before = await db
         .select({ id: user.id })
@@ -151,7 +151,7 @@ it("bootstrap never promotes a non-Admin who owns the email", async () => {
 
     try {
         await expect(
-            bootstrapAdmin(db, auth, { email: squatter, password: "x" }),
+            bootstrapAdmin(db, auth, { email: squatter, password: "x" })
         ).rejects.toThrow();
         const [row] = await db
             .select({ role: user.role })
@@ -165,7 +165,7 @@ it("bootstrap never promotes a non-Admin who owns the email", async () => {
     }
 });
 
-it("/auth/me lists the caller's Permissions", async () => {
+test("/auth/me lists the caller's Permissions", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const adminMe = (await (
         await fetch(`${base}/auth/me`, {
@@ -195,7 +195,7 @@ it("/auth/me lists the caller's Permissions", async () => {
     expect(traderMe.permissions).toEqual({});
 });
 
-it("racing creates with one email give one 201 and 409s", async () => {
+test("racing creates with one email give one 201 and 409s", async () => {
     const admin = cookie(await signIn("admin@example.com", "changeme"));
     const email = `race${Date.now()}@example.com`;
     const body = {
@@ -206,14 +206,14 @@ it("racing creates with one email give one 201 and 409s", async () => {
     };
     const statuses = await Promise.all(
         Array.from({ length: 5 }, () =>
-            post("/users", body, { cookie: admin }).then((r) => r.status),
-        ),
+            post("/users", body, { cookie: admin }).then((r) => r.status)
+        )
     );
     expect(statuses.sort()).toEqual([201, 409, 409, 409, 409]);
     expect((await signIn(email, "password12")).ok).toBe(true);
 });
 
-it("two processes bootstrapping at once both start", async () => {
+test("two processes bootstrapping at once both start", async () => {
     const auth = createAuth(db, {
         secret: "change-me-to-a-long-random-string",
         baseURL: base,

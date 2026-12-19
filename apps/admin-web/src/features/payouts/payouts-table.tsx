@@ -10,18 +10,20 @@ import {
 } from "@propfirmcore/api-client";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
-    type PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -71,7 +73,7 @@ export function PayoutsTable() {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const pagination: PaginationState = { pageIndex: page, pageSize };
     const columnFilters: ColumnFiltersState = status
@@ -82,7 +84,7 @@ export function PayoutsTable() {
         queryKey: listPayoutsQueryKey(),
         queryFn: () =>
             fetchAll((cursor) =>
-                listPayouts({ query: { limit: 200, cursor } }),
+                listPayouts({ query: { limit: 200, cursor } })
             ),
     });
     const act = useMutation({
@@ -104,7 +106,7 @@ export function PayoutsTable() {
                     ? "Payout approved"
                     : action === "reject"
                       ? "Payout rejected"
-                      : "Payout paid",
+                      : "Payout paid"
             );
             await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
@@ -114,7 +116,9 @@ export function PayoutsTable() {
     const rows = useMemo(() => {
         const needle = q.trim().toLowerCase();
         return (payouts.data ?? []).filter((p) => {
-            if (status && p.status !== status) return false;
+            if (status && p.status !== status) {
+                return false;
+            }
             if (
                 needle &&
                 !p.id.toLowerCase().includes(needle) &&
@@ -128,7 +132,7 @@ export function PayoutsTable() {
 
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
-        pagination.pageIndex * pagination.pageSize + pagination.pageSize,
+        pagination.pageIndex * pagination.pageSize + pagination.pageSize
     );
 
     function run(id: string, action: "approve" | "reject" | "pay") {
@@ -138,6 +142,7 @@ export function PayoutsTable() {
 
     return (
         <DataTable
+            columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("id", { header: "ID", enableSorting: false }),
                 col.accessor("tradingAccountId", {
@@ -154,8 +159,8 @@ export function PayoutsTable() {
                             {formatAmount(
                                 fromMinor(
                                     row.original.amount,
-                                    row.original.currency,
-                                ),
+                                    row.original.currency
+                                )
                             )}
                         </span>
                     ),
@@ -189,24 +194,9 @@ export function PayoutsTable() {
                 }),
             ])}
             data={pageRows}
-            total={rows.length}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
+            empty="No payouts."
             filter={q}
-            onFilterChange={(v) => {
-                void setSearch({ q: v, page: 0 });
-            }}
-            placeholder="Search by payout or account ID…"
-            columnFilters={columnFilters}
+            loading={payouts.isFetching || act.isPending}
             onColumnFiltersChange={(updater) => {
                 const next =
                     typeof updater === "function"
@@ -218,8 +208,21 @@ export function PayoutsTable() {
                     page: 0,
                 });
             }}
-            loading={payouts.isFetching || act.isPending}
-            empty="No payouts."
+            onFilterChange={(v) => {
+                void setSearch({ q: v, page: 0 });
+            }}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            pagination={pagination}
+            placeholder="Search by payout or account ID…"
             rowActions={(row) => [
                 {
                     label: "Inspect account",
@@ -264,10 +267,13 @@ export function PayoutsTable() {
                             confirmLabel: "Reject payout",
                             variant: "destructive",
                         });
-                        if (ok) run(row.id, "reject");
+                        if (ok) {
+                            run(row.id, "reject");
+                        }
                     },
                 },
             ]}
+            total={rows.length}
         />
     );
 }

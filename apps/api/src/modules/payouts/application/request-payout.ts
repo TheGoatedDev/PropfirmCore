@@ -1,16 +1,19 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Payout } from "@propfirmcore/contracts/payouts";
-import { type Db, payouts } from "@propfirmcore/db";
+import type { Db } from "@propfirmcore/db";
+import { payouts } from "@propfirmcore/db";
 import { onFundedPhase } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksCash, kycVerifiedOf } from "@/modules/kyc/index.ts";
+import type {
+    PayoutDone,
+    PayoutError,
+} from "@/modules/payouts/domain/payout-rules.ts";
 import {
     availableFor,
-    type PayoutDone,
-    type PayoutError,
     productPayout,
 } from "@/modules/payouts/domain/payout-rules.ts";
 import {
@@ -22,19 +25,22 @@ export function requestPayout(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    input: { userId: string; tradingAccountId: string; amount: number },
+    input: { userId: string; tradingAccountId: string; amount: number }
 ): ResultAsync<PayoutDone, PayoutError> {
     return new ResultAsync(
         db.transaction(async (tx) => {
             const account = await loadAccount(tx, input.tradingAccountId, true);
-            if (!account) return err("not_found" as const);
-            if (account.userId !== input.userId)
+            if (!account) {
+                return err("not_found" as const);
+            }
+            if (account.userId !== input.userId) {
                 return err("forbidden" as const);
+            }
             if (kycBlocksCash(firm, await kycVerifiedOf(tx, input.userId))) {
                 return err("kyc_required" as const);
             }
             const product = firm.products.find(
-                (p) => p.id === account.productId,
+                (p) => p.id === account.productId
             );
             if (
                 !product ||
@@ -44,14 +50,19 @@ export function requestPayout(
                 return err("not_funded" as const);
             }
             const spec = productPayout(firm, account.productId);
-            if (!spec) return err("not_funded" as const);
+            if (!spec) {
+                return err("not_funded" as const);
+            }
             const open = await loadOpen(tx, account.id);
             const available = availableFor(account, firm, open);
-            if (input.amount > available)
+            if (input.amount > available) {
                 return err("amount_too_high" as const);
+            }
             if (spec.mode === "freezeUntilApproved") {
                 const bridge = bridgeOf(account.brokerId);
-                if (!bridge) return err("unknown_bridge" as const);
+                if (!bridge) {
+                    return err("unknown_bridge" as const);
+                }
                 try {
                     await bridge.freeze(account);
                 } catch (cause) {
@@ -76,6 +87,6 @@ export function requestPayout(
                 "app.payout.status": payout.status,
             });
             return ok({ payout, tradingAccount: account });
-        }),
+        })
     );
 }

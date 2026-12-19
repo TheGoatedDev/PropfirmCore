@@ -10,7 +10,7 @@ export function kycBlocksCash(firm: FirmConfig, verified: boolean): boolean {
 
 export function kycBlocksFundedEntry(
     firm: FirmConfig,
-    verified: boolean,
+    verified: boolean
 ): boolean {
     return (
         firm.modules.kyc.enabled &&
@@ -22,7 +22,7 @@ export function kycBlocksFundedEntry(
 export function kycBlocksInstantFunded(
     firm: FirmConfig,
     verified: boolean,
-    product: Product,
+    product: Product
 ): boolean {
     return (
         kycBlocksFundedEntry(firm, verified) &&
@@ -39,7 +39,7 @@ export function kycForMe(firm: FirmConfig): {
 
 export async function kycVerifiedOf(
     db: Exec,
-    userId: string,
+    userId: string
 ): Promise<boolean> {
     const rows = await db
         .select({ kycVerified: user.kycVerified })
@@ -52,13 +52,13 @@ export async function kycVerifiedOf(
 export function setKycVerified(
     db: Exec,
     userId: string,
-    verified: boolean,
+    verified: boolean
 ): ResultAsync<void, "not_found"> {
     return ResultAsync.fromSafePromise(
         db
             .update(user)
             .set({ kycVerified: verified })
             .where(eq(user.id, userId))
-            .returning({ id: user.id }),
+            .returning({ id: user.id })
     ).andThen((rows) => (rows.length > 0 ? ok() : err("not_found")));
 }

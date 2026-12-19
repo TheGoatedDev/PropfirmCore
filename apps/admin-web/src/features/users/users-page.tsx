@@ -84,13 +84,13 @@ export function UsersPage() {
                                                 Email
                                             </FormLabel>
                                             <Input
-                                                id="user-email"
-                                                type="email"
-                                                data-testid="user-create-email"
                                                 aria-invalid={
                                                     fieldState.invalid ||
                                                     undefined
                                                 }
+                                                data-testid="user-create-email"
+                                                id="user-email"
+                                                type="email"
                                                 {...field}
                                             />
                                             <FormMessage>
@@ -108,12 +108,12 @@ export function UsersPage() {
                                                 Name
                                             </FormLabel>
                                             <Input
-                                                id="user-name"
-                                                data-testid="user-create-name"
                                                 aria-invalid={
                                                     fieldState.invalid ||
                                                     undefined
                                                 }
+                                                data-testid="user-create-name"
+                                                id="user-name"
                                                 {...field}
                                             />
                                             <FormMessage>
@@ -131,13 +131,13 @@ export function UsersPage() {
                                                 Password
                                             </FormLabel>
                                             <Input
-                                                id="user-password"
-                                                type="password"
-                                                data-testid="user-create-password"
                                                 aria-invalid={
                                                     fieldState.invalid ||
                                                     undefined
                                                 }
+                                                data-testid="user-create-password"
+                                                id="user-password"
+                                                type="password"
                                                 {...field}
                                             />
                                             <FormMessage>
@@ -155,9 +155,9 @@ export function UsersPage() {
                                                 Role
                                             </FormLabel>
                                             <select
-                                                id="user-role"
                                                 className={selectClass}
                                                 data-testid="user-create-role"
+                                                id="user-role"
                                                 {...field}
                                             >
                                                 {assignable.map((name) => (
@@ -174,8 +174,8 @@ export function UsersPage() {
                                 />
                                 <div className="sm:col-span-2">
                                     <Button
-                                        type="submit"
                                         data-testid="user-create-submit"
+                                        type="submit"
                                     >
                                         Save
                                     </Button>
@@ -186,12 +186,11 @@ export function UsersPage() {
                 </Card>
             ) : null}
             <UsersTable
-                meId={me.id}
                 actions={
                     can("user", "create") && (
                         <Button
-                            data-testid="user-create"
                             aria-expanded={creating}
+                            data-testid="user-create"
                             onClick={() => setCreating((v) => !v)}
                         >
                             <Plus />
@@ -199,6 +198,7 @@ export function UsersPage() {
                         </Button>
                     )
                 }
+                meId={me.id}
             />
         </section>
     );

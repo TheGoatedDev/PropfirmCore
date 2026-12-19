@@ -7,7 +7,6 @@ import {
     fromMinor,
     minorUnitsSchema,
     offsetPageSchema,
-    sortSchema,
     toMinor,
 } from "#/shared/index.ts";
 
@@ -31,7 +30,7 @@ export const tradingAccountSchema = z.object({
         z.object({
             day: z.string().min(1),
             pnl: z.number(),
-        }),
+        })
     ),
     ruleset: rulesetSchema,
     brokerId: z.string().min(1),
@@ -57,13 +56,13 @@ export const tradingAccountWireSchema = tradingAccountSchema.extend({
         z.object({
             day: z.iso.date(),
             pnl: minorUnitsSchema,
-        }),
+        })
     ),
     currency: currencyCodeSchema,
 });
 
 export const userTradingAccountListSchema = cursorPageSchema(
-    tradingAccountWireSchema,
+    tradingAccountWireSchema
 );
 
 export const tradingAccountOutSchema = tradingAccountWireSchema.extend({
@@ -71,7 +70,7 @@ export const tradingAccountOutSchema = tradingAccountWireSchema.extend({
 });
 
 export const tradingAccountListSchema = offsetPageSchema(
-    tradingAccountOutSchema,
+    tradingAccountOutSchema
 );
 
 export const ruleBreachSchema = z.object({
@@ -104,7 +103,7 @@ export type TradingAccountWire = z.infer<typeof tradingAccountWireSchema>;
 /** Domain account (major units) to the wire, in the firm currency. */
 export function tradingAccountToWire<T extends TradingAccount>(
     account: T,
-    currency: string,
+    currency: string
 ): Omit<T, "tradingDayKey"> & {
     tradingDayKey: string | null;
     currency: string;
@@ -129,7 +128,7 @@ export function tradingAccountToWire<T extends TradingAccount>(
 
 /** Wire account (minor units) back to major units for display or a book. */
 export function tradingAccountFromWire<T extends TradingAccountWire>(
-    wire: T,
+    wire: T
 ): Omit<T, "tradingDayKey"> & { tradingDayKey: string } {
     const major = (n: number) => fromMinor(n, wire.currency);
     return {

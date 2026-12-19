@@ -14,7 +14,7 @@ process.env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT ??= "2048";
 
 const exporting = Boolean(
     process.env.OTEL_EXPORTER_OTLP_ENDPOINT ||
-        process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
+        process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
 );
 
 // Built JS, CSS and the favicon: no event (Caddy can log them if needed).

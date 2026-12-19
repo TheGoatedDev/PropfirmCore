@@ -14,7 +14,7 @@ test("theme toggle sets html class", async ({ page }) => {
     await page.getByTestId("theme-dark").click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     expect(
-        await page.evaluate(() => localStorage.getItem("vite-ui-theme")),
+        await page.evaluate(() => localStorage.getItem("vite-ui-theme"))
     ).toBe("dark");
 
     await page.getByTestId("theme-toggle").click();

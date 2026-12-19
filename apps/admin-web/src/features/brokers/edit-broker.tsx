@@ -22,7 +22,7 @@ export function EditBroker({ id }: { id: string }) {
                 return {
                     ...current,
                     brokers: current.brokers.map((b) =>
-                        b.id === id ? { ...broker, id } : b,
+                        b.id === id ? { ...broker, id } : b
                     ),
                 };
             }),
@@ -33,7 +33,9 @@ export function EditBroker({ id }: { id: string }) {
         onError: (err) => setError(errorMessage(err, "Save failed")),
     });
 
-    if (firm.isPending) return <EmptyNote>Loading…</EmptyNote>;
+    if (firm.isPending) {
+        return <EmptyNote>Loading…</EmptyNote>;
+    }
     if (firm.isError || !firm.data) {
         return (
             <EmptyNote>
@@ -42,14 +44,16 @@ export function EditBroker({ id }: { id: string }) {
         );
     }
     const broker = firm.data.brokers.find((b) => b.id === id);
-    if (!broker) return <EmptyNote>Broker not found.</EmptyNote>;
+    if (!broker) {
+        return <EmptyNote>Broker not found.</EmptyNote>;
+    }
 
     return (
         <div>
             <BrokerForm
                 broker={broker}
-                saving={save.isPending}
                 onSave={(next) => save.mutate(next)}
+                saving={save.isPending}
             />
             {can("broker", "credentials") && (
                 <BrokerCredentials broker={broker} />

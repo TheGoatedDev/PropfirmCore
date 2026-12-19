@@ -55,7 +55,9 @@ const httpCodes: Record<string, { status: number; detail: string }> = {
 /** GET /problems/:code: the page a problem `type` URI points at. */
 export function problemPage(c: Context): Response {
     const slug = c.req.param("code") ?? "";
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return c.notFound() as Response;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+        return c.notFound() as Response;
+    }
     const code = slug.replaceAll("-", "_");
     const known = httpCodes[code] ?? describeError(code);
     const title = known ? (problemTitles[known.status] ?? "Error") : "Error";
@@ -72,6 +74,6 @@ export function problemPage(c: Context): Response {
                     <p>${known?.detail ?? "Branch on code; detail says what went wrong."}</p>
                     <p>API reference: <a href="/docs">/docs</a></p>
                 </body>
-            </html>`,
+            </html>`
     ) as Response;
 }

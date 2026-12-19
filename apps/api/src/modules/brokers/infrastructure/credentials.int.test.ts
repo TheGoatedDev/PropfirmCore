@@ -1,7 +1,7 @@
 import { brokers, createDb } from "@propfirmcore/db";
 import { putFirm } from "@propfirmcore/test-utils/firm-fixture";
 import { eq } from "drizzle-orm";
-import { afterAll, expect, inject, it } from "vitest";
+import { afterAll, expect, inject, it as test } from "vitest";
 import {
     bridgeFailureLimit,
     bridgeHealth,
@@ -33,7 +33,7 @@ async function call(
     method: string,
     path: string,
     headers: Record<string, string>,
-    body?: unknown,
+    body?: unknown
 ): Promise<Response> {
     // PUT /firm needs If-Match: putFirm reads the ETag first.
     const send = method === "PUT" && path === "/firm" ? putFirm : fetch;
@@ -56,7 +56,7 @@ async function signIn(): Promise<Record<string, string>> {
         "POST",
         "/auth/sign-in/email",
         {},
-        { email: "admin@example.com", password: "changeme" },
+        { email: "admin@example.com", password: "changeme" }
     );
     expect(res.ok).toBe(true);
     return { cookie: cookie(res) };
@@ -71,7 +71,7 @@ async function firm(admin: Record<string, string>): Promise<FirmView> {
 async function addBroker(
     admin: Record<string, string>,
     name: string,
-    bridge: BrokerView["bridge"],
+    bridge: BrokerView["bridge"]
 ): Promise<BrokerView> {
     const live = await firm(admin);
     const put = await call("PUT", "/firm", admin, {
@@ -81,7 +81,9 @@ async function addBroker(
     expect(put.status).toBe(200);
     const after = (await put.json()) as FirmView;
     const br = after.brokers.find((b) => b.name === name);
-    if (!br) throw new Error("broker not created");
+    if (!br) {
+        throw new Error("broker not created");
+    }
     return br;
 }
 
@@ -91,7 +93,7 @@ function ingestGet(key: string): Promise<Response> {
     });
 }
 
-it("seeded loopback key works; new broker has no key", async () => {
+test("seeded loopback key works; new broker has no key", async () => {
     const admin = await signIn();
     const live = await firm(admin);
     const loop = live.brokers.find((b) => b.id === "loopback");
@@ -106,7 +108,7 @@ it("seeded loopback key works; new broker has no key", async () => {
     expect(br.hasBridgeKey).toBe(false);
 });
 
-it("rotate returns a key once; old key fails; revoke refuses ingest", async () => {
+test("rotate returns a key once; old key fails; revoke refuses ingest", async () => {
     const admin = await signIn();
     const br = await addBroker(admin, `rotate-${Date.now()}`, {
         provider: "loopback",
@@ -137,7 +139,7 @@ it("rotate returns a key once; old key fails; revoke refuses ingest", async () =
     expect((await ingestGet("dev")).status).toBe(404);
 });
 
-it("bridge key: webhook only; set and clear", async () => {
+test("bridge key: webhook only; set and clear", async () => {
     const admin = await signIn();
     const hook = await addBroker(admin, `hook-${Date.now()}`, {
         provider: "webhook",
@@ -157,12 +159,12 @@ it("bridge key: webhook only; set and clear", async () => {
         "PUT",
         "/brokers/loopback/bridge-key",
         admin,
-        { bridgeKey: "bk" },
+        { bridgeKey: "bk" }
     );
     expect(onLoopback.status).toBe(409);
 });
 
-it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
+test("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
     const admin = await signIn();
     const live = await firm(admin);
     const leaked = await call("PUT", "/firm", admin, {
@@ -174,7 +176,7 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
     const missing = await call(
         "POST",
         "/brokers/nope/rotate-ingest-key",
-        admin,
+        admin
     );
     expect(missing.status).toBe(404);
 
@@ -186,14 +188,14 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
             name: "Trader",
             email: `k${Date.now()}@example.com`,
             password: "password12",
-        },
+        }
     );
     expect(signup.ok).toBe(true);
     const trader = { cookie: cookie(signup) };
     const denied = await call(
         "POST",
         "/brokers/loopback/rotate-ingest-key",
-        trader,
+        trader
     );
     expect(denied.status).toBe(403);
     expect((await ingestGet("dev")).status).toBe(404);
@@ -201,11 +203,13 @@ it("PUT /firm rejects keys; 404 unknown broker; trader 403", async () => {
 
 async function row(id: string) {
     const [r] = await db.select().from(brokers).where(eq(brokers.id, id));
-    if (!r) throw new Error("no broker row");
+    if (!r) {
+        throw new Error("no broker row");
+    }
     return r;
 }
 
-it("a replaced bridge key keeps signing for the overlap; clear drops both", async () => {
+test("a replaced bridge key keeps signing for the overlap; clear drops both", async () => {
     const admin = await signIn();
     const br = await addBroker(admin, `Rolling ${Date.now()}`, {
         provider: "webhook",
@@ -233,7 +237,7 @@ it("a replaced bridge key keeps signing for the overlap; clear drops both", asyn
     expect(cleared.bridgeKeyPreviousUntil).toBeNull();
 });
 
-it("failed deliveries in a row disable the bridge; an Admin re-enables it", async () => {
+test("failed deliveries in a row disable the bridge; an Admin re-enables it", async () => {
     const admin = await signIn();
     const br = await addBroker(admin, `Flaky ${Date.now()}`, {
         provider: "webhook",
@@ -241,12 +245,16 @@ it("failed deliveries in a row disable the bridge; an Admin re-enables it", asyn
     });
     const health = bridgeHealth(db, br.id);
 
-    for (let i = 1; i < bridgeFailureLimit; i++) await health.failed();
+    for (let i = 1; i < bridgeFailureLimit; i++) {
+        await health.failed();
+    }
     // A success in between starts the count again.
     await health.succeeded();
     expect((await row(br.id)).bridgeFailureCount).toBe(0);
 
-    for (let i = 0; i < bridgeFailureLimit; i++) await health.failed();
+    for (let i = 0; i < bridgeFailureLimit; i++) {
+        await health.failed();
+    }
     const disabled = await row(br.id);
     expect(disabled.bridgeFailureCount).toBe(bridgeFailureLimit);
     expect(disabled.bridgeDisabledAt).toBeInstanceOf(Date);
@@ -256,14 +264,14 @@ it("failed deliveries in a row disable the bridge; an Admin re-enables it", asyn
         .poll(
             async () =>
                 (await firm(admin)).brokers.find((b) => b.id === br.id)
-                    ?.bridgeDisabledAt,
+                    ?.bridgeDisabledAt
         )
         .toBe(disabled.bridgeDisabledAt?.toISOString());
 
     const enabled = await call(
         "POST",
         `/brokers/${br.id}/enable-bridge`,
-        admin,
+        admin
     );
     expect(enabled.status).toBe(200);
     expect(((await enabled.json()) as BrokerView).bridgeDisabledAt).toBeNull();

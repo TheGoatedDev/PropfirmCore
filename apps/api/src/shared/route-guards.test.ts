@@ -21,7 +21,7 @@ function api(body: unknown, strict = true) {
                 },
             },
         }),
-        (c) => c.json(body as { id: string }, 200),
+        (c) => c.json(body as { id: string }, 200)
     );
     return app;
 }

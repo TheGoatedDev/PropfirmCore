@@ -1,8 +1,8 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
+import type { Db } from "@propfirmcore/db";
 import {
-    type Db,
     payments,
     tradingAccountFromRow,
     tradingAccounts,
@@ -11,7 +11,8 @@ import {
 import { openTradingAccount } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
-import { err, ok, type Result, ResultAsync } from "neverthrow";
+import type { Result } from "neverthrow";
+import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
@@ -32,13 +33,13 @@ export function completePayment(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    paymentId: string,
+    paymentId: string
 ): ResultAsync<PaymentDone, CompletePaymentError> {
     event.set({ "app.payment.id": paymentId });
     return new ResultAsync(
         businessSpan("checkout complete", () =>
-            complete(db, firm, bridgeOf, paymentId),
-        ),
+            complete(db, firm, bridgeOf, paymentId)
+        )
     );
 }
 
@@ -46,7 +47,7 @@ async function complete(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    paymentId: string,
+    paymentId: string
 ): Promise<Result<PaymentDone, CompletePaymentError>> {
     const rows = await db
         .select()
@@ -54,7 +55,9 @@ async function complete(
         .where(eq(payments.id, paymentId))
         .limit(1);
     const payment = rows[0];
-    if (!payment) return err("not_found" as const);
+    if (!payment) {
+        return err("not_found" as const);
+    }
     event.set({
         "app.payment.status": payment.status,
         "app.product.id": payment.productId,
@@ -75,26 +78,30 @@ async function complete(
         return err("not_pending" as const);
     }
     const product = firm.products.find((p) => p.id === payment.productId);
-    if (!product) return err("unknown_product" as const);
+    if (!product) {
+        return err("unknown_product" as const);
+    }
     if (
         kycBlocksInstantFunded(
             firm,
             await kycVerifiedOf(db, payment.userId),
-            product,
+            product
         )
     ) {
         return err("kyc_required" as const);
     }
     const now = new Date().toISOString();
     const bridge = bridgeOf(payment.brokerId);
-    if (!bridge) return err("unknown_bridge" as const);
+    if (!bridge) {
+        return err("unknown_bridge" as const);
+    }
     const account = openTradingAccount(
         createId(),
         product,
         firm.dailyClose,
         now,
         payment.userId,
-        payment.brokerId,
+        payment.brokerId
     );
     let creds: { login: string; password: string };
     try {

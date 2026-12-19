@@ -41,7 +41,7 @@ function renderCredentials(view: BrokerView = broker) {
                 <BrokerCredentials broker={view} />
             </ConfirmProvider>
             <Toaster />
-        </QueryClientProvider>,
+        </QueryClientProvider>
     );
 }
 

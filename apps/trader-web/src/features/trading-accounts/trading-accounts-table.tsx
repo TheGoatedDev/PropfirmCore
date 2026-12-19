@@ -4,23 +4,23 @@ import {
     listUserTradingAccounts,
     listUserTradingAccountsQueryKey,
 } from "@propfirmcore/api-client";
+import type { TradingAccountWire } from "@propfirmcore/contracts/trading-accounts";
+import { tradingAccountFromWire } from "@propfirmcore/contracts/trading-accounts";
+import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+} from "@propfirmcore/ui/components/data-table";
 import {
-    type TradingAccountWire,
-    tradingAccountFromWire,
-} from "@propfirmcore/contracts/trading-accounts";
-import {
-    type ColumnFiltersState,
     createDataTableColumnHelper,
     DataTable,
     DataTableColumnHeader,
-    type PaginationState,
-    type SortingState,
 } from "@propfirmcore/ui/components/data-table";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
+import type { SearchPatch } from "@propfirmcore/ui/lib/table-search";
 import {
     applySearch,
-    type SearchPatch,
     tableSearchDefaults,
     tableSearchSchema,
 } from "@propfirmcore/ui/lib/table-search";
@@ -97,7 +97,7 @@ export function tableRows<
     T extends { id: string; status: string; [k: string]: unknown },
 >(
     rows: T[],
-    s: { q: string; status?: string; sort?: string; order?: "asc" | "desc" },
+    s: { q: string; status?: string; sort?: string; order?: "asc" | "desc" }
 ): T[] {
     const q = s.q.trim().toLowerCase();
     const kept = rows.filter(
@@ -105,14 +105,16 @@ export function tableRows<
             (!s.status || r.status === s.status) &&
             (!q ||
                 r.id.toLowerCase().includes(q) ||
-                r.status.toLowerCase().includes(q)),
+                r.status.toLowerCase().includes(q))
     );
     const key = s.sort ?? "id";
     const dir = s.order === "desc" ? -1 : 1;
     return [...kept].sort((a, b) => {
         const x = a[key];
         const y = b[key];
-        if (x === y) return a.id < b.id ? -1 : 1;
+        if (x === y) {
+            return a.id < b.id ? -1 : 1;
+        }
         return (x ?? "") < (y ?? "") ? -dir : dir;
     });
 }
@@ -129,7 +131,7 @@ export function TradingAccountsTable() {
                 search: (prev) => applySearch(prev, patch),
                 replace: true,
             }),
-        [navigate],
+        [navigate]
     );
     const [filter, setFilter] = useState(q);
     const pagination: PaginationState = { pageIndex: page, pageSize };
@@ -144,7 +146,9 @@ export function TradingAccountsTable() {
     useEffect(() => {
         const t = setTimeout(() => {
             const next = filter.trim();
-            if (next === q) return;
+            if (next === q) {
+                return;
+            }
             void setSearch({ q: next, page: 0 });
         }, 300);
         return () => clearTimeout(t);
@@ -163,7 +167,7 @@ export function TradingAccountsTable() {
                 listUserTradingAccounts({
                     path: { id: me.id },
                     query: { cursor },
-                }),
+                })
             );
             // The server fills schema defaults the generated type leaves optional.
             return (all as TradingAccountWire[]).map(tradingAccountFromWire);
@@ -182,35 +186,11 @@ export function TradingAccountsTable() {
 
     return (
         <DataTable
+            columnFilters={columnFilters}
             columns={columns}
             data={rows}
-            total={visible.length}
-            pagination={pagination}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            sorting={sorting}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const nextCol = next[0];
-                const id = sortIds.find((s) => s === nextCol?.id);
-                void setSearch({
-                    sort: id ?? null,
-                    order: nextCol ? (nextCol.desc ? "desc" : "asc") : null,
-                    page: 0,
-                });
-            }}
             filter={filter}
-            onFilterChange={setFilter}
-            columnFilters={columnFilters}
+            loading={accounts.isFetching}
             onColumnFiltersChange={(updater) => {
                 const next =
                     typeof updater === "function"
@@ -223,7 +203,29 @@ export function TradingAccountsTable() {
                     page: 0,
                 });
             }}
-            loading={accounts.isFetching}
+            onFilterChange={setFilter}
+            onPaginationChange={(updater) => {
+                const next =
+                    typeof updater === "function"
+                        ? updater(pagination)
+                        : updater;
+                void setSearch({
+                    page: next.pageIndex,
+                    pageSize: next.pageSize,
+                });
+            }}
+            onSortingChange={(updater) => {
+                const next =
+                    typeof updater === "function" ? updater(sorting) : updater;
+                const nextCol = next[0];
+                const id = sortIds.find((s) => s === nextCol?.id);
+                void setSearch({
+                    sort: id ?? null,
+                    order: nextCol ? (nextCol.desc ? "desc" : "asc") : null,
+                    page: 0,
+                });
+            }}
+            pagination={pagination}
             rowActions={(row) => [
                 {
                     label: "Inspect",
@@ -236,6 +238,8 @@ export function TradingAccountsTable() {
                         }),
                 },
             ]}
+            sorting={sorting}
+            total={visible.length}
         />
     );
 }

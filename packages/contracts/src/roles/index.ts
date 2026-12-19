@@ -28,8 +28,8 @@ type PermissionsShape = {
 
 export const permissionsSchema = z.strictObject(
     Object.fromEntries(
-        resources.map((r) => [r, z.array(z.enum(catalog[r])).optional()]),
-    ) as unknown as PermissionsShape,
+        resources.map((r) => [r, z.array(z.enum(catalog[r])).optional()])
+    ) as unknown as PermissionsShape
 );
 
 export const roleNameSchema = z

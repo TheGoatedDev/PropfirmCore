@@ -14,7 +14,9 @@ test("an on switch uses the brand colour in dark mode", async ({ page }) => {
     await page.getByTestId("nav-firm").click();
     const kyc = page.getByTestId("modules-kyc-enabled");
     // Always click it on, so the test covers the colour fade like a fresh stack.
-    if ((await kyc.getAttribute("aria-checked")) === "true") await kyc.click();
+    if ((await kyc.getAttribute("aria-checked")) === "true") {
+        await kyc.click();
+    }
     await expect(kyc).toHaveAttribute("aria-checked", "false");
     await kyc.click();
     await expect(kyc).toHaveAttribute("aria-checked", "true");
@@ -31,7 +33,7 @@ test("an on switch uses the brand colour in dark mode", async ({ page }) => {
                     getComputedStyle(probe).backgroundColor;
                 probe.remove();
                 return same;
-            }),
+            })
         )
         .toBe(true);
 });

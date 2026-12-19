@@ -1,21 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { FirmConfig, FirmSettings } from "@propfirmcore/contracts/firm";
 import {
     checkoutProviders,
-    type FirmConfig,
-    type FirmSettings,
     firmSettingsSchema,
     kycGates,
     onUncoverablePolicies,
     refineFirmSettings,
 } from "@propfirmcore/contracts/firm";
-import {
-    type Choice,
-    ChoiceGroup,
-} from "@propfirmcore/ui/components/choice-group";
-import {
-    Combobox,
-    type ComboboxOption,
-} from "@propfirmcore/ui/components/combobox";
+import type { Choice } from "@propfirmcore/ui/components/choice-group";
+import { ChoiceGroup } from "@propfirmcore/ui/components/choice-group";
+import type { ComboboxOption } from "@propfirmcore/ui/components/combobox";
+import { Combobox } from "@propfirmcore/ui/components/combobox";
 import {
     Form,
     FormDescription,
@@ -63,7 +58,7 @@ const currencies: ComboboxOption[] = Intl.supportedValuesOf("currency").map(
         value: code.toLowerCase(),
         label: currencyNames.of(code) ?? code,
         hint: code,
-    }),
+    })
 );
 
 const providerHelp: Record<(typeof checkoutProviders)[number], string> = {
@@ -112,13 +107,13 @@ function ModuleRow({
                 </FormDescription>
             </div>
             <Switch
+                aria-describedby={`${id}-desc`}
+                checked={checked}
+                data-testid={testId}
                 id={id}
                 nativeButton
-                render={<button type="button" />}
-                aria-describedby={`${id}-desc`}
-                data-testid={testId}
-                checked={checked}
                 onCheckedChange={onCheckedChange}
+                render={<button type="button" />}
             />
         </div>
     );
@@ -137,7 +132,7 @@ export function FirmSettingsForm({
     const { brokers: _, products: __, ...settings } = firm;
     const form = useForm<FirmSettings>({
         resolver: zodResolver(
-            firmSettingsSchema.superRefine(refineFirmSettings),
+            firmSettingsSchema.superRefine(refineFirmSettings)
         ),
         defaultValues: settings,
         values: settings,
@@ -151,22 +146,22 @@ export function FirmSettingsForm({
     return (
         <Form {...form}>
             <form
+                className="pb-4"
                 noValidate
                 onSubmit={form.handleSubmit((v) => onSave(v))}
-                className="pb-4"
             >
                 <SettingsSection
-                    title="Identity"
                     description="The firm traders see on every page."
+                    title="Identity"
                 >
                     <FormItem>
                         <FormLabel htmlFor="firm-id">Firm ID</FormLabel>
                         <Input
-                            id="firm-id"
-                            value={settings.id}
-                            readOnly
                             aria-describedby="firm-id-desc"
                             className="bg-muted/50 text-muted-foreground"
+                            id="firm-id"
+                            readOnly
+                            value={settings.id}
                         />
                         <FormDescription id="firm-id-desc">
                             Set at install. It cannot change.
@@ -179,13 +174,13 @@ export function FirmSettingsForm({
                             <FormItem>
                                 <FormLabel htmlFor="firm-name">Name</FormLabel>
                                 <Input
-                                    id="firm-name"
-                                    data-testid="firm-name"
-                                    maxLength={80}
-                                    autoComplete="organization"
                                     aria-invalid={
                                         fieldState.invalid || undefined
                                     }
+                                    autoComplete="organization"
+                                    data-testid="firm-name"
+                                    id="firm-name"
+                                    maxLength={80}
                                     {...field}
                                 />
                                 <FormMessage>
@@ -197,8 +192,8 @@ export function FirmSettingsForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Trading day"
                     description="The daily close ends each trading day. Daily drawdown resets and trading days count from it."
+                    title="Trading day"
                 >
                     <FormField
                         control={form.control}
@@ -207,17 +202,17 @@ export function FirmSettingsForm({
                             <FormItem>
                                 <FormLabel htmlFor="tz">Timezone</FormLabel>
                                 <Combobox
-                                    id="tz"
                                     data-testid="firm-tz"
-                                    options={timeZones}
-                                    value={field.value}
+                                    empty="No timezone matches."
+                                    id="tz"
+                                    invalid={fieldState.invalid}
                                     onValueChange={(v) => {
                                         field.onChange(v ?? "");
                                         field.onBlur();
                                     }}
+                                    options={timeZones}
                                     placeholder="Search timezones"
-                                    empty="No timezone matches."
-                                    invalid={fieldState.invalid}
+                                    value={field.value}
                                 />
                                 <FormMessage>
                                     {fieldState.error?.message}
@@ -234,13 +229,13 @@ export function FirmSettingsForm({
                                     Daily close
                                 </FormLabel>
                                 <Input
-                                    id="close-time"
-                                    type="time"
-                                    step={60}
-                                    data-testid="firm-close-time"
                                     aria-invalid={
                                         fieldState.invalid || undefined
                                     }
+                                    data-testid="firm-close-time"
+                                    id="close-time"
+                                    step={60}
+                                    type="time"
                                     {...field}
                                 />
                                 <FormMessage>
@@ -252,9 +247,9 @@ export function FirmSettingsForm({
                         )}
                     />
                     {tz && time ? (
-                        <p className="text-sm text-muted-foreground sm:col-span-2">
+                        <p className="text-muted-foreground text-sm sm:col-span-2">
                             Trading days end at{" "}
-                            <span className="font-medium text-foreground tabular-nums">
+                            <span className="text-foreground font-medium tabular-nums">
                                 {time}
                             </span>{" "}
                             {tz.replaceAll("_", " ")} ({utcOffsetSafe(tz)}).
@@ -263,8 +258,8 @@ export function FirmSettingsForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Checkout"
                     description="How traders pay fees, and the currency payments are taken in."
+                    title="Checkout"
                 >
                     <FormField
                         control={form.control}
@@ -275,12 +270,12 @@ export function FirmSettingsForm({
                                     Provider
                                 </FormLabel>
                                 <Select
-                                    value={field.value}
                                     onValueChange={(v) => field.onChange(v)}
+                                    value={field.value}
                                 >
                                     <SelectTrigger
-                                        id="checkout-provider"
                                         className="w-full"
+                                        id="checkout-provider"
                                     >
                                         <SelectValue>{formatEnum}</SelectValue>
                                     </SelectTrigger>
@@ -307,17 +302,17 @@ export function FirmSettingsForm({
                                     Currency
                                 </FormLabel>
                                 <Combobox
-                                    id="currency"
                                     data-testid="firm-currency"
-                                    options={currencies}
-                                    value={field.value.toLowerCase()}
+                                    empty="No currency matches."
+                                    id="currency"
+                                    invalid={fieldState.invalid}
                                     onValueChange={(v) => {
                                         field.onChange(v ?? "");
                                         field.onBlur();
                                     }}
+                                    options={currencies}
                                     placeholder="Search currencies"
-                                    empty="No currency matches."
-                                    invalid={fieldState.invalid}
+                                    value={field.value.toLowerCase()}
                                 />
                                 <FormMessage>
                                     {fieldState.error?.message}
@@ -328,8 +323,8 @@ export function FirmSettingsForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Payouts"
                     description="What approving does when the account can no longer cover the requested amount. A product can override this."
+                    title="Payouts"
                 >
                     <FormField
                         control={form.control}
@@ -341,10 +336,10 @@ export function FirmSettingsForm({
                                 </FormLabel>
                                 <ChoiceGroup
                                     aria-labelledby="uncoverable-label"
-                                    data-testid="firm-uncoverable"
                                     choices={uncoverableChoices}
-                                    value={field.value}
+                                    data-testid="firm-uncoverable"
                                     onValueChange={field.onChange}
+                                    value={field.value}
                                 />
                             </FormItem>
                         )}
@@ -352,20 +347,20 @@ export function FirmSettingsForm({
                 </SettingsSection>
 
                 <SettingsSection
-                    title="Modules"
                     description="Optional parts of the platform. Off by default."
+                    title="Modules"
                 >
                     <FormField
                         control={form.control}
                         name="modules.kyc.enabled"
                         render={({ field }) => (
                             <ModuleRow
-                                id="mod-kyc"
-                                testId="modules-kyc-enabled"
-                                label="KYC"
-                                description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
                                 checked={field.value}
+                                description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
+                                id="mod-kyc"
+                                label="KYC"
                                 onCheckedChange={field.onChange}
+                                testId="modules-kyc-enabled"
                             />
                         )}
                     />
@@ -380,10 +375,10 @@ export function FirmSettingsForm({
                                     </FormLabel>
                                     <ChoiceGroup
                                         aria-labelledby="kyc-gate-label"
-                                        data-testid="modules-kyc-gate"
                                         choices={kycGateChoices}
-                                        value={field.value}
+                                        data-testid="modules-kyc-gate"
                                         onValueChange={field.onChange}
+                                        value={field.value}
                                     />
                                 </FormItem>
                             )}
@@ -394,10 +389,10 @@ export function FirmSettingsForm({
                         name="modules.affiliates"
                         render={({ field }) => (
                             <ModuleRow
+                                checked={field.value}
+                                description="Stored only. No feature reads this yet."
                                 id="mod-affiliates"
                                 label="Affiliates"
-                                description="Stored only. No feature reads this yet."
-                                checked={field.value}
                                 onCheckedChange={field.onChange}
                             />
                         )}
@@ -407,10 +402,10 @@ export function FirmSettingsForm({
                         name="modules.multiBrand"
                         render={({ field }) => (
                             <ModuleRow
+                                checked={field.value}
+                                description="Stored only. No feature reads this yet."
                                 id="mod-multi-brand"
                                 label="Multi-brand"
-                                description="Stored only. No feature reads this yet."
-                                checked={field.value}
                                 onCheckedChange={field.onChange}
                             />
                         )}
@@ -420,9 +415,9 @@ export function FirmSettingsForm({
                 {can("firm", "write") && (
                     <SaveBar
                         dirty={dirty}
-                        saving={saving}
-                        onDiscard={() => form.reset(settings)}
                         error={form.formState.errors.root?.message}
+                        onDiscard={() => form.reset(settings)}
+                        saving={saving}
                         testId="firm-save"
                     />
                 )}

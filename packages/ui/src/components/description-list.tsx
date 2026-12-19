@@ -16,15 +16,15 @@ function DescriptionList({
 }: { items: readonly Item[] } & React.ComponentProps<"dl">) {
     return (
         <dl
-            data-slot="description-list"
             className={cn(
                 "grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 text-sm tabular-nums",
-                className,
+                className
             )}
+            data-slot="description-list"
             {...props}
         >
             {items.map(([label, value]) => (
-                <div key={label} className="contents">
+                <div className="contents" key={label}>
                     <dt className="text-muted-foreground">{label}</dt>
                     <dd className="min-w-0 break-words">
                         {isEmpty(value) ? (
