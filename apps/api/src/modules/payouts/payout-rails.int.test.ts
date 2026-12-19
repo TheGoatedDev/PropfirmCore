@@ -6,12 +6,14 @@ import {
     createDb,
     payoutRailCredentials,
     payoutRailEvents,
+    payouts,
 } from "@propfirmcore/db";
 import { putFirm } from "@propfirmcore/test-utils/firm-fixture";
 import { eq } from "drizzle-orm";
 import { Webhook } from "standardwebhooks";
 import { afterAll, beforeAll, expect, inject, it as test } from "vitest";
 import { defaultFirmPath, loadFirmFromPath } from "@/modules/firm/index.ts";
+import { reconcilePayouts } from "@/modules/payouts/application/reconcile-payouts.ts";
 import {
     seedPendingPayout,
     TEST_DATA_KEY,
@@ -34,8 +36,20 @@ interface Sent {
     verified: boolean;
 }
 const sends: Sent[] = [];
-let refuseNext = false;
+// The next send's reply code, then back to 200.
+let nextCode = 200;
+// What GET <url>/<key> answers; a key not here is 404.
+const railStatus = new Map<string, "sent" | "failed" | "pending">();
 const payer = createServer((req, res) => {
+    if (req.method === "GET") {
+        const key = decodeURIComponent(req.url?.split("/").at(-1) ?? "");
+        const status = railStatus.get(key);
+        res.writeHead(status ? 200 : 404, {
+            "content-type": "application/json",
+        });
+        res.end(JSON.stringify(status ? { status } : {}));
+        return;
+    }
     let body = "";
     req.on("data", (c) => {
         body += c;
@@ -52,9 +66,10 @@ const payer = createServer((req, res) => {
         }
         const j = JSON.parse(body) as Omit<Sent, "verified">;
         sends.push({ ...j, verified });
-        if (refuseNext) {
-            refuseNext = false;
-            res.writeHead(422, { "content-type": "application/json" });
+        const code = nextCode;
+        nextCode = 200;
+        if (code !== 200) {
+            res.writeHead(code, { "content-type": "application/json" });
             res.end(JSON.stringify({ detail: "account closed" }));
             return;
         }
@@ -128,6 +143,7 @@ async function payout(id: string) {
         attempt: number;
         rail: string | null;
         providerRef: string | null;
+        needsAttention: boolean;
     };
 }
 
@@ -182,7 +198,7 @@ test("webhook rail: send, refuse, retry, stale and duplicate callbacks", {
     expect(csv).not.toContain(id);
 
     // Attempt 1: the payer refuses at once, so it is back to approved.
-    refuseNext = true;
+    nextCode = 422;
     const refused = await call("POST", `/payouts/${id}/pay`);
     expect(refused.status).toBe(502);
     expect((await refused.json()).code).toBe("rail_refused");
@@ -243,4 +259,55 @@ test("webhook rail: send, refuse, retry, stale and duplicate callbacks", {
         .from(payoutRailEvents)
         .where(eq(payoutRailEvents.eventId, eventId));
     expect(seen).toHaveLength(1);
+});
+
+test("reconcile settles a send the rail never called back, and flags one stuck for 72h", {
+    timeout: 30_000,
+}, async () => {
+    const live = await firm();
+    expect(live.payout.rails?.bank).toBe("webhook");
+    const { id } = await seedPendingPayout(db, dataKey, seedFirm, 100);
+    const key = `${id}:1`;
+    expect((await call("POST", `/payouts/${id}/approve`)).status).toBe(200);
+
+    // A 500: the rail may have it, so it stays sending.
+    nextCode = 500;
+    const paying = await call("POST", `/payouts/${id}/pay`);
+    expect(paying.status).toBe(200);
+    expect(await paying.json()).toMatchObject({
+        status: "sending",
+        providerRef: null,
+    });
+    const ago = (h: number) =>
+        db
+            .update(payouts)
+            .set({ sendingSince: new Date(Date.now() - h * 3_600_000) })
+            .where(eq(payouts.id, id));
+
+    // Under an hour: not asked yet.
+    railStatus.set(key, "sent");
+    await reconcilePayouts(db, live, dataKey);
+    expect((await payout(id)).status).toBe("sending");
+
+    railStatus.set(key, "pending");
+    await ago(2);
+    await reconcilePayouts(db, live, dataKey);
+    expect(await payout(id)).toMatchObject({
+        status: "sending",
+        needsAttention: false,
+    });
+
+    await ago(73);
+    await reconcilePayouts(db, live, dataKey);
+    expect(await payout(id)).toMatchObject({
+        status: "sending",
+        needsAttention: true,
+    });
+
+    railStatus.set(key, "sent");
+    await reconcilePayouts(db, live, dataKey);
+    expect(await payout(id)).toMatchObject({
+        status: "paid",
+        needsAttention: false,
+    });
 });

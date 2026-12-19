@@ -6,6 +6,7 @@ import { createAppContainer } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
+import { reconcilePayouts } from "@/modules/payouts/application/reconcile-payouts.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 import { processServices } from "@/shared/process-services.ts";
@@ -19,7 +20,7 @@ const container = createAppContainer().register({
     }),
     ...processServices(),
 });
-const { firmHolder, secrets } = container.cradle;
+const { firmHolder, secrets, dataKey } = container.cradle;
 await loadBrokerSecrets(db, secrets);
 const unlisten = await listen("firm_config", () =>
     reloadJob("firm_reload", async () => {
@@ -29,7 +30,16 @@ const unlisten = await listen("firm_config", () =>
 );
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 const worker = await runIngestWorker(nc, container);
+// Every worker polls; reports apply once, so overlap is harmless.
+const reconcile = setInterval(
+    () =>
+        void reloadJob("payout_reconcile", () =>
+            reconcilePayouts(db, firmHolder.current, dataKey)
+        ),
+    10 * 60_000
+);
 onShutdown(async () => {
+    clearInterval(reconcile);
     // Stop pulling, finish the current run (its event included), then close.
     await worker.stop();
     await nc.drain();

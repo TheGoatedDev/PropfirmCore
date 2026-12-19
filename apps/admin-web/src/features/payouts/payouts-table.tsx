@@ -53,6 +53,7 @@ interface Row {
     currency: string;
     destination: { kind: string; label: string; holderName: string } | null;
     id: string;
+    needsAttention: boolean;
     providerRef: string | null;
     rail: string | null;
     reason: string | null;
@@ -132,6 +133,15 @@ function StatusCell({ row }: { row: Row }) {
                     {row.providerRef ? (
                         <span className="font-mono"> · {row.providerRef}</span>
                     ) : null}
+                </span>
+            ) : null}
+            {row.needsAttention ? (
+                <span
+                    className="text-warning flex items-center gap-1 text-xs font-medium"
+                    data-testid={`payout-attention-${row.id}`}
+                >
+                    <TriangleAlert aria-hidden className="size-3.5" />
+                    Needs attention: no answer from the rail in 72 hours
                 </span>
             ) : null}
         </span>

@@ -14,6 +14,8 @@ Reports arrive as signed callbacks (`POST /v1/payout-webhooks/{rail}`), and late
 
 `packages/specs/payouts.qnt` specifies this. Its invariants are: cash leaves at most once per payout, paid only after the rail confirms the current attempt, a rejected payout never sent cash, and the account is debited exactly while approved, sending or paid. Two buggy variants (no attempt guard, reject while sending) must violate them. The replay test runs the fixed spec's traces against the services on Postgres.
 
+Every 10 minutes each worker asks the rail about payouts sending for over an hour (`status`, by attempt key) and applies a final answer as a report, with event id `poll:<key>:<outcome>`, so repeated polls apply once. A payout still sending after 72 hours is flagged Needs attention on the admin Payouts page. Reconcile never sends.
+
 Rail secrets are on a `payout_rail_credentials` row per rail, sealed with `DATA_ENCRYPTION_KEY`, set with `PUT /v1/payout-rails/{rail}/credentials` behind `payout:credentials`. Reads show only whether a secret is set and its last 4. Enabling a rail in Firm config without its secret gets 422.
 
 The webhook rail signs with Standard Webhooks (`standardwebhooks`), with `webhook-id` = the attempt key, so the payer service can dedupe sends. It answers `GET <url>/<key>` for status; 404 means it never got the key, which counts as failed.

@@ -67,6 +67,9 @@ export interface EventFields {
     "app.payout_destination.kind": "bank" | "crypto";
     "app.payout_rail.event_duplicate": boolean;
     "app.payout_rail.event_type": string;
+    "app.payout_rail.flagged": number;
+    "app.payout_rail.polled": number;
+    "app.payout_rail.settled": number;
     "app.payout.attempt": number;
     "app.payout.count": number;
     "app.payout.id": string;
