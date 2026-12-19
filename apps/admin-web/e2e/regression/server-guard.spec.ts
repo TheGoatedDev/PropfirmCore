@@ -2,6 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
+const SIGNIN_PATH = /\/signin$/u;
+const ROOT_PATH = /\/$/u;
+
 const raw = (page: Page, path: string) =>
     page.request.get(`${adminUrl}${path}`, { maxRedirects: 0 });
 
@@ -10,7 +13,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     const visitor = await browser.newPage();
     const out = await raw(visitor, "/");
     expect(out.status()).toBe(307);
-    expect(out.headers().location).toMatch(/\/signin$/u);
+    expect(out.headers().location).toMatch(SIGNIN_PATH);
 
     // localhost cookies are shared across ports: a trader session reaches admin.
     const trader = await (await browser.newContext()).newPage();
@@ -24,7 +27,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     await expect(trader).toHaveURL(`${traderUrl}/`);
     const notStaff = await raw(trader, "/");
     expect(notStaff.status()).toBe(307);
-    expect(notStaff.headers().location).toMatch(/\/signin$/u);
+    expect(notStaff.headers().location).toMatch(SIGNIN_PATH);
 
     const admin = await (await browser.newContext()).newPage();
     await admin.goto(`${adminUrl}/signin`);
@@ -34,7 +37,7 @@ test("server keeps admin to staff before rendering", async ({ browser }) => {
     await expect(admin.getByTestId("home-heading")).toBeVisible();
     const home = await raw(admin, "/signin");
     expect(home.status()).toBe(307);
-    expect(home.headers().location).toMatch(/\/$/u);
+    expect(home.headers().location).toMatch(ROOT_PATH);
 
     const meCalls: string[] = [];
     admin.on("request", (r) => {

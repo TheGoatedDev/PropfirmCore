@@ -12,6 +12,7 @@ import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
+    DataTableRowAction,
     PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import {
@@ -38,6 +39,8 @@ import { idempotent } from "@/lib/api.ts";
 
 const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
 
+type Updater<T> = T | ((old: T) => T);
+
 interface Row {
     amount: number;
     currency: string;
@@ -57,6 +60,17 @@ export const payoutSearchDefaults = {
 type PayoutSearch = z.infer<typeof payoutSearchSchema>;
 const route = getRouteApi("/_app/payouts");
 
+const payoutCalls = {
+    approve: approvePayout,
+    reject: rejectPayout,
+    pay: payPayout,
+} as const;
+const payoutToasts = {
+    approve: "Payout approved",
+    reject: "Payout rejected",
+    pay: "Payout paid",
+} as const;
+
 export function PayoutsTable() {
     const setError = useUi((s) => s.setError);
     const confirm = useConfirm();
@@ -75,7 +89,10 @@ export function PayoutsTable() {
             }),
         [navigate]
     );
-    const pagination: PaginationState = { pageIndex: page, pageSize };
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
     const columnFilters: ColumnFiltersState = status
         ? [{ id: "status", value: status }]
         : [];
@@ -92,22 +109,11 @@ export function PayoutsTable() {
             id: string;
             action: "approve" | "reject" | "pay";
         }) => {
-            const call =
-                input.action === "approve"
-                    ? approvePayout
-                    : input.action === "reject"
-                      ? rejectPayout
-                      : payPayout;
+            const call = payoutCalls[input.action];
             await call({ path: { id: input.id }, headers: idempotent() });
         },
         onSuccess: async (_, { action }) => {
-            toast.success(
-                action === "approve"
-                    ? "Payout approved"
-                    : action === "reject"
-                      ? "Payout rejected"
-                      : "Payout paid"
-            );
+            toast.success(payoutToasts[action]);
             await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
         onError: (error) => setError(errorMessage(error, "Action failed")),
@@ -135,10 +141,97 @@ export function PayoutsTable() {
         pagination.pageIndex * pagination.pageSize + pagination.pageSize
     );
 
-    function run(id: string, action: "approve" | "reject" | "pay") {
-        setError(null);
-        act.mutate({ id, action });
-    }
+    const run = useCallback(
+        (id: string, action: "approve" | "reject" | "pay") => {
+            setError(null);
+            act.mutate({ id, action });
+        },
+        [act, setError]
+    );
+
+    const onColumnFiltersChange = useCallback(
+        (updater: Updater<ColumnFiltersState>) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const v = next.find((f) => f.id === "status")?.value;
+            void setSearch({
+                status: payoutStatuses.find((s) => s === v) ?? null,
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onFilterChange = useCallback(
+        (v: string) => {
+            void setSearch({ q: v, page: 0 });
+        },
+        [setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (updater: Updater<PaginationState>) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const rowActions = useCallback(
+        (row: Row): DataTableRowAction[] => [
+            {
+                label: "Inspect account",
+                icon: <SquareMousePointer />,
+                testId: `payout-inspect-${row.id}`,
+                hidden: !can("tradingAccount", "read"),
+                onSelect: () =>
+                    void navigate({
+                        to: "/trading-accounts/$id",
+                        params: { id: row.tradingAccountId },
+                    }),
+            },
+            {
+                label: "Approve",
+                icon: <Check />,
+                testId: `payout-approve-${row.id}`,
+                hidden: !can("payout", "approve"),
+                disabled: row.status !== "pending",
+                onSelect: () => run(row.id, "approve"),
+            },
+            {
+                label: "Mark paid",
+                icon: <Banknote />,
+                testId: `payout-pay-${row.id}`,
+                hidden: !can("payout", "pay"),
+                disabled: row.status !== "approved",
+                onSelect: () => run(row.id, "pay"),
+            },
+            {
+                label: "Reject",
+                icon: <X />,
+                variant: "destructive",
+                testId: `payout-reject-${row.id}`,
+                hidden: !can("payout", "reject"),
+                disabled: row.status !== "pending" && row.status !== "approved",
+                onSelect: async () => {
+                    const ok = await confirm({
+                        title: `Reject this payout of ${formatAmount(fromMinor(row.amount, row.currency))}?`,
+                        description:
+                            "The trader can request a new payout. A rejected payout cannot be approved later.",
+                        confirmLabel: "Reject payout",
+                        variant: "destructive",
+                    });
+                    if (ok) {
+                        run(row.id, "reject");
+                    }
+                },
+            },
+        ],
+        [can, confirm, navigate, run]
+    );
 
     return (
         <DataTable
@@ -197,82 +290,12 @@ export function PayoutsTable() {
             empty="No payouts."
             filter={q}
             loading={payouts.isFetching || act.isPending}
-            onColumnFiltersChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(columnFilters)
-                        : updater;
-                const v = next.find((f) => f.id === "status")?.value;
-                void setSearch({
-                    status: payoutStatuses.find((s) => s === v) ?? null,
-                    page: 0,
-                });
-            }}
-            onFilterChange={(v) => {
-                void setSearch({ q: v, page: 0 });
-            }}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
+            onColumnFiltersChange={onColumnFiltersChange}
+            onFilterChange={onFilterChange}
+            onPaginationChange={onPaginationChange}
             pagination={pagination}
             placeholder="Search by payout or account ID…"
-            rowActions={(row) => [
-                {
-                    label: "Inspect account",
-                    icon: <SquareMousePointer />,
-                    testId: `payout-inspect-${row.id}`,
-                    hidden: !can("tradingAccount", "read"),
-                    onSelect: () =>
-                        void navigate({
-                            to: "/trading-accounts/$id",
-                            params: { id: row.tradingAccountId },
-                        }),
-                },
-                {
-                    label: "Approve",
-                    icon: <Check />,
-                    testId: `payout-approve-${row.id}`,
-                    hidden: !can("payout", "approve"),
-                    disabled: row.status !== "pending",
-                    onSelect: () => run(row.id, "approve"),
-                },
-                {
-                    label: "Mark paid",
-                    icon: <Banknote />,
-                    testId: `payout-pay-${row.id}`,
-                    hidden: !can("payout", "pay"),
-                    disabled: row.status !== "approved",
-                    onSelect: () => run(row.id, "pay"),
-                },
-                {
-                    label: "Reject",
-                    icon: <X />,
-                    variant: "destructive",
-                    testId: `payout-reject-${row.id}`,
-                    hidden: !can("payout", "reject"),
-                    disabled:
-                        row.status !== "pending" && row.status !== "approved",
-                    onSelect: async () => {
-                        const ok = await confirm({
-                            title: `Reject this payout of ${formatAmount(fromMinor(row.amount, row.currency))}?`,
-                            description:
-                                "The trader can request a new payout. A rejected payout cannot be approved later.",
-                            confirmLabel: "Reject payout",
-                            variant: "destructive",
-                        });
-                        if (ok) {
-                            run(row.id, "reject");
-                        }
-                    },
-                },
-            ]}
+            rowActions={rowActions}
             total={rows.length}
         />
     );

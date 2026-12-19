@@ -17,6 +17,8 @@ import {
 } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
+import { useCallback } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { BrandForm } from "@/features/firm/branding-model.ts";
 import {
@@ -71,6 +73,51 @@ const fields: {
     },
 ];
 
+type TextRender = ControllerProps<BrandForm, TextField>["render"];
+
+// One stable render per text field, built once.
+const renderText = Object.fromEntries(
+    fields.map((f): [TextField, TextRender] => [
+        f.name,
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`brand-${f.name}`}>{f.label}</FormLabel>
+                <Input
+                    aria-describedby={`brand-${f.name}-desc`}
+                    aria-invalid={fieldState.invalid || undefined}
+                    data-testid={`brand-${f.name}`}
+                    id={`brand-${f.name}`}
+                    type={f.type ?? "url"}
+                    {...field}
+                />
+                <FormDescription id={`brand-${f.name}-desc`}>
+                    {f.description}
+                </FormDescription>
+                <FormMessage>{fieldState.error?.message}</FormMessage>
+            </FormItem>
+        ),
+    ])
+) as Record<TextField, TextRender>;
+
+const renderMode: ControllerProps<BrandForm, "defaultMode">["render"] = ({
+    field,
+}) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel id="brand-mode-label">Default mode</FormLabel>
+        <ChoiceGroup
+            aria-labelledby="brand-mode-label"
+            choices={modeChoices}
+            className="sm:grid-cols-3"
+            data-testid="brand-mode"
+            onValueChange={field.onChange}
+            value={field.value}
+        />
+        <FormDescription>
+            A visitor's own pick with the mode toggle wins.
+        </FormDescription>
+    </FormItem>
+);
+
 export function BrandingForm({
     name,
     brand,
@@ -90,6 +137,43 @@ export function BrandingForm({
         values: initial,
         mode: "onTouched",
     });
+    const onColorChange = useCallback(
+        (v: string) =>
+            form.setValue("color", v, {
+                shouldDirty: true,
+                shouldValidate: true,
+            }),
+        [form]
+    );
+    const renderColor = useCallback<
+        ControllerProps<BrandForm, "color">["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor="brand-color">Brand colour</FormLabel>
+                <ColorField
+                    describedBy="brand-color-desc"
+                    id="brand-color"
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={onColorChange}
+                    placeholder={asHex(defaultTokens.light.brand) ?? undefined}
+                    testId="brand-color"
+                    value={field.value}
+                />
+                <FormDescription id="brand-color-desc">
+                    {field.value && hexSchema.safeParse(field.value).success
+                        ? `Dark mode uses ${deriveTokens(field.value).dark.brand}.`
+                        : "Blank keeps the shipped colours."}
+                </FormDescription>
+                <FormMessage data-testid="brand-color-error">
+                    {fieldState.error?.message}
+                </FormMessage>
+            </FormItem>
+        ),
+        [onColorChange]
+    );
+    const discard = useCallback(() => form.reset(initial), [form, initial]);
 
     return (
         <Form {...form}>
@@ -107,31 +191,7 @@ export function BrandingForm({
                             control={form.control}
                             key={f.name}
                             name={f.name}
-                            render={({ field, fieldState }) => (
-                                <FormItem>
-                                    <FormLabel htmlFor={`brand-${f.name}`}>
-                                        {f.label}
-                                    </FormLabel>
-                                    <Input
-                                        aria-describedby={`brand-${f.name}-desc`}
-                                        aria-invalid={
-                                            fieldState.invalid || undefined
-                                        }
-                                        data-testid={`brand-${f.name}`}
-                                        id={`brand-${f.name}`}
-                                        type={f.type ?? "url"}
-                                        {...field}
-                                    />
-                                    <FormDescription
-                                        id={`brand-${f.name}-desc`}
-                                    >
-                                        {f.description}
-                                    </FormDescription>
-                                    <FormMessage>
-                                        {fieldState.error?.message}
-                                    </FormMessage>
-                                </FormItem>
-                            )}
+                            render={renderText[f.name]}
                         />
                     ))}
                 </SettingsSection>
@@ -143,63 +203,12 @@ export function BrandingForm({
                     <FormField
                         control={form.control}
                         name="color"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="brand-color">
-                                    Brand colour
-                                </FormLabel>
-                                <ColorField
-                                    describedBy="brand-color-desc"
-                                    id="brand-color"
-                                    invalid={fieldState.invalid}
-                                    onBlur={field.onBlur}
-                                    onChange={(v) =>
-                                        form.setValue("color", v, {
-                                            shouldDirty: true,
-                                            shouldValidate: true,
-                                        })
-                                    }
-                                    placeholder={
-                                        asHex(defaultTokens.light.brand) ??
-                                        undefined
-                                    }
-                                    testId="brand-color"
-                                    value={field.value}
-                                />
-                                <FormDescription id="brand-color-desc">
-                                    {field.value &&
-                                    hexSchema.safeParse(field.value).success
-                                        ? `Dark mode uses ${deriveTokens(field.value).dark.brand}.`
-                                        : "Blank keeps the shipped colours."}
-                                </FormDescription>
-                                <FormMessage data-testid="brand-color-error">
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderColor}
                     />
                     <FormField
                         control={form.control}
                         name="defaultMode"
-                        render={({ field }) => (
-                            <FormItem className="sm:col-span-2">
-                                <FormLabel id="brand-mode-label">
-                                    Default mode
-                                </FormLabel>
-                                <ChoiceGroup
-                                    aria-labelledby="brand-mode-label"
-                                    choices={modeChoices}
-                                    className="sm:grid-cols-3"
-                                    data-testid="brand-mode"
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                />
-                                <FormDescription>
-                                    A visitor's own pick with the mode toggle
-                                    wins.
-                                </FormDescription>
-                            </FormItem>
-                        )}
+                        render={renderMode}
                     />
                 </SettingsSection>
 
@@ -214,7 +223,7 @@ export function BrandingForm({
                 {can("firm", "write") && (
                     <SaveBar
                         dirty={form.formState.isDirty}
-                        onDiscard={() => form.reset(initial)}
+                        onDiscard={discard}
                         saving={saving}
                         testId="brand-save"
                     />

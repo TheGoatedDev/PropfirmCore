@@ -27,6 +27,7 @@ import {
     Users,
     Wallet,
 } from "lucide-react";
+import { useCallback } from "react";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -51,16 +52,25 @@ export function AppLayout() {
 
     useDocumentTitle(crumbs.at(-1)?.label, name);
 
-    async function handleSignOut() {
+    const handleSignOut = useCallback(async () => {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
-        const { error } = await signOut({ body: {}, throwOnError: false });
-        if (error) {
-            setError(errorMessage(error, "Sign out failed"));
+        const { error: signOutError } = await signOut({
+            body: {},
+            throwOnError: false,
+        });
+        if (signOutError) {
+            setError(errorMessage(signOutError, "Sign out failed"));
             return;
         }
         qc.setQueryData(getMeQueryKey(), null);
         await navigate({ to: "/signin" });
-    }
+    }, [qc, setError, navigate]);
+    const onCrumb = useCallback(
+        (to: string) => void navigate({ to }),
+        [navigate]
+    );
+    const onSignOut = useCallback(() => void handleSignOut(), [handleSignOut]);
+    const logoLabel = brand?.logoUrl ? "Admin" : name;
 
     return (
         <AppShell
@@ -72,13 +82,11 @@ export function AppLayout() {
                     to="/"
                 >
                     <BrandLogo />
-                    <span className="shrink-0">
-                        {brand?.logoUrl ? "Admin" : name}
-                    </span>
+                    <span className="shrink-0">{logoLabel}</span>
                 </Link>
             }
-            onCrumb={(to) => void navigate({ to })}
-            onSignOut={() => void handleSignOut()}
+            onCrumb={onCrumb}
+            onSignOut={onSignOut}
             sidebar={
                 <nav aria-label="Main" className="space-y-1">
                     <Link

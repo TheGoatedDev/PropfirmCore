@@ -2,6 +2,10 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
+const BRANDING_TITLE = /^Branding · .+ Admin$/u;
+const BRAND_STYLE = /<style id="firm-brand">[^<]*--brand:#e11d48;/u;
+const NEUTRAL_TITLE = /<title>(?:Trader|Admin)<\/title>/u;
+
 test.describe.configure({ mode: "serial" });
 
 async function signInAdmin(page: Page) {
@@ -30,7 +34,7 @@ test("admin brands the firm; signed-out trader sees it", async ({
     const admin = await browser.newPage();
     await signInAdmin(admin);
     await admin.getByTestId("nav-branding").click();
-    await expect(admin).toHaveTitle(/^Branding · .+ Admin$/u);
+    await expect(admin).toHaveTitle(BRANDING_TITLE);
 
     await admin.getByTestId("brand-logoUrl").fill("/e2e-logo.svg");
     await admin.getByTestId("brand-supportEmail").fill("help@e2e.test");
@@ -70,10 +74,14 @@ test("admin brands the firm; signed-out trader sees it", async ({
     await expect(trader).not.toHaveTitle("Trader");
 
     // The server ships the brand in the HTML itself: no neutral first frame.
-    for (const url of [`${traderUrl}/signin`, `${adminUrl}/signin`]) {
-        const html = await (await request.get(url)).text();
-        expect(html).toMatch(/<style id="firm-brand">[^<]*--brand:#e11d48;/u);
-        expect(html).not.toMatch(/<title>(Trader|Admin)<\/title>/u);
+    const pages = await Promise.all(
+        [`${traderUrl}/signin`, `${adminUrl}/signin`].map(async (url) =>
+            (await request.get(url)).text()
+        )
+    );
+    for (const html of pages) {
+        expect(html).toMatch(BRAND_STYLE);
+        expect(html).not.toMatch(NEUTRAL_TITLE);
     }
 
     await admin.getByTestId("brand-color").fill("#fff59d");
@@ -84,6 +92,7 @@ test("admin brands the firm; signed-out trader sees it", async ({
 
     // Leave the brand empty for other specs.
     for (const id of ["brand-logoUrl", "brand-supportEmail", "brand-color"]) {
+        // biome-ignore lint/performance/noAwaitInLoops: UI fills on one page must run in order
         await admin.getByTestId(id).fill("");
     }
     await save(admin);

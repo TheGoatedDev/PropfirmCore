@@ -13,6 +13,9 @@ import {
 } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
+import type { ChangeEvent } from "react";
+import { useCallback } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
@@ -39,6 +42,80 @@ const bridgeChoices: Choice[] = [
     },
 ];
 
+type BrokerValues = z.input<typeof brokerWriteSchema>;
+
+const renderName: ControllerProps<BrokerValues, "name">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="broker-name">Name</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="broker-name"
+            id="broker-name"
+            placeholder="e.g. Acme MT5"
+            {...field}
+        />
+        <FormMessage>
+            {fieldState.error ? "Name is required" : null}
+        </FormMessage>
+    </FormItem>
+);
+
+const renderProvider: ControllerProps<
+    BrokerValues,
+    "bridge.provider"
+>["render"] = ({ field }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel id="bridge-label">Connection</FormLabel>
+        <ChoiceGroup
+            aria-labelledby="bridge-label"
+            choices={bridgeChoices}
+            data-testid="broker-bridge"
+            onValueChange={field.onChange}
+            value={field.value ?? "loopback"}
+        />
+    </FormItem>
+);
+
+const renderBridgeUrl: ControllerProps<BrokerValues, "bridge.url">["render"] = (
+    props
+) => <BridgeUrlField {...props} />;
+
+function BridgeUrlField({
+    field,
+    fieldState,
+}: Parameters<ControllerProps<BrokerValues, "bridge.url">["render"]>[0]) {
+    const { onChange } = field;
+    const onUrlChange = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) =>
+            onChange(e.target.value || undefined),
+        [onChange]
+    );
+    return (
+        <FormItem className="sm:col-span-2">
+            <FormLabel htmlFor="bridge-url">Bridge URL</FormLabel>
+            <Input
+                aria-invalid={fieldState.invalid || undefined}
+                data-testid="broker-bridge-url"
+                id="bridge-url"
+                inputMode="url"
+                onBlur={field.onBlur}
+                onChange={onUrlChange}
+                placeholder="https://bridge.example.com"
+                type="url"
+                value={field.value ?? ""}
+            />
+            <FormMessage>
+                {fieldState.error
+                    ? "Enter the bridge's full https:// URL."
+                    : null}
+            </FormMessage>
+        </FormItem>
+    );
+}
+
 export function BrokerForm({
     broker,
     onSave,
@@ -61,6 +138,7 @@ export function BrokerForm({
     });
     const locked = Boolean(broker.id);
     const webhook = form.watch("bridge.provider") === "webhook";
+    const discard = useCallback(() => form.reset(broker), [form, broker]);
 
     return (
         <Form {...form}>
@@ -88,27 +166,7 @@ export function BrokerForm({
                     <FormField
                         control={form.control}
                         name="name"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="broker-name">
-                                    Name
-                                </FormLabel>
-                                <Input
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    data-testid="broker-name"
-                                    id="broker-name"
-                                    placeholder="e.g. Acme MT5"
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error
-                                        ? "Name is required"
-                                        : null}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderName}
                     />
                 </SettingsSection>
 
@@ -119,54 +177,13 @@ export function BrokerForm({
                     <FormField
                         control={form.control}
                         name="bridge.provider"
-                        render={({ field }) => (
-                            <FormItem className="sm:col-span-2">
-                                <FormLabel id="bridge-label">
-                                    Connection
-                                </FormLabel>
-                                <ChoiceGroup
-                                    aria-labelledby="bridge-label"
-                                    choices={bridgeChoices}
-                                    data-testid="broker-bridge"
-                                    onValueChange={field.onChange}
-                                    value={field.value ?? "loopback"}
-                                />
-                            </FormItem>
-                        )}
+                        render={renderProvider}
                     />
                     {webhook ? (
                         <FormField
                             control={form.control}
                             name="bridge.url"
-                            render={({ field, fieldState }) => (
-                                <FormItem className="sm:col-span-2">
-                                    <FormLabel htmlFor="bridge-url">
-                                        Bridge URL
-                                    </FormLabel>
-                                    <Input
-                                        aria-invalid={
-                                            fieldState.invalid || undefined
-                                        }
-                                        data-testid="broker-bridge-url"
-                                        id="bridge-url"
-                                        inputMode="url"
-                                        onBlur={field.onBlur}
-                                        onChange={(e) =>
-                                            field.onChange(
-                                                e.target.value || undefined
-                                            )
-                                        }
-                                        placeholder="https://bridge.example.com"
-                                        type="url"
-                                        value={field.value ?? ""}
-                                    />
-                                    <FormMessage>
-                                        {fieldState.error
-                                            ? "Enter the bridge's full https:// URL."
-                                            : null}
-                                    </FormMessage>
-                                </FormItem>
-                            )}
+                            render={renderBridgeUrl}
                         />
                     ) : null}
                 </SettingsSection>
@@ -175,7 +192,7 @@ export function BrokerForm({
                     <SaveBar
                         dirty={form.formState.isDirty}
                         error={form.formState.errors.root?.message}
-                        onDiscard={() => form.reset(broker)}
+                        onDiscard={discard}
                         saveLabel={locked ? "Save changes" : "Create broker"}
                         saving={saving}
                         testId="broker-save"

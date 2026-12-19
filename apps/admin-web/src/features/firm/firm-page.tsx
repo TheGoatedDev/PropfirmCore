@@ -35,7 +35,7 @@ export function FirmPage() {
         <div data-testid="firm-heading">
             <FirmSettingsForm
                 firm={firm.data}
-                onSave={(next) => save.mutate(next)}
+                onSave={save.mutate}
                 saving={save.isPending}
             />
         </div>

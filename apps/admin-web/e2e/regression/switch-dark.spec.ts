@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { adminUrl } from "@propfirmcore/test-utils/ports";
 
+const DARK = /dark/u;
+
 test("an on switch uses the brand colour in dark mode", async ({ page }) => {
     await page.goto(`${adminUrl}/signin`);
     await page.evaluate(() => localStorage.setItem("vite-ui-theme", "dark"));
     await page.reload();
-    await expect(page.locator("html")).toHaveClass(/dark/u);
+    await expect(page.locator("html")).toHaveClass(DARK);
     await page.getByTestId("sign-in-email").fill("admin@example.com");
     await page.getByTestId("sign-in-password").fill("changeme");
     await page.getByTestId("sign-in-submit").click();

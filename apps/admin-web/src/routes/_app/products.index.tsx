@@ -5,6 +5,7 @@ import {
     useNavigate,
 } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useCallback } from "react";
 import {
     ProductsTable,
     productSearchDefaults,
@@ -21,14 +22,15 @@ export const Route = createFileRoute("/_app/products/")({
 function Products() {
     const navigate = useNavigate();
     const can = useCan();
+    const add = useCallback(
+        () => void navigate({ to: "/products/new" }),
+        [navigate]
+    );
     return (
         <ProductsTable
             actions={
                 can("firm", "write") && (
-                    <Button
-                        data-testid="add-product"
-                        onClick={() => void navigate({ to: "/products/new" })}
-                    >
+                    <Button data-testid="add-product" onClick={add}>
                         <Plus />
                         Add product
                     </Button>

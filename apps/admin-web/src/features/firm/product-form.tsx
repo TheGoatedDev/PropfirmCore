@@ -29,8 +29,10 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { formatAmount, formatEnum } from "@propfirmcore/ui/lib/format";
 import { Plus, Trash2 } from "lucide-react";
-import type { Resolver } from "react-hook-form";
-import { useFieldArray, useForm } from "react-hook-form";
+import type { ChangeEvent } from "react";
+import { useCallback, useMemo } from "react";
+import type { ControllerProps, Resolver } from "react-hook-form";
+import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import type { z } from "zod";
 import {
     defaultPayout,
@@ -98,6 +100,10 @@ function NumberInput({
     suffix?: string;
     invalid?: boolean;
 }) {
+    const change = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.valueAsNumber),
+        [onChange]
+    );
     return (
         <div className="relative">
             <Input
@@ -107,7 +113,7 @@ function NumberInput({
                 inputMode="decimal"
                 min={min}
                 onBlur={onBlur}
-                onChange={(e) => onChange(e.target.valueAsNumber)}
+                onChange={change}
                 step={step}
                 type="number"
                 value={value === undefined || Number.isNaN(value) ? "" : value}
@@ -135,12 +141,16 @@ function PercentInput({
     onBlur?: () => void;
     invalid?: boolean;
 }) {
+    const change = useCallback(
+        (pct: number) => onChange(pct / 100),
+        [onChange]
+    );
     return (
         <NumberInput
             id={id}
             invalid={invalid}
             onBlur={onBlur}
-            onChange={(pct) => onChange(pct / 100)}
+            onChange={change}
             step={0.1}
             suffix="%"
             value={
@@ -149,6 +159,323 @@ function PercentInput({
                     : Math.round(value * 10_000) / 100
             }
         />
+    );
+}
+
+const renderName: ControllerProps<ProductInput, "name">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="product-name">Name</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="product-name"
+            id="product-name"
+            placeholder="e.g. 50k two-step"
+            {...field}
+        />
+        <FormMessage>
+            {fieldState.error ? "Name is required" : null}
+        </FormMessage>
+    </FormItem>
+);
+
+const renderPayoutSplit: ControllerProps<
+    ProductInput,
+    "payout.split"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="payout-split">Trader share</FormLabel>
+        <PercentInput
+            id="payout-split"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+        />
+        <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderPayoutMode: ControllerProps<ProductInput, "payout.mode">["render"] =
+    ({ field }) => (
+        <FormItem className="sm:col-span-2">
+            <FormLabel id="payout-mode-label">
+                When a payout is requested
+            </FormLabel>
+            <ChoiceGroup
+                aria-labelledby="payout-mode-label"
+                choices={payoutModeChoices}
+                onValueChange={field.onChange}
+                value={field.value ?? "debitOnApprove"}
+            />
+        </FormItem>
+    );
+
+function BrokerOption({
+    broker: b,
+    value,
+    onChange,
+    onBlur,
+}: {
+    broker: { id: string; name: string };
+    value: string[];
+    onChange: (next: string[]) => void;
+    onBlur: () => void;
+}) {
+    const on = value.includes(b.id);
+    const toggle = useCallback(
+        (v: boolean) => {
+            onChange(
+                v === true ? [...value, b.id] : value.filter((x) => x !== b.id)
+            );
+            onBlur();
+        },
+        [onChange, onBlur, value, b.id]
+    );
+    return (
+        <label
+            className="border-input has-data-checked:border-brand has-data-checked:bg-brand/8 flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors"
+            data-testid={`product-broker-${b.id}`}
+            htmlFor={`pb-${b.id}`}
+        >
+            <Checkbox checked={on} id={`pb-${b.id}`} onCheckedChange={toggle} />
+            <span className="min-w-0">
+                <span className="block font-medium">{b.name}</span>
+                <span className="text-muted-foreground block">{b.id}</span>
+            </span>
+        </label>
+    );
+}
+
+const ruleFields = [
+    ["profitTarget", "Profit target"],
+    ["maxDrawdown", "Max drawdown"],
+    ["dailyDrawdown", "Daily drawdown"],
+] as const;
+
+function RuleField({
+    pi,
+    ruleKey,
+    label,
+}: {
+    pi: number;
+    ruleKey: (typeof ruleFields)[number][0];
+    label: string;
+}) {
+    const { control } = useFormContext<ProductInput>();
+    const render = useCallback<
+        ControllerProps<
+            ProductInput,
+            `phases.${number}.ruleset.${typeof ruleKey}`
+        >["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-${ruleKey}`}>{label}</FormLabel>
+                <PercentInput
+                    id={`ph-${pi}-${ruleKey}`}
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={field.onChange}
+                    value={field.value}
+                />
+                <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+            </FormItem>
+        ),
+        [pi, ruleKey, label]
+    );
+    return (
+        <FormField
+            control={control}
+            name={`phases.${pi}.ruleset.${ruleKey}`}
+            render={render}
+        />
+    );
+}
+
+function PhaseFields({
+    pi,
+    phase,
+    canRemove,
+    onRemove,
+}: {
+    pi: number;
+    phase: ProductInput["phases"][0] | undefined;
+    canRemove: boolean;
+    onRemove: (index: number) => void;
+}) {
+    const { control } = useFormContext<ProductInput>();
+    const remove = useCallback(() => onRemove(pi), [onRemove, pi]);
+    const renderPhaseName = useCallback<
+        ControllerProps<ProductInput, `phases.${number}.name`>["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-name`}>Name</FormLabel>
+                <Input
+                    aria-invalid={fieldState.invalid || undefined}
+                    id={`ph-${pi}-name`}
+                    {...field}
+                />
+                <FormMessage>
+                    {fieldState.error ? "Name is required" : null}
+                </FormMessage>
+            </FormItem>
+        ),
+        [pi]
+    );
+    const renderKind = useCallback<
+        ControllerProps<ProductInput, `phases.${number}.kind`>["render"]
+    >(
+        ({ field }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-kind`}>Kind</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="w-full" id={`ph-${pi}-kind`}>
+                        <SelectValue>{formatEnum}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {phaseKinds.map((k) => (
+                            <SelectItem key={k} value={k}>
+                                {formatEnum(k)}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </FormItem>
+        ),
+        [pi]
+    );
+    const renderBalance = useCallback<
+        ControllerProps<ProductInput, `phases.${number}.balance`>["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-balance`}>
+                    Start balance
+                </FormLabel>
+                <NumberInput
+                    id={`ph-${pi}-balance`}
+                    invalid={fieldState.invalid}
+                    min={1}
+                    onBlur={field.onBlur}
+                    onChange={field.onChange}
+                    step={1000}
+                    value={field.value}
+                />
+                <FormMessage>
+                    {fieldState.error ? "Enter a balance above zero." : null}
+                </FormMessage>
+            </FormItem>
+        ),
+        [pi]
+    );
+    const renderFee = useCallback<
+        ControllerProps<ProductInput, `phases.${number}.fee`>["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-fee`}>Fee</FormLabel>
+                <NumberInput
+                    id={`ph-${pi}-fee`}
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={field.onChange}
+                    value={field.value}
+                />
+                <FormMessage>
+                    {fieldState.error ? "Fee cannot be negative." : null}
+                </FormMessage>
+            </FormItem>
+        ),
+        [pi]
+    );
+    const renderMinDays = useCallback<
+        ControllerProps<
+            ProductInput,
+            `phases.${number}.ruleset.minTradingDays`
+        >["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={`ph-${pi}-mtd`}>Min trading days</FormLabel>
+                <NumberInput
+                    id={`ph-${pi}-mtd`}
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={field.onChange}
+                    value={field.value}
+                />
+                <FormMessage>
+                    {fieldState.error ? "Whole days, 0 or more." : null}
+                </FormMessage>
+            </FormItem>
+        ),
+        [pi]
+    );
+    return (
+        <fieldset
+            className="space-y-4 rounded-lg border p-4"
+            data-testid={`product-phase-${pi}`}
+        >
+            <div className="flex items-center justify-between gap-3">
+                <legend className="text-sm font-medium">
+                    Phase {pi + 1}
+                    <span className="text-muted-foreground">
+                        {" "}
+                        · {formatEnum(phase?.kind ?? "eval")}
+                    </span>
+                </legend>
+                <Button
+                    className="text-destructive hover:text-destructive"
+                    disabled={!canRemove}
+                    onClick={remove}
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                >
+                    <Trash2 />
+                    Remove
+                </Button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                    control={control}
+                    name={`phases.${pi}.name`}
+                    render={renderPhaseName}
+                />
+                <FormField
+                    control={control}
+                    name={`phases.${pi}.kind`}
+                    render={renderKind}
+                />
+                <FormField
+                    control={control}
+                    name={`phases.${pi}.balance`}
+                    render={renderBalance}
+                />
+                <FormField
+                    control={control}
+                    name={`phases.${pi}.fee`}
+                    render={renderFee}
+                />
+            </div>
+            <div className="grid gap-4 border-t pt-4 sm:grid-cols-4">
+                {ruleFields.map(([key, label]) => (
+                    <RuleField key={key} label={label} pi={pi} ruleKey={key} />
+                ))}
+                <FormField
+                    control={control}
+                    name={`phases.${pi}.ruleset.minTradingDays`}
+                    render={renderMinDays}
+                />
+            </div>
+            <p className="text-muted-foreground text-sm tabular-nums">
+                {phaseSummary(phase)}
+            </p>
+        </fieldset>
     );
 }
 
@@ -165,10 +492,13 @@ export function ProductForm({
 }) {
     const can = useCan();
     const locked = Boolean(product.id);
-    const initial = {
-        ...product,
-        payout: product.payout ?? { ...defaultPayout },
-    };
+    const initial = useMemo(
+        () => ({
+            ...product,
+            payout: product.payout ?? { ...defaultPayout },
+        }),
+        [product]
+    );
     const form = useForm<ProductInput, unknown, ProductWrite>({
         resolver,
         defaultValues: initial,
@@ -176,6 +506,35 @@ export function ProductForm({
         mode: "onTouched",
     });
     const phases = useFieldArray({ control: form.control, name: "phases" });
+    const { append, remove: removePhase } = phases;
+    const addPhase = useCallback(() => append(emptyPhase()), [append]);
+    const discard = useCallback(() => form.reset(initial), [form, initial]);
+    const renderBrokers = useCallback<
+        ControllerProps<ProductInput, "brokers">["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem className="sm:col-span-2">
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {brokers.map((b) => (
+                        <BrokerOption
+                            broker={b}
+                            key={b.id}
+                            onBlur={field.onBlur}
+                            onChange={field.onChange}
+                            value={field.value}
+                        />
+                    ))}
+                </div>
+                {brokers.length === 0 ? (
+                    <FormDescription>Add a broker first.</FormDescription>
+                ) : null}
+                <FormMessage>
+                    {fieldState.error ? "Pick at least one broker." : null}
+                </FormMessage>
+            </FormItem>
+        ),
+        [brokers]
+    );
     const watched = form.watch("phases");
     const funded = watched.some((p) => p.kind === "funded");
 
@@ -209,27 +568,7 @@ export function ProductForm({
                     <FormField
                         control={form.control}
                         name="name"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="product-name">
-                                    Name
-                                </FormLabel>
-                                <Input
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    data-testid="product-name"
-                                    id="product-name"
-                                    placeholder="e.g. 50k two-step"
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error
-                                        ? "Name is required"
-                                        : null}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderName}
                     />
                 </SettingsSection>
 
@@ -240,61 +579,7 @@ export function ProductForm({
                     <FormField
                         control={form.control}
                         name="brokers"
-                        render={({ field, fieldState }) => (
-                            <FormItem className="sm:col-span-2">
-                                <div className="grid gap-2 sm:grid-cols-2">
-                                    {brokers.map((b) => {
-                                        const on = field.value.includes(b.id);
-                                        return (
-                                            <label
-                                                className="border-input has-data-checked:border-brand has-data-checked:bg-brand/8 flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors"
-                                                data-testid={`product-broker-${b.id}`}
-                                                htmlFor={`pb-${b.id}`}
-                                                key={b.id}
-                                            >
-                                                <Checkbox
-                                                    checked={on}
-                                                    id={`pb-${b.id}`}
-                                                    onCheckedChange={(v) => {
-                                                        field.onChange(
-                                                            v === true
-                                                                ? [
-                                                                      ...field.value,
-                                                                      b.id,
-                                                                  ]
-                                                                : field.value.filter(
-                                                                      (x) =>
-                                                                          x !==
-                                                                          b.id
-                                                                  )
-                                                        );
-                                                        field.onBlur();
-                                                    }}
-                                                />
-                                                <span className="min-w-0">
-                                                    <span className="block font-medium">
-                                                        {b.name}
-                                                    </span>
-                                                    <span className="text-muted-foreground block">
-                                                        {b.id}
-                                                    </span>
-                                                </span>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                                {brokers.length === 0 ? (
-                                    <FormDescription>
-                                        Add a broker first.
-                                    </FormDescription>
-                                ) : null}
-                                <FormMessage>
-                                    {fieldState.error
-                                        ? "Pick at least one broker."
-                                        : null}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderBrokers}
                     />
                 </SettingsSection>
 
@@ -304,217 +589,15 @@ export function ProductForm({
                     title="Phases"
                 >
                     {phases.fields.map((row, pi) => (
-                        <fieldset
-                            className="space-y-4 rounded-lg border p-4"
-                            data-testid={`product-phase-${pi}`}
+                        <PhaseFields
+                            canRemove={phases.fields.length > 1}
                             key={row.id}
-                        >
-                            <div className="flex items-center justify-between gap-3">
-                                <legend className="text-sm font-medium">
-                                    Phase {pi + 1}
-                                    <span className="text-muted-foreground">
-                                        {" "}
-                                        ·{" "}
-                                        {formatEnum(
-                                            watched[pi]?.kind ?? "eval"
-                                        )}
-                                    </span>
-                                </legend>
-                                <Button
-                                    className="text-destructive hover:text-destructive"
-                                    disabled={phases.fields.length === 1}
-                                    onClick={() => phases.remove(pi)}
-                                    size="sm"
-                                    type="button"
-                                    variant="ghost"
-                                >
-                                    <Trash2 />
-                                    Remove
-                                </Button>
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <FormField
-                                    control={form.control}
-                                    name={`phases.${pi}.name`}
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel
-                                                htmlFor={`ph-${pi}-name`}
-                                            >
-                                                Name
-                                            </FormLabel>
-                                            <Input
-                                                aria-invalid={
-                                                    fieldState.invalid ||
-                                                    undefined
-                                                }
-                                                id={`ph-${pi}-name`}
-                                                {...field}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error
-                                                    ? "Name is required"
-                                                    : null}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name={`phases.${pi}.kind`}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel
-                                                htmlFor={`ph-${pi}-kind`}
-                                            >
-                                                Kind
-                                            </FormLabel>
-                                            <Select
-                                                onValueChange={field.onChange}
-                                                value={field.value}
-                                            >
-                                                <SelectTrigger
-                                                    className="w-full"
-                                                    id={`ph-${pi}-kind`}
-                                                >
-                                                    <SelectValue>
-                                                        {formatEnum}
-                                                    </SelectValue>
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {phaseKinds.map((k) => (
-                                                        <SelectItem
-                                                            key={k}
-                                                            value={k}
-                                                        >
-                                                            {formatEnum(k)}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name={`phases.${pi}.balance`}
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel
-                                                htmlFor={`ph-${pi}-balance`}
-                                            >
-                                                Start balance
-                                            </FormLabel>
-                                            <NumberInput
-                                                id={`ph-${pi}-balance`}
-                                                invalid={fieldState.invalid}
-                                                min={1}
-                                                onBlur={field.onBlur}
-                                                onChange={field.onChange}
-                                                step={1000}
-                                                value={field.value}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error
-                                                    ? "Enter a balance above zero."
-                                                    : null}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name={`phases.${pi}.fee`}
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor={`ph-${pi}-fee`}>
-                                                Fee
-                                            </FormLabel>
-                                            <NumberInput
-                                                id={`ph-${pi}-fee`}
-                                                invalid={fieldState.invalid}
-                                                onBlur={field.onBlur}
-                                                onChange={field.onChange}
-                                                value={field.value}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error
-                                                    ? "Fee cannot be negative."
-                                                    : null}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-4 border-t pt-4 sm:grid-cols-4">
-                                {(
-                                    [
-                                        ["profitTarget", "Profit target"],
-                                        ["maxDrawdown", "Max drawdown"],
-                                        ["dailyDrawdown", "Daily drawdown"],
-                                    ] as const
-                                ).map(([key, label]) => (
-                                    <FormField
-                                        control={form.control}
-                                        key={key}
-                                        name={`phases.${pi}.ruleset.${key}`}
-                                        render={({ field, fieldState }) => (
-                                            <FormItem>
-                                                <FormLabel
-                                                    htmlFor={`ph-${pi}-${key}`}
-                                                >
-                                                    {label}
-                                                </FormLabel>
-                                                <PercentInput
-                                                    id={`ph-${pi}-${key}`}
-                                                    invalid={fieldState.invalid}
-                                                    onBlur={field.onBlur}
-                                                    onChange={field.onChange}
-                                                    value={field.value}
-                                                />
-                                                <FormMessage>
-                                                    {fieldState.error
-                                                        ? "0–100%"
-                                                        : null}
-                                                </FormMessage>
-                                            </FormItem>
-                                        )}
-                                    />
-                                ))}
-                                <FormField
-                                    control={form.control}
-                                    name={`phases.${pi}.ruleset.minTradingDays`}
-                                    render={({ field, fieldState }) => (
-                                        <FormItem>
-                                            <FormLabel htmlFor={`ph-${pi}-mtd`}>
-                                                Min trading days
-                                            </FormLabel>
-                                            <NumberInput
-                                                id={`ph-${pi}-mtd`}
-                                                invalid={fieldState.invalid}
-                                                onBlur={field.onBlur}
-                                                onChange={field.onChange}
-                                                value={field.value}
-                                            />
-                                            <FormMessage>
-                                                {fieldState.error
-                                                    ? "Whole days, 0 or more."
-                                                    : null}
-                                            </FormMessage>
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-                            <p className="text-muted-foreground text-sm tabular-nums">
-                                {phaseSummary(watched[pi])}
-                            </p>
-                        </fieldset>
+                            onRemove={removePhase}
+                            phase={watched[pi]}
+                            pi={pi}
+                        />
                     ))}
-                    <Button
-                        onClick={() => phases.append(emptyPhase())}
-                        type="button"
-                        variant="outline"
-                    >
+                    <Button onClick={addPhase} type="button" variant="outline">
                         <Plus />
                         Add phase
                     </Button>
@@ -532,42 +615,12 @@ export function ProductForm({
                             <FormField
                                 control={form.control}
                                 name="payout.split"
-                                render={({ field, fieldState }) => (
-                                    <FormItem>
-                                        <FormLabel htmlFor="payout-split">
-                                            Trader share
-                                        </FormLabel>
-                                        <PercentInput
-                                            id="payout-split"
-                                            invalid={fieldState.invalid}
-                                            onBlur={field.onBlur}
-                                            onChange={field.onChange}
-                                            value={field.value}
-                                        />
-                                        <FormMessage>
-                                            {fieldState.error ? "0–100%" : null}
-                                        </FormMessage>
-                                    </FormItem>
-                                )}
+                                render={renderPayoutSplit}
                             />
                             <FormField
                                 control={form.control}
                                 name="payout.mode"
-                                render={({ field }) => (
-                                    <FormItem className="sm:col-span-2">
-                                        <FormLabel id="payout-mode-label">
-                                            When a payout is requested
-                                        </FormLabel>
-                                        <ChoiceGroup
-                                            aria-labelledby="payout-mode-label"
-                                            choices={payoutModeChoices}
-                                            onValueChange={field.onChange}
-                                            value={
-                                                field.value ?? "debitOnApprove"
-                                            }
-                                        />
-                                    </FormItem>
-                                )}
+                                render={renderPayoutMode}
                             />
                         </>
                     ) : (
@@ -585,7 +638,7 @@ export function ProductForm({
                             Object.keys(form.formState.dirtyFields).length > 0
                         }
                         error={form.formState.errors.root?.message}
-                        onDiscard={() => form.reset(initial)}
+                        onDiscard={discard}
                         saveLabel={locked ? "Save changes" : "Create product"}
                         saving={saving}
                         testId="product-save"

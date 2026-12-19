@@ -11,6 +11,7 @@ import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
+    DataTableRowAction,
     PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import {
@@ -37,6 +38,8 @@ import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
 const paymentStatuses = ["pending", "paid", "failed", "canceled"] as const;
+
+type Updater<T> = T | ((old: T) => T);
 
 interface Row {
     amount: number;
@@ -79,7 +82,10 @@ export function PaymentsTable() {
             }),
         [navigate]
     );
-    const pagination: PaginationState = { pageIndex: page, pageSize };
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
     const columnFilters: ColumnFiltersState = status
         ? [{ id: "status", value: status }]
         : [];
@@ -131,6 +137,79 @@ export function PaymentsTable() {
     const pageRows = rows.slice(
         pagination.pageIndex * pagination.pageSize,
         pagination.pageIndex * pagination.pageSize + pagination.pageSize
+    );
+
+    const onColumnFiltersChange = useCallback(
+        (updater: Updater<ColumnFiltersState>) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const v = next.find((f) => f.id === "status")?.value;
+            void setSearch({
+                status: paymentStatuses.find((s) => s === v) ?? null,
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onFilterChange = useCallback(
+        (v: string) => {
+            void setSearch({ q: v, page: 0 });
+        },
+        [setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (updater: Updater<PaginationState>) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const rowActions = useCallback(
+        (row: Row): DataTableRowAction[] => [
+            {
+                label: "Complete",
+                icon: <CircleCheck />,
+                testId: `payment-complete-${row.id}`,
+                hidden: !can("payment", "complete"),
+                disabled: row.status !== "pending" || complete.isPending,
+                onSelect: async () => {
+                    const ok = await confirm({
+                        title: `Mark ${formatAmount(fromMinor(row.amount, row.currency))} ${row.currency} as paid?`,
+                        description:
+                            "Only do this once the cash has arrived. A trading account opens for the trader straight away.",
+                        confirmLabel: "Mark paid",
+                    });
+                    if (!ok) {
+                        return;
+                    }
+                    setError(null);
+                    complete.mutate(row.id);
+                },
+            },
+            {
+                label: "Inspect account",
+                icon: <SquareMousePointer />,
+                testId: `payment-inspect-${row.id}`,
+                hidden: !can("tradingAccount", "read"),
+                disabled: !row.tradingAccountId,
+                onSelect: () => {
+                    if (!row.tradingAccountId) {
+                        return;
+                    }
+                    void navigate({
+                        to: "/trading-accounts/$id",
+                        params: { id: row.tradingAccountId },
+                    });
+                },
+            },
+        ],
+        [can, complete, confirm, navigate, setError]
     );
 
     return (
@@ -196,70 +275,12 @@ export function PaymentsTable() {
             empty="No payments."
             filter={q}
             loading={payments.isFetching || complete.isPending}
-            onColumnFiltersChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(columnFilters)
-                        : updater;
-                const v = next.find((f) => f.id === "status")?.value;
-                void setSearch({
-                    status: paymentStatuses.find((s) => s === v) ?? null,
-                    page: 0,
-                });
-            }}
-            onFilterChange={(v) => {
-                void setSearch({ q: v, page: 0 });
-            }}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
+            onColumnFiltersChange={onColumnFiltersChange}
+            onFilterChange={onFilterChange}
+            onPaginationChange={onPaginationChange}
             pagination={pagination}
             placeholder="Search by payment or user ID…"
-            rowActions={(row) => [
-                {
-                    label: "Complete",
-                    icon: <CircleCheck />,
-                    testId: `payment-complete-${row.id}`,
-                    hidden: !can("payment", "complete"),
-                    disabled: row.status !== "pending" || complete.isPending,
-                    onSelect: async () => {
-                        const ok = await confirm({
-                            title: `Mark ${formatAmount(fromMinor(row.amount, row.currency))} ${row.currency} as paid?`,
-                            description:
-                                "Only do this once the cash has arrived. A trading account opens for the trader straight away.",
-                            confirmLabel: "Mark paid",
-                        });
-                        if (!ok) {
-                            return;
-                        }
-                        setError(null);
-                        complete.mutate(row.id);
-                    },
-                },
-                {
-                    label: "Inspect account",
-                    icon: <SquareMousePointer />,
-                    testId: `payment-inspect-${row.id}`,
-                    hidden: !can("tradingAccount", "read"),
-                    disabled: !row.tradingAccountId,
-                    onSelect: () => {
-                        if (!row.tradingAccountId) {
-                            return;
-                        }
-                        void navigate({
-                            to: "/trading-accounts/$id",
-                            params: { id: row.tradingAccountId },
-                        });
-                    },
-                },
-            ]}
+            rowActions={rowActions}
             total={rows.length}
         />
     );

@@ -57,7 +57,9 @@ export async function saveFirmSlice(
     try {
         next = firmConfigWriteInput.parse(cleanFirm(patch(current)));
     } catch (err) {
-        throw new Error(err instanceof Error ? err.message : "Invalid firm");
+        throw new Error(err instanceof Error ? err.message : "Invalid firm", {
+            cause: err,
+        });
     }
     const data = await replaceFirm({
         body: firmToWire(next),

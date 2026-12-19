@@ -5,6 +5,7 @@ import {
     useNavigate,
 } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useCallback } from "react";
 import {
     BrokersTable,
     brokerSearchDefaults,
@@ -21,14 +22,15 @@ export const Route = createFileRoute("/_app/brokers/")({
 function Brokers() {
     const navigate = useNavigate();
     const can = useCan();
+    const add = useCallback(
+        () => void navigate({ to: "/brokers/new" }),
+        [navigate]
+    );
     return (
         <BrokersTable
             actions={
                 can("firm", "write") && (
-                    <Button
-                        data-testid="add-broker"
-                        onClick={() => void navigate({ to: "/brokers/new" })}
-                    >
+                    <Button data-testid="add-broker" onClick={add}>
                         <Plus />
                         Add broker
                     </Button>

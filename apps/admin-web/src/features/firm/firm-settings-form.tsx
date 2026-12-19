@@ -30,6 +30,9 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { Switch } from "@propfirmcore/ui/components/switch";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import type { ComponentProps } from "react";
+import { useCallback, useMemo } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { useCan } from "@/hooks/use-access.ts";
 
@@ -119,6 +122,201 @@ function ModuleRow({
     );
 }
 
+/** A Combobox bound to a form field: a pick sets the value and marks it touched. */
+function FieldCombobox({
+    onChange,
+    onBlur,
+    ...props
+}: Omit<ComponentProps<typeof Combobox>, "onValueChange"> & {
+    onChange: (value: string) => void;
+    onBlur: () => void;
+}) {
+    const onValueChange = useCallback(
+        (v: string | null) => {
+            onChange(v ?? "");
+            onBlur();
+        },
+        [onChange, onBlur]
+    );
+    return <Combobox {...props} onValueChange={onValueChange} />;
+}
+
+const renderName: ControllerProps<FirmSettings, "name">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="firm-name">Name</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            autoComplete="organization"
+            data-testid="firm-name"
+            id="firm-name"
+            maxLength={80}
+            {...field}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderDailyCloseTz: ControllerProps<
+    FirmSettings,
+    "dailyClose.tz"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="tz">Timezone</FormLabel>
+        <FieldCombobox
+            data-testid="firm-tz"
+            empty="No timezone matches."
+            id="tz"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            options={timeZones}
+            placeholder="Search timezones"
+            value={field.value}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderDailyCloseTime: ControllerProps<
+    FirmSettings,
+    "dailyClose.time"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="close-time">Daily close</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="firm-close-time"
+            id="close-time"
+            step={60}
+            type="time"
+            {...field}
+        />
+        <FormMessage>
+            {fieldState.error ? "Use 24-hour HH:MM." : null}
+        </FormMessage>
+    </FormItem>
+);
+
+const renderCheckoutProvider: ControllerProps<
+    FirmSettings,
+    "checkout.provider"
+>["render"] = ({ field }) => (
+    <FormItem>
+        <FormLabel htmlFor="checkout-provider">Provider</FormLabel>
+        <Select onValueChange={field.onChange} value={field.value}>
+            <SelectTrigger className="w-full" id="checkout-provider">
+                <SelectValue>{formatEnum}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+                {checkoutProviders.map((p) => (
+                    <SelectItem key={p} value={p}>
+                        {formatEnum(p)}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+        <FormDescription>{providerHelp[field.value]}</FormDescription>
+    </FormItem>
+);
+
+const renderCheckoutCurrency: ControllerProps<
+    FirmSettings,
+    "checkout.currency"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="currency">Currency</FormLabel>
+        <FieldCombobox
+            data-testid="firm-currency"
+            empty="No currency matches."
+            id="currency"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            options={currencies}
+            placeholder="Search currencies"
+            value={field.value.toLowerCase()}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderPayoutOnUncoverable: ControllerProps<
+    FirmSettings,
+    "payout.onUncoverable"
+>["render"] = ({ field }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel id="uncoverable-label">
+            When a payout is uncoverable
+        </FormLabel>
+        <ChoiceGroup
+            aria-labelledby="uncoverable-label"
+            choices={uncoverableChoices}
+            data-testid="firm-uncoverable"
+            onValueChange={field.onChange}
+            value={field.value}
+        />
+    </FormItem>
+);
+
+const renderModulesKycEnabled: ControllerProps<
+    FirmSettings,
+    "modules.kyc.enabled"
+>["render"] = ({ field }) => (
+    <ModuleRow
+        checked={field.value}
+        description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
+        id="mod-kyc"
+        label="KYC"
+        onCheckedChange={field.onChange}
+        testId="modules-kyc-enabled"
+    />
+);
+
+const renderModulesKycGate: ControllerProps<
+    FirmSettings,
+    "modules.kyc.gate"
+>["render"] = ({ field }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel id="kyc-gate-label">KYC gate</FormLabel>
+        <ChoiceGroup
+            aria-labelledby="kyc-gate-label"
+            choices={kycGateChoices}
+            data-testid="modules-kyc-gate"
+            onValueChange={field.onChange}
+            value={field.value}
+        />
+    </FormItem>
+);
+
+const renderModulesAffiliates: ControllerProps<
+    FirmSettings,
+    "modules.affiliates"
+>["render"] = ({ field }) => (
+    <ModuleRow
+        checked={field.value}
+        description="Stored only. No feature reads this yet."
+        id="mod-affiliates"
+        label="Affiliates"
+        onCheckedChange={field.onChange}
+    />
+);
+
+const renderModulesMultiBrand: ControllerProps<
+    FirmSettings,
+    "modules.multiBrand"
+>["render"] = ({ field }) => (
+    <ModuleRow
+        checked={field.value}
+        description="Stored only. No feature reads this yet."
+        id="mod-multi-brand"
+        label="Multi-brand"
+        onCheckedChange={field.onChange}
+    />
+);
+
 export function FirmSettingsForm({
     firm,
     onSave,
@@ -129,7 +327,10 @@ export function FirmSettingsForm({
     saving: boolean;
 }) {
     const can = useCan();
-    const { brokers: _, products: __, ...settings } = firm;
+    const settings = useMemo(() => {
+        const { brokers: _, products: __, ...rest } = firm;
+        return rest;
+    }, [firm]);
     const form = useForm<FirmSettings>({
         resolver: zodResolver(
             firmSettingsSchema.superRefine(refineFirmSettings)
@@ -142,6 +343,7 @@ export function FirmSettingsForm({
     const kycOn = form.watch("modules.kyc.enabled");
     const tz = form.watch("dailyClose.tz");
     const time = form.watch("dailyClose.time");
+    const discard = useCallback(() => form.reset(settings), [form, settings]);
 
     return (
         <Form {...form}>
@@ -170,24 +372,7 @@ export function FirmSettingsForm({
                     <FormField
                         control={form.control}
                         name="name"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="firm-name">Name</FormLabel>
-                                <Input
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    autoComplete="organization"
-                                    data-testid="firm-name"
-                                    id="firm-name"
-                                    maxLength={80}
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderName}
                     />
                 </SettingsSection>
 
@@ -198,53 +383,12 @@ export function FirmSettingsForm({
                     <FormField
                         control={form.control}
                         name="dailyClose.tz"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="tz">Timezone</FormLabel>
-                                <Combobox
-                                    data-testid="firm-tz"
-                                    empty="No timezone matches."
-                                    id="tz"
-                                    invalid={fieldState.invalid}
-                                    onValueChange={(v) => {
-                                        field.onChange(v ?? "");
-                                        field.onBlur();
-                                    }}
-                                    options={timeZones}
-                                    placeholder="Search timezones"
-                                    value={field.value}
-                                />
-                                <FormMessage>
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderDailyCloseTz}
                     />
                     <FormField
                         control={form.control}
                         name="dailyClose.time"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="close-time">
-                                    Daily close
-                                </FormLabel>
-                                <Input
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    data-testid="firm-close-time"
-                                    id="close-time"
-                                    step={60}
-                                    type="time"
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error
-                                        ? "Use 24-hour HH:MM."
-                                        : null}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderDailyCloseTime}
                     />
                     {tz && time ? (
                         <p className="text-muted-foreground text-sm sm:col-span-2">
@@ -264,61 +408,12 @@ export function FirmSettingsForm({
                     <FormField
                         control={form.control}
                         name="checkout.provider"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="checkout-provider">
-                                    Provider
-                                </FormLabel>
-                                <Select
-                                    onValueChange={(v) => field.onChange(v)}
-                                    value={field.value}
-                                >
-                                    <SelectTrigger
-                                        className="w-full"
-                                        id="checkout-provider"
-                                    >
-                                        <SelectValue>{formatEnum}</SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {checkoutProviders.map((p) => (
-                                            <SelectItem key={p} value={p}>
-                                                {formatEnum(p)}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                    {providerHelp[field.value]}
-                                </FormDescription>
-                            </FormItem>
-                        )}
+                        render={renderCheckoutProvider}
                     />
                     <FormField
                         control={form.control}
                         name="checkout.currency"
-                        render={({ field, fieldState }) => (
-                            <FormItem>
-                                <FormLabel htmlFor="currency">
-                                    Currency
-                                </FormLabel>
-                                <Combobox
-                                    data-testid="firm-currency"
-                                    empty="No currency matches."
-                                    id="currency"
-                                    invalid={fieldState.invalid}
-                                    onValueChange={(v) => {
-                                        field.onChange(v ?? "");
-                                        field.onBlur();
-                                    }}
-                                    options={currencies}
-                                    placeholder="Search currencies"
-                                    value={field.value.toLowerCase()}
-                                />
-                                <FormMessage>
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderCheckoutCurrency}
                     />
                 </SettingsSection>
 
@@ -329,20 +424,7 @@ export function FirmSettingsForm({
                     <FormField
                         control={form.control}
                         name="payout.onUncoverable"
-                        render={({ field }) => (
-                            <FormItem className="sm:col-span-2">
-                                <FormLabel id="uncoverable-label">
-                                    When a payout is uncoverable
-                                </FormLabel>
-                                <ChoiceGroup
-                                    aria-labelledby="uncoverable-label"
-                                    choices={uncoverableChoices}
-                                    data-testid="firm-uncoverable"
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                />
-                            </FormItem>
-                        )}
+                        render={renderPayoutOnUncoverable}
                     />
                 </SettingsSection>
 
@@ -353,62 +435,24 @@ export function FirmSettingsForm({
                     <FormField
                         control={form.control}
                         name="modules.kyc.enabled"
-                        render={({ field }) => (
-                            <ModuleRow
-                                checked={field.value}
-                                description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
-                                id="mod-kyc"
-                                label="KYC"
-                                onCheckedChange={field.onChange}
-                                testId="modules-kyc-enabled"
-                            />
-                        )}
+                        render={renderModulesKycEnabled}
                     />
                     {kycOn ? (
                         <FormField
                             control={form.control}
                             name="modules.kyc.gate"
-                            render={({ field }) => (
-                                <FormItem className="sm:col-span-2">
-                                    <FormLabel id="kyc-gate-label">
-                                        KYC gate
-                                    </FormLabel>
-                                    <ChoiceGroup
-                                        aria-labelledby="kyc-gate-label"
-                                        choices={kycGateChoices}
-                                        data-testid="modules-kyc-gate"
-                                        onValueChange={field.onChange}
-                                        value={field.value}
-                                    />
-                                </FormItem>
-                            )}
+                            render={renderModulesKycGate}
                         />
                     ) : null}
                     <FormField
                         control={form.control}
                         name="modules.affiliates"
-                        render={({ field }) => (
-                            <ModuleRow
-                                checked={field.value}
-                                description="Stored only. No feature reads this yet."
-                                id="mod-affiliates"
-                                label="Affiliates"
-                                onCheckedChange={field.onChange}
-                            />
-                        )}
+                        render={renderModulesAffiliates}
                     />
                     <FormField
                         control={form.control}
                         name="modules.multiBrand"
-                        render={({ field }) => (
-                            <ModuleRow
-                                checked={field.value}
-                                description="Stored only. No feature reads this yet."
-                                id="mod-multi-brand"
-                                label="Multi-brand"
-                                onCheckedChange={field.onChange}
-                            />
-                        )}
+                        render={renderModulesMultiBrand}
                     />
                 </SettingsSection>
 
@@ -416,7 +460,7 @@ export function FirmSettingsForm({
                     <SaveBar
                         dirty={dirty}
                         error={form.formState.errors.root?.message}
-                        onDiscard={() => form.reset(settings)}
+                        onDiscard={discard}
                         saving={saving}
                         testId="firm-save"
                     />

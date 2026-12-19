@@ -35,7 +35,7 @@ export function BrandingPage() {
         <BrandingForm
             brand={firm.data.brand}
             name={firm.data.name}
-            onSave={(next) => save.mutate(next)}
+            onSave={save.mutate}
             saving={save.isPending}
         />
     );

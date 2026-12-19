@@ -52,7 +52,7 @@ export function NewProduct() {
         <div>
             <ProductForm
                 brokers={firm.data.brokers}
-                onSave={(next) => save.mutate(next)}
+                onSave={save.mutate}
                 product={emptyProduct()}
                 saving={save.isPending}
             />

@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrandingForm } from "./branding-form.tsx";
 
+const CONTRAST_ERROR = /on background is .* in light mode; needs 3:1/u;
+const MUTED_CONTRAST_ERROR =
+    /muted-foreground on background is .* in light mode/u;
+
 // useCan reads the router context; this form test has no router.
 vi.mock("@/hooks/use-access.ts", () => ({ useCan: () => () => true }));
 
@@ -72,7 +76,7 @@ describe("BrandingForm", () => {
 
         expect(
             (await screen.findByTestId("brand-color-error")).textContent
-        ).toMatch(/on background is .* in light mode; needs 3:1/u);
+        ).toMatch(CONTRAST_ERROR);
         expect(onSave).not.toHaveBeenCalled();
     });
 });
@@ -115,10 +119,6 @@ describe("ThemeEditor", () => {
 
         await userEvent.click(screen.getByTestId("brand-save"));
         expect(onSave).not.toHaveBeenCalled();
-        expect(
-            await screen.findByText(
-                /muted-foreground on background is .* in light mode/u
-            )
-        ).toBeTruthy();
+        expect(await screen.findByText(MUTED_CONTRAST_ERROR)).toBeTruthy();
     });
 });

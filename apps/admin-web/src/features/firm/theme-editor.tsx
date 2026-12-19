@@ -16,7 +16,8 @@ import { Input } from "@propfirmcore/ui/components/input";
 import { cn } from "@propfirmcore/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { ControllerProps } from "react-hook-form";
 import { useFormContext } from "react-hook-form";
 import type { BrandForm } from "@/features/firm/branding-model.ts";
 import {
@@ -60,6 +61,91 @@ const groups: { title: string; tokens: BrandToken[] }[] = [
 const label = (t: string) =>
     t.charAt(0).toUpperCase() + t.slice(1).replace("-", " ");
 
+const renderRadius: ControllerProps<BrandForm, "radius">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem className="max-w-48">
+        <FormLabel htmlFor="brand-radius">Corner radius (rem)</FormLabel>
+        <Input
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="brand-radius"
+            id="brand-radius"
+            inputMode="decimal"
+            placeholder="0.625"
+            {...field}
+        />
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+function ModeButton({
+    mode,
+    active,
+    onSelect,
+}: {
+    mode: ThemeMode;
+    active: boolean;
+    onSelect: (mode: ThemeMode) => void;
+}) {
+    const select = useCallback(() => onSelect(mode), [onSelect, mode]);
+    return (
+        <Button
+            aria-pressed={active}
+            data-testid={`theme-mode-${mode}`}
+            onClick={select}
+            size="sm"
+            type="button"
+            variant={active ? "secondary" : "ghost"}
+        >
+            {mode === "light" ? "Light" : "Dark"}
+        </Button>
+    );
+}
+
+function TokenField({
+    mode,
+    token,
+    placeholder,
+}: {
+    mode: ThemeMode;
+    token: BrandToken;
+    placeholder: string;
+}) {
+    const form = useFormContext<BrandForm>();
+    const name = `tokens.${mode}.${token}` as const;
+    const id = `token-${mode}-${token}`;
+    const onChange = useCallback(
+        (v: string) =>
+            form.setValue(name, v, {
+                shouldDirty: true,
+                shouldValidate: true,
+            }),
+        [form, name]
+    );
+    const render = useCallback<
+        ControllerProps<BrandForm, typeof name>["render"]
+    >(
+        ({ field, fieldState }) => (
+            <FormItem>
+                <FormLabel htmlFor={id}>{label(token)}</FormLabel>
+                <ColorField
+                    id={id}
+                    invalid={fieldState.invalid}
+                    onBlur={field.onBlur}
+                    onChange={onChange}
+                    placeholder={placeholder}
+                    testId={id}
+                    value={field.value}
+                />
+                <FormMessage>{fieldState.error?.message}</FormMessage>
+            </FormItem>
+        ),
+        [id, token, placeholder, onChange]
+    );
+    return <FormField control={form.control} name={name} render={render} />;
+}
+
 /** Token pickers for one mode at a time, with contrast and a live preview. */
 export function ThemeEditor() {
     const form = useFormContext<BrandForm>();
@@ -75,17 +161,12 @@ export function ThemeEditor() {
                 className="flex w-fit gap-1 rounded-lg border p-1"
             >
                 {(["light", "dark"] as const).map((m) => (
-                    <Button
-                        aria-pressed={mode === m}
-                        data-testid={`theme-mode-${m}`}
+                    <ModeButton
+                        active={mode === m}
                         key={m}
-                        onClick={() => setMode(m)}
-                        size="sm"
-                        type="button"
-                        variant={mode === m ? "secondary" : "ghost"}
-                    >
-                        {m === "light" ? "Light" : "Dark"}
-                    </Button>
+                        mode={m}
+                        onSelect={setMode}
+                    />
                 ))}
             </fieldset>
 
@@ -98,43 +179,13 @@ export function ThemeEditor() {
                             </legend>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {g.tokens.map((t) => (
-                                    <FormField
-                                        control={form.control}
+                                    <TokenField
                                         key={`${mode}-${t}`}
-                                        name={`tokens.${mode}.${t}`}
-                                        render={({ field, fieldState }) => (
-                                            <FormItem>
-                                                <FormLabel
-                                                    htmlFor={`token-${mode}-${t}`}
-                                                >
-                                                    {label(t)}
-                                                </FormLabel>
-                                                <ColorField
-                                                    id={`token-${mode}-${t}`}
-                                                    invalid={fieldState.invalid}
-                                                    onBlur={field.onBlur}
-                                                    onChange={(v) =>
-                                                        form.setValue(
-                                                            `tokens.${mode}.${t}`,
-                                                            v,
-                                                            {
-                                                                shouldDirty: true,
-                                                                shouldValidate: true,
-                                                            }
-                                                        )
-                                                    }
-                                                    placeholder={
-                                                        asHex(values[t]) ??
-                                                        "Default"
-                                                    }
-                                                    testId={`token-${mode}-${t}`}
-                                                    value={field.value}
-                                                />
-                                                <FormMessage>
-                                                    {fieldState.error?.message}
-                                                </FormMessage>
-                                            </FormItem>
-                                        )}
+                                        mode={mode}
+                                        placeholder={
+                                            asHex(values[t]) ?? "Default"
+                                        }
+                                        token={t}
                                     />
                                 ))}
                             </div>
@@ -143,26 +194,7 @@ export function ThemeEditor() {
                     <FormField
                         control={form.control}
                         name="radius"
-                        render={({ field, fieldState }) => (
-                            <FormItem className="max-w-48">
-                                <FormLabel htmlFor="brand-radius">
-                                    Corner radius (rem)
-                                </FormLabel>
-                                <Input
-                                    aria-invalid={
-                                        fieldState.invalid || undefined
-                                    }
-                                    data-testid="brand-radius"
-                                    id="brand-radius"
-                                    inputMode="decimal"
-                                    placeholder="0.625"
-                                    {...field}
-                                />
-                                <FormMessage>
-                                    {fieldState.error?.message}
-                                </FormMessage>
-                            </FormItem>
-                        )}
+                        render={renderRadius}
                     />
                 </div>
 

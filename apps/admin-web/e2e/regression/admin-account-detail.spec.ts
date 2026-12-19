@@ -2,6 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { adminUrl, traderUrl } from "@propfirmcore/test-utils/ports";
 
+const INSPECT_TESTID = /^trading-account-inspect-/u;
+const ACCOUNT_URL = /\/trading-accounts\/[^/]+$/u;
+
 async function signInAdmin(page: Page) {
     await page.goto(`${adminUrl}/signin`);
     await page.getByTestId("sign-in-email").fill("admin@example.com");
@@ -44,8 +47,8 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     await completed;
 
     await trader.reload();
-    await trader.getByTestId(/^trading-account-inspect-/u).click();
-    await expect(trader).toHaveURL(/\/trading-accounts\/[^/]+$/u);
+    await trader.getByTestId(INSPECT_TESTID).click();
+    await expect(trader).toHaveURL(ACCOUNT_URL);
     const id = new URL(trader.url()).pathname.split("/").pop() ?? "";
 
     await admin.getByTestId("nav-trading-accounts").click();
@@ -54,9 +57,9 @@ test("admin inspects, resyncs, and fails a trading account", async ({
         admin.getByRole("navigation", { name: "breadcrumb" })
     ).toContainText("Trading accounts");
     await admin.getByTestId("table-filter").fill(id);
-    await expect(admin).toHaveURL(new RegExp(`[?&]q=${id}`));
+    await expect(admin).toHaveURL(new RegExp(`[?&]q=${id}`, "u"));
     await admin.getByTestId(`account-inspect-${id}`).click();
-    await expect(admin).toHaveURL(new RegExp(`/trading-accounts/${id}$`));
+    await expect(admin).toHaveURL(new RegExp(`/trading-accounts/${id}$`, "u"));
 
     await expect(admin.getByTestId("account-detail-status")).toHaveText(
         "Active"

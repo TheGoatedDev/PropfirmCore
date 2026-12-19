@@ -52,7 +52,7 @@ export function NewBroker() {
         <div>
             <BrokerForm
                 broker={emptyBroker()}
-                onSave={(next) => save.mutate(next)}
+                onSave={save.mutate}
                 saving={save.isPending}
             />
         </div>

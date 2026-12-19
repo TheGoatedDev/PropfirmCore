@@ -11,6 +11,7 @@ import {
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
+    DataTableRowAction,
     PaginationState,
     SortingState,
 } from "@propfirmcore/ui/components/data-table";
@@ -42,10 +43,12 @@ import {
     RotateCcw,
     SquareMousePointer,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
+
+type Updater<T> = T | ((old: T) => T);
 
 interface Account {
     brokerId: string;
@@ -84,6 +87,31 @@ export const reactivateConfirm = {
     confirmLabel: "Reactivate",
 } as const;
 
+const forceCalls = {
+    pass: passTradingAccount,
+    fail: failTradingAccount,
+    reactivate: reactivateTradingAccount,
+} as const;
+const forceToasts = {
+    pass: "Account passed",
+    fail: "Account failed",
+    reactivate: "Account reactivated",
+} as const;
+
+function sortParam(sort: AccountSearch["sort"], order: AccountSearch["order"]) {
+    if (!sort) {
+        return;
+    }
+    return order === "desc" ? (`-${sort}` as const) : sort;
+}
+
+function sortOrder(first: SortingState[number] | undefined) {
+    if (!first) {
+        return null;
+    }
+    return first.desc ? "desc" : "asc";
+}
+
 export function TradingAccountsTable() {
     const setError = useUi((s) => s.setError);
     const confirm = useConfirm();
@@ -103,10 +131,14 @@ export function TradingAccountsTable() {
         [navigate]
     );
     const [filter, setFilter] = useState(q);
-    const pagination: PaginationState = { pageIndex: page, pageSize };
-    const sorting: SortingState = sort
-        ? [{ id: sort, desc: order === "desc" }]
-        : [];
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
+    const sorting: SortingState = useMemo(
+        () => (sort ? [{ id: sort, desc: order === "desc" }] : []),
+        [sort, order]
+    );
 
     useEffect(() => {
         setFilter(q);
@@ -123,18 +155,15 @@ export function TradingAccountsTable() {
         return () => clearTimeout(t);
     }, [filter, q, setSearch]);
 
-    const columnFilters: ColumnFiltersState = status
-        ? [{ id: "status", value: status }]
-        : [];
+    const columnFilters: ColumnFiltersState = useMemo(
+        () => (status ? [{ id: "status", value: status }] : []),
+        [status]
+    );
     const accountQuery = {
         page: page + 1,
         pageSize,
         q: q || undefined,
-        sort: sort
-            ? order === "desc"
-                ? (`-${sort}` as const)
-                : sort
-            : undefined,
+        sort: sortParam(sort, order),
         status: status ?? undefined,
     };
 
@@ -165,28 +194,133 @@ export function TradingAccountsTable() {
             id: string;
             action: "pass" | "fail" | "reactivate";
         }) => {
-            const call =
-                input.action === "pass"
-                    ? passTradingAccount
-                    : input.action === "fail"
-                      ? failTradingAccount
-                      : reactivateTradingAccount;
+            const call = forceCalls[input.action];
             await call({ path: { id: input.id } });
         },
         onSuccess: async (_, { action }) => {
-            toast.success(
-                action === "pass"
-                    ? "Account passed"
-                    : action === "fail"
-                      ? "Account failed"
-                      : "Account reactivated"
-            );
+            toast.success(forceToasts[action]);
             await qc.invalidateQueries({
                 predicate: byUrl("/trading-accounts"),
             });
         },
         onError: (error) => setError(errorMessage(error, "Action failed")),
     });
+
+    const onColumnFiltersChange = useCallback(
+        (updater: Updater<ColumnFiltersState>) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const v = next.find((f) => f.id === "status")?.value;
+            const nextStatus = accountStatuses.find((s) => s === v);
+            void setSearch({
+                status: nextStatus ?? null,
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (updater: Updater<PaginationState>) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const onSortingChange = useCallback(
+        (updater: Updater<SortingState>) => {
+            const next =
+                typeof updater === "function" ? updater(sorting) : updater;
+            const [first] = next;
+            const id = sortIds.find((s) => s === first?.id);
+            void setSearch({
+                sort: id ?? null,
+                order: sortOrder(first),
+                page: 0,
+            });
+        },
+        [sorting, setSearch]
+    );
+    const rowActions = useCallback(
+        (row: Account): DataTableRowAction[] => [
+            {
+                label: "Inspect",
+                icon: <SquareMousePointer />,
+                testId: `account-inspect-${row.id}`,
+                hidden: !can("tradingAccount", "read"),
+                onSelect: () =>
+                    void navigate({
+                        to: "/trading-accounts/$id",
+                        params: { id: row.id },
+                    }),
+            },
+            {
+                label: row.kycVerified ? "Unverify" : "Verify",
+                icon: <BadgeCheck />,
+                testId: `kyc-verify-${row.userId}`,
+                hidden: !can("kyc", "write"),
+                onSelect: () => {
+                    setError(null);
+                    setKyc.mutate({
+                        id: row.userId,
+                        verified: !row.kycVerified,
+                    });
+                },
+            },
+            {
+                label: "Pass",
+                icon: <CircleCheck />,
+                testId: `account-pass-${row.id}`,
+                hidden: !can("tradingAccount", "pass"),
+                disabled: row.status !== "active",
+                onSelect: () => {
+                    setError(null);
+                    force.mutate({ id: row.id, action: "pass" });
+                },
+            },
+            // A failed account offers Reactivate where Fail would be.
+            row.status === "failed"
+                ? {
+                      label: "Reactivate",
+                      icon: <RotateCcw />,
+                      testId: `account-reactivate-${row.id}`,
+                      hidden: !can("tradingAccount", "reactivate"),
+                      onSelect: async () => {
+                          const ok = await confirm(reactivateConfirm);
+                          if (!ok) {
+                              return;
+                          }
+                          setError(null);
+                          force.mutate({
+                              id: row.id,
+                              action: "reactivate",
+                          });
+                      },
+                  }
+                : {
+                      label: "Fail",
+                      icon: <CircleX />,
+                      variant: "destructive",
+                      testId: `account-fail-${row.id}`,
+                      hidden: !can("tradingAccount", "fail"),
+                      disabled: row.status !== "active",
+                      onSelect: async () => {
+                          const ok = await confirm(failConfirm);
+                          if (!ok) {
+                              return;
+                          }
+                          setError(null);
+                          force.mutate({ id: row.id, action: "fail" });
+                      },
+                  },
+        ],
+        [can, confirm, force, navigate, setError, setKyc]
+    );
 
     return (
         <DataTable
@@ -230,113 +364,12 @@ export function TradingAccountsTable() {
             data={accounts.data?.data ?? []}
             filter={filter}
             loading={accounts.isFetching}
-            onColumnFiltersChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(columnFilters)
-                        : updater;
-                const v = next.find((f) => f.id === "status")?.value;
-                const nextStatus = accountStatuses.find((s) => s === v);
-                void setSearch({
-                    status: nextStatus ?? null,
-                    page: 0,
-                });
-            }}
+            onColumnFiltersChange={onColumnFiltersChange}
             onFilterChange={setFilter}
-            onPaginationChange={(updater) => {
-                const next =
-                    typeof updater === "function"
-                        ? updater(pagination)
-                        : updater;
-                void setSearch({
-                    page: next.pageIndex,
-                    pageSize: next.pageSize,
-                });
-            }}
-            onSortingChange={(updater) => {
-                const next =
-                    typeof updater === "function" ? updater(sorting) : updater;
-                const col = next[0];
-                const id = sortIds.find((s) => s === col?.id);
-                void setSearch({
-                    sort: id ?? null,
-                    order: col ? (col.desc ? "desc" : "asc") : null,
-                    page: 0,
-                });
-            }}
+            onPaginationChange={onPaginationChange}
+            onSortingChange={onSortingChange}
             pagination={pagination}
-            rowActions={(row) => [
-                {
-                    label: "Inspect",
-                    icon: <SquareMousePointer />,
-                    testId: `account-inspect-${row.id}`,
-                    hidden: !can("tradingAccount", "read"),
-                    onSelect: () =>
-                        void navigate({
-                            to: "/trading-accounts/$id",
-                            params: { id: row.id },
-                        }),
-                },
-                {
-                    label: row.kycVerified ? "Unverify" : "Verify",
-                    icon: <BadgeCheck />,
-                    testId: `kyc-verify-${row.userId}`,
-                    hidden: !can("kyc", "write"),
-                    onSelect: () => {
-                        setError(null);
-                        setKyc.mutate({
-                            id: row.userId,
-                            verified: !row.kycVerified,
-                        });
-                    },
-                },
-                {
-                    label: "Pass",
-                    icon: <CircleCheck />,
-                    testId: `account-pass-${row.id}`,
-                    hidden: !can("tradingAccount", "pass"),
-                    disabled: row.status !== "active",
-                    onSelect: () => {
-                        setError(null);
-                        force.mutate({ id: row.id, action: "pass" });
-                    },
-                },
-                // A failed account offers Reactivate where Fail would be.
-                row.status === "failed"
-                    ? {
-                          label: "Reactivate",
-                          icon: <RotateCcw />,
-                          testId: `account-reactivate-${row.id}`,
-                          hidden: !can("tradingAccount", "reactivate"),
-                          onSelect: async () => {
-                              const ok = await confirm(reactivateConfirm);
-                              if (!ok) {
-                                  return;
-                              }
-                              setError(null);
-                              force.mutate({
-                                  id: row.id,
-                                  action: "reactivate",
-                              });
-                          },
-                      }
-                    : {
-                          label: "Fail",
-                          icon: <CircleX />,
-                          variant: "destructive",
-                          testId: `account-fail-${row.id}`,
-                          hidden: !can("tradingAccount", "fail"),
-                          disabled: row.status !== "active",
-                          onSelect: async () => {
-                              const ok = await confirm(failConfirm);
-                              if (!ok) {
-                                  return;
-                              }
-                              setError(null);
-                              force.mutate({ id: row.id, action: "fail" });
-                          },
-                      },
-            ]}
+            rowActions={rowActions}
             sorting={sorting}
             total={accounts.data?.total ?? 0}
         />

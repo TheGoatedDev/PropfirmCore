@@ -11,7 +11,7 @@ export function EditProduct({ id }: { id: string }) {
     const qc = useQueryClient();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
-        mutationFn: (product: ProductWrite) =>
+        mutationFn: (next: ProductWrite) =>
             saveFirmSlice((current) => {
                 if (!current.products.some((p) => p.id === id)) {
                     throw new Error("Product not found");
@@ -19,7 +19,7 @@ export function EditProduct({ id }: { id: string }) {
                 return {
                     ...current,
                     products: current.products.map((p) =>
-                        p.id === id ? { ...product, id } : p
+                        p.id === id ? { ...next, id } : p
                     ),
                 };
             }),
@@ -49,7 +49,7 @@ export function EditProduct({ id }: { id: string }) {
         <div>
             <ProductForm
                 brokers={firm.data.brokers}
-                onSave={(next) => save.mutate(next)}
+                onSave={save.mutate}
                 product={product}
                 saving={save.isPending}
             />

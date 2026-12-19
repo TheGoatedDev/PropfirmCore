@@ -2,6 +2,7 @@ import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
+    DataTableRowAction,
     PaginationState,
 } from "@propfirmcore/ui/components/data-table";
 import {
@@ -23,6 +24,8 @@ import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { useUi } from "@/hooks/use-ui.ts";
+
+type Updater<T> = T | ((old: T) => T);
 
 interface Row {
     id: string;
@@ -62,11 +65,17 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
             }),
         [navigate]
     );
-    const pagination: PaginationState = { pageIndex: page, pageSize };
-    const columnFilters: ColumnFiltersState = [
-        ...(id ? [{ id: "id", value: id }] : []),
-        ...(name ? [{ id: "name", value: name }] : []),
-    ];
+    const pagination: PaginationState = useMemo(
+        () => ({ pageIndex: page, pageSize }),
+        [page, pageSize]
+    );
+    const columnFilters: ColumnFiltersState = useMemo(
+        () => [
+            ...(id ? [{ id: "id", value: id }] : []),
+            ...(name ? [{ id: "name", value: name }] : []),
+        ],
+        [id, name]
+    );
     const remove = useMutation({
         mutationFn: (productId: string) =>
             saveFirmSlice((current) => ({
@@ -114,6 +123,75 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
         pagination.pageIndex * pagination.pageSize + pagination.pageSize
     );
 
+    const onColumnFiltersChange = useCallback(
+        (updater: Updater<ColumnFiltersState>) => {
+            const next =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
+            const nextId = next.find((f) => f.id === "id")?.value;
+            const nextName = next.find((f) => f.id === "name")?.value;
+            void setSearch({
+                id: typeof nextId === "string" ? nextId : "",
+                name: typeof nextName === "string" ? nextName : "",
+                page: 0,
+            });
+        },
+        [columnFilters, setSearch]
+    );
+    const onFilterChange = useCallback(
+        (v: string) => {
+            void setSearch({ q: v, page: 0 });
+        },
+        [setSearch]
+    );
+    const onPaginationChange = useCallback(
+        (updater: Updater<PaginationState>) => {
+            const next =
+                typeof updater === "function" ? updater(pagination) : updater;
+            void setSearch({
+                page: next.pageIndex,
+                pageSize: next.pageSize,
+            });
+        },
+        [pagination, setSearch]
+    );
+    const rowActions = useCallback(
+        (row: Row): DataTableRowAction[] => [
+            {
+                label: "Inspect",
+                icon: <SquareMousePointer />,
+                testId: `product-inspect-${row.id}`,
+                onSelect: () =>
+                    void navigate({
+                        to: "/products/$id",
+                        params: { id: row.id },
+                    }),
+            },
+            {
+                label: "Delete",
+                icon: <Trash2 />,
+                variant: "destructive",
+                testId: `product-delete-${row.id}`,
+                onSelect: async () => {
+                    const ok = await confirm({
+                        title: `Delete ${row.name}?`,
+                        description:
+                            "This removes the product from the firm config. Existing trading accounts keep their history.",
+                        confirmLabel: "Delete product",
+                        variant: "destructive",
+                    });
+                    if (!ok) {
+                        return;
+                    }
+                    setError(null);
+                    remove.mutate(row.id);
+                },
+            },
+        ],
+        [confirm, navigate, remove, setError]
+    );
+
     return (
         <>
             {firm.isError ? (
@@ -141,65 +219,11 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
                 data={pageRows}
                 filter={q}
                 loading={firm.isFetching}
-                onColumnFiltersChange={(updater) => {
-                    const next =
-                        typeof updater === "function"
-                            ? updater(columnFilters)
-                            : updater;
-                    const nextId = next.find((f) => f.id === "id")?.value;
-                    const nextName = next.find((f) => f.id === "name")?.value;
-                    void setSearch({
-                        id: typeof nextId === "string" ? nextId : "",
-                        name: typeof nextName === "string" ? nextName : "",
-                        page: 0,
-                    });
-                }}
-                onFilterChange={(v) => {
-                    void setSearch({ q: v, page: 0 });
-                }}
-                onPaginationChange={(updater) => {
-                    const next =
-                        typeof updater === "function"
-                            ? updater(pagination)
-                            : updater;
-                    void setSearch({
-                        page: next.pageIndex,
-                        pageSize: next.pageSize,
-                    });
-                }}
+                onColumnFiltersChange={onColumnFiltersChange}
+                onFilterChange={onFilterChange}
+                onPaginationChange={onPaginationChange}
                 pagination={pagination}
-                rowActions={(row) => [
-                    {
-                        label: "Inspect",
-                        icon: <SquareMousePointer />,
-                        testId: `product-inspect-${row.id}`,
-                        onSelect: () =>
-                            void navigate({
-                                to: "/products/$id",
-                                params: { id: row.id },
-                            }),
-                    },
-                    {
-                        label: "Delete",
-                        icon: <Trash2 />,
-                        variant: "destructive",
-                        testId: `product-delete-${row.id}`,
-                        onSelect: async () => {
-                            const ok = await confirm({
-                                title: `Delete ${row.name}?`,
-                                description:
-                                    "This removes the product from the firm config. Existing trading accounts keep their history.",
-                                confirmLabel: "Delete product",
-                                variant: "destructive",
-                            });
-                            if (!ok) {
-                                return;
-                            }
-                            setError(null);
-                            remove.mutate(row.id);
-                        },
-                    },
-                ]}
+                rowActions={rowActions}
                 total={rows.length}
             />
         </>

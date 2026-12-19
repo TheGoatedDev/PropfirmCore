@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { adminUrl } from "@propfirmcore/test-utils/ports";
 
+const SR_ONLY = /\bsr-only\b/u;
+
 async function signInAdmin(page: import("@playwright/test").Page) {
     await page.goto(`${adminUrl}/signin`);
     await page.getByTestId("sign-in-email").fill("admin@example.com");
@@ -52,7 +54,7 @@ test("sidebar collapse keeps icon rail and nav works", async ({ page }) => {
         "aria-expanded",
         "false"
     );
-    await expect(navLabel).toHaveClass(/\bsr-only\b/u);
+    await expect(navLabel).toHaveClass(SR_ONLY);
     await expect(page.getByTestId("nav-trading-accounts")).toBeVisible();
 
     await page.getByTestId("nav-firm").click();
@@ -60,5 +62,5 @@ test("sidebar collapse keeps icon rail and nav works", async ({ page }) => {
 
     await page.getByTestId("sidebar-toggle").click();
     await expect(navLabel).toBeVisible();
-    await expect(navLabel).not.toHaveClass(/\bsr-only\b/u);
+    await expect(navLabel).not.toHaveClass(SR_ONLY);
 });

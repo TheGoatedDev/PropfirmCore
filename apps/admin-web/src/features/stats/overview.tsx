@@ -180,6 +180,212 @@ export function Overview() {
     );
 }
 
+type OverviewData = NonNullable<ReturnType<typeof useOverview>["data"]>;
+
+function KpiRow({
+    o,
+    currency,
+}: {
+    o: OverviewData | undefined;
+    currency: string;
+}) {
+    const decided = o ? o.accounts.passed + o.accounts.failed : 0;
+    return (
+        <Card>
+            <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <Kpi
+                    detail={
+                        o
+                            ? `${(o.accounts.active + decided).toLocaleString("en-US")} opened in total`
+                            : " "
+                    }
+                    label="Active trading accounts"
+                    testId="accounts-count"
+                    value={o ? o.accounts.active.toLocaleString("en-US") : "–"}
+                />
+                <Kpi
+                    detail={
+                        o
+                            ? `${o.accounts.passed} passed, ${o.accounts.failed} failed`
+                            : " "
+                    }
+                    label="Pass rate"
+                    value={
+                        o && decided
+                            ? formatPercent(
+                                  Math.round(
+                                      (o.accounts.passed / decided) * 1000
+                                  ) / 1000
+                              )
+                            : "–"
+                    }
+                />
+                <Kpi
+                    detail={
+                        o
+                            ? `${currency} from ${o.payments.paid.count.toLocaleString("en-US")} ${o.payments.paid.count === 1 ? "payment" : "payments"}`
+                            : " "
+                    }
+                    label="Fees collected"
+                    value={
+                        o
+                            ? formatAmount(
+                                  fromMinor(o.payments.paid.amount, currency)
+                              )
+                            : "–"
+                    }
+                />
+                <Kpi
+                    detail={
+                        o
+                            ? `${currency} across ${o.payouts.paid.count} ${o.payouts.paid.count === 1 ? "payout" : "payouts"}`
+                            : " "
+                    }
+                    label="Paid out"
+                    value={
+                        o
+                            ? formatAmount(
+                                  fromMinor(o.payouts.paid.amount, currency)
+                              )
+                            : "–"
+                    }
+                />
+            </CardContent>
+        </Card>
+    );
+}
+
+function ActivityCharts({
+    o,
+    names,
+}: {
+    o: OverviewData;
+    names: Map<string, string>;
+}) {
+    const labels = dayLabels(o.days);
+    return (
+        <div className="grid gap-4 lg:grid-cols-2">
+            <ChartCard
+                chart={
+                    <ColumnChart
+                        categories={o.days}
+                        data={{ fills: o.fills }}
+                        emphasizeLast
+                        labels={labels}
+                        series={[
+                            {
+                                key: "fills",
+                                label: "Fills",
+                                color: "var(--chart-ink)",
+                            },
+                        ]}
+                        title="Fills per day"
+                    />
+                }
+                description="Executions reported by brokers, last 14 days."
+                table={{
+                    columns: ["Day", "Fills"],
+                    rows: o.days.map((d, i) => [d, o.fills[i]]),
+                }}
+                title="Fills per day"
+            />
+            <ChartCard
+                chart={
+                    <ColumnChart
+                        categories={o.days}
+                        data={{ signups: o.signups }}
+                        emphasizeLast
+                        labels={labels}
+                        series={[
+                            {
+                                key: "signups",
+                                label: "Sign-ups",
+                                color: "var(--chart-ink)",
+                            },
+                        ]}
+                        title="Sign-ups per day"
+                    />
+                }
+                description="New user accounts, last 14 days."
+                table={{
+                    columns: ["Day", "Sign-ups"],
+                    rows: o.days.map((d, i) => [d, o.signups[i]]),
+                }}
+                title="Sign-ups per day"
+            />
+            <ChartCard
+                chart={
+                    o.breaches.warn.every((n) => n === 0) &&
+                    o.breaches.flag.every((n) => n === 0) ? (
+                        <EmptyNote>No breaches in the last 14 days.</EmptyNote>
+                    ) : (
+                        <ColumnChart
+                            categories={o.days}
+                            data={o.breaches}
+                            labels={labels}
+                            series={breachSeries}
+                            title="Breaches per day"
+                        />
+                    )
+                }
+                description="Optional-rule breaches, last 14 days. Warnings count toward max warnings; flags are for admins only."
+                legend={<ChartLegend series={breachSeries} />}
+                table={{
+                    columns: ["Day", "Warnings", "Flags"],
+                    rows: o.days.map((d, i) => [
+                        d,
+                        o.breaches.warn[i],
+                        o.breaches.flag[i],
+                    ]),
+                }}
+                title="Breaches per day"
+            />
+            <ChartCard
+                chart={
+                    o.accounts.byProduct.length ? (
+                        <StackedBars
+                            rows={[...o.accounts.byProduct]
+                                .sort(
+                                    (a, b) =>
+                                        b.active +
+                                        b.passed +
+                                        b.failed -
+                                        (a.active + a.passed + a.failed)
+                                )
+                                .map((p) => ({
+                                    key: p.productId,
+                                    label:
+                                        names.get(p.productId) ?? p.productId,
+                                    values: {
+                                        passed: p.passed,
+                                        active: p.active,
+                                        failed: p.failed,
+                                    },
+                                }))}
+                            series={accountSeries}
+                            title="Trading accounts by product"
+                        />
+                    ) : (
+                        <EmptyNote>No trading accounts yet.</EmptyNote>
+                    )
+                }
+                description="Every account opened, by where it stands now."
+                legend={<ChartLegend series={accountSeries} />}
+                table={{
+                    columns: ["Product", "Passed", "Active", "Failed"],
+                    rows: o.accounts.byProduct.map((p) => [
+                        names.get(p.productId) ?? p.productId,
+                        p.passed,
+                        p.active,
+                        p.failed,
+                    ]),
+                }}
+                title="Trading accounts by product"
+            />
+        </div>
+    );
+}
+
 function AdminHome() {
     const can = useCan();
     const overview = useOverview();
@@ -208,8 +414,6 @@ function AdminHome() {
     const names = new Map(
         (firm.data?.products ?? []).map((p) => [p.id, p.name])
     );
-    const decided = o ? o.accounts.passed + o.accounts.failed : 0;
-    const labels = o ? dayLabels(o.days) : [];
 
     return (
         <div
@@ -255,196 +459,10 @@ function AdminHome() {
                 </div>
             </section>
 
-            <Card>
-                <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    <Kpi
-                        detail={
-                            o
-                                ? `${(o.accounts.active + decided).toLocaleString("en-US")} opened in total`
-                                : " "
-                        }
-                        label="Active trading accounts"
-                        testId="accounts-count"
-                        value={
-                            o ? o.accounts.active.toLocaleString("en-US") : "–"
-                        }
-                    />
-                    <Kpi
-                        detail={
-                            o
-                                ? `${o.accounts.passed} passed, ${o.accounts.failed} failed`
-                                : " "
-                        }
-                        label="Pass rate"
-                        value={
-                            o && decided
-                                ? formatPercent(
-                                      Math.round(
-                                          (o.accounts.passed / decided) * 1000
-                                      ) / 1000
-                                  )
-                                : "–"
-                        }
-                    />
-                    <Kpi
-                        detail={
-                            o
-                                ? `${currency} from ${o.payments.paid.count.toLocaleString("en-US")} ${o.payments.paid.count === 1 ? "payment" : "payments"}`
-                                : " "
-                        }
-                        label="Fees collected"
-                        value={
-                            o
-                                ? formatAmount(
-                                      fromMinor(
-                                          o.payments.paid.amount,
-                                          currency
-                                      )
-                                  )
-                                : "–"
-                        }
-                    />
-                    <Kpi
-                        detail={
-                            o
-                                ? `${currency} across ${o.payouts.paid.count} ${o.payouts.paid.count === 1 ? "payout" : "payouts"}`
-                                : " "
-                        }
-                        label="Paid out"
-                        value={
-                            o
-                                ? formatAmount(
-                                      fromMinor(o.payouts.paid.amount, currency)
-                                  )
-                                : "–"
-                        }
-                    />
-                </CardContent>
-            </Card>
+            <KpiRow currency={currency} o={o} />
 
             {o ? (
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <ChartCard
-                        chart={
-                            <ColumnChart
-                                categories={o.days}
-                                data={{ fills: o.fills }}
-                                emphasizeLast
-                                labels={labels}
-                                series={[
-                                    {
-                                        key: "fills",
-                                        label: "Fills",
-                                        color: "var(--chart-ink)",
-                                    },
-                                ]}
-                                title="Fills per day"
-                            />
-                        }
-                        description="Executions reported by brokers, last 14 days."
-                        table={{
-                            columns: ["Day", "Fills"],
-                            rows: o.days.map((d, i) => [d, o.fills[i]]),
-                        }}
-                        title="Fills per day"
-                    />
-                    <ChartCard
-                        chart={
-                            <ColumnChart
-                                categories={o.days}
-                                data={{ signups: o.signups }}
-                                emphasizeLast
-                                labels={labels}
-                                series={[
-                                    {
-                                        key: "signups",
-                                        label: "Sign-ups",
-                                        color: "var(--chart-ink)",
-                                    },
-                                ]}
-                                title="Sign-ups per day"
-                            />
-                        }
-                        description="New user accounts, last 14 days."
-                        table={{
-                            columns: ["Day", "Sign-ups"],
-                            rows: o.days.map((d, i) => [d, o.signups[i]]),
-                        }}
-                        title="Sign-ups per day"
-                    />
-                    <ChartCard
-                        chart={
-                            o.breaches.warn.every((n) => n === 0) &&
-                            o.breaches.flag.every((n) => n === 0) ? (
-                                <EmptyNote>
-                                    No breaches in the last 14 days.
-                                </EmptyNote>
-                            ) : (
-                                <ColumnChart
-                                    categories={o.days}
-                                    data={o.breaches}
-                                    labels={labels}
-                                    series={breachSeries}
-                                    title="Breaches per day"
-                                />
-                            )
-                        }
-                        description="Optional-rule breaches, last 14 days. Warnings count toward max warnings; flags are for admins only."
-                        legend={<ChartLegend series={breachSeries} />}
-                        table={{
-                            columns: ["Day", "Warnings", "Flags"],
-                            rows: o.days.map((d, i) => [
-                                d,
-                                o.breaches.warn[i],
-                                o.breaches.flag[i],
-                            ]),
-                        }}
-                        title="Breaches per day"
-                    />
-                    <ChartCard
-                        chart={
-                            o.accounts.byProduct.length ? (
-                                <StackedBars
-                                    rows={[...o.accounts.byProduct]
-                                        .sort(
-                                            (a, b) =>
-                                                b.active +
-                                                b.passed +
-                                                b.failed -
-                                                (a.active + a.passed + a.failed)
-                                        )
-                                        .map((p) => ({
-                                            key: p.productId,
-                                            label:
-                                                names.get(p.productId) ??
-                                                p.productId,
-                                            values: {
-                                                passed: p.passed,
-                                                active: p.active,
-                                                failed: p.failed,
-                                            },
-                                        }))}
-                                    series={accountSeries}
-                                    title="Trading accounts by product"
-                                />
-                            ) : (
-                                <EmptyNote>No trading accounts yet.</EmptyNote>
-                            )
-                        }
-                        description="Every account opened, by where it stands now."
-                        legend={<ChartLegend series={accountSeries} />}
-                        table={{
-                            columns: ["Product", "Passed", "Active", "Failed"],
-                            rows: o.accounts.byProduct.map((p) => [
-                                names.get(p.productId) ?? p.productId,
-                                p.passed,
-                                p.active,
-                                p.failed,
-                            ]),
-                        }}
-                        title="Trading accounts by product"
-                    />
-                </div>
+                <ActivityCharts names={names} o={o} />
             ) : (
                 <Card>
                     <CardHeader>

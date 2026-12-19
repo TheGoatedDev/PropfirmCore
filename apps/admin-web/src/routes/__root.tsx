@@ -55,6 +55,7 @@ function Shell({ children }: { children: ReactNode }) {
             <head>
                 <HeadContent />
                 <script
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed pre-hydration mode script; the only input is JSON.stringify'd defaultMode enum
                     dangerouslySetInnerHTML={{
                         __html: modeScript(brand?.defaultMode ?? "system"),
                     }}
