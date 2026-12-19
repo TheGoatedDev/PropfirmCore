@@ -8,6 +8,7 @@ const env = {
     ...testAppEnv,
     DATABASE_URL: infra.databaseUrl,
     NATS_URL: infra.natsUrl,
+    SMTP_URL: infra.smtpUrl,
 };
 
 function run(script: string) {

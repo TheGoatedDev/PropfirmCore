@@ -30,6 +30,11 @@ export const env = createEnv({
         TRADER_URL: z.url().default("http://localhost:5173"),
         /** Tests only: a stripe-mock base URL instead of api.stripe.com. */
         STRIPE_API_URL: z.url().optional(),
+        /** smtp://user:pass@host:587 or smtps://…; unset disables payout destinations. */
+        SMTP_URL: z.url().optional(),
+        MAIL_FROM: z.string().min(3).default("no-reply@localhost"),
+        /** 32 bytes, base64. Encrypts payout destinations and rail secrets. Back it up. */
+        DATA_ENCRYPTION_KEY: z.string().min(1).optional(),
         FIRM_CONFIG_PATH: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),

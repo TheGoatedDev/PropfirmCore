@@ -29,6 +29,7 @@ type ReplaceFirmResponses = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;
@@ -176,6 +177,7 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;

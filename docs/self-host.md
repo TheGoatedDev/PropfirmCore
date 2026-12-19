@@ -85,6 +85,17 @@ a CSV of every approved payout (trader name and email, trading account,
 amount in major units, currency) for your bank batch. The export needs the
 `payout:pay` permission.
 
+Traders save their bank account or USDC wallet under Payout destinations.
+That needs two settings in `.env`:
+
+- `SMTP_URL` (and `MAIL_FROM`): each new destination is confirmed by email.
+- `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`): destinations are
+  stored encrypted with it. Back it up with the database. Without it, saved
+  destinations cannot be read.
+
+A confirmed destination takes payouts after a hold, 24 hours unless Firm
+config sets `payout.destinationHoldHours`.
+
 ## Upgrade
 
 Set `IMAGE_TAG` to the new release and run the same `up -d --wait`. `migrate`

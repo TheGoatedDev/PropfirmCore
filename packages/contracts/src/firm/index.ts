@@ -77,6 +77,15 @@ export const productPayoutSchema = z.object({
 
 export const firmPayoutSchema = z.object({
     onUncoverable: onUncoverableSchema,
+    destinationHoldHours: z
+        .number()
+        .int()
+        .min(0)
+        .max(720)
+        .optional()
+        .describe(
+            "Hours a confirmed payout destination waits before it can take payouts. Default 24."
+        ),
 });
 
 export const bridgeSchema = z.object({

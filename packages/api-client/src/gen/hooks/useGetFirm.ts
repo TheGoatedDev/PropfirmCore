@@ -31,6 +31,7 @@ type GetFirmStatus200 = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;

@@ -30,6 +30,7 @@ type ReplaceFirmStatus200 = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;
@@ -157,6 +158,7 @@ type ReplaceFirmOptions = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;

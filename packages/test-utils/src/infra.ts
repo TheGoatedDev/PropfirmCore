@@ -16,11 +16,17 @@ export const testAppEnv = {
     BOOTSTRAP_ADMIN_PASSWORD: "changeme",
     // Specs expect the loopback broker; a shell or act run with .env loaded points at the mock one.
     FIRM_CONFIG_PATH: "@propfirmcore/config/firm.example.json",
+    MAIL_FROM: "Firm <no-reply@example.com>",
+    // Fixed 32-byte test key, base64. Never use it outside tests.
+    DATA_ENCRYPTION_KEY: "dGVzdC1rZXktZm9yLXByb3BmaXJtY29yZS10ZXN0cyE=",
 };
 
 export interface Infra {
     databaseUrl: string;
+    /** Mailpit HTTP API, to read what the API sent. */
+    mailUrl: string;
     natsUrl: string;
+    smtpUrl: string;
     stop: () => Promise<void>;
 }
 
@@ -34,11 +40,16 @@ export async function startInfra(): Promise<Infra> {
         .withCommand(["-js", "-auth", "dev"])
         .withExposedPorts(4222)
         .start();
+    const mail = await new GenericContainer("axllent/mailpit:v1.34.1")
+        .withExposedPorts(1025, 8025)
+        .start();
     return {
         databaseUrl: pg.getConnectionUri(),
         natsUrl: `nats://${nats.getHost()}:${nats.getMappedPort(4222)}`,
+        smtpUrl: `smtp://${mail.getHost()}:${mail.getMappedPort(1025)}`,
+        mailUrl: `http://${mail.getHost()}:${mail.getMappedPort(8025)}`,
         async stop() {
-            await Promise.all([pg.stop(), nats.stop()]);
+            await Promise.all([pg.stop(), nats.stop(), mail.stop()]);
         },
     };
 }

@@ -54,6 +54,8 @@ export interface EventFields {
     "app.job.queue_delay_ms": number;
     "app.job.will_retry": boolean;
     "app.kyc.verified": boolean;
+    "app.mail.outcome": "sent" | "failed";
+    "app.mail.template": string;
     "app.payment.count": number;
     "app.payment.event_duplicate": boolean;
     "app.payment.event_id": string;
@@ -61,6 +63,8 @@ export interface EventFields {
     "app.payment.id": string;
     "app.payment.status": string;
     "app.payment.status_from": string;
+    "app.payout_destination.id": string;
+    "app.payout_destination.kind": "bank" | "crypto";
     "app.payout.count": number;
     "app.payout.id": string;
     "app.payout.reason": string;

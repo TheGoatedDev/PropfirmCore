@@ -64,6 +64,15 @@ const expected = {
     bridge_failed: [502, "bridge failed"],
     unknown_bridge: [500, "unknown bridge"],
     ingest_unavailable: [503],
+    destinations_unavailable: [
+        503,
+        "Payout destinations need SMTP_URL and DATA_ENCRYPTION_KEY on the server.",
+    ],
+    mail_failed: [502, "The confirmation email could not be sent. Try again."],
+    invalid_token: [
+        404,
+        "This confirmation link is invalid or has expired. Add the destination again.",
+    ],
 } satisfies Record<string, [ContentfulStatusCode, string?, string?]>;
 
 export type AppError = keyof typeof expected;

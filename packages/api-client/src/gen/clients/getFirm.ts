@@ -29,6 +29,7 @@ type GetFirmResponses = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+    destinationHoldHours?: number;
   };
   brand?: {
     logoUrl?: string;

@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppPayoutDestinationsRouteImport } from './routes/_app/payout-destinations'
 import { Route as GuestSigninRouteImport } from './routes/_guest/signin'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
+import { Route as PayoutDestinationsConfirmRouteImport } from './routes/payout-destinations.confirm'
 import { Route as AppCheckoutReturnRouteImport } from './routes/_app/checkout.return'
 import { Route as AppTradingAccountsIdRouteImport } from './routes/_app/trading-accounts.$id'
 
@@ -30,6 +32,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPayoutDestinationsRoute = AppPayoutDestinationsRouteImport.update({
+  id: '/payout-destinations',
+  path: '/payout-destinations',
+  getParentRoute: () => AppRoute,
+} as any)
 const GuestSigninRoute = GuestSigninRouteImport.update({
   id: '/signin',
   path: '/signin',
@@ -40,6 +47,12 @@ const GuestSignupRoute = GuestSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => GuestRoute,
 } as any)
+const PayoutDestinationsConfirmRoute =
+  PayoutDestinationsConfirmRouteImport.update({
+    id: '/payout-destinations/confirm',
+    path: '/payout-destinations/confirm',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppCheckoutReturnRoute = AppCheckoutReturnRouteImport.update({
   id: '/checkout/return',
   path: '/checkout/return',
@@ -53,15 +66,19 @@ const AppTradingAccountsIdRoute = AppTradingAccountsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/payout-destinations': typeof AppPayoutDestinationsRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
+  '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/checkout/return': typeof AppCheckoutReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/payout-destinations': typeof AppPayoutDestinationsRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
+  '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/checkout/return': typeof AppCheckoutReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
@@ -69,8 +86,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
+  '/_app/payout-destinations': typeof AppPayoutDestinationsRoute
   '/_guest/signin': typeof GuestSigninRoute
   '/_guest/signup': typeof GuestSignupRoute
+  '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/_app/': typeof AppIndexRoute
   '/_app/checkout/return': typeof AppCheckoutReturnRoute
   '/_app/trading-accounts/$id': typeof AppTradingAccountsIdRoute
@@ -78,15 +97,30 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/signin' | '/signup' | '/checkout/return' | '/trading-accounts/$id'
+    | '/'
+    | '/payout-destinations'
+    | '/signin'
+    | '/signup'
+    | '/payout-destinations/confirm'
+    | '/checkout/return'
+    | '/trading-accounts/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/signin' | '/signup' | '/checkout/return' | '/trading-accounts/$id'
+  to:
+    | '/'
+    | '/payout-destinations'
+    | '/signin'
+    | '/signup'
+    | '/payout-destinations/confirm'
+    | '/checkout/return'
+    | '/trading-accounts/$id'
   id:
     | '__root__'
     | '/_app'
     | '/_guest'
+    | '/_app/payout-destinations'
     | '/_guest/signin'
     | '/_guest/signup'
+    | '/payout-destinations/confirm'
     | '/_app/'
     | '/_app/checkout/return'
     | '/_app/trading-accounts/$id'
@@ -95,6 +129,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   GuestRoute: typeof GuestRouteWithChildren
+  PayoutDestinationsConfirmRoute: typeof PayoutDestinationsConfirmRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -120,6 +155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/payout-destinations': {
+      id: '/_app/payout-destinations'
+      path: '/payout-destinations'
+      fullPath: '/payout-destinations'
+      preLoaderRoute: typeof AppPayoutDestinationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_guest/signin': {
       id: '/_guest/signin'
       path: '/signin'
@@ -133,6 +175,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signup'
       preLoaderRoute: typeof GuestSignupRouteImport
       parentRoute: typeof GuestRoute
+    }
+    '/payout-destinations/confirm': {
+      id: '/payout-destinations/confirm'
+      path: '/payout-destinations/confirm'
+      fullPath: '/payout-destinations/confirm'
+      preLoaderRoute: typeof PayoutDestinationsConfirmRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/checkout/return': {
       id: '/_app/checkout/return'
@@ -152,12 +201,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppPayoutDestinationsRoute: typeof AppPayoutDestinationsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCheckoutReturnRoute: typeof AppCheckoutReturnRoute
   AppTradingAccountsIdRoute: typeof AppTradingAccountsIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppPayoutDestinationsRoute: AppPayoutDestinationsRoute,
   AppIndexRoute: AppIndexRoute,
   AppCheckoutReturnRoute: AppCheckoutReturnRoute,
   AppTradingAccountsIdRoute: AppTradingAccountsIdRoute,
@@ -180,6 +231,7 @@ const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   GuestRoute: GuestRouteWithChildren,
+  PayoutDestinationsConfirmRoute: PayoutDestinationsConfirmRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

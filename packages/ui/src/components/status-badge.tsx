@@ -7,6 +7,8 @@ import {
     CircleDot,
     Clock,
     Flag,
+    Mail,
+    Send,
     ShieldAlert,
     ShieldX,
     TriangleAlert,
@@ -39,6 +41,11 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     warn: { tone: "warning", icon: TriangleAlert },
     flag: { tone: "flag", icon: Flag },
     fail: { tone: "destructive", icon: X },
+    // Payout destination and rail
+    unconfirmed: { tone: "warning", icon: Mail },
+    held: { tone: "warning", icon: Clock },
+    usable: { tone: "success", icon: Check },
+    sending: { tone: "info", icon: Send },
     // User
     banned: { tone: "destructive", icon: Ban },
 };

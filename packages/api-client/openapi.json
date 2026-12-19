@@ -701,6 +701,12 @@
                                                         "failApprove",
                                                         "autoReject"
                                                     ]
+                                                },
+                                                "destinationHoldHours": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 720,
+                                                    "description": "Hours a confirmed payout destination waits before it can take payouts. Default 24."
                                                 }
                                             },
                                             "required": [
@@ -1357,6 +1363,12 @@
                                                     "failApprove",
                                                     "autoReject"
                                                 ]
+                                            },
+                                            "destinationHoldHours": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 720,
+                                                "description": "Hours a confirmed payout destination waits before it can take payouts. Default 24."
                                             }
                                         },
                                         "required": [
@@ -1956,6 +1968,12 @@
                                                         "failApprove",
                                                         "autoReject"
                                                     ]
+                                                },
+                                                "destinationHoldHours": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 720,
+                                                    "description": "Hours a confirmed payout destination waits before it can take payouts. Default 24."
                                                 }
                                             },
                                             "required": [
@@ -9400,6 +9418,710 @@
                     },
                     "502": {
                         "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-destinations": {
+            "post": {
+                "operationId": "createPayoutDestination",
+                "summary": "Add a payout destination",
+                "description": "Saves a bank account or wallet, encrypted, and emails a confirmation link. It can take payouts once confirmed and past the firm's hold.",
+                "tags": [
+                    "Payouts"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "bank"
+                                                ]
+                                            },
+                                            "format": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "iban"
+                                                ]
+                                            },
+                                            "holderName": {
+                                                "type": "string",
+                                                "minLength": 2,
+                                                "maxLength": 140,
+                                                "description": "Name on the account."
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "pattern": "^[A-Z]{3}$",
+                                                "description": "Currency of the account."
+                                            },
+                                            "iban": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "kind",
+                                            "format",
+                                            "holderName",
+                                            "currency",
+                                            "iban"
+                                        ]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "bank"
+                                                ]
+                                            },
+                                            "format": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "ach"
+                                                ]
+                                            },
+                                            "holderName": {
+                                                "type": "string",
+                                                "minLength": 2,
+                                                "maxLength": 140,
+                                                "description": "Name on the account."
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "USD"
+                                                ]
+                                            },
+                                            "routingNumber": {
+                                                "type": "string"
+                                            },
+                                            "accountNumber": {
+                                                "type": "string"
+                                            },
+                                            "accountType": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "checking",
+                                                    "savings"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "kind",
+                                            "format",
+                                            "holderName",
+                                            "currency",
+                                            "routingNumber",
+                                            "accountNumber",
+                                            "accountType"
+                                        ]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "bank"
+                                                ]
+                                            },
+                                            "format": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "sortCode"
+                                                ]
+                                            },
+                                            "holderName": {
+                                                "type": "string",
+                                                "minLength": 2,
+                                                "maxLength": 140,
+                                                "description": "Name on the account."
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "GBP"
+                                                ]
+                                            },
+                                            "sortCode": {
+                                                "type": "string"
+                                            },
+                                            "accountNumber": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "kind",
+                                            "format",
+                                            "holderName",
+                                            "currency",
+                                            "sortCode",
+                                            "accountNumber"
+                                        ]
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "crypto"
+                                                ]
+                                            },
+                                            "holderName": {
+                                                "type": "string",
+                                                "minLength": 2,
+                                                "maxLength": 140,
+                                                "description": "Name on the account."
+                                            },
+                                            "address": {
+                                                "type": "string"
+                                            },
+                                            "format": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "evm"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "kind",
+                                            "holderName",
+                                            "address",
+                                            "format"
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Saved, unconfirmed. Check your email.",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created resource.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "bank",
+                                                "crypto"
+                                            ]
+                                        },
+                                        "format": {
+                                            "type": "string",
+                                            "enum": [
+                                                "iban",
+                                                "ach",
+                                                "sortCode",
+                                                "evm"
+                                            ]
+                                        },
+                                        "holderName": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string",
+                                            "description": "Masked, such as \"IBAN •• 1234\"."
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "unconfirmed",
+                                                "held",
+                                                "usable"
+                                            ]
+                                        },
+                                        "usableAt": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time",
+                                            "description": "When a confirmed destination can take payouts."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "kind",
+                                        "format",
+                                        "holderName",
+                                        "label",
+                                        "status",
+                                        "usableAt",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The confirmation email could not be sent.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Destinations are not set up on this server.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "operationId": "listPayoutDestinations",
+                "summary": "List your payout destinations",
+                "tags": [
+                    "Payouts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Your destinations, masked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "bank",
+                                                            "crypto"
+                                                        ]
+                                                    },
+                                                    "format": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "iban",
+                                                            "ach",
+                                                            "sortCode",
+                                                            "evm"
+                                                        ]
+                                                    },
+                                                    "holderName": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string",
+                                                        "description": "Masked, such as \"IBAN •• 1234\"."
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "unconfirmed",
+                                                            "held",
+                                                            "usable"
+                                                        ]
+                                                    },
+                                                    "usableAt": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "date-time",
+                                                        "description": "When a confirmed destination can take payouts."
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "kind",
+                                                    "format",
+                                                    "holderName",
+                                                    "label",
+                                                    "status",
+                                                    "usableAt",
+                                                    "createdAt"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-destinations/confirm": {
+            "post": {
+                "operationId": "confirmPayoutDestination",
+                "summary": "Confirm a payout destination",
+                "description": "The token from the confirmation email. Needs no session: the email is the proof.",
+                "tags": [
+                    "Payouts"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "minLength": 16,
+                                        "maxLength": 256
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Confirmed. It can take payouts from usableAt.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                                "bank",
+                                                "crypto"
+                                            ]
+                                        },
+                                        "format": {
+                                            "type": "string",
+                                            "enum": [
+                                                "iban",
+                                                "ach",
+                                                "sortCode",
+                                                "evm"
+                                            ]
+                                        },
+                                        "holderName": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string",
+                                            "description": "Masked, such as \"IBAN •• 1234\"."
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "unconfirmed",
+                                                "held",
+                                                "usable"
+                                            ]
+                                        },
+                                        "usableAt": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "date-time",
+                                            "description": "When a confirmed destination can take payouts."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "kind",
+                                        "format",
+                                        "holderName",
+                                        "label",
+                                        "status",
+                                        "usableAt",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The link is invalid or has expired.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payout-destinations/{id}": {
+            "delete": {
+                "operationId": "deletePayoutDestination",
+                "summary": "Remove a payout destination",
+                "description": "Payouts already requested keep their own copy.",
+                "tags": [
+                    "Payouts"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removed."
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

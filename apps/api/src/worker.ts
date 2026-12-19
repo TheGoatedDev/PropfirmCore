@@ -8,6 +8,7 @@ import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
+import { processServices } from "@/shared/process-services.ts";
 import { reloadJob } from "@/shared/reload-job.ts";
 
 const { db, pool, listen } = createDb(env.DATABASE_URL);
@@ -16,6 +17,7 @@ const container = createAppContainer().register({
     firmHolder: asValue<FirmHolder>({
         current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
     }),
+    ...processServices(),
 });
 const { firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);

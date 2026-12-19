@@ -38,6 +38,7 @@
     "@propfirmcore/contracts": "workspace:*",
     "@propfirmcore/db": "workspace:*",
     "@propfirmcore/domain": "workspace:*",
+    "@propfirmcore/emails": "workspace:*",
     "@propfirmcore/telemetry": "workspace:*",
     "@scalar/hono-api-reference": "catalog:",
     "@t3-oss/env-core": "catalog:",
@@ -48,6 +49,7 @@
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "neverthrow": "catalog:",
+    "nodemailer": "catalog:",
     "pg": "catalog:",
     "standardwebhooks": "catalog:",
     "stripe": "catalog:",
@@ -60,6 +62,7 @@
     "@propfirmcore/specs": "workspace:*",
     "@propfirmcore/test-utils": "workspace:*",
     "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
     "@types/pg": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

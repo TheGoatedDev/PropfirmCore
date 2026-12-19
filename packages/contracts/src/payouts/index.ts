@@ -46,3 +46,4 @@ export type PayoutStatus = z.infer<typeof payoutStatusSchema>;
 export type PayoutReason = z.infer<typeof payoutReasonSchema>;
 export type Payout = z.infer<typeof payoutSchema>;
 export type PayoutOut = z.infer<typeof payoutOutSchema>;
+export * from "./destinations.ts";
