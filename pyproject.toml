@@ -1,0 +1,24 @@
+[tool.uv.workspace]
+members = ["apps/*-py", "packages/contracts/gen/python"]
+
+[dependency-groups]
+dev = [
+    "datamodel-code-generator==0.114.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["E", "F", "I", "UP", "B", "SIM", "S", "ASYNC", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "ANN"]
+"packages/contracts/gen/**" = ["ALL"]
+
+[tool.ty.rules]
+all = "error"

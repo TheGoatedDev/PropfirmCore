@@ -29,7 +29,11 @@
   },
   "lint-staged": {
     "*": "ultracite fix",
-    "{package.json,pnpm-workspace.yaml}": "sh -c 'syncpack lint'"
+    "{package.json,pnpm-workspace.yaml}": "sh -c 'syncpack lint'",
+    "*.py": [
+      "uv run ruff format",
+      "uv run ruff check --fix"
+    ]
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
