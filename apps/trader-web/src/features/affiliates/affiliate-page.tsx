@@ -1,8 +1,11 @@
 import {
     errorMessage,
+    fetchAll,
     getMyAffiliateQueryKey,
     getMyAffiliateQueryOptions,
     joinAffiliates,
+    listMyReferrals,
+    listMyReferralsQueryKey,
 } from "@propfirmcore/api-client";
 import type { AffiliateMe } from "@propfirmcore/contracts/affiliates";
 import { Alert, AlertTitle } from "@propfirmcore/ui/components/alert";
@@ -16,8 +19,21 @@ import {
 } from "@propfirmcore/ui/components/card";
 import { DescriptionList } from "@propfirmcore/ui/components/description-list";
 import { Input } from "@propfirmcore/ui/components/input";
-import { PageSection } from "@propfirmcore/ui/components/page-section";
+import {
+    EmptyNote,
+    PageSection,
+} from "@propfirmcore/ui/components/page-section";
+import { useShowMore } from "@propfirmcore/ui/components/show-more";
 import { toast } from "@propfirmcore/ui/components/sonner";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@propfirmcore/ui/components/table";
+import { formatDateTime } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import type { FocusEvent } from "react";
@@ -120,6 +136,58 @@ function CodeSection({ affiliate }: { affiliate: AffiliateMe }) {
     );
 }
 
+function ReferralsSection() {
+    const list = useQuery({
+        queryKey: listMyReferralsQueryKey(),
+        queryFn: () =>
+            fetchAll((cursor) =>
+                listMyReferrals({
+                    query: { limit: 200, cursor, sort: "-createdAt" },
+                })
+            ),
+    });
+    const rows = list.data ?? [];
+    const { visible, footer } = useShowMore(rows);
+    return (
+        <PageSection
+            data-testid="affiliate-referrals"
+            title={`Referrals (${rows.length})`}
+        >
+            {rows.length === 0 ? (
+                <EmptyNote>
+                    {list.isLoading
+                        ? "Loading…"
+                        : "No one has signed up with your link yet."}
+                </EmptyNote>
+            ) : (
+                <>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Signed up</TableHead>
+                                <TableHead>Bought</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {visible.map((r) => (
+                                <TableRow key={r.joinedAt}>
+                                    <TableCell className="tabular-nums">
+                                        {formatDateTime(r.joinedAt)}
+                                    </TableCell>
+                                    <TableCell>
+                                        {r.purchased ? "Yes" : "Not yet"}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                    {footer}
+                </>
+            )}
+        </PageSection>
+    );
+}
+
 export function AffiliatePage() {
     const me = useQuery({
         ...getMyAffiliateQueryOptions(),
@@ -131,5 +199,10 @@ export function AffiliatePage() {
     if (!me.data) {
         return <JoinCard />;
     }
-    return <CodeSection affiliate={me.data} />;
+    return (
+        <div className="space-y-8">
+            <CodeSection affiliate={me.data} />
+            <ReferralsSection />
+        </div>
+    );
 }

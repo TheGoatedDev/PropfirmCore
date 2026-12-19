@@ -17,6 +17,8 @@ import {
     Scripts,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
+import { captureReferral } from "@/features/affiliates/referral-cookie.ts";
 import { fetchBrand } from "@/lib/api.ts";
 import { getServerBrand } from "@/lib/server-brand.ts";
 import appCss from "../index.css?url";
@@ -72,6 +74,8 @@ function Shell({ children }: { children: ReactNode }) {
 function Root() {
     const { queryClient } = Route.useRouteContext();
     const brand = Route.useLoaderData();
+    // A referral link may land on any page.
+    useEffect(() => void captureReferral(), []);
     return (
         <BrandProvider initial={brand ?? null} load={fetchBrand}>
             <ThemeProvider>

@@ -6,6 +6,7 @@ import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
 import type { FirmHolder } from "@/container.ts";
 import { createAppContainer } from "@/container.ts";
+import { activeAffiliateByCode } from "@/modules/affiliates/index.ts";
 import { bootstrapAdmin } from "@/modules/auth/index.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { loadCheckoutSecrets } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
@@ -20,16 +21,22 @@ import { reloadJob } from "@/shared/reload-job.ts";
 const { db, pool, listen } = createDb(env.DATABASE_URL);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 
+const liveFirm: FirmHolder = {
+    current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
+};
 const container = createAppContainer().register({
     db: asValue(db),
-    firmHolder: asValue<FirmHolder>({
-        current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
-    }),
+    firmHolder: asValue(liveFirm),
     auth: asFunction(({ db: scopedDb }) =>
         createAuth(scopedDb, {
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
             trustedOrigins: env.CORS_ORIGINS,
+            referrerOf: async (code) =>
+                liveFirm.current.modules.affiliates
+                    ? ((await activeAffiliateByCode(scopedDb, code))?.userId ??
+                      null)
+                    : null,
         })
     ).singleton(),
     publish: asValue(natsPublish(nc)),

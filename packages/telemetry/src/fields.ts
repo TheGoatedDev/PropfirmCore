@@ -72,6 +72,8 @@ export interface EventFields {
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;
     "app.product.id": string;
+    "app.referral.affiliate_id": string;
+    "app.referral.code_valid": boolean;
     // Request (semconv http.* comes from @hono/otel)
     "app.request.id": string;
     "app.role.count": number;

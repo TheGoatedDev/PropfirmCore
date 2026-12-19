@@ -34,4 +34,10 @@ export type User = {
    * @default false
    */
   readonly kycVerified?: boolean;
+  readonly referredById?: string;
+  /**
+   * @description
+   * Format: `date-time`
+   */
+  readonly referredAt?: string;
 }

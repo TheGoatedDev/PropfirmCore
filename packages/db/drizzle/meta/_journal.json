@@ -190,6 +190,13 @@
       "when": 1797718829675,
       "tag": "0026_affiliates",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797719253322,
+      "tag": "0027_referrals",
+      "breakpoints": true
     }
   ]
 }

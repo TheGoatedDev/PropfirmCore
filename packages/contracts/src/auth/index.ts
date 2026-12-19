@@ -31,4 +31,6 @@ export const signUpBodySchema = z.object({
     name: z.string().min(1),
     email: z.email(),
     password: z.string().min(1),
+    /** A Referral code the visitor arrived with; ignored when it does not attribute. */
+    referralCode: z.string().max(32).optional(),
 });

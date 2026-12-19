@@ -123,3 +123,73 @@ describe("opt in", () => {
         }
     });
 });
+
+async function newAffiliate(): Promise<{ who: string; code: string }> {
+    const who = await signUp();
+    const res = await call("POST", "/affiliates/me", who);
+    return { who, code: (await res.json()).code };
+}
+
+async function referrals(who: string) {
+    const res = await call("GET", "/affiliates/me/referrals", who);
+    if (res.status !== 200) {
+        throw new Error(`referrals: ${res.status}`);
+    }
+    return (await res.json()).data as {
+        joinedAt: string;
+        purchased: boolean;
+    }[];
+}
+
+describe("attribution", () => {
+    it("refers a sign-up that brings the code, in any case", async () => {
+        const a = await newAffiliate();
+        await signUp({ referralCode: a.code.toLowerCase() });
+        const list = await referrals(a.who);
+        expect(list).toHaveLength(1);
+        expect(list[0]?.purchased).toBe(false);
+    });
+
+    it("ignores an unknown code and still signs up", async () => {
+        const a = await newAffiliate();
+        await signUp({ referralCode: "ZZZZZZZZ" });
+        await signUp({ referralCode: "not a code" });
+        expect(await referrals(a.who)).toHaveLength(0);
+    });
+
+    it("answers the public code check", async () => {
+        const a = await newAffiliate();
+        const ok = await call("GET", `/affiliates/codes/${a.code}`, "");
+        expect(ok.status).toBe(200);
+        expect(await ok.json()).toEqual({ code: a.code, cookieDays: 30 });
+        expect(
+            (await call("GET", "/affiliates/codes/ZZZZZZZZ", "")).status
+        ).toBe(404);
+    });
+
+    it("does not refer while the module is off", async () => {
+        const a = await newAffiliate();
+        await setModule(false);
+        try {
+            expect(
+                (await call("GET", `/affiliates/codes/${a.code}`, "")).status
+            ).toBe(404);
+            await signUp({ referralCode: a.code });
+        } finally {
+            await setModule(true);
+        }
+        expect(await referrals(a.who)).toHaveLength(0);
+    });
+
+    it("cannot set the referrer from the body", async () => {
+        const a = await newAffiliate();
+        const res = await call("POST", "/auth/sign-up/email", "", {
+            name: "Trader",
+            email: `aff-${crypto.randomUUID()}@example.com`,
+            password: "password12",
+            referredById: "someone",
+        });
+        expect(res.ok).toBe(false);
+        expect(await referrals(a.who)).toHaveLength(0);
+    });
+});
