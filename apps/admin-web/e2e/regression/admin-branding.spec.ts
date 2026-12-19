@@ -24,6 +24,7 @@ async function save(page: Page) {
 
 test("admin brands the firm; signed-out trader sees it", async ({
     browser,
+    request,
 }) => {
     const admin = await browser.newPage();
     await signInAdmin(admin);
@@ -64,6 +65,13 @@ test("admin brands the firm; signed-out trader sees it", async ({
         )
         .toContain("--brand:#e11d48;");
     await expect(trader).not.toHaveTitle("Trader");
+
+    // The server ships the brand in the HTML itself: no neutral first frame.
+    for (const url of [`${traderUrl}/signin`, `${adminUrl}/signin`]) {
+        const html = await (await request.get(url)).text();
+        expect(html).toMatch(/<style id="firm-brand">[^<]*--brand:#e11d48;/);
+        expect(html).not.toMatch(/<title>(Trader|Admin)<\/title>/);
+    }
 
     await admin.getByTestId("brand-color").fill("#fff59d");
     await admin.getByTestId("brand-save").click();
