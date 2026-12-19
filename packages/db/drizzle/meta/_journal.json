@@ -204,6 +204,13 @@
       "when": 1797719473792,
       "tag": "0028_commission_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797719784706,
+      "tag": "0029_affiliates_created_at_ms",
+      "breakpoints": true
     }
   ]
 }

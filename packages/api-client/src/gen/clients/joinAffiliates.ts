@@ -27,7 +27,7 @@ type JoinAffiliatesResponses = {
 }
 
 /**
- * `POST /affiliates/me`
+ * `POST /me/affiliate`
  * @description Makes your referral code. Calling it again returns the same code with 200.
  * @summary Become an Affiliate
  */
@@ -39,5 +39,5 @@ export function joinAffiliates<ThrowOnError extends boolean = true>(options: Opt
 }), ThrowOnError> = {}): Promise<UnwrappedResult<JoinAffiliatesResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<JoinAffiliatesResponses, ThrowOnError>({ method: 'POST', url: '/affiliates/me', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<JoinAffiliatesResponses, ThrowOnError>({ method: 'POST', url: '/me/affiliate', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

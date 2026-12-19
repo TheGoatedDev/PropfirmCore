@@ -94,3 +94,34 @@ export function entryState(e: {
     }
     return e.status ?? e.kind;
 }
+
+/** An Affiliate as Staff see it. */
+export const affiliateAdminSchema = z.object({
+    userId: z.string(),
+    email: z.string(),
+    name: z.string(),
+    code: referralCodeSchema,
+    disabled: z.boolean(),
+    createdAt: z.iso.datetime(),
+    /** Users referred so far. */
+    referrals: z.number().int().nonnegative(),
+    earnings: earningsSchema,
+});
+export type AffiliateAdmin = z.infer<typeof affiliateAdminSchema>;
+
+export const affiliateAdminListSchema = cursorPageSchema(affiliateAdminSchema);
+
+export const adjustmentBodySchema = z.object({
+    amount: minorUnitsSchema
+        .refine((n) => n !== 0, "Not zero")
+        .describe("Signed integer minor units of the firm currency."),
+    note: z.string().trim().min(1, "Say why").max(500),
+});
+
+export const commissionPayoutSchema = z.object({
+    id: z.string(),
+    affiliateId: z.string(),
+    amount: minorUnitsSchema,
+    currency: currencyCodeSchema,
+    createdAt: z.iso.datetime(),
+});

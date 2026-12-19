@@ -18,7 +18,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/affiliates/me",
+            path: "/me/affiliate",
             operationId: "getMyAffiliate",
             summary: "Get your Affiliate code",
             tags: [tags.affiliates],
@@ -50,7 +50,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "post",
-            path: "/affiliates/me",
+            path: "/me/affiliate",
             operationId: "joinAffiliates",
             summary: "Become an Affiliate",
             description:
@@ -91,7 +91,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/affiliates/codes/{code}",
+            path: "/referral-codes/{code}",
             operationId: "getReferralCode",
             summary: "Check a referral code",
             description:
@@ -122,7 +122,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/affiliates/me/referrals",
+            path: "/me/affiliate/referrals",
             operationId: "listMyReferrals",
             summary: "List Users you referred",
             tags: [tags.affiliates],
@@ -164,7 +164,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/affiliates/me/earnings",
+            path: "/me/affiliate/earnings",
             operationId: "getMyEarnings",
             summary: "Get your Commission totals",
             tags: [tags.affiliates],
@@ -199,7 +199,7 @@ export function mountAffiliates(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
             method: "get",
-            path: "/affiliates/me/entries",
+            path: "/me/affiliate/entries",
             operationId: "listMyCommissionEntries",
             summary: "List your Commission ledger",
             tags: [tags.affiliates],

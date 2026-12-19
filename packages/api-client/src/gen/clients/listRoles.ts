@@ -23,6 +23,7 @@ type ListRolesResponses = {
       broker?: 'credentials'[];
       checkout?: 'credentials'[];
       kyc?: 'write'[];
+      affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
     };
     userCount: number;
   }[];

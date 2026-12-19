@@ -18,7 +18,7 @@ type GetReferralCodeResponses = {
 }
 
 /**
- * `GET /affiliates/codes/{code}`
+ * `GET /referral-codes/{code}`
  * @description Public. 200 when the code would refer a sign-up now. The trader site keeps it for `cookieDays`.
  * @summary Check a referral code
  */
@@ -32,5 +32,5 @@ export function getReferralCode<ThrowOnError extends boolean = true>(options: Op
 }), ThrowOnError>): Promise<UnwrappedResult<GetReferralCodeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetReferralCodeResponses, ThrowOnError>({ method: 'GET', url: '/affiliates/codes/{code}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetReferralCodeResponses, ThrowOnError>({ method: 'GET', url: '/referral-codes/{code}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

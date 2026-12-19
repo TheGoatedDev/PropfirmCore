@@ -45,6 +45,7 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     reversed: { tone: "outline", icon: Undo2 },
     clawback: { tone: "destructive", icon: Undo2 },
     adjustment: { tone: "outline", icon: CircleDot },
+    disabled: { tone: "destructive", icon: Ban },
     // User
     banned: { tone: "destructive", icon: Ban },
 };

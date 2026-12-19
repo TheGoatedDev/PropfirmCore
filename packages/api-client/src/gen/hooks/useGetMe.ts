@@ -24,6 +24,7 @@ type GetMeStatus200 = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   kycVerified: boolean;
   kyc: {

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const { origin } = new URL(base);
 const codeShape = /^[0-9A-HJKMNP-TV-Z]{8}$/u;
+const kycRequiredType = /kyc-required$/u;
 
 function cookie(res: Response): string {
     return res.headers
@@ -85,35 +86,35 @@ afterAll(async () => {
 describe("opt in", () => {
     it("makes one code, and returns it again", async () => {
         const trader = await signUp();
-        expect((await call("GET", "/affiliates/me", trader)).status).toBe(404);
+        expect((await call("GET", "/me/affiliate", trader)).status).toBe(404);
 
-        const first = await call("POST", "/affiliates/me", trader);
+        const first = await call("POST", "/me/affiliate", trader);
         expect(first.status).toBe(201);
         const made = await first.json();
         expect(made.code).toMatch(codeShape);
         expect(made.disabled).toBe(false);
 
-        const again = await call("POST", "/affiliates/me", trader);
+        const again = await call("POST", "/me/affiliate", trader);
         expect(again.status).toBe(200);
         expect((await again.json()).code).toBe(made.code);
 
-        const got = await call("GET", "/affiliates/me", trader);
+        const got = await call("GET", "/me/affiliate", trader);
         expect((await got.json()).code).toBe(made.code);
     });
 
     it("needs a session", async () => {
-        expect((await call("POST", "/affiliates/me", "")).status).toBe(401);
+        expect((await call("POST", "/me/affiliate", "")).status).toBe(401);
     });
 
     it("is gone while the module is off", async () => {
         const trader = await signUp();
-        await call("POST", "/affiliates/me", trader);
+        await call("POST", "/me/affiliate", trader);
         await setModule(false);
         try {
-            expect((await call("GET", "/affiliates/me", trader)).status).toBe(
+            expect((await call("GET", "/me/affiliate", trader)).status).toBe(
                 404
             );
-            expect((await call("POST", "/affiliates/me", trader)).status).toBe(
+            expect((await call("POST", "/me/affiliate", trader)).status).toBe(
                 404
             );
             const me = await (await call("GET", "/auth/me", trader)).json();
@@ -126,12 +127,12 @@ describe("opt in", () => {
 
 async function newAffiliate(): Promise<{ who: string; code: string }> {
     const who = await signUp();
-    const res = await call("POST", "/affiliates/me", who);
+    const res = await call("POST", "/me/affiliate", who);
     return { who, code: (await res.json()).code };
 }
 
 async function referrals(who: string) {
-    const res = await call("GET", "/affiliates/me/referrals", who);
+    const res = await call("GET", "/me/affiliate/referrals", who);
     if (res.status !== 200) {
         throw new Error(`referrals: ${res.status}`);
     }
@@ -159,12 +160,12 @@ describe("attribution", () => {
 
     it("answers the public code check", async () => {
         const a = await newAffiliate();
-        const ok = await call("GET", `/affiliates/codes/${a.code}`, "");
+        const ok = await call("GET", `/referral-codes/${a.code}`, "");
         expect(ok.status).toBe(200);
         expect(await ok.json()).toEqual({ code: a.code, cookieDays: 30 });
-        expect(
-            (await call("GET", "/affiliates/codes/ZZZZZZZZ", "")).status
-        ).toBe(404);
+        expect((await call("GET", "/referral-codes/ZZZZZZZZ", "")).status).toBe(
+            404
+        );
     });
 
     it("does not refer while the module is off", async () => {
@@ -172,7 +173,7 @@ describe("attribution", () => {
         await setModule(false);
         try {
             expect(
-                (await call("GET", `/affiliates/codes/${a.code}`, "")).status
+                (await call("GET", `/referral-codes/${a.code}`, "")).status
             ).toBe(404);
             await signUp({ referralCode: a.code });
         } finally {
@@ -212,7 +213,7 @@ async function referredPurchase(code: string, productId = "50k") {
 }
 
 async function earnings(who: string) {
-    const res = await call("GET", "/affiliates/me/earnings", who);
+    const res = await call("GET", "/me/affiliate/earnings", who);
     if (res.status !== 200) {
         throw new Error(`earnings: ${res.status}`);
     }
@@ -220,7 +221,7 @@ async function earnings(who: string) {
 }
 
 async function entries(who: string) {
-    const res = await call("GET", "/affiliates/me/entries", who);
+    const res = await call("GET", "/me/affiliate/entries", who);
     return (await res.json()).data as {
         kind: string;
         status: string | null;
@@ -290,5 +291,215 @@ describe("commission", () => {
             await setModule(true);
         }
         expect(await entries(a.who)).toHaveLength(0);
+    });
+});
+
+async function affiliateId(who: string): Promise<string> {
+    return (await (await call("GET", "/auth/me", who)).json()).id;
+}
+
+function pay(id: string, key = crypto.randomUUID()) {
+    return fetch(`${base}/affiliates/${id}/payouts`, {
+        method: "POST",
+        headers: { origin, cookie: admin, "idempotency-key": key },
+    });
+}
+
+async function patchFirm(change: (live: Record<string, unknown>) => unknown) {
+    const live = await (await call("GET", "/firm", admin)).json();
+    const res = await putFirmWithEtag(`${base}/firm`, {
+        method: "PUT",
+        headers: {
+            origin,
+            "idempotency-key": crypto.randomUUID(),
+            "content-type": "application/json",
+            cookie: admin,
+        },
+        body: JSON.stringify(change(live)),
+    });
+    if (res.status !== 200) {
+        throw new Error(`PUT /firm: ${res.status} ${await res.text()}`);
+    }
+}
+
+describe("staff", () => {
+    it("lists Affiliates with totals, for Staff only", async () => {
+        const a = await newAffiliate();
+        await referredPurchase(a.code);
+        const id = await affiliateId(a.who);
+        expect((await call("GET", "/affiliates", a.who)).status).toBe(403);
+        const one = await (
+            await call("GET", `/affiliates/${id}`, admin)
+        ).json();
+        expect(one).toMatchObject({
+            userId: id,
+            code: a.code,
+            disabled: false,
+            referrals: 1,
+            earnings: { payable: 990 },
+        });
+        const list = await call("GET", "/affiliates?sort=-createdAt", admin);
+        expect(list.status).toBe(200);
+        expect(
+            (await list.json()).data.some(
+                (x: { userId: string }) => x.userId === id
+            )
+        ).toBe(true);
+    });
+
+    it("adds an Adjustment only with a note", async () => {
+        const a = await newAffiliate();
+        const id = await affiliateId(a.who);
+        const bad = await call("POST", `/affiliates/${id}/adjustments`, admin, {
+            amount: 500,
+            note: " ",
+        });
+        expect(bad.status).toBe(422);
+        const zero = await call(
+            "POST",
+            `/affiliates/${id}/adjustments`,
+            admin,
+            {
+                amount: 0,
+                note: "x",
+            }
+        );
+        expect(zero.status).toBe(422);
+        const ok = await call("POST", `/affiliates/${id}/adjustments`, admin, {
+            amount: 500,
+            note: "Launch bonus",
+        });
+        expect(ok.status).toBe(201);
+        expect((await ok.json()).earnings.payable).toBe(500);
+        expect((await entries(a.who))[0]).toMatchObject({
+            kind: "adjustment",
+            amount: 500,
+        });
+    });
+
+    it("pays the whole Payable once, and claws back a later refund", async () => {
+        const a = await newAffiliate();
+        const id = await affiliateId(a.who);
+        expect((await pay(id)).status).toBe(409);
+
+        const { paymentId } = await referredPurchase(a.code);
+        await call("POST", `/affiliates/${id}/adjustments`, admin, {
+            amount: 10,
+            note: "Rounding",
+        });
+        // Two at once with different keys: one pays, one finds nothing.
+        const [x, y] = await Promise.all([pay(id), pay(id)]);
+        expect([x.status, y.status].sort()).toEqual([201, 409]);
+        const paid = await (x.status === 201 ? x : y).json();
+        expect(paid).toMatchObject({ affiliateId: id, amount: 1000 });
+        const totals = await earnings(a.who);
+        expect(totals).toMatchObject({ payable: 0, paid: 1000 });
+
+        expect(
+            (await call("POST", `/payments/${paymentId}/refund`, admin)).ok
+        ).toBe(true);
+        const after = await earnings(a.who);
+        expect(after.payable).toBe(-990);
+        const kinds = (await entries(a.who)).map((e) => e.kind);
+        expect(kinds).toContain("clawback");
+        expect((await pay(id)).status).toBe(409);
+    });
+
+    it("replays a payout retried with the same key", async () => {
+        const a = await newAffiliate();
+        const id = await affiliateId(a.who);
+        await referredPurchase(a.code);
+        const key = crypto.randomUUID();
+        const one = await pay(id, key);
+        const two = await pay(id, key);
+        expect(one.status).toBe(201);
+        expect(two.status).toBe(201);
+        expect((await two.json()).id).toBe((await one.json()).id);
+    });
+
+    it("disabling stops new referrals and Commission, not the ledger", async () => {
+        const a = await newAffiliate();
+        const id = await affiliateId(a.who);
+        await referredPurchase(a.code);
+        const off = await call("POST", `/affiliates/${id}/disable`, admin);
+        expect((await off.json()).disabled).toBe(true);
+        try {
+            expect(
+                (await call("GET", `/referral-codes/${a.code}`, "")).status
+            ).toBe(404);
+            await signUp({ referralCode: a.code });
+            expect(await referrals(a.who)).toHaveLength(1);
+            expect((await earnings(a.who)).payable).toBe(990);
+            const me = await (await call("GET", "/me/affiliate", a.who)).json();
+            expect(me.disabled).toBe(true);
+        } finally {
+            await call("POST", `/affiliates/${id}/enable`, admin);
+        }
+    });
+
+    it("cannot act on your own Affiliate", async () => {
+        const res = await call("POST", "/me/affiliate", admin);
+        expect([200, 201]).toContain(res.status);
+        const id = await affiliateId(admin);
+        const self = await call(
+            "POST",
+            `/affiliates/${id}/adjustments`,
+            admin,
+            {
+                amount: 100,
+                note: "self",
+            }
+        );
+        expect(self.status).toBe(403);
+    });
+
+    it("uses the Product's own rate over the firm default", async () => {
+        await patchFirm((live) => ({
+            ...live,
+            products: (live.products as { id: string }[]).map((p) =>
+                p.id === "50k" ? { ...p, affiliate: { rate: 0.2 } } : p
+            ),
+        }));
+        try {
+            const a = await newAffiliate();
+            await referredPurchase(a.code);
+            expect((await entries(a.who))[0]).toMatchObject({
+                amount: 1980,
+                rate: 0.2,
+            });
+        } finally {
+            await patchFirm((live) => ({
+                ...live,
+                products: (
+                    live.products as { id: string; affiliate?: unknown }[]
+                ).map(({ affiliate: _, ...p }) => p),
+            }));
+        }
+    });
+
+    it("applies the KYC cash gate to a Commission payout", async () => {
+        const a = await newAffiliate();
+        const id = await affiliateId(a.who);
+        await referredPurchase(a.code);
+        await patchFirm((live) => ({
+            ...live,
+            modules: {
+                ...(live.modules as object),
+                kyc: { enabled: true, gate: "payout" },
+            },
+        }));
+        try {
+            const res = await pay(id);
+            expect(res.status).toBe(403);
+            expect((await res.json()).type).toMatch(kycRequiredType);
+        } finally {
+            await patchFirm((live) => ({
+                ...live,
+                modules: {
+                    ...(live.modules as object),
+                    kyc: { enabled: false, gate: "payout" },
+                },
+            }));
+        }
     });
 });

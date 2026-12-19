@@ -16,7 +16,7 @@ type GetMyAffiliateStatus200 = {
   createdAt: string;
 }
 
-export const getMyAffiliateQueryKey = () => [{ url: '/affiliates/me' }] as const
+export const getMyAffiliateQueryKey = () => [{ url: '/me/affiliate' }] as const
 
 type GetMyAffiliateQueryKey = ReturnType<typeof getMyAffiliateQueryKey>
 
@@ -31,7 +31,7 @@ export function getMyAffiliateQueryOptions(config: Partial<Omit<RequestConfig, '
 }
 
 /**
- * `GET /affiliates/me`
+ * `GET /me/affiliate`
  * @summary Get your Affiliate code
  */
 export function useGetMyAffiliate<TData = GetMyAffiliateStatus200, TQueryData = GetMyAffiliateStatus200, TQueryKey extends QueryKey = GetMyAffiliateQueryKey>(options: {

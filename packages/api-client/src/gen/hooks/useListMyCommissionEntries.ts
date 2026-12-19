@@ -37,7 +37,7 @@ type ListMyCommissionEntriesStatus200 = {
   nextCursor: string | null;
 }
 
-export const listMyCommissionEntriesQueryKey = ({ query }: Omit<ListMyCommissionEntriesOptions, 'headers'> = {}) => [{ url: '/affiliates/me/entries' }, ...(query ? [query] : [])] as const
+export const listMyCommissionEntriesQueryKey = ({ query }: Omit<ListMyCommissionEntriesOptions, 'headers'> = {}) => [{ url: '/me/affiliate/entries' }, ...(query ? [query] : [])] as const
 
 type ListMyCommissionEntriesQueryKey = ReturnType<typeof listMyCommissionEntriesQueryKey>
 
@@ -52,7 +52,7 @@ export function listMyCommissionEntriesQueryOptions({ query }: ListMyCommissionE
 }
 
 /**
- * `GET /affiliates/me/entries`
+ * `GET /me/affiliate/entries`
  * @summary List your Commission ledger
  */
 export function useListMyCommissionEntries<TData = ListMyCommissionEntriesStatus200, TQueryData = ListMyCommissionEntriesStatus200, TQueryKey extends QueryKey = ListMyCommissionEntriesQueryKey>({ query }: { query?: ListMyCommissionEntriesOptions['query'] | (() => ListMyCommissionEntriesOptions['query']) } = {}, options: {

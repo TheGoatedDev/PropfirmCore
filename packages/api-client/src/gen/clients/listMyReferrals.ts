@@ -23,7 +23,7 @@ type ListMyReferralsResponses = {
 }
 
 /**
- * `GET /affiliates/me/referrals`
+ * `GET /me/affiliate/referrals`
  * @summary List Users you referred
  */
 export function listMyReferrals<ThrowOnError extends boolean = true>(options: Options<({
@@ -38,5 +38,5 @@ export function listMyReferrals<ThrowOnError extends boolean = true>(options: Op
 }), ThrowOnError> = {}): Promise<UnwrappedResult<ListMyReferralsResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<ListMyReferralsResponses, ThrowOnError>({ method: 'GET', url: '/affiliates/me/referrals', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<ListMyReferralsResponses, ThrowOnError>({ method: 'GET', url: '/me/affiliate/referrals', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

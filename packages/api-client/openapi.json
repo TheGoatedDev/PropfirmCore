@@ -408,6 +408,18 @@
                                                             "write"
                                                         ]
                                                     }
+                                                },
+                                                "affiliate": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "list",
+                                                            "adjust",
+                                                            "pay",
+                                                            "disable"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "additionalProperties": false
@@ -10701,6 +10713,18 @@
                                                                         "write"
                                                                     ]
                                                                 }
+                                                            },
+                                                            "affiliate": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "list",
+                                                                        "adjust",
+                                                                        "pay",
+                                                                        "disable"
+                                                                    ]
+                                                                }
                                                             }
                                                         },
                                                         "additionalProperties": false
@@ -10899,6 +10923,18 @@
                                                         "write"
                                                     ]
                                                 }
+                                            },
+                                            "affiliate": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "list",
+                                                        "adjust",
+                                                        "pay",
+                                                        "disable"
+                                                    ]
+                                                }
                                             }
                                         },
                                         "additionalProperties": false
@@ -11034,6 +11070,18 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "write"
+                                                        ]
+                                                    }
+                                                },
+                                                "affiliate": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "list",
+                                                            "adjust",
+                                                            "pay",
+                                                            "disable"
                                                         ]
                                                     }
                                                 }
@@ -11272,6 +11320,18 @@
                                                             "write"
                                                         ]
                                                     }
+                                                },
+                                                "affiliate": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "list",
+                                                            "adjust",
+                                                            "pay",
+                                                            "disable"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "additionalProperties": false
@@ -11466,6 +11526,18 @@
                                                         "write"
                                                     ]
                                                 }
+                                            },
+                                            "affiliate": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "list",
+                                                        "adjust",
+                                                        "pay",
+                                                        "disable"
+                                                    ]
+                                                }
                                             }
                                         },
                                         "additionalProperties": false
@@ -11592,6 +11664,18 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "write"
+                                                        ]
+                                                    }
+                                                },
+                                                "affiliate": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "list",
+                                                            "adjust",
+                                                            "pay",
+                                                            "disable"
                                                         ]
                                                     }
                                                 }
@@ -12885,7 +12969,7 @@
                 }
             }
         },
-        "/affiliates/me": {
+        "/me/affiliate": {
             "get": {
                 "operationId": "getMyAffiliate",
                 "summary": "Get your Affiliate code",
@@ -13090,7 +13174,7 @@
                 }
             }
         },
-        "/affiliates/codes/{code}": {
+        "/referral-codes/{code}": {
             "get": {
                 "operationId": "getReferralCode",
                 "summary": "Check a referral code",
@@ -13169,7 +13253,7 @@
                 }
             }
         },
-        "/affiliates/me/referrals": {
+        "/me/affiliate/referrals": {
             "get": {
                 "operationId": "listMyReferrals",
                 "summary": "List Users you referred",
@@ -13304,7 +13388,7 @@
                 }
             }
         },
-        "/affiliates/me/earnings": {
+        "/me/affiliate/earnings": {
             "get": {
                 "operationId": "getMyEarnings",
                 "summary": "Get your Commission totals",
@@ -13395,7 +13479,7 @@
                 }
             }
         },
-        "/affiliates/me/entries": {
+        "/me/affiliate/entries": {
             "get": {
                 "operationId": "listMyCommissionEntries",
                 "summary": "List your Commission ledger",
@@ -13560,6 +13644,1281 @@
                     },
                     "422": {
                         "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates": {
+            "get": {
+                "operationId": "listAffiliates",
+                "summary": "List Affiliates",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Affiliates with their ledger totals.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "userId": {
+                                                        "type": "string"
+                                                    },
+                                                    "email": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                                    },
+                                                    "disabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "referrals": {
+                                                        "type": "integer",
+                                                        "minimum": 0
+                                                    },
+                                                    "earnings": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "currency": {
+                                                                "type": "string",
+                                                                "pattern": "^[A-Z]{3}$",
+                                                                "description": "ISO 4217 currency code."
+                                                            },
+                                                            "accrued": {
+                                                                "type": "integer",
+                                                                "description": "Signed integer minor units of `currency`."
+                                                            },
+                                                            "held": {
+                                                                "type": "integer",
+                                                                "description": "Signed integer minor units of `currency`."
+                                                            },
+                                                            "payable": {
+                                                                "type": "integer",
+                                                                "description": "Signed integer minor units of `currency`."
+                                                            },
+                                                            "paid": {
+                                                                "type": "integer",
+                                                                "description": "Signed integer minor units of `currency`."
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "currency",
+                                                            "accrued",
+                                                            "held",
+                                                            "payable",
+                                                            "paid"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "userId",
+                                                    "email",
+                                                    "name",
+                                                    "code",
+                                                    "disabled",
+                                                    "createdAt",
+                                                    "referrals",
+                                                    "earnings"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}": {
+            "get": {
+                "operationId": "getAffiliate",
+                "summary": "Get an Affiliate",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Affiliate with ledger totals.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "userId": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "referrals": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "earnings": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
+                                                },
+                                                "accrued": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "held": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "payable": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "paid": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "accrued",
+                                                "held",
+                                                "payable",
+                                                "paid"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "userId",
+                                        "email",
+                                        "name",
+                                        "code",
+                                        "disabled",
+                                        "createdAt",
+                                        "referrals",
+                                        "earnings"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}/entries": {
+            "get": {
+                "operationId": "listAffiliateEntries",
+                "summary": "List an Affiliate's Commission ledger",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "required": false,
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": false,
+                        "name": "cursor",
+                        "in": "query"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "createdAt"
+                        },
+                        "required": false,
+                        "name": "sort",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Commissions, Clawbacks and Adjustments.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "commission",
+                                                            "clawback",
+                                                            "adjustment"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "accrued",
+                                                            "held",
+                                                            "reversed",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "amount": {
+                                                        "type": "integer",
+                                                        "description": "Signed integer minor units of `currency`."
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Z]{3}$",
+                                                        "description": "ISO 4217 currency code."
+                                                    },
+                                                    "rate": {
+                                                        "type": "number",
+                                                        "nullable": true
+                                                    },
+                                                    "paymentId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "note": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "payoutId": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "kind",
+                                                    "status",
+                                                    "amount",
+                                                    "currency",
+                                                    "rate",
+                                                    "paymentId",
+                                                    "note",
+                                                    "payoutId",
+                                                    "createdAt"
+                                                ]
+                                            }
+                                        },
+                                        "nextCursor": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "nextCursor"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}/adjustments": {
+            "post": {
+                "operationId": "createAffiliateAdjustment",
+                "summary": "Add an Adjustment",
+                "description": "A signed ledger entry with a note. Not on your own Affiliate.",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                            "example": "8e0f2c1a-6f4b-4b8e-9a51-0c2d6d1f3e77"
+                        },
+                        "required": true,
+                        "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                        "name": "idempotency-key",
+                        "in": "header"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer",
+                                        "description": "Signed integer minor units of the firm currency."
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "amount",
+                                    "note"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The Affiliate after the change.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "userId": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "referrals": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "earnings": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
+                                                },
+                                                "accrued": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "held": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "payable": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "paid": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "accrued",
+                                                "held",
+                                                "payable",
+                                                "paid"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "userId",
+                                        "email",
+                                        "name",
+                                        "code",
+                                        "disabled",
+                                        "createdAt",
+                                        "referrals",
+                                        "earnings"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}/disable": {
+            "post": {
+                "operationId": "disableAffiliate",
+                "summary": "Disable an Affiliate",
+                "description": "Their code stops referring sign-ups and no new Commission accrues. The ledger stays.",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Affiliate after the change.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "userId": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "referrals": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "earnings": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
+                                                },
+                                                "accrued": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "held": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "payable": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "paid": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "accrued",
+                                                "held",
+                                                "payable",
+                                                "paid"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "userId",
+                                        "email",
+                                        "name",
+                                        "code",
+                                        "disabled",
+                                        "createdAt",
+                                        "referrals",
+                                        "earnings"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}/enable": {
+            "post": {
+                "operationId": "enableAffiliate",
+                "summary": "Enable an Affiliate",
+                "description": "Their code refers sign-ups again.",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Affiliate after the change.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "userId": {
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "pattern": "^[0-9A-HJKMNP-TV-Z]{8}$"
+                                        },
+                                        "disabled": {
+                                            "type": "boolean"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "referrals": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "earnings": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
+                                                },
+                                                "accrued": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "held": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "payable": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                },
+                                                "paid": {
+                                                    "type": "integer",
+                                                    "description": "Signed integer minor units of `currency`."
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "accrued",
+                                                "held",
+                                                "payable",
+                                                "paid"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "userId",
+                                        "email",
+                                        "name",
+                                        "code",
+                                        "disabled",
+                                        "createdAt",
+                                        "referrals",
+                                        "earnings"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/affiliates/{id}/payouts": {
+            "post": {
+                "operationId": "createCommissionPayout",
+                "summary": "Mark an Affiliate's Payable paid",
+                "description": "Records that the whole positive Payable was sent by hand. 409 when nothing is payable.",
+                "tags": [
+                    "Affiliates"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                            "example": "8e0f2c1a-6f4b-4b8e-9a51-0c2d6d1f3e77"
+                        },
+                        "required": true,
+                        "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                        "name": "idempotency-key",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The Commission payout.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "affiliateId": {
+                                            "type": "string"
+                                        },
+                                        "amount": {
+                                            "type": "integer",
+                                            "description": "Integer minor units of the currency, such as cents."
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "pattern": "^[A-Z]{3}$",
+                                            "description": "ISO 4217 currency code."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "affiliateId",
+                                        "amount",
+                                        "currency",
+                                        "createdAt"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The Affiliate has nothing payable.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

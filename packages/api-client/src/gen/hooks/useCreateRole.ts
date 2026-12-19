@@ -23,6 +23,7 @@ type CreateRoleStatus201 = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
 }
@@ -40,6 +41,7 @@ type CreateRoleOptions = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
 });
   path?: never;

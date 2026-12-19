@@ -31,7 +31,7 @@ type ListMyCommissionEntriesResponses = {
 }
 
 /**
- * `GET /affiliates/me/entries`
+ * `GET /me/affiliate/entries`
  * @summary List your Commission ledger
  */
 export function listMyCommissionEntries<ThrowOnError extends boolean = true>(options: Options<({
@@ -46,5 +46,5 @@ export function listMyCommissionEntries<ThrowOnError extends boolean = true>(opt
 }), ThrowOnError> = {}): Promise<UnwrappedResult<ListMyCommissionEntriesResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<ListMyCommissionEntriesResponses, ThrowOnError>({ method: 'GET', url: '/affiliates/me/entries', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<ListMyCommissionEntriesResponses, ThrowOnError>({ method: 'GET', url: '/me/affiliate/entries', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

@@ -23,6 +23,7 @@ type ReplaceRoleStatus200 = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
 }
@@ -39,6 +40,7 @@ type ReplaceRoleOptions = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
 });
   path: ({

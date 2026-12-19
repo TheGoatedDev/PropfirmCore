@@ -22,7 +22,7 @@ type GetMyEarningsResponses = {
 }
 
 /**
- * `GET /affiliates/me/earnings`
+ * `GET /me/affiliate/earnings`
  * @summary Get your Commission totals
  */
 export function getMyEarnings<ThrowOnError extends boolean = true>(options: Options<({
@@ -33,5 +33,5 @@ export function getMyEarnings<ThrowOnError extends boolean = true>(options: Opti
 }), ThrowOnError> = {}): Promise<UnwrappedResult<GetMyEarningsResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetMyEarningsResponses, ThrowOnError>({ method: 'GET', url: '/affiliates/me/earnings', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetMyEarningsResponses, ThrowOnError>({ method: 'GET', url: '/me/affiliate/earnings', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

@@ -24,7 +24,7 @@ type GetReferralCodeStatus200 = {
   cookieDays: number;
 }
 
-export const getReferralCodeQueryKey = ({ path }: Omit<GetReferralCodeOptions, 'headers'>) => [{ url: '/affiliates/codes/:code', params: path }] as const
+export const getReferralCodeQueryKey = ({ path }: Omit<GetReferralCodeOptions, 'headers'>) => [{ url: '/referral-codes/:code', params: path }] as const
 
 type GetReferralCodeQueryKey = ReturnType<typeof getReferralCodeQueryKey>
 
@@ -39,7 +39,7 @@ export function getReferralCodeQueryOptions({ path }: GetReferralCodeOptions, co
 }
 
 /**
- * `GET /affiliates/codes/{code}`
+ * `GET /referral-codes/{code}`
  * @description Public. 200 when the code would refer a sign-up now. The trader site keeps it for `cookieDays`.
  * @summary Check a referral code
  */

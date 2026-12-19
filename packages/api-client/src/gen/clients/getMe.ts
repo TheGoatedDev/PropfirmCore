@@ -22,6 +22,7 @@ type GetMeResponses = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: 'write'[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   kycVerified: boolean;
   kyc: {

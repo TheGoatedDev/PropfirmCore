@@ -21,7 +21,7 @@ type JoinAffiliatesStatus201 = {
   createdAt: string;
 }
 
-export const joinAffiliatesMutationKey = () => [{ url: '/affiliates/me' }] as const
+export const joinAffiliatesMutationKey = () => [{ url: '/me/affiliate' }] as const
 
 export function joinAffiliatesMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = joinAffiliatesMutationKey()
@@ -34,7 +34,7 @@ export function joinAffiliatesMutationOptions<TContext = unknown>(config: Partia
 }
 
 /**
- * `POST /affiliates/me`
+ * `POST /me/affiliate`
  * @description Makes your referral code. Calling it again returns the same code with 200.
  * @summary Become an Affiliate
  */

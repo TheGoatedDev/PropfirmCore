@@ -29,7 +29,7 @@ type ListMyReferralsStatus200 = {
   nextCursor: string | null;
 }
 
-export const listMyReferralsQueryKey = ({ query }: Omit<ListMyReferralsOptions, 'headers'> = {}) => [{ url: '/affiliates/me/referrals' }, ...(query ? [query] : [])] as const
+export const listMyReferralsQueryKey = ({ query }: Omit<ListMyReferralsOptions, 'headers'> = {}) => [{ url: '/me/affiliate/referrals' }, ...(query ? [query] : [])] as const
 
 type ListMyReferralsQueryKey = ReturnType<typeof listMyReferralsQueryKey>
 
@@ -44,7 +44,7 @@ export function listMyReferralsQueryOptions({ query }: ListMyReferralsOptions = 
 }
 
 /**
- * `GET /affiliates/me/referrals`
+ * `GET /me/affiliate/referrals`
  * @summary List Users you referred
  */
 export function useListMyReferrals<TData = ListMyReferralsStatus200, TQueryData = ListMyReferralsStatus200, TQueryKey extends QueryKey = ListMyReferralsQueryKey>({ query }: { query?: ListMyReferralsOptions['query'] | (() => ListMyReferralsOptions['query']) } = {}, options: {

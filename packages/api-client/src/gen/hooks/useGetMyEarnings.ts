@@ -18,7 +18,7 @@ type GetMyEarningsStatus200 = {
   paid: number;
 }
 
-export const getMyEarningsQueryKey = () => [{ url: '/affiliates/me/earnings' }] as const
+export const getMyEarningsQueryKey = () => [{ url: '/me/affiliate/earnings' }] as const
 
 type GetMyEarningsQueryKey = ReturnType<typeof getMyEarningsQueryKey>
 
@@ -33,7 +33,7 @@ export function getMyEarningsQueryOptions(config: Partial<Omit<RequestConfig, 'p
 }
 
 /**
- * `GET /affiliates/me/earnings`
+ * `GET /me/affiliate/earnings`
  * @summary Get your Commission totals
  */
 export function useGetMyEarnings<TData = GetMyEarningsStatus200, TQueryData = GetMyEarningsStatus200, TQueryKey extends QueryKey = GetMyEarningsQueryKey>(options: {

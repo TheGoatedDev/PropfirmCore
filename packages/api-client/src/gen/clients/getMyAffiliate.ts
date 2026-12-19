@@ -20,7 +20,7 @@ type GetMyAffiliateResponses = {
 }
 
 /**
- * `GET /affiliates/me`
+ * `GET /me/affiliate`
  * @summary Get your Affiliate code
  */
 export function getMyAffiliate<ThrowOnError extends boolean = true>(options: Options<({
@@ -31,5 +31,5 @@ export function getMyAffiliate<ThrowOnError extends boolean = true>(options: Opt
 }), ThrowOnError> = {}): Promise<UnwrappedResult<GetMyAffiliateResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<GetMyAffiliateResponses, ThrowOnError>({ method: 'GET', url: '/affiliates/me', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<GetMyAffiliateResponses, ThrowOnError>({ method: 'GET', url: '/me/affiliate', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

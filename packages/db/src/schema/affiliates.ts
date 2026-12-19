@@ -22,7 +22,8 @@ export const affiliates = pgTable("affiliates", {
         .references(() => user.id),
     code: text("code").notNull().unique(),
     disabledAt: timestamp("disabled_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
+    // Millisecond precision so a JS Date cursor round-trips exactly.
+    createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
         .notNull()
         .defaultNow(),
 });
