@@ -16,6 +16,7 @@ export { getAccessTokenMutationKey, getAccessTokenMutationOptions, useGetAccessT
 export { getAccountInfoQueryKey, getAccountInfoQueryOptions, useGetAccountInfo } from './useGetAccountInfo'
 export { getCallbackQueryKey, getCallbackQueryOptions, useGetCallback } from './useGetCallback'
 export { getFirmQueryKey, getFirmQueryOptions, useGetFirm } from './useGetFirm'
+export { getFirmBrandQueryKey, getFirmBrandQueryOptions, useGetFirmBrand } from './useGetFirmBrand'
 export { getIngestTradingAccountQueryKey, getIngestTradingAccountQueryOptions, useGetIngestTradingAccount } from './useGetIngestTradingAccount'
 export { getMeQueryKey, getMeQueryOptions, useGetMe } from './useGetMe'
 export { getPaymentQueryKey, getPaymentQueryOptions, useGetPayment } from './useGetPayment'

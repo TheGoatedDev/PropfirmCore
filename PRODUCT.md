@@ -13,7 +13,7 @@ PropfirmCore is sold to prop trading firms. Each firm self-hosts one stack. It h
 - **Trader**: buys a Product, trades a Trading account through the firm's Broker, and watches equity, warnings and payouts. They work at a desk, usually with the trading platform open on another screen and this app beside it as a status board.
 - **Admin**: firm staff who configure the Firm (identity, brokers, products) and run day-to-day operations: completing payments, approving payouts, inspecting accounts, passing or failing books, verifying KYC and managing users. They also work at a desktop.
 
-There is no Operator role. Custom roles are a later cut (ADR 0008, 0012).
+There is no Operator role. Staff may add custom Roles from Permissions they hold (ADR 0008, 0012).
 
 ## Product Purpose
 
@@ -39,7 +39,7 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 - Checkout: the `manual` adapter only. No card processor is integrated.
 - Currency is a single firm-level setting. Times use date-fns (`@date-fns/tz`) and the firm timezone.
 - Modules: `kyc` (gate on `payout` or `funded`), `affiliates`, and `multiBrand` (a flag only, unimplemented).
-- Firm branding is undecided. PropfirmCore is meant to be white-labelled by each firm, but there is no firm logo, name or theme override in the UI yet. Today the apps are titled "Trader" and "Admin".
+- Firm branding: an Admin sets the Brand on `/firm/branding` (logo, dark logo, favicon, support email). Both apps and the signed-out pages show it, and tab titles read `<page> · <Firm>` (trader) and `<page> · <Firm> Admin` (admin). See ADR 0027.
 - Stack: React, Vite, TanStack Router and Query, Tailwind v4 and shadcn on `@base-ui/react`, all shared through `packages/ui`.
 
 ## Brand Commitments

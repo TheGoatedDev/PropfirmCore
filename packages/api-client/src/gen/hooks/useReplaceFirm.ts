@@ -31,6 +31,12 @@ type ReplaceFirmStatus200 = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
+  };
   brokers: {
     id: string;
     name: string;
@@ -104,6 +110,12 @@ type ReplaceFirmOptions = {
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+  };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
   };
   brokers: {
     id?: string;

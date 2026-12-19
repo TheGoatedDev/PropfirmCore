@@ -162,6 +162,13 @@
       "when": 1797261824209,
       "tag": "0022_drop_account_issuer",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797692218914,
+      "tag": "0023_firm_brand",
+      "breakpoints": true
     }
   ]
 }

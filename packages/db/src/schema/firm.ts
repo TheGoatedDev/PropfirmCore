@@ -1,4 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
+import type { Brand } from "@propfirmcore/contracts/brand";
 import {
     kycGates,
     onUncoverablePolicies,
@@ -39,6 +40,7 @@ export const firms = pgTable("firm", {
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable").notNull(),
+    brand: jsonb("brand").$type<Brand>().notNull().default({}),
 });
 
 export const products = pgTable("products", {

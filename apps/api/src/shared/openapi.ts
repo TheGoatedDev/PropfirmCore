@@ -50,7 +50,7 @@ export const tags = {
 } as const;
 
 const tagMeta: Record<string, string> = {
-    [tags.firm]: "Live Firm config. Admin only.",
+    [tags.firm]: "Live Firm config. Admin only, except the public brand.",
     [tags.brokers]: "Broker credentials: Ingest and Bridge keys. Admin only.",
     [tags.authentication]:
         "Sign-up, sign-in, session, password, and linked accounts.",

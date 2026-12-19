@@ -1,6 +1,7 @@
 import {
     configureApiClient,
     fetchAll,
+    getFirmBrand,
     getMe,
     listRoles,
 } from "@propfirmcore/api-client";
@@ -13,6 +14,10 @@ configureApiClient({
     credentials: "include",
     link: postHogLink,
 });
+
+export function fetchBrand() {
+    return getFirmBrand();
+}
 
 export async function fetchMe() {
     const { data } = await getMe({ throwOnError: false });

@@ -1,5 +1,5 @@
 import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
-import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { FirmSettings } from "@propfirmcore/contracts/firm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { FirmSettingsForm } from "@/features/firm/firm-settings-form.tsx";
@@ -10,9 +10,10 @@ export function FirmPage() {
     const qc = useQueryClient();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
-        mutationFn: (settings: Omit<FirmConfig, "brokers" | "products">) =>
+        mutationFn: (settings: FirmSettings) =>
             saveFirmSlice((current) => ({
                 ...settings,
+                brand: current.brand,
                 brokers: current.brokers,
                 products: current.products,
             })),

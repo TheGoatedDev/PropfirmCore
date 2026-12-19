@@ -30,6 +30,12 @@ type ReplaceFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
+  };
   brokers: {
     id: string;
     name: string;
@@ -123,6 +129,12 @@ export function replaceFirm<ThrowOnError extends boolean = true>(options: Option
   };
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
+  };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
   };
   brokers: {
     id?: string;

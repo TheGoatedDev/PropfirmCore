@@ -1,6 +1,11 @@
 import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
 import { Alert, AlertTitle } from "@propfirmcore/ui/components/alert";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
+import {
+    BrandLogo,
+    useBrand,
+    useDocumentTitle,
+} from "@propfirmcore/ui/components/brand";
 import { useQueryClient } from "@tanstack/react-query";
 import {
     getRouteApi,
@@ -9,7 +14,7 @@ import {
     useMatches,
     useNavigate,
 } from "@tanstack/react-router";
-import { Building2, House, ShieldAlert } from "lucide-react";
+import { House, ShieldAlert } from "lucide-react";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -22,12 +27,17 @@ export function AppLayout() {
     const navigate = useNavigate();
     const matches = useMatches();
 
+    const brand = useBrand();
+    const name = brand?.name ?? "";
+
     const crumbs = matches
         .filter((m) => m.staticData.crumb)
         .map((m) => ({
             label: m.staticData.crumb ?? "",
             to: m.pathname,
         }));
+
+    useDocumentTitle(crumbs.at(-1)?.label, name);
 
     async function handleSignOut() {
         await qc.cancelQueries({ queryKey: getMeQueryKey() });
@@ -42,7 +52,7 @@ export function AppLayout() {
 
     return (
         <AppShell
-            title="Trader"
+            title={name}
             user={me}
             error={error}
             onSignOut={() => void handleSignOut()}
@@ -51,10 +61,10 @@ export function AppLayout() {
                     to="/"
                     className="flex items-center gap-2 text-lg font-semibold"
                 >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-                        <Building2 className="size-5" />
+                    <BrandLogo />
+                    <span className={brand?.logoUrl ? "sr-only" : undefined}>
+                        {name}
                     </span>
-                    <span>Trader</span>
                 </Link>
             }
             sidebar={

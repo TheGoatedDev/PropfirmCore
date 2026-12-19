@@ -386,3 +386,18 @@ describe("parseFirmConfig", () => {
         expect(parseFirmConfig(JSON.parse(json)).name).toBe("Acme");
     });
 });
+
+describe("brand", () => {
+    it("defaults to empty on a config without one", () => {
+        expect(parseFirmConfig(valid).brand).toEqual({});
+    });
+
+    it("rejects an unsafe logo URL", () => {
+        const r = firmConfigSchema.safeParse({
+            ...valid,
+            brand: { logoUrl: "http://example.com/x.png" },
+        });
+        expect(r.success).toBe(false);
+        expect(r.error?.issues[0]?.path).toEqual(["brand", "logoUrl"]);
+    });
+});

@@ -1,5 +1,6 @@
 import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
+import { brandViewSchema } from "@propfirmcore/contracts/brand";
 import {
     type FirmConfig,
     type FirmView,
@@ -40,6 +41,33 @@ export function firmView(
 }
 
 export function mountFirm(app: OpenAPIHono<AppEnv>) {
+    app.openapi(
+        createRoute({
+            method: "get",
+            path: "/firm/brand",
+            operationId: "getFirmBrand",
+            summary: "Get the Firm brand",
+            tags: [tags.firm],
+            description:
+                "Public, so signed-out pages can show it. Only brand fields; no other Firm config.",
+            responses: {
+                200: {
+                    description: "The Firm's name, logos, favicon and theme.",
+                    headers: etagHeader,
+                    content: {
+                        "application/json": { schema: brandViewSchema },
+                    },
+                },
+            },
+        }),
+        (c) => {
+            const view = c.var.scope.cradle.firmService.brand();
+            c.header("ETag", etagOf(view));
+            c.header("Cache-Control", "no-cache");
+            return c.json(view, 200);
+        },
+    );
+
     app.openapi(
         createRoute({
             method: "get",

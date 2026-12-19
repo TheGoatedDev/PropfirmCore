@@ -30,6 +30,12 @@ type GetFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
+  brand?: {
+    logoUrl?: string;
+    logoDarkUrl?: string;
+    faviconUrl?: string;
+    supportEmail?: string;
+  };
   brokers: {
     id: string;
     name: string;

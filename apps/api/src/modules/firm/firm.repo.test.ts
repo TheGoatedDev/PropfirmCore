@@ -129,6 +129,7 @@ describe("assembleFirm", () => {
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
+                brand: cfg.brand,
             },
             brokers: cfg.brokers.map((b) => ({
                 id: b.id,

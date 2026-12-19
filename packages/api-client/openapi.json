@@ -462,6 +462,84 @@
                 }
             }
         },
+        "/firm/brand": {
+            "get": {
+                "operationId": "getFirmBrand",
+                "summary": "Get the Firm brand",
+                "tags": [
+                    "Firm"
+                ],
+                "description": "Public, so signed-out pages can show it. Only brand fields; no other Firm config.",
+                "responses": {
+                    "200": {
+                        "description": "The Firm's name, logos, favicon and theme.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Version of this resource; send it back as If-Match.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "logoUrl": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "logoDarkUrl": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "faviconUrl": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "supportEmail": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "logoUrl",
+                                        "logoDarkUrl",
+                                        "faviconUrl",
+                                        "supportEmail"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/firm": {
             "get": {
                 "operationId": "getFirm",
@@ -580,6 +658,30 @@
                                             "required": [
                                                 "onUncoverable"
                                             ]
+                                        },
+                                        "brand": {
+                                            "type": "object",
+                                            "properties": {
+                                                "logoUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048,
+                                                    "description": "Logo on light surfaces."
+                                                },
+                                                "logoDarkUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048,
+                                                    "description": "Logo in dark mode. Falls back to logoUrl."
+                                                },
+                                                "faviconUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048
+                                                },
+                                                "supportEmail": {
+                                                    "type": "string",
+                                                    "format": "email"
+                                                }
+                                            },
+                                            "default": {}
                                         },
                                         "brokers": {
                                             "type": "array",
@@ -1021,6 +1123,30 @@
                                             "onUncoverable"
                                         ]
                                     },
+                                    "brand": {
+                                        "type": "object",
+                                        "properties": {
+                                            "logoUrl": {
+                                                "type": "string",
+                                                "maxLength": 2048,
+                                                "description": "Logo on light surfaces."
+                                            },
+                                            "logoDarkUrl": {
+                                                "type": "string",
+                                                "maxLength": 2048,
+                                                "description": "Logo in dark mode. Falls back to logoUrl."
+                                            },
+                                            "faviconUrl": {
+                                                "type": "string",
+                                                "maxLength": 2048
+                                            },
+                                            "supportEmail": {
+                                                "type": "string",
+                                                "format": "email"
+                                            }
+                                        },
+                                        "default": {}
+                                    },
                                     "brokers": {
                                         "type": "array",
                                         "items": {
@@ -1403,6 +1529,30 @@
                                             "required": [
                                                 "onUncoverable"
                                             ]
+                                        },
+                                        "brand": {
+                                            "type": "object",
+                                            "properties": {
+                                                "logoUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048,
+                                                    "description": "Logo on light surfaces."
+                                                },
+                                                "logoDarkUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048,
+                                                    "description": "Logo in dark mode. Falls back to logoUrl."
+                                                },
+                                                "faviconUrl": {
+                                                    "type": "string",
+                                                    "maxLength": 2048
+                                                },
+                                                "supportEmail": {
+                                                    "type": "string",
+                                                    "format": "email"
+                                                }
+                                            },
+                                            "default": {}
                                         },
                                         "brokers": {
                                             "type": "array",
@@ -16553,7 +16703,7 @@
         },
         {
             "name": "Firm",
-            "description": "Live Firm config. Admin only."
+            "description": "Live Firm config. Admin only, except the public brand."
         },
         {
             "name": "Brokers",

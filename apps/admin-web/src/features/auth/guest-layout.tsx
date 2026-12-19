@@ -1,4 +1,5 @@
 import { Alert, AlertDescription } from "@propfirmcore/ui/components/alert";
+import { GuestBrand } from "@propfirmcore/ui/components/brand";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { useUi } from "@/hooks/use-ui.ts";
 
@@ -20,7 +21,9 @@ export function GuestLayout() {
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             ) : null}
-            <Outlet />
+            <GuestBrand suffix="Admin">
+                <Outlet />
+            </GuestBrand>
         </div>
     );
 }

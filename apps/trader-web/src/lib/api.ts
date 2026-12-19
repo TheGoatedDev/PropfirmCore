@@ -1,4 +1,8 @@
-import { configureApiClient, getMe } from "@propfirmcore/api-client";
+import {
+    configureApiClient,
+    getFirmBrand,
+    getMe,
+} from "@propfirmcore/api-client";
 import { appVersion, postHogLink } from "./posthog.ts";
 
 configureApiClient({
@@ -8,6 +12,10 @@ configureApiClient({
     credentials: "include",
     link: postHogLink,
 });
+
+export function fetchBrand() {
+    return getFirmBrand();
+}
 
 export async function fetchMe() {
     const { data } = await getMe({ throwOnError: false });
