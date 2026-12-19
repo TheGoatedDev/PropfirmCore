@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "demo:reset": "tsx --import ./src/instrumentation.ts src/demo/reset.ts",
     "dev": "node scripts/dev.mjs",
     "dev:worker": "tsx watch --env-file=../../.env.example --import ./src/instrumentation.ts src/worker.ts",
     "lint": "biome check .",

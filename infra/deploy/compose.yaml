@@ -1,0 +1,161 @@
+# One deployment of PropfirmCore: production on Coolify, or a firm's own host.
+# Put a TLS proxy in front of `caddy` (Coolify's does it); Caddy routes
+# /api, /admin and / on one domain. See docs/self-host.md.
+name: propfirmcore
+
+x-api-env: &api-env
+    DATABASE_URL: postgres://propfirm:${POSTGRES_PASSWORD:?}@postgres:5432/propfirm
+    NATS_URL: nats://nats:4222
+    NATS_TOKEN: ${NATS_TOKEN:?}
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+    BETTER_AUTH_URL: ${PUBLIC_URL:?}
+    CORS_ORIGINS: ${PUBLIC_URL:?}
+    FIRM_CONFIG_PATH: ${FIRM_CONFIG_PATH:-/app/packages/config/firm.example.json}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    DEMO_RESET: ${DEMO_RESET:-}
+
+services:
+    caddy:
+        image: caddy:2-alpine
+        # The Caddyfile lives here so this one file is the whole bundle.
+        entrypoint: [ "/bin/sh", "-c" ]
+        command:
+            - |
+                cat > /etc/caddy/Caddyfile <<'CADDY'
+                {
+                	admin off
+                	servers {
+                		trusted_proxies static private_ranges
+                	}
+                }
+                :80 {
+                	handle_path /api* {
+                		reverse_proxy api:3000
+                	}
+                	handle /admin* {
+                		reverse_proxy admin-web:3000
+                	}
+                	handle {
+                		reverse_proxy trader-web:3000
+                	}
+                }
+                CADDY
+                exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+        # No host port: Coolify's proxy reaches it. Self-host adds compose.ports.yaml.
+        expose:
+            - "80"
+        depends_on:
+            - api
+            - trader-web
+            - admin-web
+        restart: unless-stopped
+
+    migrate:
+        image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-api:${IMAGE_TAG:-latest}
+        working_dir: /app/packages/db
+        command: [ "pnpm", "db:migrate" ]
+        environment:
+            DATABASE_URL: postgres://propfirm:${POSTGRES_PASSWORD:?}@postgres:5432/propfirm
+        depends_on:
+            postgres:
+                condition: service_healthy
+        restart: "no"
+
+    api:
+        image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-api:${IMAGE_TAG:-latest}
+        environment:
+            <<: *api-env
+            ROLE: api
+            BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+            BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "-q",
+                    "-O",
+                    "/dev/null",
+                    "http://127.0.0.1:3000/ready",
+                ]
+            interval: 10s
+            timeout: 3s
+            retries: 12
+            start_period: 30s
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            nats:
+                condition: service_healthy
+        restart: unless-stopped
+
+    worker:
+        image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-api:${IMAGE_TAG:-latest}
+        environment:
+            <<: *api-env
+            ROLE: worker
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            nats:
+                condition: service_healthy
+        restart: unless-stopped
+
+    trader-web:
+        image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-trader-web:${IMAGE_TAG:-latest}
+        environment:
+            API_INTERNAL_URL: http://api:3000
+            DEMO_RESET: ${DEMO_RESET:-}
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+        depends_on:
+            - api
+        restart: unless-stopped
+
+    admin-web:
+        image: ${IMAGE_REGISTRY:-ghcr.io/thegoateddev}/propfirmcore-admin-web:${IMAGE_TAG:-latest}
+        environment:
+            API_INTERNAL_URL: http://api:3000
+            DEMO_RESET: ${DEMO_RESET:-}
+            OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+        depends_on:
+            - api
+        restart: unless-stopped
+
+    postgres:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: propfirm
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+            POSTGRES_DB: propfirm
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U propfirm" ]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
+
+    nats:
+        image: nats:2-alpine
+        command:
+            [ "-js", "-sd", "/data", "-m", "8222", "-auth", "${NATS_TOKEN:?}" ]
+        volumes:
+            - natsdata:/data
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "--spider",
+                    "-q",
+                    "http://127.0.0.1:8222/healthz",
+                ]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
+
+volumes:
+    pgdata:
+    natsdata:

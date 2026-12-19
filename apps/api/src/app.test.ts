@@ -69,7 +69,10 @@ describe("api", () => {
     it("health", async () => {
         const res = await app().request("/health");
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ ok: true });
+        expect(await res.json()).toEqual({
+            ok: true,
+            version: expect.any(String),
+        });
     });
 
     it("ready pings the database", async () => {

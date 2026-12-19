@@ -25,6 +25,8 @@ export interface EventFields {
 
     // Rollups (written by RollupSpanProcessor)
     "app.db.query_count": number;
+    /** Traders made by the nightly demo reset. */
+    "app.demo.trader_count": number;
     "app.error.code": string;
     "app.fill.count": number;
     "app.firm.broker_count": number;

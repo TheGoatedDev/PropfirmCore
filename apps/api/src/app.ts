@@ -108,7 +108,10 @@ export function createApp(container: AppContainer) {
     });
 
     // Probes sit outside /v1 and the spec. /health checks no dependencies.
-    app.get("/health", (c) => c.json({ ok: true }));
+    // version is the image commit (api.Dockerfile): a deploy waits for it.
+    app.get("/health", (c) =>
+        c.json({ ok: true, version: process.env.GIT_SHA ?? "unknown" })
+    );
     app.get("/ready", async (c) => {
         try {
             await c.var.scope.cradle.db.execute(sql`select 1`);

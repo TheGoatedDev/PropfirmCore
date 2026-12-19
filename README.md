@@ -53,6 +53,6 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 
 ## CI
 
-`ci.yml` runs on ready pull requests: actionlint, then `turbo run lint typecheck test test:int --affected`, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. There are no deploy workflows until hosting is chosen (ADR 0018).
+`ci.yml` runs on ready pull requests: actionlint, then `turbo run lint typecheck test test:int --affected`, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. `versioning.yml` then dispatches `deploy-prod.yml`, which builds the release images and, after approval in the `prod` environment, deploys them to Coolify at https://propfirm.thegoated.dev (ADR 0030). To run PropfirmCore yourself, see [docs/self-host.md](docs/self-host.md).
 
 Install [Renovate](https://github.com/apps/renovate) on this repo so dependency PRs show up. Local workflow lint: `brew install actionlint`.

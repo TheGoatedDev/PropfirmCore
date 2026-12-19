@@ -3,11 +3,11 @@ import { spawn } from "node:child_process";
 import type { TestProject } from "vitest/node";
 import { apiPort, migrate, startInfra, testAppEnv } from "./infra.ts";
 
-async function waitHealth(): Promise<void> {
+export async function waitHealth(port = apiPort): Promise<void> {
     for (let i = 0; i < 120; i += 1) {
         try {
             // biome-ignore lint/performance/noAwaitInLoops: retry until the API answers, up to 120 tries
-            const res = await fetch(`http://localhost:${apiPort}/health`);
+            const res = await fetch(`http://localhost:${port}/health`);
             if (res.ok) {
                 return;
             }
@@ -19,7 +19,7 @@ async function waitHealth(): Promise<void> {
     throw new Error("api did not start");
 }
 
-function run(
+export function run(
     script: string,
     env: NodeJS.ProcessEnv,
     stdio: "inherit" | ["ignore", "pipe", "inherit"] = "inherit"
@@ -31,7 +31,7 @@ function run(
     });
 }
 
-async function waitWorker(child: ChildProcess): Promise<void> {
+export async function waitWorker(child: ChildProcess): Promise<void> {
     await new Promise<void>((resolve, reject) => {
         let done = false;
         const t = setTimeout(() => {
@@ -63,7 +63,7 @@ async function waitWorker(child: ChildProcess): Promise<void> {
     });
 }
 
-function killTree(child: ChildProcess) {
+export function killTree(child: ChildProcess) {
     if (child.pid === undefined) {
         return;
     }
