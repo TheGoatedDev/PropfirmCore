@@ -77,6 +77,7 @@ function AmountInput({
     );
     return (
         <Input
+            aria-describedby={invalid ? "adjust-amount-error" : undefined}
             aria-invalid={invalid || undefined}
             data-testid="adjust-amount"
             id="adjust-amount"
@@ -98,7 +99,9 @@ const renderAmount: ControllerProps<AdjustmentForm, "amount">["render"] = ({
     <FormItem>
         <FormLabel htmlFor="adjust-amount">Amount</FormLabel>
         <AmountInput field={field} invalid={fieldState.invalid} />
-        <FormMessage>{fieldState.error?.message}</FormMessage>
+        <FormMessage id="adjust-amount-error">
+            {fieldState.error?.message}
+        </FormMessage>
     </FormItem>
 );
 
@@ -109,13 +112,18 @@ const renderNote: ControllerProps<AdjustmentForm, "note">["render"] = ({
     <FormItem>
         <FormLabel htmlFor="adjust-note">Note</FormLabel>
         <Input
+            aria-describedby={
+                fieldState.invalid ? "adjust-note-error" : undefined
+            }
             aria-invalid={fieldState.invalid || undefined}
             data-testid="adjust-note"
             id="adjust-note"
             placeholder="Why, for the ledger"
             {...field}
         />
-        <FormMessage>{fieldState.error?.message}</FormMessage>
+        <FormMessage id="adjust-note-error">
+            {fieldState.error?.message}
+        </FormMessage>
     </FormItem>
 );
 
@@ -205,8 +213,12 @@ function LedgerSection({ id }: { id: string }) {
                             <TableRow>
                                 <TableHead>Date</TableHead>
                                 <TableHead>Entry</TableHead>
-                                <TableHead>Payment</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead className="hidden md:table-cell">
+                                    Payment
+                                </TableHead>
+                                <TableHead className="hidden sm:table-cell">
+                                    Status
+                                </TableHead>
                                 <TableHead className="text-right">
                                     Amount
                                 </TableHead>
@@ -215,10 +227,10 @@ function LedgerSection({ id }: { id: string }) {
                         <TableBody>
                             {visible.map((e) => (
                                 <TableRow key={e.id}>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell className="whitespace-normal tabular-nums">
                                         {formatDateTime(e.createdAt)}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="whitespace-normal">
                                         {formatEnum(e.kind)}
                                         {e.rate === null
                                             ? null
@@ -228,11 +240,17 @@ function LedgerSection({ id }: { id: string }) {
                                                 {e.note}
                                             </span>
                                         ) : null}
+                                        {/* Narrow screens have no Status column. */}
+                                        <span className="mt-1 block sm:hidden">
+                                            <StatusBadge
+                                                status={entryState(e)}
+                                            />
+                                        </span>
                                     </TableCell>
-                                    <TableCell className="font-mono text-xs">
+                                    <TableCell className="hidden font-mono text-xs md:table-cell">
                                         {e.paymentId ?? "—"}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden sm:table-cell">
                                         <StatusBadge status={entryState(e)} />
                                     </TableCell>
                                     <TableCell className="text-right tabular-nums">

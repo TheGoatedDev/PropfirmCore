@@ -188,7 +188,9 @@ function EarningsSection() {
                             <TableRow>
                                 <TableHead>Date</TableHead>
                                 <TableHead>Entry</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead className="hidden sm:table-cell">
+                                    Status
+                                </TableHead>
                                 <TableHead className="text-right">
                                     Amount
                                 </TableHead>
@@ -197,10 +199,10 @@ function EarningsSection() {
                         <TableBody>
                             {visible.map((e) => (
                                 <TableRow key={e.id}>
-                                    <TableCell className="tabular-nums">
+                                    <TableCell className="whitespace-normal tabular-nums">
                                         {formatDateTime(e.createdAt)}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="whitespace-normal">
                                         {formatEnum(e.kind)}
                                         {e.rate === null
                                             ? null
@@ -210,8 +212,14 @@ function EarningsSection() {
                                                 {e.note}
                                             </span>
                                         ) : null}
+                                        {/* Narrow screens have no Status column. */}
+                                        <span className="mt-1 block sm:hidden">
+                                            <StatusBadge
+                                                status={entryState(e)}
+                                            />
+                                        </span>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden sm:table-cell">
                                         <StatusBadge status={entryState(e)} />
                                     </TableCell>
                                     <TableCell className="text-right tabular-nums">
