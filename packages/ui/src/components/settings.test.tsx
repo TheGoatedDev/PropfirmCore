@@ -50,4 +50,12 @@ describe("SaveBar", () => {
                 .hasAttribute("disabled"),
         ).toBe(true);
     });
+
+    // Content scrolls under the sticky bar; a see-through bar let dark
+    // content (the theme preview) drop its muted text below 4.5:1.
+    it("has an opaque background so its text keeps contrast", () => {
+        render(<SaveBar dirty={false} saving={false} onDiscard={() => {}} />);
+        const bar = screen.getByText("All changes saved").parentElement;
+        expect(bar?.className).toMatch(/(^|\s)bg-background(\s|$)/);
+    });
 });
