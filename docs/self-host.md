@@ -53,6 +53,30 @@ edit the firm in the admin app; the file is not read again.
 The example firm's loopback ingest key is `dev`. Rotate it in the admin app
 (Brokers) before any real broker sends data.
 
+## Card payments (Stripe)
+
+The example firm takes payments by hand: an admin marks each one paid.
+To take cards through Stripe Checkout:
+
+1. In the Stripe dashboard, add a webhook endpoint at
+   `https://<your domain>/api/v1/payment-webhooks/stripe` with these events:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`,
+   `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.
+2. In the admin app, open Firm and paste the secret key (`sk_` or `rk_`) and
+   the endpoint's signing secret (`whsec_`) under Stripe keys.
+3. Choose Stripe as the checkout provider and save. The firm's currency is
+   the charge currency.
+
+Traders return to `PUBLIC_URL` after paying (`TRADER_URL` in the compose
+file). Refunds start from the admin Payments page or the Stripe dashboard;
+either way, the account fails when Stripe confirms. Answer disputes in the
+Stripe dashboard. Decisions are in ADR 0031.
+
+To try it locally, run `stripe listen --forward-to
+localhost:3000/v1/payment-webhooks/stripe` and use its `whsec_` with a test
+key.
+
 ## Upgrade
 
 Set `IMAGE_TAG` to the new release and run the same `up -d --wait`. `migrate`

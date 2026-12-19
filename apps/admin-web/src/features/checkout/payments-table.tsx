@@ -6,7 +6,9 @@ import {
     getFirmQueryKey,
     listPayments,
     listPaymentsQueryKey,
+    refundPayment,
 } from "@propfirmcore/api-client";
+import { paymentStatuses } from "@propfirmcore/contracts/checkout";
 import { fromMinor } from "@propfirmcore/contracts/shared";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
@@ -29,15 +31,13 @@ import {
 } from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { CircleCheck, SquareMousePointer } from "lucide-react";
+import { CircleCheck, SquareMousePointer, Undo2 } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { fetchFirm } from "@/features/firm/firm-api.ts";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
-
-const paymentStatuses = ["pending", "paid", "failed", "canceled"] as const;
 
 type Updater<T> = T | ((old: T) => T);
 
@@ -110,6 +110,22 @@ export function PaymentsTable() {
             ]);
         },
         onError: (error) => setError(errorMessage(error, "Complete failed")),
+    });
+    const refund = useMutation({
+        mutationFn: async (id: string) =>
+            refundPayment({ path: { id }, headers: idempotent() }),
+        onSuccess: async (res) => {
+            toast.success(
+                res.requested
+                    ? "Refund requested. The payment shows Refunded once the provider confirms."
+                    : "Payment refunded"
+            );
+            await Promise.all([
+                qc.invalidateQueries({ predicate: byUrl("/payments") }),
+                qc.invalidateQueries({ predicate: byUrl("/trading-accounts") }),
+            ]);
+        },
+        onError: (error) => setError(errorMessage(error, "Refund failed")),
     });
 
     const rows = useMemo(() => {
@@ -193,6 +209,28 @@ export function PaymentsTable() {
                 },
             },
             {
+                label: "Refund",
+                icon: <Undo2 />,
+                testId: `payment-refund-${row.id}`,
+                variant: "destructive",
+                hidden: !can("payment", "refund"),
+                disabled: row.status !== "paid" || refund.isPending,
+                onSelect: async () => {
+                    const ok = await confirm({
+                        title: `Refund ${formatAmount(fromMinor(row.amount, row.currency))} ${row.currency}?`,
+                        description:
+                            "The full amount goes back to the trader and their trading account fails. Only an account still in evaluation, with no payouts, can be refunded.",
+                        confirmLabel: "Refund",
+                        variant: "destructive",
+                    });
+                    if (!ok) {
+                        return;
+                    }
+                    setError(null);
+                    refund.mutate(row.id);
+                },
+            },
+            {
                 label: "Inspect account",
                 icon: <SquareMousePointer />,
                 testId: `payment-inspect-${row.id}`,
@@ -209,7 +247,7 @@ export function PaymentsTable() {
                 },
             },
         ],
-        [can, complete, confirm, navigate, setError]
+        [can, complete, confirm, navigate, refund, setError]
     );
 
     return (
@@ -274,7 +312,9 @@ export function PaymentsTable() {
             data={pageRows}
             empty="No payments."
             filter={q}
-            loading={payments.isFetching || complete.isPending}
+            loading={
+                payments.isFetching || complete.isPending || refund.isPending
+            }
             onColumnFiltersChange={onColumnFiltersChange}
             onFilterChange={onFilterChange}
             onPaginationChange={onPaginationChange}

@@ -10,7 +10,8 @@
     "./firm-fixture": "./src/firm-fixture.ts",
     "./vitest-global-setup": "./src/vitest-global-setup.ts",
     "./start-api-worker": "./src/start-api-worker.ts",
-    "./edge": "./src/edge.ts"
+    "./edge": "./src/edge.ts",
+    "./stripe-mock": "./src/stripe-mock.ts"
   },
   "scripts": {
     "lint": "biome check .",

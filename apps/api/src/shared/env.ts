@@ -26,6 +26,10 @@ export const env = createEnv({
             .pipe(z.array(z.url())),
         /** Public origin that serves /problems/<code>; defaults to BETTER_AUTH_URL. */
         PROBLEM_BASE_URL: z.url().optional(),
+        /** Trader web origin: Stripe Checkout sends traders back to /checkout/return there. */
+        TRADER_URL: z.url().default("http://localhost:5173"),
+        /** Tests only: a stripe-mock base URL instead of api.stripe.com. */
+        STRIPE_API_URL: z.url().optional(),
         FIRM_CONFIG_PATH: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_EMAIL: z.string().min(1).optional(),
         BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1).optional(),

@@ -330,6 +330,7 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "complete",
+                                                            "refund",
                                                             "read",
                                                             "list"
                                                         ]
@@ -373,6 +374,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
@@ -667,7 +677,8 @@
                                                 "provider": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "manual"
+                                                        "manual",
+                                                        "stripe"
                                                     ]
                                                 },
                                                 "currency": {
@@ -1323,7 +1334,8 @@
                                             "provider": {
                                                 "type": "string",
                                                 "enum": [
-                                                    "manual"
+                                                    "manual",
+                                                    "stripe"
                                                 ]
                                             },
                                             "currency": {
@@ -1920,7 +1932,8 @@
                                                 "provider": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "manual"
+                                                        "manual",
+                                                        "stripe"
                                                     ]
                                                 },
                                                 "currency": {
@@ -3173,7 +3186,10 @@
                                                         "pending",
                                                         "paid",
                                                         "failed",
-                                                        "canceled"
+                                                        "canceled",
+                                                        "refunded",
+                                                        "disputed",
+                                                        "charged_back"
                                                     ]
                                                 },
                                                 "brokerId": {
@@ -3515,7 +3531,7 @@
                         }
                     },
                     "502": {
-                        "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "description": "The broker bridge or the checkout provider failed.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3610,7 +3626,10 @@
                                                         "pending",
                                                         "paid",
                                                         "failed",
-                                                        "canceled"
+                                                        "canceled",
+                                                        "refunded",
+                                                        "disputed",
+                                                        "charged_back"
                                                     ]
                                                 },
                                                 "brokerId": {
@@ -4055,7 +4074,10 @@
                                                             "pending",
                                                             "paid",
                                                             "failed",
-                                                            "canceled"
+                                                            "canceled",
+                                                            "refunded",
+                                                            "disputed",
+                                                            "charged_back"
                                                         ]
                                                     },
                                                     "brokerId": {
@@ -4198,7 +4220,10 @@
                                                 "pending",
                                                 "paid",
                                                 "failed",
-                                                "canceled"
+                                                "canceled",
+                                                "refunded",
+                                                "disputed",
+                                                "charged_back"
                                             ]
                                         },
                                         "brokerId": {
@@ -4294,7 +4319,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Payment marked paid.",
+                        "description": "Event applied, already applied, or not one the payment lifecycle acts on.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4307,7 +4332,8 @@
                                             ]
                                         },
                                         "paymentId": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "nullable": true
                                         }
                                     },
                                     "required": [
@@ -4390,6 +4416,475 @@
                     },
                     "502": {
                         "description": "The broker bridge failed. Nothing settled; retry later.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/payments/{id}/refund": {
+            "post": {
+                "operationId": "refundPayment",
+                "summary": "Refund a payment",
+                "description": "Full refund of a paid payment whose trading account is still in evaluation and has no payouts. The account is failed when the refund lands: at once for manual payments, on the provider's webhook otherwise.",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "required": true,
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                            "example": "8e0f2c1a-6f4b-4b8e-9a51-0c2d6d1f3e77"
+                        },
+                        "required": true,
+                        "description": "Unique per operation, such as a UUID. A retry with the same key replays the first response.",
+                        "name": "idempotency-key",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Refunded, or requested from the provider.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "payment": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "userId": {
+                                                    "type": "string"
+                                                },
+                                                "productId": {
+                                                    "type": "string"
+                                                },
+                                                "amount": {
+                                                    "type": "integer",
+                                                    "description": "Integer minor units of the currency, such as cents."
+                                                },
+                                                "currency": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Z]{3}$",
+                                                    "description": "ISO 4217 currency code."
+                                                },
+                                                "provider": {
+                                                    "type": "string"
+                                                },
+                                                "providerRef": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pending",
+                                                        "paid",
+                                                        "failed",
+                                                        "canceled",
+                                                        "refunded",
+                                                        "disputed",
+                                                        "charged_back"
+                                                    ]
+                                                },
+                                                "brokerId": {
+                                                    "type": "string"
+                                                },
+                                                "tradingAccountId": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "createdAt": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "userId",
+                                                "productId",
+                                                "amount",
+                                                "currency",
+                                                "provider",
+                                                "providerRef",
+                                                "status",
+                                                "brokerId",
+                                                "tradingAccountId",
+                                                "createdAt"
+                                            ]
+                                        },
+                                        "requested": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "payment",
+                                        "requested"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The resource's current state does not allow this. See code.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The checkout provider refused the refund.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/checkout/credentials": {
+            "get": {
+                "operationId": "listCheckoutCredentials",
+                "summary": "List checkout provider keys",
+                "description": "Whether each provider's keys are set, with the secret key's mode and last 4 characters. Never the keys.",
+                "tags": [
+                    "Payments"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Each provider that takes keys, and whether they are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "secretKeyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "secretKeyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/checkout/credentials/{provider}": {
+            "put": {
+                "operationId": "replaceCheckoutCredentials",
+                "summary": "Set a checkout provider's keys",
+                "description": "Replaces the provider's secret key and webhook signing secret. Every API process uses them within moments.",
+                "tags": [
+                    "Payments"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "stripe"
+                            ]
+                        },
+                        "required": true,
+                        "name": "provider",
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "secretKey": {
+                                        "type": "string",
+                                        "pattern": "^(?:sk|rk)_(?:test|live)_[A-Za-z0-9]+$"
+                                    },
+                                    "webhookSecret": {
+                                        "type": "string",
+                                        "pattern": "^whsec_[A-Za-z0-9+/=]+$"
+                                    }
+                                },
+                                "required": [
+                                    "secretKey",
+                                    "webhookSecret"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Each provider that takes keys, and whether they are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "secretKeyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "secretKeyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -9982,6 +10477,7 @@
                                                                     "type": "string",
                                                                     "enum": [
                                                                         "complete",
+                                                                        "refund",
                                                                         "read",
                                                                         "list"
                                                                     ]
@@ -10025,6 +10521,15 @@
                                                                 }
                                                             },
                                                             "broker": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "credentials"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "checkout": {
                                                                 "type": "array",
                                                                 "items": {
                                                                     "type": "string",
@@ -10170,6 +10675,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "complete",
+                                                        "refund",
                                                         "read",
                                                         "list"
                                                     ]
@@ -10213,6 +10719,15 @@
                                                 }
                                             },
                                             "broker": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "credentials"
+                                                    ]
+                                                }
+                                            },
+                                            "checkout": {
                                                 "type": "array",
                                                 "items": {
                                                     "type": "string",
@@ -10297,6 +10812,7 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "complete",
+                                                            "refund",
                                                             "read",
                                                             "list"
                                                         ]
@@ -10340,6 +10856,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
@@ -10523,6 +11048,7 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "complete",
+                                                            "refund",
                                                             "read",
                                                             "list"
                                                         ]
@@ -10566,6 +11092,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",
@@ -10707,6 +11242,7 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "complete",
+                                                        "refund",
                                                         "read",
                                                         "list"
                                                     ]
@@ -10750,6 +11286,15 @@
                                                 }
                                             },
                                             "broker": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "credentials"
+                                                    ]
+                                                }
+                                            },
+                                            "checkout": {
                                                 "type": "array",
                                                 "items": {
                                                     "type": "string",
@@ -10825,6 +11370,7 @@
                                                         "type": "string",
                                                         "enum": [
                                                             "complete",
+                                                            "refund",
                                                             "read",
                                                             "list"
                                                         ]
@@ -10868,6 +11414,15 @@
                                                     }
                                                 },
                                                 "broker": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "credentials"
+                                                        ]
+                                                    }
+                                                },
+                                                "checkout": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "string",

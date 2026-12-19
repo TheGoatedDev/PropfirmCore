@@ -1,3 +1,4 @@
+import { catalog } from "@propfirmcore/contracts/roles";
 import { expect, it as test } from "vitest";
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
@@ -304,23 +305,7 @@ test("refuses to leave no unbanned Admin", async () => {
             })
         ).json()) as { id: string }
     ).id;
-    const all = {
-        user: ["list", "create", "ban", "set-role"],
-        role: ["write"],
-        payment: ["complete", "read", "list"],
-        tradingAccount: [
-            "read",
-            "list",
-            "fail",
-            "pass",
-            "resync",
-            "reactivate",
-        ],
-        payout: ["read", "list", "approve", "reject", "pay"],
-        firm: ["read", "write"],
-        broker: ["credentials"],
-        kyc: ["write"],
-    };
+    const all = catalog;
     expect(
         (await put("/roles", { name: "everything", permissions: all }, admin))
             .ok
@@ -397,23 +382,7 @@ test("concurrent bans cannot remove the last two Admins", async () => {
         ).json()) as { id: string }
     ).id;
     const stamp = Date.now();
-    const all = {
-        user: ["list", "create", "ban", "set-role"],
-        role: ["write"],
-        payment: ["complete", "read", "list"],
-        tradingAccount: [
-            "read",
-            "list",
-            "fail",
-            "pass",
-            "resync",
-            "reactivate",
-        ],
-        payout: ["read", "list", "approve", "reject", "pay"],
-        firm: ["read", "write"],
-        broker: ["credentials"],
-        kyc: ["write"],
-    };
+    const all = catalog;
     const roleName = `all-${stamp}`;
     expect(
         (await put("/roles", { name: roleName, permissions: all }, admin)).ok

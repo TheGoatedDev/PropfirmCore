@@ -8,6 +8,8 @@ import type { FirmHolder } from "@/container.ts";
 import { createAppContainer } from "@/container.ts";
 import { bootstrapAdmin } from "@/modules/auth/index.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
+import { loadCheckoutSecrets } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
+import { stripeSettings } from "@/modules/checkout/infrastructure/stripe-checkout.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, natsPublish } from "@/modules/ingest/index.ts";
 import { createAuth } from "@/shared/auth.ts";
@@ -37,6 +39,9 @@ const container = createAppContainer().register({
 });
 const { auth, firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);
+stripeSettings.returnUrl = env.TRADER_URL;
+stripeSettings.apiUrl = env.STRIPE_API_URL;
+await loadCheckoutSecrets(db);
 
 if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
     await bootstrapAdmin(db, auth, {
@@ -55,6 +60,7 @@ const unlistenFirm = await listen("firm_config", () =>
     reloadJob("firm_reload", async () => {
         firmHolder.current = await loadLiveFirm(db);
         await loadBrokerSecrets(db, secrets);
+        await loadCheckoutSecrets(db);
     })
 );
 

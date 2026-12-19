@@ -33,6 +33,11 @@ const expected = {
     unknown_product: [422, "unknown product", "productId"],
     unknown_broker: [422, "unknown broker", "brokerId"],
     unknown_provider: [422, "unknown provider", "provider"],
+    checkout_credentials_missing: [
+        422,
+        "Set this provider's keys before the Firm switches to it.",
+        "checkout.provider",
+    ],
     // The signature or proof did not check out.
     payment_not_verified: [401],
     idempotency_key_reused: [
@@ -42,6 +47,19 @@ const expected = {
     idempotency_key_in_use: [
         409,
         "A request with this Idempotency-Key is still running.",
+    ],
+    refund_not_allowed: [
+        409,
+        "Only a paid payment whose account is still in evaluation, with no payouts, can be refunded.",
+    ],
+    payment_disputed: [
+        409,
+        "The payment for this account is disputed; payouts wait until the dispute closes.",
+    ],
+    refund_failed: [502, "The checkout provider refused the refund."],
+    checkout_unavailable: [
+        502,
+        "The checkout provider could not start a payment. Try again later.",
     ],
     bridge_failed: [502, "bridge failed"],
     unknown_bridge: [500, "unknown bridge"],

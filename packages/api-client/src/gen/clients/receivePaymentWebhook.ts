@@ -10,7 +10,7 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 type ReceivePaymentWebhookResponses = {
   '200': ({
   ok: true;
-  paymentId: string;
+  paymentId: string | null;
 });
   '400': Problem;
   '401': Problem;

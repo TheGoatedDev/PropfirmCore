@@ -1,12 +1,15 @@
 import { errorMessage, getFirmQueryKey } from "@propfirmcore/api-client";
 import type { FirmSettings } from "@propfirmcore/contracts/firm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckoutKeys } from "@/features/firm/checkout-keys.tsx";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { FirmSettingsForm } from "@/features/firm/firm-settings-form.tsx";
+import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
 export function FirmPage() {
     const setError = useUi((s) => s.setError);
+    const can = useCan();
     const qc = useQueryClient();
     const firm = useQuery({ queryKey: getFirmQueryKey(), queryFn: fetchFirm });
     const save = useMutation({
@@ -38,6 +41,7 @@ export function FirmPage() {
                 onSave={save.mutate}
                 saving={save.isPending}
             />
+            {can("checkout", "credentials") ? <CheckoutKeys /> : null}
         </div>
     );
 }

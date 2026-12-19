@@ -66,6 +66,7 @@ const currencies: ComboboxOption[] = Intl.supportedValuesOf("currency").map(
 
 const providerHelp: Record<(typeof checkoutProviders)[number], string> = {
     manual: "An admin marks each payment paid from the Payments page.",
+    stripe: "Traders pay by card on Stripe Checkout. Needs the Stripe keys below.",
 };
 
 const uncoverableChoices: Choice[] = onUncoverablePolicies.map((p) => ({

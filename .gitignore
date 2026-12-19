@@ -16,3 +16,7 @@ blob-report/
 *.log
 PLAN.md
 TODO.md
+
+# Quint
+packages/specs/traces/
+_apalache-out/

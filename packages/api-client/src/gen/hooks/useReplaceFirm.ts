@@ -25,7 +25,7 @@ type ReplaceFirmStatus200 = {
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {
@@ -152,7 +152,7 @@ type ReplaceFirmOptions = {
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {

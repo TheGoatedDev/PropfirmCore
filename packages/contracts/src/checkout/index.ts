@@ -11,6 +11,9 @@ export const paymentStatuses = [
     "paid",
     "failed",
     "canceled",
+    "refunded",
+    "disputed",
+    "charged_back",
 ] as const;
 
 export const paymentSchema = z.object({
@@ -57,8 +60,31 @@ export const paymentWebhookParamSchema = z.object({
 
 export const paymentWebhookReceivedSchema = z.object({
     ok: z.literal(true),
-    paymentId: z.string(),
+    /** `null` when the event is not one the lifecycle acts on. */
+    paymentId: z.string().nullable(),
+});
+
+export const paymentRefundedSchema = z.object({
+    payment: paymentOutSchema,
+    /** The provider confirms by webhook; the payment is still `paid` until then. */
+    requested: z.boolean(),
 });
 
 export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentOut = z.infer<typeof paymentOutSchema>;
+
+/** Providers whose API keys an Admin sets with PUT /checkout/credentials/{provider}. */
+export const credentialProviders = ["stripe"] as const;
+export type CredentialProvider = (typeof credentialProviders)[number];
+
+/** What an Admin reads back: whether keys are set, never the keys. */
+export const checkoutCredentialsViewSchema = z.object({
+    provider: z.enum(credentialProviders),
+    set: z.boolean(),
+    /** `test` or `live`, from the secret key's prefix. */
+    mode: z.enum(["test", "live"]).nullable(),
+    secretKeyLast4: z.string().nullable(),
+});
+export type CheckoutCredentialsView = z.infer<
+    typeof checkoutCredentialsViewSchema
+>;

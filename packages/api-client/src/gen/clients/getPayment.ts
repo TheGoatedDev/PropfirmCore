@@ -16,7 +16,7 @@ type GetPaymentResponses = {
   currency: string;
   provider: string;
   providerRef: string | null;
-  status: 'pending' | 'paid' | 'failed' | 'canceled';
+  status: 'pending' | 'paid' | 'failed' | 'canceled' | 'refunded' | 'disputed' | 'charged_back';
   brokerId: string;
   tradingAccountId: string | null;
   createdAt: string;

@@ -204,7 +204,7 @@ _Avoid_: request id, dedupe key
 ### Money in
 
 **Payment**:
-Money in for a Product. Status is `pending`, `paid`, `failed`, or `canceled`. `failed` = provider said no money. `canceled` = abandoned before money. A paid Payment opens a new trading account.
+Money in for a Product. Status is `pending`, `paid`, `failed`, `canceled`, `refunded`, `disputed`, or `charged_back`. `failed` = provider said no money. `canceled` = abandoned before money. A paid Payment opens a new trading account. `refunded` = all of it went back; the account fails. `disputed` = the cardholder's bank opened a dispute; payouts on the account wait. `charged_back` = the dispute was lost; the account fails. Transitions are in ADR 0031.
 _Avoid_: Invoice, charge, order
 
 ### Money out

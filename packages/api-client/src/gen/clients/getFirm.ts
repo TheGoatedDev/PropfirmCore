@@ -24,7 +24,7 @@ type GetFirmResponses = {
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {

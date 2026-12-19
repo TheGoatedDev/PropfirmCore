@@ -7,7 +7,10 @@ import {
     CircleDot,
     Clock,
     Flag,
+    ShieldAlert,
+    ShieldX,
     TriangleAlert,
+    Undo2,
     X,
 } from "lucide-react";
 import type * as React from "react";
@@ -29,6 +32,9 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     rejected: { tone: "destructive", icon: X },
     paid: { tone: "success", icon: Banknote },
     canceled: { tone: "outline", icon: Ban },
+    refunded: { tone: "outline", icon: Undo2 },
+    disputed: { tone: "flag", icon: ShieldAlert },
+    charged_back: { tone: "destructive", icon: ShieldX },
     // Breach severity
     warn: { tone: "warning", icon: TriangleAlert },
     flag: { tone: "flag", icon: Flag },

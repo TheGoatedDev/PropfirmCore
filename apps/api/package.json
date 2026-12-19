@@ -50,12 +50,14 @@
     "neverthrow": "catalog:",
     "pg": "catalog:",
     "standardwebhooks": "catalog:",
+    "stripe": "catalog:",
     "tsx": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@opentelemetry/context-async-hooks": "catalog:",
     "@opentelemetry/core": "catalog:",
+    "@propfirmcore/specs": "workspace:*",
     "@propfirmcore/test-utils": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",

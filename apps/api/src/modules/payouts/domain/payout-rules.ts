@@ -21,6 +21,7 @@ export type PayoutError =
     | "already_paid"
     | "not_funded"
     | "amount_too_high"
+    | "payment_disputed"
     | "uncoverable"
     | "unknown_product"
     | "unknown_bridge"

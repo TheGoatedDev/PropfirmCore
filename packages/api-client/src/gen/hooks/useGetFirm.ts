@@ -26,7 +26,7 @@ type GetFirmStatus200 = {
     multiBrand: boolean;
   };
   checkout: {
-    provider: 'manual';
+    provider: 'manual' | 'stripe';
     currency: string;
   };
   payout: {

@@ -51,7 +51,23 @@
     },
     "test:int": {
       "cache": false,
-      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*", "TEST_API_PORT"]
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*", "TEST_API_PORT"],
+      "dependsOn": ["^traces"]
+    },
+    "traces": {
+      "outputs": ["traces/**"]
+    },
+    "verify": {
+      "cache": false,
+      "outputs": []
+    },
+    "verify:deep": {
+      "cache": false,
+      "outputs": []
+    },
+    "simulate:random": {
+      "cache": false,
+      "outputs": []
     }
   },
   "globalDependencies": ["biome.json", "tsconfig.json", "vitest.config.ts"]

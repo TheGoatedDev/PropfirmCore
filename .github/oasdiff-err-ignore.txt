@@ -1,2 +1,22 @@
 GET /auth/account-info removed the required property `account/issuer` from the response with the `200` status
 GET /auth/list-accounts removed the required property `items/issuer` from the response with the `200` status
+GET /auth/me added the new `refund` enum value to the `permissions/payment/items` response property for the response status `200`
+GET /firm added the new `stripe` enum value to the `checkout/provider` response property for the response status `200`
+PUT /firm added the new `stripe` enum value to the `checkout/provider` response property for the response status `200`
+POST /payment-webhooks/{provider} the response property `paymentId` became nullable for the status `200`
+GET /payments added the new `charged_back` enum value to the `data/items/status` response property for the response status `200`
+GET /payments added the new `disputed` enum value to the `data/items/status` response property for the response status `200`
+GET /payments added the new `refunded` enum value to the `data/items/status` response property for the response status `200`
+GET /payments/{id} added the new `charged_back` enum value to the `status` response property for the response status `200`
+GET /payments/{id} added the new `disputed` enum value to the `status` response property for the response status `200`
+GET /payments/{id} added the new `refunded` enum value to the `status` response property for the response status `200`
+POST /payments/{id}/complete added the new `charged_back` enum value to the `payment/status` response property for the response status `200`
+POST /payments/{id}/complete added the new `disputed` enum value to the `payment/status` response property for the response status `200`
+POST /payments/{id}/complete added the new `refunded` enum value to the `payment/status` response property for the response status `200`
+POST /products/{id}/buy added the new `charged_back` enum value to the `payment/status` response property for the response status `200`
+POST /products/{id}/buy added the new `disputed` enum value to the `payment/status` response property for the response status `200`
+POST /products/{id}/buy added the new `refunded` enum value to the `payment/status` response property for the response status `200`
+GET /roles added the new `refund` enum value to the `data/items/permissions/payment/items` response property for the response status `200`
+POST /roles added the new `refund` enum value to the `permissions/payment/items` response property for the response status `201`
+GET /roles/{id} added the new `refund` enum value to the `permissions/payment/items` response property for the response status `200`
+PUT /roles/{id} added the new `refund` enum value to the `permissions/payment/items` response property for the response status `200`

@@ -7,12 +7,13 @@ import type { ResultAsync } from "neverthrow";
 import { err, ok, safeTry } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import type {
-    CompletePaymentError,
+    ApplyPaymentError,
     PaymentDone,
-} from "@/modules/checkout/application/complete-payment.ts";
-import { completePayment } from "@/modules/checkout/application/complete-payment.ts";
+} from "@/modules/checkout/application/apply-payment-event.ts";
+import { applyPaymentEvent } from "@/modules/checkout/application/apply-payment-event.ts";
 import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
+import { log } from "@/shared/logger.ts";
 
 export function productFee(firm: FirmConfig, productId: string): number | null {
     const product = firm.products.find((p) => p.id === productId);
@@ -23,9 +24,10 @@ export function productFee(firm: FirmConfig, productId: string): number | null {
 }
 
 export type StartCheckoutError =
-    | CompletePaymentError
+    | ApplyPaymentError
     | "unknown_broker"
-    | "unknown_provider";
+    | "unknown_provider"
+    | "checkout_unavailable";
 
 export function startCheckout(
     db: Db,
@@ -71,16 +73,33 @@ export function startCheckout(
             brokerId: input.brokerId,
         });
         if (fee === 0) {
-            const done = yield* completePayment(db, firm, bridgeOf, paymentId);
+            const done = yield* applyPaymentEvent(db, firm, bridgeOf, {
+                paymentId,
+                provider,
+                type: "paid",
+                strict: true,
+            });
             return ok({ ...done, redirectUrl: null });
         }
-        const session = await adapter.create({
-            paymentId,
-            userId: input.userId,
-            productId: input.productId,
-            amount: fee,
-            currency: firm.checkout.currency,
-        });
+        let session: Awaited<ReturnType<typeof adapter.create>>;
+        try {
+            session = await adapter.create({
+                paymentId,
+                userId: input.userId,
+                productId: input.productId,
+                productName: product.name,
+                amount: fee,
+                currency: firm.checkout.currency,
+            });
+        } catch (cause) {
+            // No session: the payment can never be paid, so it fails now.
+            log.warn({ paymentId, err: cause }, "checkout session failed");
+            await db
+                .update(payments)
+                .set({ status: "failed" })
+                .where(eq(payments.id, paymentId));
+            return err("checkout_unavailable" as const);
+        }
         if (session.providerRef) {
             await db
                 .update(payments)
@@ -93,6 +112,7 @@ export function startCheckout(
             .where(eq(payments.id, paymentId))
             .limit(1);
         return ok({
+            duplicate: false,
             payment: rows[0],
             tradingAccount: null,
             redirectUrl: session.redirectUrl,

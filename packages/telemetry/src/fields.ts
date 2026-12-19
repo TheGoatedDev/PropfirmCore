@@ -55,8 +55,12 @@ export interface EventFields {
     "app.job.will_retry": boolean;
     "app.kyc.verified": boolean;
     "app.payment.count": number;
+    "app.payment.event_duplicate": boolean;
+    "app.payment.event_id": string;
+    "app.payment.event_type": string;
     "app.payment.id": string;
     "app.payment.status": string;
+    "app.payment.status_from": string;
     "app.payout.count": number;
     "app.payout.id": string;
     "app.payout.reason": string;
