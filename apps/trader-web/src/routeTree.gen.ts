@@ -14,6 +14,7 @@ import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as GuestSigninRouteImport } from './routes/_guest/signin'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
+import { Route as AppCheckoutReturnRouteImport } from './routes/_app/checkout.return'
 import { Route as AppTradingAccountsIdRouteImport } from './routes/_app/trading-accounts.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -39,6 +40,11 @@ const GuestSignupRoute = GuestSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => GuestRoute,
 } as any)
+const AppCheckoutReturnRoute = AppCheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTradingAccountsIdRoute = AppTradingAccountsIdRouteImport.update({
   id: '/trading-accounts/$id',
   path: '/trading-accounts/$id',
@@ -49,12 +55,14 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
+  '/checkout/return': typeof AppCheckoutReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
+  '/checkout/return': typeof AppCheckoutReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRoutesById {
@@ -64,13 +72,15 @@ export interface FileRoutesById {
   '/_guest/signin': typeof GuestSigninRoute
   '/_guest/signup': typeof GuestSignupRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/checkout/return': typeof AppCheckoutReturnRoute
   '/_app/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/signin' | '/signup' | '/trading-accounts/$id'
+  fullPaths:
+    '/' | '/signin' | '/signup' | '/checkout/return' | '/trading-accounts/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/signin' | '/signup' | '/trading-accounts/$id'
+  to: '/' | '/signin' | '/signup' | '/checkout/return' | '/trading-accounts/$id'
   id:
     | '__root__'
     | '/_app'
@@ -78,6 +88,7 @@ export interface FileRouteTypes {
     | '/_guest/signin'
     | '/_guest/signup'
     | '/_app/'
+    | '/_app/checkout/return'
     | '/_app/trading-accounts/$id'
   fileRoutesById: FileRoutesById
 }
@@ -123,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuestSignupRouteImport
       parentRoute: typeof GuestRoute
     }
+    '/_app/checkout/return': {
+      id: '/_app/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof AppCheckoutReturnRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/trading-accounts/$id': {
       id: '/_app/trading-accounts/$id'
       path: '/trading-accounts/$id'
@@ -135,11 +153,13 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppCheckoutReturnRoute: typeof AppCheckoutReturnRoute
   AppTradingAccountsIdRoute: typeof AppTradingAccountsIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppCheckoutReturnRoute: AppCheckoutReturnRoute,
   AppTradingAccountsIdRoute: AppTradingAccountsIdRoute,
 }
 

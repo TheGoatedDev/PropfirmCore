@@ -25,6 +25,7 @@ import {
 import { Form, FormField } from "@propfirmcore/ui/components/form";
 import { formatAmount, formatPercent } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { useCallback, useState } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
@@ -97,6 +98,11 @@ export function ProductCatalog() {
                 body: { brokerId: input.brokerId },
             }),
         onSuccess: async (data) => {
+            // A card provider takes the trader to its hosted checkout.
+            if (data?.redirectUrl) {
+                window.location.assign(data.redirectUrl);
+                return;
+            }
             if (data && "payment" in data && data.payment?.id) {
                 setPaymentId(data.payment.id);
             }
@@ -132,7 +138,15 @@ export function ProductCatalog() {
                     <AlertDescription>
                         <span data-testid="payment-id">
                             Payment ID: {paymentId}
-                        </span>
+                        </span>{" "}
+                        <Link
+                            className="underline"
+                            data-testid="payment-status-link"
+                            search={{ payment: paymentId }}
+                            to="/checkout/return"
+                        >
+                            Follow this payment
+                        </Link>
                     </AlertDescription>
                 </Alert>
             ) : null}
