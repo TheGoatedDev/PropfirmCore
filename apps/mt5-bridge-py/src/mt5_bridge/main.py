@@ -1,6 +1,7 @@
 """The MT5 bridge service: webhook in, MT5 calls out, Ingest feed (later slices)."""
 
 import asyncio
+import sys
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -38,7 +39,14 @@ def check_config(settings: Settings, client: Mt5Client) -> None:
 def make_client(settings: Settings) -> Mt5Client:
     if settings.mt5_client == "fake":
         return FakeMt5(currency=settings.firm_currency, groups=(settings.mt5_group,))
-    raise ConfigError("MT5_CLIENT=manager needs the Manager API client, not built yet.")
+    from mt5_bridge.modules.mt5.manager import ManagerApiClient
+
+    return ManagerApiClient(
+        server=settings.mt5_server,
+        login=settings.mt5_login,
+        password=settings.mt5_password.get_secret_value(),
+        group=settings.mt5_group,
+    )
 
 
 def create_app(
@@ -102,7 +110,12 @@ def create_app(
 
 
 def run() -> None:
+    """`mt5-bridge` serves; `mt5-bridge --check-config` checks the settings and MT5, then exits."""
     settings = Settings()
+    if "--check-config" in sys.argv[1:]:
+        check_config(settings, make_client(settings))
+        print("config ok")
+        return
     http = core_http(settings.core_url, settings.ingest_key.get_secret_value())
     app = create_app(settings, make_client(settings), http)
     uvicorn.run(app, host="0.0.0.0", port=settings.port)  # noqa: S104

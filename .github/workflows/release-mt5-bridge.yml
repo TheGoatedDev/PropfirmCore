@@ -1,0 +1,67 @@
+name: release-mt5-bridge
+
+# The MT5 bridge's Windows image, for a release tag. versioning.yml dispatches
+# it beside deploy-prod; nothing deploys it. Dispatch a tag by hand to rebuild.
+on:
+    release:
+        types: [ published ]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: Release tag to publish, e.g. v1.2.3
+                required: true
+                type: string
+
+permissions:
+    contents: read
+    packages: write
+
+concurrency:
+    group: release-mt5-bridge-${{ inputs.tag || github.event.release.tag_name }}
+    cancel-in-progress: false
+
+jobs:
+    image:
+        runs-on: windows-2022
+        timeout-minutes: 60
+        defaults:
+            run:
+                shell: bash
+        env:
+            TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.TAG }}
+
+            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ github.token }}
+
+            # buildx cannot build Windows images; plain docker build and push.
+            - name: Build and push
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  OWNER: ${{ github.repository_owner }}
+              run: |
+                  sha=$(git rev-parse HEAD)
+                  image="ghcr.io/${OWNER,,}/propfirmcore-mt5-bridge"
+                  version="${TAG#v}"
+                  tags=("$version" "${version%.*}" "sha-$sha")
+                  # Only the newest release moves `latest`; rebuilding an old tag must not.
+                  latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+                  [ "$latest" = "$TAG" ] && tags+=(latest)
+                  docker build -f infra/docker/mt5-bridge.windows.Dockerfile \
+                      --build-arg "GIT_SHA=$sha" -t "$image:sha-$sha" .
+                  for t in "${tags[@]}"; do
+                      docker tag "$image:sha-$sha" "$image:$t"
+                      docker push "$image:$t"
+                  done
+                  {
+                      echo "### mt5-bridge ${TAG}"
+                      echo '```'
+                      printf '%s\n' "${tags[@]/#/$image:}"
+                      echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"
