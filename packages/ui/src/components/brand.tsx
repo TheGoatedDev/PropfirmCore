@@ -4,26 +4,14 @@ import { Building2 } from "lucide-react";
 import {
     createContext,
     type ReactNode,
-    useCallback,
     useContext,
     useEffect,
     useState,
 } from "react";
 import { SidebarCollapsedContext } from "./app-shell";
 
-export const brandStorageKey = "firm-brand";
-
 const BrandContext = createContext<BrandView | null>(null);
 const SetBrandContext = createContext<(brand: BrandView) => void>(() => {});
-
-function cached(): BrandView | null {
-    try {
-        const raw = localStorage.getItem(brandStorageKey);
-        return raw ? (JSON.parse(raw) as BrandView) : null;
-    } catch {
-        return null;
-    }
-}
 
 function setFavicon(href: string | null) {
     let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -53,40 +41,36 @@ export function applyTheme(theme: BrandView["theme"]) {
 }
 
 /**
- * Loads the Firm brand and applies the favicon. Starts from the last copy in
- * localStorage, so a returning visitor sees the brand at once.
+ * The Firm brand. Starts from what the server rendered into the page; loads
+ * it in the browser only when the server sent none.
  */
 export function BrandProvider({
+    initial,
     load,
     children,
 }: {
+    initial: BrandView | null;
     load: () => Promise<BrandView>;
     children: ReactNode;
 }) {
-    const [brand, setBrandState] = useState<BrandView | null>(cached);
-    const setBrand = useCallback((next: BrandView) => {
-        setBrandState(next);
-        try {
-            localStorage.setItem(brandStorageKey, JSON.stringify(next));
-        } catch {
-            // Storage full or blocked: the brand still applies this visit.
-        }
-    }, []);
+    const [brand, setBrand] = useState<BrandView | null>(initial);
+    const [needsLoad] = useState(!initial);
 
     useEffect(() => {
+        if (!needsLoad) return;
         let live = true;
         load().then(
             (next) => {
                 if (live) setBrand(next);
             },
             () => {
-                // Keep the cached or neutral brand; the app still works.
+                // Keep the neutral brand; the app still works.
             },
         );
         return () => {
             live = false;
         };
-    }, [load, setBrand]);
+    }, [load, needsLoad]);
 
     useEffect(() => {
         if (!brand) return;
@@ -110,6 +94,32 @@ export function useBrand(): BrandView | null {
 /** Apply a brand now, such as after an Admin saves it. */
 export function useSetBrand(): (brand: BrandView) => void {
     return useContext(SetBrandContext);
+}
+
+/**
+ * Route `head()` for the HTML shell: title, favicon and the Firm tokens, so
+ * the first paint is already branded. `fallback` names the app without one.
+ */
+export function brandHead(
+    brand: BrandView | null,
+    fallback: string,
+    suffix?: string,
+) {
+    return {
+        meta: [
+            {
+                title: brand
+                    ? [brand.name, suffix].filter(Boolean).join(" ")
+                    : fallback,
+            },
+        ],
+        links: brand?.faviconUrl
+            ? [{ rel: "icon", href: brand.faviconUrl }]
+            : [],
+        styles: brand
+            ? [{ id: brandStyleId, children: themeCss(brand.theme) }]
+            : [],
+    };
 }
 
 /** `<page> · <suffix>`, or the suffix alone. */
@@ -218,27 +228,15 @@ export function GuestBrand({
 }
 
 /**
- * Inline script for <head>: applies the cached brand and the user's mode
- * before first paint, so a returning visitor sees no flash.
+ * Inline script for <head>: sets the mode class before first paint. The
+ * user's pick wins, then the Firm default, then the OS.
  */
-export function brandScript(suffix?: string): string {
-    const title = suffix
-        ? `b.name + ${JSON.stringify(` ${suffix}`)}`
-        : "b.name";
+export function modeScript(firmDefault: BrandView["defaultMode"]): string {
     return `(() => {
-    var b = null;
-    try { b = JSON.parse(localStorage.getItem(${JSON.stringify(brandStorageKey)})); } catch (e) {}
-    var t = localStorage.getItem("vite-ui-theme") || (b && b.defaultMode) || "system";
-    var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    if (dark) document.documentElement.classList.add("dark");
-    if (b && b.theme) {
-        const d = (m) => Object.keys(m || {}).map((k) => "--" + k + ":" + m[k] + ";").join("");
-        const s = document.createElement("style");
-        s.id = ${JSON.stringify(brandStyleId)};
-        s.textContent = (b.theme.radius ? ":root:root{--radius:" + b.theme.radius + ";}" : "") +
-            ":root:not(.dark){" + d(b.theme.light) + "}" + ":root.dark{" + d(b.theme.dark) + "}";
-        document.head.append(s);
-    }
-    if (b && b.name) document.title = ${title};
+    var t = null;
+    try { t = localStorage.getItem("vite-ui-theme"); } catch (e) {}
+    t = t || ${JSON.stringify(firmDefault)};
+    if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches))
+        document.documentElement.classList.add("dark");
 })();`;
 }

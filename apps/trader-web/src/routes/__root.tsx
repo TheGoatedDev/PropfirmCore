@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
-import { BrandProvider, brandScript } from "@propfirmcore/ui/components/brand";
+import {
+    BrandProvider,
+    brandHead,
+    modeScript,
+} from "@propfirmcore/ui/components/brand";
 import { ConfirmProvider } from "@propfirmcore/ui/components/confirm-dialog";
 import { Toaster } from "@propfirmcore/ui/components/sonner";
 import { ThemeProvider } from "@propfirmcore/ui/components/theme-provider";
@@ -13,27 +17,37 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { fetchBrand } from "@/lib/api.ts";
+import { getServerBrand } from "@/lib/server-brand.ts";
 import appCss from "../index.css?url";
 
 export const Route = createRootRouteWithContext<{
     queryClient: QueryClient;
 }>()({
-    head: () => ({
-        meta: [
-            { charSet: "utf-8" },
-            {
-                name: "viewport",
-                content: "width=device-width, initial-scale=1.0",
-            },
-            { title: "Trader" },
-        ],
-        links: [{ rel: "stylesheet", href: appCss }],
-    }),
+    // The root loader runs on the server, so the shell ships with the brand.
+    ssr: "data-only",
+    staleTime: Number.POSITIVE_INFINITY,
+    loader: () => getServerBrand(),
+    head: ({ loaderData }) => {
+        const brand = brandHead(loaderData ?? null, "Trader");
+        return {
+            meta: [
+                { charSet: "utf-8" },
+                {
+                    name: "viewport",
+                    content: "width=device-width, initial-scale=1.0",
+                },
+                ...brand.meta,
+            ],
+            links: [{ rel: "stylesheet", href: appCss }, ...brand.links],
+            styles: brand.styles,
+        };
+    },
     shellComponent: Shell,
     component: Root,
 });
 
 function Shell({ children }: { children: ReactNode }) {
+    const brand = Route.useLoaderData();
     return (
         // The head script sets the mode class before React hydrates.
         <html lang="en" suppressHydrationWarning>
@@ -41,7 +55,9 @@ function Shell({ children }: { children: ReactNode }) {
                 <HeadContent />
                 <script
                     // biome-ignore lint/security/noDangerouslySetInnerHtml: static script from our own code
-                    dangerouslySetInnerHTML={{ __html: brandScript() }}
+                    dangerouslySetInnerHTML={{
+                        __html: modeScript(brand?.defaultMode ?? "system"),
+                    }}
                 />
             </head>
             <body>
@@ -54,8 +70,9 @@ function Shell({ children }: { children: ReactNode }) {
 
 function Root() {
     const { queryClient } = Route.useRouteContext();
+    const brand = Route.useLoaderData();
     return (
-        <BrandProvider load={fetchBrand}>
+        <BrandProvider initial={brand ?? null} load={fetchBrand}>
             <ThemeProvider>
                 <QueryClientProvider client={queryClient}>
                     <ConfirmProvider>

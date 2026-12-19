@@ -9,7 +9,7 @@ import {
 } from "@propfirmcore/test-utils/ports";
 
 /** The SPAs proxy /api to the test API, wherever it listens. */
-const webEnv = { API_PORT: apiPort };
+const webEnv = { API_PORT: apiPort, BRAND_TTL_MS: "0" };
 
 export default defineConfig({
     fullyParallel: false,

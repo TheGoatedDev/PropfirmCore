@@ -1,0 +1,80 @@
+import type { BrandView } from "@propfirmcore/contracts/brand";
+import { describe, expect, it, vi } from "vitest";
+import { createBrandSource } from "./brand-server";
+
+const acme: BrandView = {
+    name: "Acme",
+    logoUrl: null,
+    logoDarkUrl: null,
+    faviconUrl: null,
+    supportEmail: null,
+    defaultMode: "dark",
+    theme: { light: { brand: "#e11d48" }, dark: {}, radius: null },
+};
+
+const ok = (body: unknown) =>
+    vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }));
+
+describe("createBrandSource", () => {
+    it("fetches the public brand from the API", async () => {
+        const fetch = ok(acme);
+        const brand = createBrandSource({ url: "http://api:3000", fetch });
+        expect(await brand()).toEqual(acme);
+        expect(fetch).toHaveBeenCalledWith(
+            "http://api:3000/v1/firm/brand",
+            expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
+    });
+
+    it("serves from memory for 10s, then fetches again", async () => {
+        let now = 0;
+        const fetch = ok(acme);
+        const brand = createBrandSource({
+            url: "http://api",
+            fetch,
+            now: () => now,
+        });
+        await brand();
+        now = 9_999;
+        await brand();
+        expect(fetch).toHaveBeenCalledTimes(1);
+        now = 10_000;
+        await brand();
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("gives up after 500ms and does not cache the miss", async () => {
+        vi.useFakeTimers();
+        try {
+            const fetch = vi.fn(
+                (_: string, init?: RequestInit) =>
+                    new Promise<Response>((_, reject) =>
+                        init?.signal?.addEventListener("abort", () =>
+                            reject(new Error("aborted")),
+                        ),
+                    ),
+            );
+            const brand = createBrandSource({ url: "http://api", fetch });
+            const pending = brand();
+            await vi.advanceTimersByTimeAsync(500);
+            expect(await pending).toBeNull();
+            void brand();
+            expect(fetch).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns null on an error status or a malformed body", async () => {
+        const down = createBrandSource({
+            url: "http://api",
+            fetch: vi.fn(async () => new Response("", { status: 503 })),
+        });
+        expect(await down()).toBeNull();
+        const junk = createBrandSource({
+            url: "http://api",
+            fetch: ok({ name: 1 }),
+        });
+        expect(await junk()).toBeNull();
+    });
+});

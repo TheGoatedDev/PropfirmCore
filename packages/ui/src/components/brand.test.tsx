@@ -1,15 +1,16 @@
 // @vitest-environment happy-dom
 import type { BrandView } from "@propfirmcore/contracts/brand";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarCollapsedContext } from "./app-shell";
 import {
     BrandLogo,
     BrandProvider,
-    brandStorageKey,
+    brandHead,
     brandStyleId,
     documentTitle,
     GuestBrand,
+    modeScript,
     useBrand,
 } from "./brand";
 import { ThemeProvider, useTheme } from "./theme-provider";
@@ -35,17 +36,31 @@ function Name() {
 }
 
 describe("BrandProvider", () => {
-    it("loads, caches, and sets the favicon", async () => {
+    it("starts from the server's brand without loading it again", () => {
+        let loads = 0;
         render(
-            <BrandProvider load={() => Promise.resolve(acme)}>
+            <BrandProvider
+                initial={acme}
+                load={() => {
+                    loads++;
+                    return Promise.resolve(acme);
+                }}
+            >
+                <Name />
+            </BrandProvider>,
+        );
+        expect(screen.getByTestId("name").textContent).toBe("Acme");
+        expect(loads).toBe(0);
+    });
+
+    it("loads in the browser when the server sent no brand, and sets the favicon", async () => {
+        render(
+            <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
                 <Name />
             </BrandProvider>,
         );
         await waitFor(() =>
             expect(screen.getByTestId("name").textContent).toBe("Acme"),
-        );
-        expect(JSON.parse(localStorage.getItem(brandStorageKey) ?? "")).toEqual(
-            acme,
         );
         expect(
             document
@@ -54,19 +69,22 @@ describe("BrandProvider", () => {
         ).toBe("/favicon.ico");
     });
 
-    it("starts from the cached copy while loading", () => {
-        localStorage.setItem(brandStorageKey, JSON.stringify(acme));
+    it("keeps no brand in localStorage", async () => {
         render(
-            <BrandProvider load={() => new Promise(() => {})}>
+            <BrandProvider initial={null} load={() => Promise.resolve(acme)}>
                 <Name />
             </BrandProvider>,
         );
-        expect(screen.getByTestId("name").textContent).toBe("Acme");
+        await screen.findByText("Acme");
+        expect(localStorage.length).toBe(0);
     });
 
     it("keeps working when the load fails", async () => {
         render(
-            <BrandProvider load={() => Promise.reject(new Error("down"))}>
+            <BrandProvider
+                initial={null}
+                load={() => Promise.reject(new Error("down"))}
+            >
                 <Name />
             </BrandProvider>,
         );
@@ -75,10 +93,42 @@ describe("BrandProvider", () => {
     });
 });
 
+describe("modeScript", () => {
+    let osDark = false;
+    beforeEach(() => {
+        osDark = false;
+        document.documentElement.className = "";
+        vi.stubGlobal("matchMedia", () => ({ matches: osDark }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const run = (firmDefault: "light" | "dark" | "system") => {
+        new Function(modeScript(firmDefault))();
+        return document.documentElement.classList.contains("dark");
+    };
+
+    it("uses the user's pick first", () => {
+        localStorage.setItem("vite-ui-theme", "light");
+        expect(run("dark")).toBe(false);
+    });
+
+    it("falls back to the firm default mode", () => {
+        expect(run("dark")).toBe(true);
+        document.documentElement.className = "";
+        osDark = true;
+        expect(run("light")).toBe(false);
+    });
+
+    it("follows the OS when the firm default is system", () => {
+        osDark = true;
+        expect(run("system")).toBe(true);
+    });
+});
+
 describe("BrandLogo", () => {
     const withBrand = (b: BrandView) =>
         render(
-            <BrandProvider load={() => Promise.resolve(b)}>
+            <BrandProvider initial={null} load={() => Promise.resolve(b)}>
                 <BrandLogo />
             </BrandProvider>,
         );
@@ -107,7 +157,7 @@ describe("BrandLogo", () => {
 
     const collapsed = (b: BrandView) =>
         render(
-            <BrandProvider load={() => Promise.resolve(b)}>
+            <BrandProvider initial={null} load={() => Promise.resolve(b)}>
                 <SidebarCollapsedContext.Provider value>
                     <BrandLogo />
                 </SidebarCollapsedContext.Provider>
@@ -135,6 +185,7 @@ describe("theme", () => {
     it("writes the Firm tokens into one style tag", async () => {
         render(
             <BrandProvider
+                initial={null}
                 load={() =>
                     Promise.resolve({
                         ...acme,
@@ -162,6 +213,7 @@ describe("theme", () => {
     const dark = () =>
         render(
             <BrandProvider
+                initial={null}
                 load={() => Promise.resolve({ ...acme, defaultMode: "dark" })}
             >
                 <ThemeProvider>
@@ -203,6 +255,7 @@ describe("GuestBrand", () => {
     it("shows the name, sets the title, links support email", async () => {
         render(
             <BrandProvider
+                initial={null}
                 load={() =>
                     Promise.resolve({
                         ...acme,
@@ -223,5 +276,34 @@ describe("GuestBrand", () => {
                 .getByRole("link", { name: "help@acme.test" })
                 .getAttribute("href"),
         ).toBe("mailto:help@acme.test");
+    });
+});
+
+describe("brandHead", () => {
+    it("puts the title, favicon and tokens into the server head", () => {
+        const head = brandHead(
+            {
+                ...acme,
+                theme: { light: { brand: "#e11d48" }, dark: {}, radius: null },
+            },
+            "Admin",
+            "Admin",
+        );
+        expect(head.meta).toEqual([{ title: "Acme Admin" }]);
+        expect(head.links).toEqual([{ rel: "icon", href: "/favicon.ico" }]);
+        expect(head.styles).toEqual([
+            {
+                id: brandStyleId,
+                children: ":root:not(.dark){--brand:#e11d48;}:root.dark{}",
+            },
+        ]);
+    });
+
+    it("falls back to the app name without a brand", () => {
+        expect(brandHead(null, "Trader")).toEqual({
+            meta: [{ title: "Trader" }],
+            links: [],
+            styles: [],
+        });
     });
 });
