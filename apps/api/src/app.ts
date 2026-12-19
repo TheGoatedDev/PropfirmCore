@@ -1,7 +1,9 @@
 import { httpInstrumentationMiddleware } from "@hono/otel";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { normalizeHost } from "@propfirmcore/contracts/brand";
 import { event } from "@propfirmcore/telemetry";
 import { Scalar } from "@scalar/hono-api-reference";
+import { asValue } from "awilix";
 import { sql } from "drizzle-orm";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -66,7 +68,20 @@ export function createApp(container: AppContainer) {
 
     // One scope per request: services see one Firm config throughout.
     app.use("*", async (c, next) => {
-        c.set("scope", container.createScope());
+        const scope = container.createScope();
+        const header = container.cradle.trustProxy
+            ? (c.req.header("x-forwarded-host")?.split(",")[0] ??
+              c.req.header("host"))
+            : c.req.header("host");
+        const host = normalizeHost(header);
+        scope.register({ host: asValue(host) });
+        const { brand } = scope.cradle;
+        event.set({
+            "app.brand.id": brand.id,
+            "app.brand.host_match":
+                host && brand.hosts.includes(host) ? "hit" : "default",
+        });
+        c.set("scope", scope);
         await next();
     });
 

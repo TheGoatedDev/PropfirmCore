@@ -8,19 +8,20 @@ import { firmView } from "./firm.routes.ts";
 import { replaceFirmConfig } from "./replace-firm-config.ts";
 
 export function makeFirm({
+    brand,
     db,
     firm,
     firmHolder,
     secrets,
-}: Pick<Infra, "db" | "firm" | "firmHolder" | "secrets">) {
+}: Pick<Infra, "brand" | "db" | "firm" | "firmHolder" | "secrets">) {
     return {
         /** The Firm config this request saw, on the wire. */
         view() {
             return firmToWire(firmView(firm, secrets));
         },
-        /** Public brand fields only. */
+        /** Public fields of the Brand this request's host picked. */
         brand() {
-            return brandView(firm.name, firm.brands[0], firm.brands);
+            return brandView(firm.name, brand, firm.brands);
         },
         /** The live config now, which If-Match is checked against. */
         liveView() {

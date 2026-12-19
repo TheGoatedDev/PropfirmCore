@@ -194,6 +194,63 @@ export function BrandLogo({ className }: { className?: string }) {
     );
 }
 
+/** "by <Firm>" beside the Brand's name; nothing when the names match. */
+export function BrandByline({ className }: { className?: string }) {
+    const brand = useBrand();
+    const rail = useContext(SidebarCollapsedContext);
+    if (!brand?.firmName || rail) {
+        return null;
+    }
+    return (
+        <span
+            className={cn(
+                "text-muted-foreground truncate text-xs font-normal",
+                className
+            )}
+            data-testid="brand-byline"
+        >
+            by {brand.firmName}
+        </span>
+    );
+}
+
+/** "<Brand> is a brand of <Firm>", and links to the Firm's other listed Brands. */
+export function BrandFooter({ className }: { className?: string }) {
+    const brand = useBrand();
+    if (!(brand?.firmName || brand?.siblings.length)) {
+        return null;
+    }
+    const firm = brand.firmName ?? brand.name;
+    return (
+        <footer
+            className={cn("text-muted-foreground space-y-1 text-xs", className)}
+            data-testid="brand-footer"
+        >
+            {brand.firmName ? (
+                <p>
+                    {brand.name} is a brand of {brand.firmName}.
+                </p>
+            ) : null}
+            {brand.siblings.length ? (
+                <nav aria-label={`Also from ${firm}`}>
+                    Also from {firm}:{" "}
+                    {brand.siblings.map((b, i) => (
+                        <span key={b.url}>
+                            {i ? " · " : null}
+                            <a
+                                className="underline underline-offset-4"
+                                href={b.url}
+                            >
+                                {b.name}
+                            </a>
+                        </span>
+                    ))}
+                </nav>
+            ) : null}
+        </footer>
+    );
+}
+
 /** Logo and name above signed-out pages; support email below them. */
 export function GuestBrand({
     suffix,
@@ -218,6 +275,7 @@ export function GuestBrand({
                 >
                     {label}
                 </span>
+                <BrandByline className="hidden self-end pb-1 sm:inline" />
             </div>
             {children}
             {brand?.supportEmail ? (
@@ -234,6 +292,7 @@ export function GuestBrand({
                     </a>
                 </p>
             ) : null}
+            <BrandFooter />
         </div>
     );
 }

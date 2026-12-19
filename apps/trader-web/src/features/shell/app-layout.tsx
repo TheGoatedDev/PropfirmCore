@@ -1,6 +1,8 @@
 import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
 import {
+    BrandByline,
+    BrandFooter,
     BrandLogo,
     useBrand,
     useDocumentTitle,
@@ -72,6 +74,7 @@ export function AppLayout() {
                     <span className={brand?.logoUrl ? "sr-only" : undefined}>
                         {name}
                     </span>
+                    <BrandByline className="hidden self-end pb-0.5 sm:inline" />
                 </Link>
             }
             onCrumb={onCrumb}
@@ -95,6 +98,7 @@ export function AppLayout() {
                 <KycBanner />
             )}
             <Outlet />
+            <BrandFooter className="mt-8 border-t pt-4" />
         </AppShell>
     );
 }

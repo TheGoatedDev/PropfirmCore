@@ -49,8 +49,8 @@ export function getFirmBrandQueryOptions(config: Partial<Omit<RequestConfig, 'pa
 
 /**
  * `GET /firm/brand`
- * @description Public, so signed-out pages can show it. Only brand fields; no other Firm config.
- * @summary Get the Firm brand
+ * @description Public, so signed-out pages can show it. The host picks the Brand; an unknown host gets the default. Only brand fields; no other Firm config.
+ * @summary Get the Brand for this host
  */
 export function useGetFirmBrand<TData = GetFirmBrandStatus200, TQueryData = GetFirmBrandStatus200, TQueryKey extends QueryKey = GetFirmBrandQueryKey>(options: {
   query?: Partial<QueryObserverOptions<GetFirmBrandStatus200, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },

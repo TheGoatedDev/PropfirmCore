@@ -39,13 +39,13 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             method: "get",
             path: "/firm/brand",
             operationId: "getFirmBrand",
-            summary: "Get the Firm brand",
+            summary: "Get the Brand for this host",
             tags: [tags.firm],
             description:
-                "Public, so signed-out pages can show it. Only brand fields; no other Firm config.",
+                "Public, so signed-out pages can show it. The host picks the Brand; an unknown host gets the default. Only brand fields; no other Firm config.",
             responses: {
                 200: {
-                    description: "The Firm's name, logos, favicon and theme.",
+                    description: "The Brand's name, logos, favicon and theme.",
                     headers: etagHeader,
                     content: {
                         "application/json": { schema: brandViewSchema },
@@ -57,6 +57,7 @@ export function mountFirm(app: OpenAPIHono<AppEnv>) {
             const view = c.var.scope.cradle.firmService.brand();
             c.header("ETag", etagOf(view));
             c.header("Cache-Control", "no-cache");
+            c.header("Vary", "Host, X-Forwarded-Host");
             return c.json(view, 200);
         }
     );

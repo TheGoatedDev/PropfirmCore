@@ -506,14 +506,14 @@
         "/firm/brand": {
             "get": {
                 "operationId": "getFirmBrand",
-                "summary": "Get the Firm brand",
+                "summary": "Get the Brand for this host",
                 "tags": [
                     "Firm"
                 ],
-                "description": "Public, so signed-out pages can show it. Only brand fields; no other Firm config.",
+                "description": "Public, so signed-out pages can show it. The host picks the Brand; an unknown host gets the default. Only brand fields; no other Firm config.",
                 "responses": {
                     "200": {
-                        "description": "The Firm's name, logos, favicon and theme.",
+                        "description": "The Brand's name, logos, favicon and theme.",
                         "headers": {
                             "ETag": {
                                 "description": "Version of this resource; send it back as If-Match.",

@@ -12,6 +12,10 @@ export interface EventFields {
     "app.auth.method": "session" | "api_key";
     /** The server's in-memory Firm brand cache. */
     "app.brand.cache": "hit" | "miss" | "error";
+    /** `hit` when a Brand lists the host, `default` when it fell back. */
+    "app.brand.host_match": "hit" | "default";
+    /** The Brand the request's host picked. */
+    "app.brand.id": string;
     "app.bridge.failed_call": string;
     "app.broker.bridge_disabled": boolean;
     "app.broker.bridge_key_set": boolean;

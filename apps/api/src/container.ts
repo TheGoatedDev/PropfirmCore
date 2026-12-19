@@ -1,3 +1,5 @@
+import type { FirmBrand } from "@propfirmcore/contracts/brand";
+import { brandForHost } from "@propfirmcore/contracts/brand";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Db } from "@propfirmcore/db";
 import type { AwilixContainer, InferCradleFromResolvers } from "awilix";
@@ -25,6 +27,8 @@ export interface FirmHolder {
 /** What main.ts and worker.ts register: connections and process state. */
 export interface Infra {
     auth: Auth;
+    /** The Brand this request's host picked; the default outside a request. */
+    brand: FirmBrand;
     /** Registered by the brokers module: the Bridge per Broker. */
     bridgeOf: BridgeOf;
     /** Our own web origins: the only ones allowed, with credentials. */
@@ -33,6 +37,8 @@ export interface Infra {
     /** The Firm config as one request or job saw it when it started. */
     firm: FirmConfig;
     firmHolder: FirmHolder;
+    /** The request's host, normalized; null outside a request. */
+    host: string | null;
     /** Problem `type` URIs are <problemBaseUrl>/problems/<code>. */
     problemBaseUrl: string;
     publish: IngestPublish;
@@ -41,6 +47,8 @@ export interface Infra {
     secrets: BrokerSecrets;
     /** A response that does not match its schema becomes a 500 (not in production). */
     strictResponses: boolean;
+    /** Read X-Forwarded-Host: only behind our own proxy (Caddy). */
+    trustProxy: boolean;
 }
 
 const modules = {
@@ -81,6 +89,11 @@ export function createAppContainer(): AppContainer {
         firm: asFunction(
             ({ firmHolder }: Cradle) => firmHolder.current
         ).scoped(),
+        host: asValue<string | null>(null),
+        brand: asFunction(({ firm, host }: Cradle) =>
+            brandForHost(firm.brands, host)
+        ).scoped(),
+        trustProxy: asValue(false),
         secrets: asValue(brokerSecrets),
         publish: asValue(noopIngestPublish),
         corsOrigins: asValue<string[]>([]),

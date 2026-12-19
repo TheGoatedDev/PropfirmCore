@@ -150,14 +150,19 @@ export type FirmBrandInput = z.input<typeof firmBrandSchema>;
 
 const portOrDot = /(?::\d+|\.)$/u;
 
+/** Lowercase, without port or trailing dot. Null for a missing host. */
+export function normalizeHost(host: string | null | undefined): string | null {
+    const h = host?.trim().toLowerCase().replace(portOrDot, "");
+    return h || null;
+}
+
 /** Picks the Brand for a host: the one that lists it, else the default (first). */
 export function brandForHost<B extends { hosts: string[] }>(
-    brands: [B, ...B[]] | B[],
+    brands: B[],
     host: string | null | undefined
 ): B {
-    const h = host?.toLowerCase().replace(portOrDot, "");
-    const hit = h ? brands.find((b) => b.hosts.includes(h)) : undefined;
-    const pick = hit ?? brands[0];
+    const h = normalizeHost(host);
+    const pick = (h && brands.find((b) => b.hosts.includes(h))) || brands[0];
     if (!pick) {
         throw new Error("a Firm has at least one Brand");
     }

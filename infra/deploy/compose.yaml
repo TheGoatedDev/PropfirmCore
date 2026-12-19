@@ -11,6 +11,8 @@ x-api-env: &api-env
     BETTER_AUTH_URL: ${PUBLIC_URL:?}
     CORS_ORIGINS: ${PUBLIC_URL:?}
     TRADER_URL: ${PUBLIC_URL:?}
+    # Caddy forwards the browser's host; it picks the Brand (ADR 0032).
+    TRUST_PROXY: "true"
     FIRM_CONFIG_PATH: ${FIRM_CONFIG_PATH:-/app/packages/config/firm.example.json}
     OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     DEMO_RESET: ${DEMO_RESET:-}

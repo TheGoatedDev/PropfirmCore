@@ -302,3 +302,42 @@ describe("brandHead", () => {
         });
     });
 });
+
+describe("Brand of a Firm", () => {
+    const alpha: BrandView = {
+        ...acme,
+        name: "Alpha",
+        logoUrl: null,
+        firmName: "Acme",
+        siblings: [{ name: "Beta", url: "https://beta.test" }],
+    };
+
+    it("shows the byline, the footer and the listed siblings", () => {
+        render(
+            <BrandProvider initial={alpha} load={resolveWith(alpha)}>
+                <GuestBrand>
+                    <p>form</p>
+                </GuestBrand>
+            </BrandProvider>
+        );
+        expect(screen.getByTestId("brand-byline").textContent).toBe("by Acme");
+        expect(screen.getByTestId("brand-footer").textContent).toContain(
+            "Alpha is a brand of Acme."
+        );
+        expect(
+            screen.getByRole("link", { name: "Beta" }).getAttribute("href")
+        ).toBe("https://beta.test");
+    });
+
+    it("shows neither when the Brand is the Firm and nothing is listed", () => {
+        render(
+            <BrandProvider initial={acme} load={resolveWith(acme)}>
+                <GuestBrand>
+                    <p>form</p>
+                </GuestBrand>
+            </BrandProvider>
+        );
+        expect(screen.queryByTestId("brand-byline")).toBeNull();
+        expect(screen.queryByTestId("brand-footer")).toBeNull();
+    });
+});
