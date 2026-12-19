@@ -557,6 +557,9 @@ importers:
       '@opentelemetry/core':
         specifier: 'catalog:'
         version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@propfirmcore/mt5-bridge':
+        specifier: workspace:*
+        version: link:../mt5-bridge-py
       '@propfirmcore/specs':
         specifier: workspace:*
         version: link:../../packages/specs
