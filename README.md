@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-light.svg">
-    <img src="docs/logo.svg" width="112" alt="">
-</picture>
+<img src="docs/logo.svg" width="112" alt="">
 
 # PropfirmCore
 
