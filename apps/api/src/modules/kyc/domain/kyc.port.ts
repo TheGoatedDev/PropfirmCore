@@ -47,7 +47,9 @@ export interface KycAdapter {
     /** Signed webhook to a KYC event; `null` for events we do not act on. */
     parseWebhook: (
         headers: Headers,
-        body: string
+        body: string,
+        /** Epoch ms; tests pass it for providers that check freshness. */
+        now?: number
     ) => ResultAsync<KycEvent | null, KycWebhookError>;
     provider: KycCredentialProvider;
     start: (input: StartKyc) => Promise<KycSession>;
