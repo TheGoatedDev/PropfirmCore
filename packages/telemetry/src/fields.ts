@@ -103,4 +103,6 @@ export interface EventFields {
     "app.firm.id": string;
     "app.firm.product_count": number;
     "app.firm.broker_count": number;
+    /** Traders made by the nightly demo reset. */
+    "app.demo.trader_count": number;
 }
