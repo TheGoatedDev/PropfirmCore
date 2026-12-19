@@ -8,13 +8,14 @@ import {
     paymentCompletedSchema,
     paymentListSchema,
     paymentOutSchema,
+    paymentRefundedSchema,
     paymentWebhookParamSchema,
     paymentWebhookReceivedSchema,
 } from "@propfirmcore/contracts/checkout";
 import { idParamSchema, toMinor } from "@propfirmcore/contracts/shared";
 import { tradingAccountToWire } from "@propfirmcore/contracts/trading-accounts";
 import type { AppEnv } from "@/container.ts";
-import { orProblem, toProblem } from "@/shared/errors.ts";
+import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { idempotencyHeaderSchema } from "@/shared/idempotency.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -147,14 +148,7 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(403);
             }
             const { id } = c.req.valid("param");
-            const completing = checkout.complete(firm.checkout.provider, {
-                kind: "id",
-                paymentId: id,
-            });
-            if (!completing) {
-                throw toProblem("unknown_provider");
-            }
-            const result = orProblem(await completing);
+            const result = orProblem(await checkout.complete(id));
             return c.json(
                 {
                     payment: paymentOut(result.payment),
@@ -261,7 +255,8 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
             request: { params: paymentWebhookParamSchema },
             responses: {
                 200: {
-                    description: "Payment marked paid.",
+                    description:
+                        "Event applied, already applied, or not one the payment lifecycle acts on.",
                     content: {
                         "application/json": {
                             schema: paymentWebhookReceivedSchema,
@@ -282,16 +277,69 @@ export function mountCheckout(app: OpenAPIHono<AppEnv>) {
         async (c) => {
             const { checkout } = c.var.scope.cradle;
             const { provider } = c.req.valid("param");
-            const completing = checkout.complete(provider, {
-                kind: "webhook",
+            const result = orProblem(
+                await checkout.webhook(
+                    provider,
+                    c.req.raw.headers,
+                    await c.req.text()
+                )
+            );
+            return c.json(
+                { ok: true as const, paymentId: result?.payment.id ?? null },
+                200
+            );
+        }
+    );
+
+    app.openapi(
+        createRoute({
+            method: "post",
+            path: "/payments/{id}/refund",
+            operationId: "refundPayment",
+            summary: "Refund a payment",
+            description:
+                "Full refund of a paid payment whose trading account is still in evaluation and has no payouts. The account is failed when the refund lands: at once for manual payments, on the provider's webhook otherwise.",
+            tags: [tags.payments],
+            request: {
+                params: idParamSchema,
+                headers: idempotencyHeaderSchema,
+            },
+            responses: {
+                200: {
+                    description: "Refunded, or requested from the provider.",
+                    content: {
+                        "application/json": { schema: paymentRefundedSchema },
+                    },
+                },
+                400: problem(httpDesc.badRequest),
+                401: problem(httpDesc.unauthorized),
+                403: problem(httpDesc.forbidden),
+                404: problem(httpDesc.notFound),
+                409: problem(httpDesc.stateConflict),
+                422: problem(httpDesc.invalid),
+                502: problem("The checkout provider refused the refund."),
+            },
+        }),
+        async (c) => {
+            const { auth, checkout } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
-                body: await c.req.text(),
             });
-            if (!completing) {
-                throw new Problem(404);
+            if (!session) {
+                throw new Problem(401);
             }
-            const { payment } = orProblem(await completing);
-            return c.json({ ok: true as const, paymentId: payment.id }, 200);
+            if (!roleHasPermission(roleOf(session.user), "payment", "refund")) {
+                throw new Problem(403);
+            }
+            const { id } = c.req.valid("param");
+            const result = orProblem(await checkout.refund(id));
+            return c.json(
+                {
+                    payment: paymentOut(result.payment),
+                    requested: result.requested,
+                },
+                200
+            );
         }
     );
 }

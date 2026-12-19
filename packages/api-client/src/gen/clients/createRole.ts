@@ -15,7 +15,7 @@ type CreateRoleResponses = {
   permissions: {
     user?: ('list' | 'create' | 'ban' | 'set-role')[];
     role?: 'write'[];
-    payment?: ('complete' | 'read' | 'list')[];
+    payment?: ('complete' | 'refund' | 'read' | 'list')[];
     tradingAccount?: ('read' | 'list' | 'fail' | 'pass' | 'resync' | 'reactivate')[];
     payout?: ('read' | 'list' | 'approve' | 'reject' | 'pay')[];
     firm?: ('read' | 'write')[];
@@ -48,7 +48,7 @@ export function createRole<ThrowOnError extends boolean = true>(options: Options
   permissions: {
     user?: ('list' | 'create' | 'ban' | 'set-role')[];
     role?: 'write'[];
-    payment?: ('complete' | 'read' | 'list')[];
+    payment?: ('complete' | 'refund' | 'read' | 'list')[];
     tradingAccount?: ('read' | 'list' | 'fail' | 'pass' | 'resync' | 'reactivate')[];
     payout?: ('read' | 'list' | 'approve' | 'reject' | 'pay')[];
     firm?: ('read' | 'write')[];

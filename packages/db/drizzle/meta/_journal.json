@@ -169,6 +169,13 @@
       "when": 1797692218914,
       "tag": "0023_firm_brand",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797713650579,
+      "tag": "0024_payment_lifecycle",
+      "breakpoints": true
     }
   ]
 }

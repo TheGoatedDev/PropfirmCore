@@ -7,10 +7,10 @@ import type { ResultAsync } from "neverthrow";
 import { err, ok, safeTry } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import type {
-    CompletePaymentError,
+    ApplyPaymentError,
     PaymentDone,
-} from "@/modules/checkout/application/complete-payment.ts";
-import { completePayment } from "@/modules/checkout/application/complete-payment.ts";
+} from "@/modules/checkout/application/apply-payment-event.ts";
+import { applyPaymentEvent } from "@/modules/checkout/application/apply-payment-event.ts";
 import { getAdapter } from "@/modules/checkout/infrastructure/checkout-adapters.ts";
 import { kycBlocksInstantFunded, kycVerifiedOf } from "@/modules/kyc/index.ts";
 
@@ -23,7 +23,7 @@ export function productFee(firm: FirmConfig, productId: string): number | null {
 }
 
 export type StartCheckoutError =
-    | CompletePaymentError
+    | ApplyPaymentError
     | "unknown_broker"
     | "unknown_provider";
 
@@ -71,7 +71,12 @@ export function startCheckout(
             brokerId: input.brokerId,
         });
         if (fee === 0) {
-            const done = yield* completePayment(db, firm, bridgeOf, paymentId);
+            const done = yield* applyPaymentEvent(db, firm, bridgeOf, {
+                paymentId,
+                provider,
+                type: "paid",
+                strict: true,
+            });
             return ok({ ...done, redirectUrl: null });
         }
         const session = await adapter.create({
@@ -93,6 +98,7 @@ export function startCheckout(
             .where(eq(payments.id, paymentId))
             .limit(1);
         return ok({
+            duplicate: false,
             payment: rows[0],
             tradingAccount: null,
             redirectUrl: session.redirectUrl,

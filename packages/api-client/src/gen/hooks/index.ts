@@ -46,6 +46,7 @@ export { payPayoutMutationKey, payPayoutMutationOptions, usePayPayout } from './
 export { reactivateTradingAccountMutationKey, reactivateTradingAccountMutationOptions, useReactivateTradingAccount } from './useReactivateTradingAccount'
 export { receivePaymentWebhookMutationKey, receivePaymentWebhookMutationOptions, useReceivePaymentWebhook } from './useReceivePaymentWebhook'
 export { refreshTokenMutationKey, refreshTokenMutationOptions, useRefreshToken } from './useRefreshToken'
+export { refundPaymentMutationKey, refundPaymentMutationOptions, useRefundPayment } from './useRefundPayment'
 export { rejectPayoutMutationKey, rejectPayoutMutationOptions, useRejectPayout } from './useRejectPayout'
 export { replaceBridgeKeyMutationKey, replaceBridgeKeyMutationOptions, useReplaceBridgeKey } from './useReplaceBridgeKey'
 export { replaceFirmMutationKey, replaceFirmMutationOptions, useReplaceFirm } from './useReplaceFirm'

@@ -11,6 +11,9 @@ export const paymentStatuses = [
     "paid",
     "failed",
     "canceled",
+    "refunded",
+    "disputed",
+    "charged_back",
 ] as const;
 
 export const paymentSchema = z.object({
@@ -57,7 +60,14 @@ export const paymentWebhookParamSchema = z.object({
 
 export const paymentWebhookReceivedSchema = z.object({
     ok: z.literal(true),
-    paymentId: z.string(),
+    /** `null` when the event is not one the lifecycle acts on. */
+    paymentId: z.string().nullable(),
+});
+
+export const paymentRefundedSchema = z.object({
+    payment: paymentOutSchema,
+    /** The provider confirms by webhook; the payment is still `paid` until then. */
+    requested: z.boolean(),
 });
 
 export type Payment = z.infer<typeof paymentSchema>;

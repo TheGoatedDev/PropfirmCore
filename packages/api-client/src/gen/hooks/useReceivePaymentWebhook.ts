@@ -11,7 +11,7 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 
 type ReceivePaymentWebhookStatus200 = {
   ok: true;
-  paymentId: string;
+  paymentId: string | null;
 }
 
 type ReceivePaymentWebhookOptions = {

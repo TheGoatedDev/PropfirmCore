@@ -94,7 +94,8 @@ test("lists payments: admin sees all, a trader sees only their own", async () =>
         password: "changeme",
     });
     expect(signin.ok).toBe(true);
-    const all = await fetch(`${base}/payments`, {
+    // Other int files (the spec replay) add payments in parallel; read a full page.
+    const all = await fetch(`${base}/payments?limit=200`, {
         headers: { cookie: cookie(signin) },
     });
     expect(all.status).toBe(200);

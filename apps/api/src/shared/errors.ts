@@ -43,6 +43,15 @@ const expected = {
         409,
         "A request with this Idempotency-Key is still running.",
     ],
+    refund_not_allowed: [
+        409,
+        "Only a paid payment whose account is still in evaluation, with no payouts, can be refunded.",
+    ],
+    payment_disputed: [
+        409,
+        "The payment for this account is disputed; payouts wait until the dispute closes.",
+    ],
+    refund_failed: [502, "The checkout provider refused the refund."],
     bridge_failed: [502, "bridge failed"],
     unknown_bridge: [500, "unknown bridge"],
     ingest_unavailable: [503],

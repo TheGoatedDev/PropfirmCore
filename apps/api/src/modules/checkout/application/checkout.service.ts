@@ -1,9 +1,10 @@
 import { event } from "@propfirmcore/telemetry";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import type { Infra } from "@/container.ts";
-import type { PaymentDone } from "@/modules/checkout/application/complete-payment.ts";
-import { completePayment } from "@/modules/checkout/application/complete-payment.ts";
+import type { PaymentDone } from "@/modules/checkout/application/apply-payment-event.ts";
+import { applyPaymentEvent } from "@/modules/checkout/application/apply-payment-event.ts";
+import { refundPayment } from "@/modules/checkout/application/refund-payment.ts";
 import { startCheckout } from "@/modules/checkout/application/start-checkout.ts";
-import type { VerifyInput } from "@/modules/checkout/domain/checkout.port.ts";
 import {
     getPayment,
     listPayments,
@@ -15,7 +16,7 @@ function done<T extends Partial<PaymentDone>>(result: T): T {
     event.set({
         "app.payment.id": result.payment?.id,
         "app.payment.status": result.payment?.status,
-        "app.trading_account.id": result.tradingAccount?.id,
+        "app.trading_account.id": result.tradingAccount?.id ?? undefined,
     });
     return result;
 }
@@ -33,15 +34,57 @@ export function makeCheckout({
             });
             return startCheckout(db, firm, bridgeOf, input).map(done);
         },
-        /** Verify with the provider's adapter, then complete the payment. */
-        complete(provider: string, input: VerifyInput) {
-            event.set({ "app.checkout.provider": provider });
-            return getAdapter(provider)
-                ?.verify(input)
-                .andThen((proof) =>
-                    completePayment(db, firm, bridgeOf, proof.paymentId)
+        /** Admin Complete: the payment's provider must say it holds the money. */
+        complete(paymentId: string) {
+            event.set({ "app.payment.id": paymentId });
+            return ResultAsync.fromSafePromise(getPayment(db, paymentId))
+                .andThen((payment) =>
+                    payment ? okAsync(payment) : errAsync("not_found" as const)
                 )
+                .andThen((payment) => {
+                    event.set({ "app.checkout.provider": payment.provider });
+                    const adapter = getAdapter(payment.provider);
+                    if (!adapter) {
+                        return errAsync("unknown_provider" as const);
+                    }
+                    return adapter
+                        .verify({
+                            paymentId: payment.id,
+                            providerRef: payment.providerRef,
+                        })
+                        .mapErr((e) => e.code)
+                        .andThen(() =>
+                            applyPaymentEvent(db, firm, bridgeOf, {
+                                paymentId: payment.id,
+                                provider: payment.provider,
+                                type: "paid",
+                                strict: true,
+                            })
+                        );
+                })
                 .map(done);
+        },
+        /** A signed provider event; `null` when the provider's event is not ours to act on. */
+        webhook(provider: string, headers: Headers, body: string) {
+            event.set({ "app.checkout.provider": provider });
+            const adapter = getAdapter(provider);
+            if (!adapter) {
+                return errAsync("not_found" as const);
+            }
+            return adapter
+                .parseWebhook(headers, body)
+                .mapErr((e) => e.code)
+                .andThen((parsed) =>
+                    parsed
+                        ? applyPaymentEvent(db, firm, bridgeOf, {
+                              ...parsed,
+                              provider,
+                          }).map(done)
+                        : okAsync(null)
+                );
+        },
+        refund(paymentId: string) {
+            return refundPayment(db, firm, bridgeOf, paymentId).map(done);
         },
         async get(id: string) {
             event.set({ "app.payment.id": id });
