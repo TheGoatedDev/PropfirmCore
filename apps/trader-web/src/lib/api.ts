@@ -3,7 +3,11 @@ import {
     getFirmBrand,
     getMe,
 } from "@propfirmcore/api-client";
+import { fetchServerSession } from "@propfirmcore/ui/lib/session-server";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { appVersion, postHogLink } from "./posthog.ts";
+import { apiInternalUrl } from "./server-brand.ts";
 
 configureApiClient({
     baseURL: "/api/v1",
@@ -21,6 +25,18 @@ export async function fetchMe() {
     const { data } = await getMe({ throwOnError: false });
     return data ?? null;
 }
+
+type Me = Awaited<ReturnType<typeof fetchMe>>;
+
+/** The session for the sign-in guard: the API via the cookie on the server, `/api` in the browser. */
+export const loadMe = createIsomorphicFn()
+    .server(() =>
+        fetchServerSession<Me>({
+            url: apiInternalUrl(),
+            cookie: getRequestHeader("cookie"),
+        }),
+    )
+    .client(fetchMe);
 
 /** A fresh Idempotency-Key per mutation, for POSTs that move money. */
 export function idempotent() {
