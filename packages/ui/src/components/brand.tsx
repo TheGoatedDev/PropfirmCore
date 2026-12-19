@@ -254,9 +254,12 @@ export function BrandFooter({ className }: { className?: string }) {
 /** Logo and name above signed-out pages; support email below them. */
 export function GuestBrand({
     suffix,
+    footer = true,
     children,
 }: {
     suffix?: string;
+    /** The "brand of" line and sibling links; admin leaves them out. */
+    footer?: boolean;
     children: ReactNode;
 }) {
     const brand = useBrand();
@@ -292,7 +295,7 @@ export function GuestBrand({
                     </a>
                 </p>
             ) : null}
-            <BrandFooter />
+            {footer ? <BrandFooter /> : null}
         </div>
     );
 }

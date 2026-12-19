@@ -329,6 +329,18 @@ describe("Brand of a Firm", () => {
         ).toBe("https://beta.test");
     });
 
+    it("leaves the footer out when asked, as admin sign-in does", () => {
+        render(
+            <BrandProvider initial={alpha} load={resolveWith(alpha)}>
+                <GuestBrand footer={false}>
+                    <p>form</p>
+                </GuestBrand>
+            </BrandProvider>
+        );
+        expect(screen.getByTestId("brand-byline").textContent).toBe("by Acme");
+        expect(screen.queryByTestId("brand-footer")).toBeNull();
+    });
+
     it("shows neither when the Brand is the Firm and nothing is listed", () => {
         render(
             <BrandProvider initial={acme} load={resolveWith(acme)}>
