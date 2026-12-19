@@ -30,6 +30,10 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     const admin = await browser.newPage();
     await signInAdmin(admin);
     await admin.getByTestId("nav-payments").click();
+    // Routes load lazily: wait for the page before using its filter.
+    await expect(
+        admin.getByRole("navigation", { name: "breadcrumb" }),
+    ).toContainText("Payments");
     await admin.getByTestId("table-filter").fill(paymentId ?? "");
     const completed = admin.waitForResponse(
         (r) => r.url().includes("/complete") && r.ok(),
@@ -44,6 +48,10 @@ test("admin inspects, resyncs, and fails a trading account", async ({
     const id = new URL(trader.url()).pathname.split("/").pop() ?? "";
 
     await admin.getByTestId("nav-trading-accounts").click();
+    // Routes load lazily: wait for the page before using its filter.
+    await expect(
+        admin.getByRole("navigation", { name: "breadcrumb" }),
+    ).toContainText("Trading accounts");
     await admin.getByTestId("table-filter").fill(id);
     await expect(admin).toHaveURL(new RegExp(`[?&]q=${id}`));
     await admin.getByTestId(`account-inspect-${id}`).click();
