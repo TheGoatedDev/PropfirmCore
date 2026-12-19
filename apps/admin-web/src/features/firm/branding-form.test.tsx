@@ -24,10 +24,9 @@ function renderForm(onSave = vi.fn()) {
 describe("BrandingForm", () => {
     it("saves set fields and drops blank ones", async () => {
         const onSave = renderForm();
-        await userEvent.type(
-            screen.getByTestId("brand-logoUrl"),
-            "https://cdn.acme.test/logo.svg",
-        );
+        // Paste, not type: one change instead of a re-render per key, so a busy CI runner stays under the timeout.
+        await userEvent.click(screen.getByTestId("brand-logoUrl"));
+        await userEvent.paste("https://cdn.acme.test/logo.svg");
         await userEvent.click(screen.getByTestId("brand-save"));
 
         expect(onSave).toHaveBeenCalledWith({
@@ -40,7 +39,8 @@ describe("BrandingForm", () => {
     it("refuses a javascript: logo URL", async () => {
         const onSave = renderForm();
         const logo = screen.getByTestId("brand-logoUrl");
-        await userEvent.type(logo, "javascript:alert(1)");
+        await userEvent.click(logo);
+        await userEvent.paste("javascript:alert(1)");
         await userEvent.click(screen.getByTestId("brand-save"));
 
         expect(
