@@ -1,6 +1,36 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="112" alt="">
+
 # PropfirmCore
 
-Prop firm engine: products with eval and funded phases, trading accounts settled from broker snapshots and fills, payments in, payouts out. Domain language is in [CONTEXT.md](CONTEXT.md); decisions are in [docs/adr](docs/adr).
+**Run a prop firm from one codebase: eval and funded phases, accounts settled from broker data, payments in and payouts out.**
+
+[![CI](https://github.com/TheGoatedDev/PropfirmCore/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGoatedDev/PropfirmCore/actions/workflows/ci.yml)
+[![E2E](https://github.com/TheGoatedDev/PropfirmCore/actions/workflows/e2e.yml/badge.svg)](https://github.com/TheGoatedDev/PropfirmCore/actions/workflows/e2e.yml)
+[![Node 24](https://img.shields.io/badge/node-24-22c55e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![pnpm 11](https://img.shields.io/badge/pnpm-11-f69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![Postgres](https://img.shields.io/badge/DB-Postgres-4169e1?logo=postgresql&logoColor=fff)](https://www.postgresql.org)
+[![NATS JetStream](https://img.shields.io/badge/queue-NATS%20JetStream-27aae1?logo=natsdotio&logoColor=fff)](https://nats.io)
+[![License: MIT](https://img.shields.io/badge/license-MIT-14161a)](LICENSE)
+
+[**propfirm.thegoated.dev →**](https://propfirm.thegoated.dev)
+
+[Commands](#commands) · [Layout](#layout) · [API conventions](#api-conventions) · [CI](#ci) · [Self-host](docs/self-host.md) · [ADRs](docs/adr)
+
+</div>
+
+---
+
+## What it does
+
+- **Products with phases.** Eval and funded phases, each with its own rules, run by the rule engine in `packages/domain`.
+- **Accounts settled from the broker.** Snapshots and fills stream in over NATS JetStream and settle trading accounts.
+- **Money in and out.** Checkout takes payments; payouts pay traders. Money is integer minor units plus currency.
+- **Two apps.** A trader app and an admin app, both carrying the Firm's brand.
+- **One spec.** Every route is in the OpenAPI spec, and the typed client is generated from it.
+
+Domain language is in [CONTEXT.md](CONTEXT.md); decisions are in [docs/adr](docs/adr).
 
 TypeScript monorepo on pnpm workspaces and Turborepo. Node 24, pnpm 11. Exact dependency versions only, each set once in the `catalog:` of `pnpm-workspace.yaml`; package.json entries say `catalog:`.
 
@@ -56,3 +86,7 @@ Copy `.env.example` to `.env`. `TEST_API_PORT`, `TEST_TRADER_PORT` and `TEST_ADM
 `ci.yml` runs on ready pull requests: actionlint, then `turbo run lint typecheck test test:int --affected`, a check that the committed spec and client match the code, a check that migrations match the schema, and `oasdiff breaking` against the spec on `main`. `versioning.yml` runs Release Please on `main` and tags `v1.2.3`. `versioning.yml` then dispatches `deploy-prod.yml`, which builds the release images and, after approval in the `prod` environment, deploys them to Coolify at https://propfirm.thegoated.dev (ADR 0030). To run PropfirmCore yourself, see [docs/self-host.md](docs/self-host.md).
 
 Install [Renovate](https://github.com/apps/renovate) on this repo so dependency PRs show up. Local workflow lint: `brew install actionlint`.
+
+## License
+
+[MIT](LICENSE)
