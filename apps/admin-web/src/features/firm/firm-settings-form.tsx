@@ -7,6 +7,8 @@ import {
     onUncoverablePolicies,
     refineFirmSettings,
 } from "@propfirmcore/contracts/firm";
+import type { KycProvider } from "@propfirmcore/contracts/kyc";
+import { kycProviders } from "@propfirmcore/contracts/kyc";
 import type { Choice } from "@propfirmcore/ui/components/choice-group";
 import { ChoiceGroup } from "@propfirmcore/ui/components/choice-group";
 import type { ComboboxOption } from "@propfirmcore/ui/components/combobox";
@@ -30,6 +32,7 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { Switch } from "@propfirmcore/ui/components/switch";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import { kycProviderLabel } from "@propfirmcore/ui/lib/kyc";
 import type { ComponentProps } from "react";
 import { useCallback, useMemo } from "react";
 import type { ControllerProps } from "react-hook-form";
@@ -268,7 +271,7 @@ const renderModulesKycEnabled: ControllerProps<
 >["render"] = ({ field }) => (
     <ModuleRow
         checked={field.value}
-        description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
+        description="Require a verified identity before money moves. Admins can always mark a trader verified."
         id="mod-kyc"
         label="KYC"
         onCheckedChange={field.onChange}
@@ -289,6 +292,43 @@ const renderModulesKycGate: ControllerProps<
             onValueChange={field.onChange}
             value={field.value}
         />
+    </FormItem>
+);
+
+const kycProviderHelp: Record<KycProvider, string> = {
+    manual: "Staff check documents off-platform and mark traders verified.",
+    stripe: "Traders verify on Stripe Identity. Needs its keys in KYC keys below.",
+    sumsub: "Traders verify on Sumsub. Needs its keys in KYC keys below.",
+    veriff: "Traders verify on Veriff. Needs its keys in KYC keys below.",
+    didit: "Traders verify on Didit. Needs its keys in KYC keys below.",
+};
+
+const renderModulesKycProvider: ControllerProps<
+    FirmSettings,
+    "modules.kyc.provider"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel htmlFor="kyc-provider">KYC provider</FormLabel>
+        <Select onValueChange={field.onChange} value={field.value}>
+            <SelectTrigger
+                className="w-full"
+                data-testid="modules-kyc-provider"
+                id="kyc-provider"
+            >
+                <SelectValue>
+                    {(v: KycProvider) => kycProviderLabel[v]}
+                </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+                {kycProviders.map((p) => (
+                    <SelectItem key={p} value={p}>
+                        {kycProviderLabel[p]}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+        <FormDescription>{kycProviderHelp[field.value]}</FormDescription>
+        <FormMessage>{fieldState.error?.message}</FormMessage>
     </FormItem>
 );
 
@@ -443,6 +483,13 @@ export function FirmSettingsForm({
                             control={form.control}
                             name="modules.kyc.gate"
                             render={renderModulesKycGate}
+                        />
+                    ) : null}
+                    {kycOn ? (
+                        <FormField
+                            control={form.control}
+                            name="modules.kyc.provider"
+                            render={renderModulesKycProvider}
                         />
                     ) : null}
                     <FormField

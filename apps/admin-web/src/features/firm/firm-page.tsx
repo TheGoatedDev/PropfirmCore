@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckoutKeys } from "@/features/firm/checkout-keys.tsx";
 import { fetchFirm, saveFirmSlice } from "@/features/firm/firm-api.ts";
 import { FirmSettingsForm } from "@/features/firm/firm-settings-form.tsx";
+import { KycKeys } from "@/features/firm/kyc-keys.tsx";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 
@@ -42,6 +43,15 @@ export function FirmPage() {
                 saving={save.isPending}
             />
             {can("checkout", "credentials") ? <CheckoutKeys /> : null}
+            {can("kyc", "credentials") ? (
+                <KycKeys
+                    initial={
+                        firm.data.modules.kyc.provider === "manual"
+                            ? undefined
+                            : firm.data.modules.kyc.provider
+                    }
+                />
+            ) : null}
         </div>
     );
 }

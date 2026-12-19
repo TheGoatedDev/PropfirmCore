@@ -2,10 +2,11 @@ import type { OpenAPIHono, z } from "@hono/zod-openapi";
 import { createRoute } from "@hono/zod-openapi";
 import { permissionsFor } from "@propfirmcore/access/server";
 import { meSchema } from "@propfirmcore/contracts/auth";
+import type { Exec } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
 import type { Context } from "hono";
 import type { AppEnv } from "@/container.ts";
-import { kycForMe, kycVerifiedOf } from "@/modules/kyc/index.ts";
+import { kycForMe, kycOf } from "@/modules/kyc/index.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
 import { Problem, problem, problemBody } from "@/shared/problem.ts";
@@ -56,6 +57,15 @@ export async function betterAuthProblem(c: Context, res: Response) {
     );
 }
 
+async function kycOfMe(db: Exec, userId: string) {
+    const k = await kycOf(db, userId);
+    return {
+        kycVerified: k.status === "verified",
+        kycStatus: k.status,
+        kycLastError: k.lastError,
+    };
+}
+
 export function mountAuth(app: OpenAPIHono<AppEnv>) {
     app.openapi(
         createRoute({
@@ -89,7 +99,7 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
                     permissions: permissionsFor(
                         roleOf(session.user)
                     ) as z.infer<typeof meSchema>["permissions"],
-                    kycVerified: await kycVerifiedOf(db, session.user.id),
+                    ...(await kycOfMe(db, session.user.id)),
                     kyc: kycForMe(firm),
                 },
                 200

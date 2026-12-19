@@ -20,6 +20,22 @@ const expected = {
     firm_id_immutable: [409, "id is immutable"],
     unknown_id: [422],
     kyc_required: [403, "kyc required"],
+    kyc_off: [409, "KYC is off for this Firm."],
+    kyc_manual: [409, "This Firm verifies identity by hand. Contact support."],
+    kyc_done: [409, "Already verified."],
+    kyc_rejected: [409, "Verification was rejected. Contact support."],
+    kyc_pending: [409, "Your documents are being checked."],
+    kyc_unavailable: [
+        502,
+        "The identity provider could not start a check. Try again later.",
+    ],
+    // The KYC provider's signature did not check out.
+    kyc_webhook_unverified: [401],
+    kyc_credentials_missing: [
+        422,
+        "Set this provider's keys before the Firm switches to it.",
+        "modules.kyc.provider",
+    ],
     not_pending: [409, "not pending"],
     not_approved: [409, "not approved"],
     already_paid: [409, "already paid"],

@@ -50,11 +50,6 @@
                         "type": "boolean",
                         "default": false,
                         "readOnly": true
-                    },
-                    "kycVerified": {
-                        "type": "boolean",
-                        "default": false,
-                        "readOnly": true
                     }
                 },
                 "required": [
@@ -396,7 +391,8 @@
                                                     "items": {
                                                         "type": "string",
                                                         "enum": [
-                                                            "write"
+                                                            "write",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 }
@@ -405,6 +401,28 @@
                                         },
                                         "kycVerified": {
                                             "type": "boolean"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
                                         },
                                         "kyc": {
                                             "type": "object",
@@ -419,11 +437,22 @@
                                                         "payout",
                                                         "funded"
                                                     ]
+                                                },
+                                                "provider": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "manual",
+                                                        "stripe",
+                                                        "sumsub",
+                                                        "veriff",
+                                                        "didit"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "enabled",
-                                                "gate"
+                                                "gate",
+                                                "provider"
                                             ]
                                         }
                                     },
@@ -433,6 +462,8 @@
                                         "role",
                                         "permissions",
                                         "kycVerified",
+                                        "kycStatus",
+                                        "kycLastError",
                                         "kyc"
                                     ]
                                 }
@@ -654,11 +685,22 @@
                                                                 "payout",
                                                                 "funded"
                                                             ]
+                                                        },
+                                                        "provider": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "manual",
+                                                                "stripe",
+                                                                "sumsub",
+                                                                "veriff",
+                                                                "didit"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "enabled",
-                                                        "gate"
+                                                        "gate",
+                                                        "provider"
                                                     ]
                                                 },
                                                 "multiBrand": {
@@ -1311,6 +1353,16 @@
                                                             "payout",
                                                             "funded"
                                                         ]
+                                                    },
+                                                    "provider": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manual",
+                                                            "stripe",
+                                                            "sumsub",
+                                                            "veriff",
+                                                            "didit"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -1909,11 +1961,22 @@
                                                                 "payout",
                                                                 "funded"
                                                             ]
+                                                        },
+                                                        "provider": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "manual",
+                                                                "stripe",
+                                                                "sumsub",
+                                                                "veriff",
+                                                                "didit"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "enabled",
-                                                        "gate"
+                                                        "gate",
+                                                        "provider"
                                                     ]
                                                 },
                                                 "multiBrand": {
@@ -5511,6 +5574,61 @@
                                                     },
                                                     "kycVerified": {
                                                         "type": "boolean"
+                                                    },
+                                                    "kyc": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "kycStatus": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "none",
+                                                                    "pending",
+                                                                    "requires_input",
+                                                                    "verified",
+                                                                    "rejected"
+                                                                ]
+                                                            },
+                                                            "kycLastError": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "enum": [
+                                                                    "document_unreadable",
+                                                                    "document_expired",
+                                                                    "document_unsupported",
+                                                                    "selfie_mismatch",
+                                                                    "other",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "kycProvider": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "enum": [
+                                                                    "manual",
+                                                                    "stripe",
+                                                                    "sumsub",
+                                                                    "veriff",
+                                                                    "didit",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "kycProviderRef": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "kycDashboardUrl": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "format": "uri"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kycStatus",
+                                                            "kycLastError",
+                                                            "kycProvider",
+                                                            "kycProviderRef",
+                                                            "kycDashboardUrl"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -6176,6 +6294,61 @@
                                         },
                                         "kycVerified": {
                                             "type": "boolean"
+                                        },
+                                        "kyc": {
+                                            "type": "object",
+                                            "properties": {
+                                                "kycStatus": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "none",
+                                                        "pending",
+                                                        "requires_input",
+                                                        "verified",
+                                                        "rejected"
+                                                    ]
+                                                },
+                                                "kycLastError": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "enum": [
+                                                        "document_unreadable",
+                                                        "document_expired",
+                                                        "document_unsupported",
+                                                        "selfie_mismatch",
+                                                        "other",
+                                                        null
+                                                    ]
+                                                },
+                                                "kycProvider": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "enum": [
+                                                        "manual",
+                                                        "stripe",
+                                                        "sumsub",
+                                                        "veriff",
+                                                        "didit",
+                                                        null
+                                                    ]
+                                                },
+                                                "kycProviderRef": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "kycDashboardUrl": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "format": "uri"
+                                                }
+                                            },
+                                            "required": [
+                                                "kycStatus",
+                                                "kycLastError",
+                                                "kycProvider",
+                                                "kycProviderRef",
+                                                "kycDashboardUrl"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -9408,11 +9581,22 @@
                                         },
                                         "kycVerified": {
                                             "type": "boolean"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
                                         }
                                     },
                                     "required": [
                                         "id",
-                                        "kycVerified"
+                                        "kycVerified",
+                                        "kycStatus"
                                     ]
                                 }
                             }
@@ -9450,6 +9634,559 @@
                     },
                     "404": {
                         "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body's Content-Type is not one this route takes.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation. See errors[] for each field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/me/kyc/session": {
+            "post": {
+                "operationId": "startKycSession",
+                "summary": "Start identity verification",
+                "description": "Opens, or resumes, a check with the Firm's KYC provider. The url is the provider's hosted page; it works once.",
+                "tags": [
+                    "KYC"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The provider's hosted page.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "url": {
+                                            "type": "string",
+                                            "format": "uri"
+                                        }
+                                    },
+                                    "required": [
+                                        "url"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "KYC is off, manual, already verified, rejected or being checked.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "The provider could not start a check.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/kyc-webhooks/{provider}": {
+            "post": {
+                "operationId": "receiveKycWebhook",
+                "summary": "Receive a KYC provider webhook",
+                "description": "Called by the KYC provider, not by clients. The adapter verifies the signature; only ids, status and reason codes are kept.",
+                "tags": [
+                    "KYC"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "stripe",
+                                "sumsub",
+                                "veriff",
+                                "didit"
+                            ]
+                        },
+                        "required": true,
+                        "name": "provider",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Event applied, or ignored (stale, unknown or not one KYC acts on).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "enum": [
+                                                true
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "ok"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The provider's signature did not verify.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing exists at this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A request with this Idempotency-Key is still running, or the state does not allow this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request failed validation, or this Idempotency-Key was used for a different request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/kyc/credentials": {
+            "get": {
+                "operationId": "listKycCredentials",
+                "summary": "List KYC provider keys",
+                "description": "Whether each provider's keys are set, with the mode and the last 4 characters of the main key. Never the keys.",
+                "tags": [
+                    "KYC"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Each KYC provider, and whether its keys are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe",
+                                                    "sumsub",
+                                                    "veriff",
+                                                    "didit"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "keyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "keyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "406": {
+                        "description": "Accept rules out JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "The request ran past the server's time limit. Retry with the same Idempotency-Key.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/kyc/credentials/{provider}": {
+            "put": {
+                "operationId": "replaceKycCredentials",
+                "summary": "Set a KYC provider's keys",
+                "description": "Replaces the provider's keys. The body is that provider's key set. Every API process uses them within moments.",
+                "tags": [
+                    "KYC"
+                ],
+                "parameters": [
+                    {
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "stripe",
+                                "sumsub",
+                                "veriff",
+                                "didit"
+                            ]
+                        },
+                        "required": true,
+                        "name": "provider",
+                        "in": "path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "secretKey": {
+                                                "type": "string",
+                                                "pattern": "^(?:sk|rk)_(?:test|live)_[A-Za-z0-9]+$"
+                                            },
+                                            "webhookSecret": {
+                                                "type": "string",
+                                                "pattern": "^whsec_[A-Za-z0-9+/=]+$"
+                                            }
+                                        },
+                                        "required": [
+                                            "secretKey",
+                                            "webhookSecret"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "appToken": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "secretKey": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "webhookSecret": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "levelName": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 128
+                                            }
+                                        },
+                                        "required": [
+                                            "appToken",
+                                            "secretKey",
+                                            "webhookSecret",
+                                            "levelName"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "apiKey": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "sharedSecret": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "baseUrl": {
+                                                "type": "string",
+                                                "format": "uri"
+                                            }
+                                        },
+                                        "required": [
+                                            "apiKey",
+                                            "sharedSecret",
+                                            "baseUrl"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "apiKey": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "webhookSecret": {
+                                                "type": "string",
+                                                "minLength": 8,
+                                                "maxLength": 512
+                                            },
+                                            "workflowId": {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            }
+                                        },
+                                        "required": [
+                                            "apiKey",
+                                            "webhookSecret",
+                                            "workflowId"
+                                        ],
+                                        "additionalProperties": false
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Each KYC provider, and whether its keys are set.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "provider": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "stripe",
+                                                    "sumsub",
+                                                    "veriff",
+                                                    "didit"
+                                                ]
+                                            },
+                                            "set": {
+                                                "type": "boolean"
+                                            },
+                                            "mode": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                    "test",
+                                                    "live",
+                                                    null
+                                                ]
+                                            },
+                                            "keyLast4": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "provider",
+                                            "set",
+                                            "mode",
+                                            "keyLast4"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request was malformed, such as JSON that does not parse.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "You are not signed in, or the API key is missing or wrong.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You do not have permission to do this.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -9606,6 +10343,49 @@
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time"
+                                                    },
+                                                    "kycStatus": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "none",
+                                                            "pending",
+                                                            "requires_input",
+                                                            "verified",
+                                                            "rejected"
+                                                        ]
+                                                    },
+                                                    "kycLastError": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "document_unreadable",
+                                                            "document_expired",
+                                                            "document_unsupported",
+                                                            "selfie_mismatch",
+                                                            "other",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "kycProvider": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [
+                                                            "manual",
+                                                            "stripe",
+                                                            "sumsub",
+                                                            "veriff",
+                                                            "didit",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "kycProviderRef": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "kycDashboardUrl": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "format": "uri"
                                                     }
                                                 },
                                                 "required": [
@@ -9614,7 +10394,12 @@
                                                     "name",
                                                     "role",
                                                     "banned",
-                                                    "createdAt"
+                                                    "createdAt",
+                                                    "kycStatus",
+                                                    "kycLastError",
+                                                    "kycProvider",
+                                                    "kycProviderRef",
+                                                    "kycDashboardUrl"
                                                 ]
                                             }
                                         },
@@ -9756,6 +10541,49 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "kycDashboardUrl": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "uri"
                                         }
                                     },
                                     "required": [
@@ -9764,7 +10592,12 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef",
+                                        "kycDashboardUrl"
                                     ]
                                 }
                             }
@@ -9897,6 +10730,49 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "kycDashboardUrl": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "uri"
                                         }
                                     },
                                     "required": [
@@ -9905,7 +10781,12 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef",
+                                        "kycDashboardUrl"
                                     ]
                                 }
                             }
@@ -10008,6 +10889,49 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "kycDashboardUrl": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "uri"
                                         }
                                     },
                                     "required": [
@@ -10016,7 +10940,12 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef",
+                                        "kycDashboardUrl"
                                     ]
                                 }
                             }
@@ -10139,6 +11068,49 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "kycDashboardUrl": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "uri"
                                         }
                                     },
                                     "required": [
@@ -10147,7 +11119,12 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef",
+                                        "kycDashboardUrl"
                                     ]
                                 }
                             }
@@ -10289,6 +11266,49 @@
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time"
+                                        },
+                                        "kycStatus": {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "pending",
+                                                "requires_input",
+                                                "verified",
+                                                "rejected"
+                                            ]
+                                        },
+                                        "kycLastError": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "document_unreadable",
+                                                "document_expired",
+                                                "document_unsupported",
+                                                "selfie_mismatch",
+                                                "other",
+                                                null
+                                            ]
+                                        },
+                                        "kycProvider": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                                "manual",
+                                                "stripe",
+                                                "sumsub",
+                                                "veriff",
+                                                "didit",
+                                                null
+                                            ]
+                                        },
+                                        "kycProviderRef": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "kycDashboardUrl": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "format": "uri"
                                         }
                                     },
                                     "required": [
@@ -10297,7 +11317,12 @@
                                         "name",
                                         "role",
                                         "banned",
-                                        "createdAt"
+                                        "createdAt",
+                                        "kycStatus",
+                                        "kycLastError",
+                                        "kycProvider",
+                                        "kycProviderRef",
+                                        "kycDashboardUrl"
                                     ]
                                 }
                             }
@@ -10543,7 +11568,8 @@
                                                                 "items": {
                                                                     "type": "string",
                                                                     "enum": [
-                                                                        "write"
+                                                                        "write",
+                                                                        "credentials"
                                                                     ]
                                                                 }
                                                             }
@@ -10741,7 +11767,8 @@
                                                 "items": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "write"
+                                                        "write",
+                                                        "credentials"
                                                     ]
                                                 }
                                             }
@@ -10878,7 +11905,8 @@
                                                     "items": {
                                                         "type": "string",
                                                         "enum": [
-                                                            "write"
+                                                            "write",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 }
@@ -11114,7 +12142,8 @@
                                                     "items": {
                                                         "type": "string",
                                                         "enum": [
-                                                            "write"
+                                                            "write",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 }
@@ -11308,7 +12337,8 @@
                                                 "items": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "write"
+                                                        "write",
+                                                        "credentials"
                                                     ]
                                                 }
                                             }
@@ -11436,7 +12466,8 @@
                                                     "items": {
                                                         "type": "string",
                                                         "enum": [
-                                                            "write"
+                                                            "write",
+                                                            "credentials"
                                                         ]
                                                     }
                                                 }
@@ -17892,7 +18923,7 @@
         },
         {
             "name": "KYC",
-            "description": "KYC: admin sets verified on a User."
+            "description": "KYC: traders verify with the Firm's provider; admins override and set provider keys."
         },
         {
             "name": "Users",

@@ -5,14 +5,24 @@ import {
     permissionsFor,
     roleHasPermission,
 } from "@propfirmcore/access/server";
+import type {
+    KycError,
+    KycProvider,
+    KycStatus,
+} from "@propfirmcore/contracts/kyc";
 import type { Result } from "neverthrow";
 import { err, ok } from "neverthrow";
+import { kycDashboardUrl } from "@/modules/kyc/infrastructure/kyc-dashboard.ts";
 
 export interface UserRow {
     banned: boolean;
     createdAt: Date;
     email: string;
     id: string;
+    kycLastError: KycError | null;
+    kycProvider: string | null;
+    kycProviderRef: string | null;
+    kycStatus: KycStatus;
     name: string;
     role: string;
 }
@@ -27,6 +37,11 @@ export function userOut(row: UserRow) {
         role: row.role,
         banned: row.banned,
         createdAt: row.createdAt.toISOString(),
+        kycStatus: row.kycStatus,
+        kycLastError: row.kycLastError,
+        kycProvider: row.kycProvider as KycProvider | null,
+        kycProviderRef: row.kycProviderRef,
+        kycDashboardUrl: kycDashboardUrl(row.kycProvider, row.kycProviderRef),
     };
 }
 

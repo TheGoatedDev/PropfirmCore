@@ -10,7 +10,7 @@ export const catalog = {
     firm: ["read", "write"],
     broker: ["credentials"],
     checkout: ["credentials"],
-    kyc: ["write"],
+    kyc: ["write", "credentials"],
 } as const;
 
 export type Resource = keyof typeof catalog;

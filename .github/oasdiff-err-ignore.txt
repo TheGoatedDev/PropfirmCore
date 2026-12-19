@@ -20,3 +20,8 @@ GET /roles added the new `refund` enum value to the `data/items/permissions/paym
 POST /roles added the new `refund` enum value to the `permissions/payment/items` response property for the response status `201`
 GET /roles/{id} added the new `refund` enum value to the `permissions/payment/items` response property for the response status `200`
 PUT /roles/{id} added the new `refund` enum value to the `permissions/payment/items` response property for the response status `200`
+GET /auth/me added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `200`
+GET /roles added the new `credentials` enum value to the `data/items/permissions/kyc/items` response property for the response status `200`
+POST /roles added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `201`
+GET /roles/{id} added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `200`
+PUT /roles/{id} added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `200`

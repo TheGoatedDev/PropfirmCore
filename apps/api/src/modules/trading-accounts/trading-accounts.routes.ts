@@ -3,6 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { productListSchema, productToWire } from "@propfirmcore/contracts/firm";
 import { snapshotToWire } from "@propfirmcore/contracts/ingest";
+import type { KycAdminView } from "@propfirmcore/contracts/kyc";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
     fillListSchema,
@@ -45,6 +46,10 @@ function canRead(
         return true;
     }
     return roleHasPermission(who.role, "tradingAccount", "read");
+}
+
+function kycFields(k: KycAdminView | undefined) {
+    return k ? { kycVerified: k.kycStatus === "verified", kyc: k } : {};
 }
 
 function canSeeKyc(role: string) {
@@ -143,7 +148,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 {
                     data: listed.data.map((a) => ({
                         ...wire(a),
-                        kycVerified: kyc.get(a.userId) ?? false,
+                        ...kycFields(kyc.get(a.userId)),
                     })),
                     total: listed.total,
                 },
@@ -248,7 +253,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const kyc = await kycByUserIds(db, [account.userId]);
             return c.json(
-                { ...wire, kycVerified: kyc.get(account.userId) ?? false },
+                { ...wire, ...kycFields(kyc.get(account.userId)) },
                 200
             );
         }

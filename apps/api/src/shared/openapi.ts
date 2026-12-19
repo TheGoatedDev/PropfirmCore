@@ -62,7 +62,8 @@ const tagMeta: Record<string, string> = {
         "Payouts: trader request, admin approve or reject, mark paid.",
     [tags.ingest]:
         "Push fills and equity from a broker or bridge. POST enqueues; GET the account for settled state.",
-    [tags.kyc]: "KYC: admin sets verified on a User.",
+    [tags.kyc]:
+        "KYC: traders verify with the Firm's provider; admins override and set provider keys.",
     [tags.users]: "Users: list, create, ban, and set Role.",
     [tags.roles]:
         "Roles: builtin and custom Permission sets. Staff grant only what they hold.",

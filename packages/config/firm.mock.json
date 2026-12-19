@@ -4,7 +4,7 @@
   "dailyClose": { "tz": "America/New_York", "time": "17:00" },
   "modules": {
     "affiliates": false,
-    "kyc": { "enabled": false, "gate": "payout" },
+    "kyc": { "enabled": false, "gate": "payout", "provider": "manual" },
     "multiBrand": false
   },
   "checkout": { "provider": "manual", "currency": "USD" },

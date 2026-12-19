@@ -12,6 +12,8 @@ import { loadCheckoutSecrets } from "@/modules/checkout/infrastructure/checkout-
 import { stripeSettings } from "@/modules/checkout/infrastructure/stripe-checkout.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, natsPublish } from "@/modules/ingest/index.ts";
+import { loadKycSecrets } from "@/modules/kyc/infrastructure/kyc-credentials.ts";
+import { kycSettings } from "@/modules/kyc/infrastructure/kyc-settings.ts";
 import { createAuth } from "@/shared/auth.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
@@ -42,6 +44,8 @@ await loadBrokerSecrets(db, secrets);
 stripeSettings.returnUrl = env.TRADER_URL;
 stripeSettings.apiUrl = env.STRIPE_API_URL;
 await loadCheckoutSecrets(db);
+kycSettings.traderUrl = env.TRADER_URL;
+await loadKycSecrets(db);
 
 if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
     await bootstrapAdmin(db, auth, {
@@ -61,6 +65,7 @@ const unlistenFirm = await listen("firm_config", () =>
         firmHolder.current = await loadLiveFirm(db);
         await loadBrokerSecrets(db, secrets);
         await loadCheckoutSecrets(db);
+        await loadKycSecrets(db);
     })
 );
 

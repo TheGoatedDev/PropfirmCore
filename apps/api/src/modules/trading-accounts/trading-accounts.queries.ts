@@ -1,4 +1,5 @@
 import { roleHasPermission } from "@propfirmcore/access/server";
+import type { KycAdminView, KycProvider } from "@propfirmcore/contracts/kyc";
 import type {
     TradingAccount,
     TradingAccountStatus,
@@ -14,6 +15,7 @@ import {
 } from "@propfirmcore/db";
 import type { SQL } from "drizzle-orm";
 import { and, asc, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { kycDashboardUrl } from "@/modules/kyc/infrastructure/kyc-dashboard.ts";
 import type { CursorQuery } from "@/shared/pagination.ts";
 import { afterCursor, orderOf, toPage } from "@/shared/pagination.ts";
 
@@ -182,11 +184,29 @@ export async function listSnapshots(
 export async function kycByUserIds(db: Db, userIds: string[]) {
     const ids = [...new Set(userIds)];
     if (ids.length === 0) {
-        return new Map<string, boolean>();
+        return new Map<string, KycAdminView>();
     }
     const rows = await db
-        .select({ id: user.id, kycVerified: user.kycVerified })
+        .select({
+            id: user.id,
+            kycStatus: user.kycStatus,
+            kycLastError: user.kycLastError,
+            kycProvider: user.kycProvider,
+            kycProviderRef: user.kycProviderRef,
+        })
         .from(user)
         .where(inArray(user.id, ids));
-    return new Map(rows.map((r) => [r.id, r.kycVerified]));
+    return new Map(
+        rows.map(({ id, ...k }) => [
+            id,
+            {
+                ...k,
+                kycProvider: k.kycProvider as KycProvider | null,
+                kycDashboardUrl: kycDashboardUrl(
+                    k.kycProvider,
+                    k.kycProviderRef
+                ),
+            },
+        ])
+    );
 }
