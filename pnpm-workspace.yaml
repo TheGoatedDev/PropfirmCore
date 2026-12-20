@@ -16,6 +16,7 @@ catalogMode: strict
 saveExact: true
 catalog:
     "@informalsystems/quint": 0.35.0
+    fast-check: 4.11.0
     "@base-ui/react": 1.7.0
     "@better-auth/api-key": 1.7.29
     "@better-auth/core": 1.7.29

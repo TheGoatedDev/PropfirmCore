@@ -24,6 +24,7 @@ export {
     availablePayout,
     fillsFrozen,
     reservedAmount,
+    withdrawnAmount,
 } from "./payout.ts";
 export type {
     ExistingBreach,

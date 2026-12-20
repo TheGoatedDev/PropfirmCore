@@ -1,7 +1,7 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Payout } from "@propfirmcore/contracts/payouts";
 import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
-import { availablePayout, reservedAmount } from "@propfirmcore/domain";
+import { availablePayout } from "@propfirmcore/domain";
 
 export function productPayout(firm: FirmConfig, productId: string) {
     return firm.products.find((p) => p.id === productId)?.payout;
@@ -41,5 +41,5 @@ export function availableFor(
     if (!spec) {
         return 0;
     }
-    return availablePayout(account, spec.split, reservedAmount(open, exceptId));
+    return availablePayout(account, spec.split, open, exceptId);
 }
