@@ -1,6 +1,7 @@
 import type { Payout, PayoutRail } from "@propfirmcore/contracts/payouts";
 import type { Db, Exec } from "@propfirmcore/db";
 import {
+    payments,
     payoutDestinationCopies,
     payouts,
     tradingAccountFromRow,
@@ -28,14 +29,29 @@ export async function loadAccount(db: Exec, id: string, lock = false) {
     return rows[0] ? tradingAccountFromRow(rows[0]) : null;
 }
 
-export async function lockPayout(db: Exec, id: string) {
+export async function lockPayout(db: Exec, id: string, skipLocked = false) {
     const rows = await db
         .select()
         .from(payouts)
         .where(eq(payouts.id, id))
-        .for("update")
+        .for("update", skipLocked ? { skipLocked: true } : {})
         .limit(1);
     return rows[0];
+}
+
+/** A dispute on the account's payment blocks cash leaving the firm. */
+export async function paymentDisputed(db: Exec, tradingAccountId: string) {
+    const rows = await db
+        .select({ id: payments.id })
+        .from(payments)
+        .where(
+            and(
+                eq(payments.tradingAccountId, tradingAccountId),
+                eq(payments.status, "disputed")
+            )
+        )
+        .limit(1);
+    return rows.length > 0;
 }
 
 export async function loadOpen(db: Exec, tradingAccountId: string) {

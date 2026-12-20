@@ -3,8 +3,9 @@ import { z } from "@hono/zod-openapi";
 import type { Db } from "@propfirmcore/db";
 import { idempotencyKeys } from "@propfirmcore/db";
 import { event } from "@propfirmcore/telemetry";
-import { and, eq, lt, sql } from "drizzle-orm";
-import type { MiddlewareHandler } from "hono";
+import type { SQL } from "drizzle-orm";
+import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import type { Context, MiddlewareHandler } from "hono";
 import type { Auth } from "./auth.ts";
 import { failureResponse } from "./errors.ts";
 
@@ -31,6 +32,55 @@ function keptHeaders(res: Response): Record<string, string> {
         }
     }
     return headers;
+}
+
+// Far past the 30s request timeout, so an older in-flight claim belongs to a dead process.
+const abandonedAfter = sql`now() - interval '5 minutes'`;
+
+/** Claims an abandoned in-flight key; one caller wins. */
+async function takeOver(db: Db, where: SQL | undefined): Promise<boolean> {
+    const rows = await db
+        .update(idempotencyKeys)
+        .set({ createdAt: new Date() })
+        .where(
+            and(
+                where,
+                isNull(idempotencyKeys.status),
+                lt(idempotencyKeys.createdAt, abandonedAfter)
+            )
+        )
+        .returning({ key: idempotencyKeys.key });
+    return rows.length > 0;
+}
+
+/**
+ * The key is already claimed: the stored answer, a 409/422, or null when
+ * this request took over an abandoned claim and should run.
+ */
+async function whenTaken(
+    c: Context,
+    db: Db,
+    where: SQL | undefined,
+    requestHash: string
+): Promise<Response | null> {
+    const [row] = await db.select().from(idempotencyKeys).where(where).limit(1);
+    // Freed (a 5xx) between our insert and this read: the client retries.
+    if (!row) {
+        return failureResponse(c, "idempotency_key_in_use");
+    }
+    if (row.requestHash !== requestHash) {
+        return failureResponse(c, "idempotency_key_reused");
+    }
+    if (row.status === null) {
+        return (await takeOver(db, where))
+            ? null
+            : failureResponse(c, "idempotency_key_in_use");
+    }
+    event.set({ "app.idempotency.replayed": true });
+    return new Response(row.body, {
+        status: row.status,
+        headers: { ...row.headers, "Idempotent-Replayed": "true" },
+    });
 }
 
 /**
@@ -88,25 +138,10 @@ export function idempotency(): MiddlewareHandler<{
         );
 
         if (claimed.length === 0) {
-            const [row] = await deps.db
-                .select()
-                .from(idempotencyKeys)
-                .where(where)
-                .limit(1);
-            if (!row) {
-                return next();
+            const answer = await whenTaken(c, deps.db, where, requestHash);
+            if (answer) {
+                return answer;
             }
-            if (row.requestHash !== requestHash) {
-                return failureResponse(c, "idempotency_key_reused");
-            }
-            if (row.status === null) {
-                return failureResponse(c, "idempotency_key_in_use");
-            }
-            event.set({ "app.idempotency.replayed": true });
-            return new Response(row.body, {
-                status: row.status,
-                headers: { ...row.headers, "Idempotent-Replayed": "true" },
-            });
         }
 
         await next();

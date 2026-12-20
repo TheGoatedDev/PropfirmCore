@@ -144,6 +144,16 @@ async function settleSnapshot(
                 event.set({ "app.ingest.duplicate": true });
                 return ok({ account, closes: [] });
             }
+            // A redelivery can arrive after a newer snapshot; it would roll the book back.
+            const at = new Date(body.ts);
+            if (row.lastSnapshotAt && at < row.lastSnapshotAt) {
+                event.set({
+                    "app.ingest.stale": true,
+                    "app.ingest.stale_by_ms":
+                        row.lastSnapshotAt.getTime() - at.getTime(),
+                });
+                return ok({ account, closes: [] });
+            }
             const product = productOrNull(firm, account.productId);
             if (!product) {
                 return err("unknown_product" as const);
@@ -171,7 +181,10 @@ async function settleSnapshot(
             });
             await tx
                 .update(tradingAccounts)
-                .set(tradingAccountToRow(settled.account))
+                .set({
+                    ...tradingAccountToRow(settled.account),
+                    lastSnapshotAt: at,
+                })
                 .where(eq(tradingAccounts.id, id));
             await persistBreaches(
                 tx,

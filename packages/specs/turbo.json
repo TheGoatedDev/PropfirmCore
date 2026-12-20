@@ -5,14 +5,14 @@
       "inputs": ["*.qnt"]
     },
     "test": {
-      "inputs": ["*.qnt", "package.json"]
+      "inputs": ["*.qnt", "package.json", "scripts/**"]
     },
     "traces": {
-      "inputs": ["*.qnt", "package.json"],
+      "inputs": ["*.qnt", "package.json", "scripts/**"],
       "outputs": ["traces/**"]
     },
     "verify": {
-      "inputs": ["*.qnt", "package.json"]
+      "inputs": ["*.qnt", "package.json", "scripts/**"]
     }
   }
 }

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "14960909f6c1a627ad7856f1ebc9364e14d338251964cbe756c6e769be017436",
+      "hash": "bf35b837c1696f8560128640abf81b112a1d30cc181c2567c047e7335fd93946",
       "sources": [
         "openapi.json"
       ]
@@ -62,8 +62,8 @@
       "output": "c3e6f89d85e9d2a6d3ca00ef1e300f63f3c3da57bda342bf42f255194afe7126"
     },
     "src/gen/clients/approvePayout.ts": {
-      "source": "428ddece69ec8c1e3cec6299342315224e63c11271912e4ecb42a737ea8e4987",
-      "output": "e8be089d51fe804007ceddbfc92c1300d83c6f48fe74c5b90c1b416728da31f2"
+      "source": "11b55ec2e56311210f4c4ed8c389ce87e91157ef8257018a1360e062e312fe96",
+      "output": "1cbce6bb56b93e6f14c76415d2b324fa9e42386f9feddc455bde0dbca35d7f4c"
     },
     "src/gen/clients/banUser.ts": {
       "source": "1f5aa5da612f57b0f231a6806b7eb3078ed58001949407317696badf1f14dc39",
@@ -98,8 +98,8 @@
       "output": "2575d53c473e7ac8dac860acd5621294dcb3e1c64c921ee35171df964cd4484a"
     },
     "src/gen/clients/createPayout.ts": {
-      "source": "0eaeff2a63dc0c400ddba9854e213c01b538238a6d95a7fab1d97ccd78759815",
-      "output": "200795cc1e5d93fa02ec1120587e67b24a982d4d08655089dddc4012a2d88eee"
+      "source": "c2538fede7878c354cda929fe0a494fd07acb795e01739fda52edc1e627eb375",
+      "output": "4c99f99116e6e6643e2e87e19b37099470905949e9cb5530baa8281af1993d1b"
     },
     "src/gen/clients/createPayoutDestination.ts": {
       "source": "1f700045bbefd7237ce322695eb73451548e613abea36767643a72863fed3d85",
@@ -194,8 +194,8 @@
       "output": "f40e8c1e54e2ec147d0fcd4219521fa8b80132bf130f2d9fa7771536bf2c1103"
     },
     "src/gen/clients/getPayout.ts": {
-      "source": "a1312906a0d69f1a6c0209344b219c364454862e7b8e234dcd4bc92be49bf4be",
-      "output": "bba5f65b599c7846881f57bdcb0b36288c15df26c030af84274caa9268fab397"
+      "source": "bc659bf4efd5d1591cfd57084ece254ae48593e7f4efaa5d7106559327d5b693",
+      "output": "7ca0b4292d660cebc29e8ad805c916953fd494153b7a08f8cd69db19ba9a56dc"
     },
     "src/gen/clients/getReferralCode.ts": {
       "source": "f1645d3e69341ea552857f8fafe33d13cbf690aee9672381049a5bd093b90343",
@@ -274,8 +274,8 @@
       "output": "805ac57db7d2fc9bdf1fd228da63d799daa54f1d5fb632d1365e7f468290bb25"
     },
     "src/gen/clients/listPayouts.ts": {
-      "source": "9e29cc93bfe3342806a92a4657f2fa7ce4a16bf915154d801efb2b5d7dcb96c7",
-      "output": "de0eb6c1354dae802f16fe137c010eee88cca6a5aa75d812f2e7d9a2b1cedb31"
+      "source": "c1ae586dd7f76d8942061f22a4074868e7416695c52006ce84a2894edfbcc7aa",
+      "output": "360f829b132e66e096bc0e53b7f87fd31914a7a76ae134287e6af35b2e548199"
     },
     "src/gen/clients/listProducts.ts": {
       "source": "9bea97f127aff0a807b69e258490f5cc2af29f548e317dd3789eff02deab61f9",
@@ -294,8 +294,8 @@
       "output": "c1155cf942cf5efda971a5e39f0023720b013751af065a5d99e938a299b0d087"
     },
     "src/gen/clients/listTradingAccountPayouts.ts": {
-      "source": "3bb8974bc6b4ca083f739dfca4c7f9a8d942f7165bd70114f6b002d95395c964",
-      "output": "49ecfec414d70762e2e5c926467a93f990e63f1bed2f91e85c68345057116253"
+      "source": "209d27872431c84bb40b9ac124749a40974a1b9c00d626652f7387af949f47a1",
+      "output": "fa04cda2b3608696bd2cd651d1a781ffe2030a41b47fce83ca23bb325d814d8a"
     },
     "src/gen/clients/listTradingAccountSnapshots.ts": {
       "source": "cdd5b19dbfe5bdd8c4b8d90c1dae98f329f9110cf83832bc2f4e90a311edd32a",
@@ -326,8 +326,8 @@
       "output": "4bd10f2be94ef0c2a584c11d1dfd6ea1ddc84e2ed6ea09bc17b97a6c27dc77a1"
     },
     "src/gen/clients/payPayout.ts": {
-      "source": "8b915a06d28c66219a18d1b83dd41fa430e46d4285c11cf5fa3b2a4104441fb5",
-      "output": "36299990eb441e7f8cc3144cda0db74a2a4d8c357f1bbc8d242871a8e3e31a59"
+      "source": "c104ee0ff75c927a3beb7bd17e275843ea74f0ff5d58f9b80d13b32cb46fe1e7",
+      "output": "d1421b43028a22cdf12e39a6f10eb185f7285fd6e39e7f61db9897683f3ac7b1"
     },
     "src/gen/clients/quotePayoutDestination.ts": {
       "source": "11991c18de1ff3b04a1696c958b21eb88d9bc3a908c5117bedb1dbac488004a3",
@@ -358,8 +358,8 @@
       "output": "15508b9f9d84747c649adad63aa6f16e12c981daaf27d3b2431f531c6da0aec8"
     },
     "src/gen/clients/rejectPayout.ts": {
-      "source": "594a772eefc569648433e460f2fc49f622473daba3ade94417a5144c6effbf9d",
-      "output": "87aef605b56edede337e376b950014d318f3e60c9d2540529367424dd4ede3c2"
+      "source": "decadb76dcd5b5d05570974b64f634e255397f89ff8d16c19790c577b27322d6",
+      "output": "25fece59aa1d65150d661ddd2d71960ce570deb735e0d321ff87a2b1e5b3787d"
     },
     "src/gen/clients/replaceBridgeKey.ts": {
       "source": "f99d0f9a751466a63204b91b94e7b0cd5edb49bd4eaee2524b9a1eacc910ba2e",
@@ -494,8 +494,8 @@
       "output": "a10307a127f63f447c6ac93f4885cf7ce8fd3947779955b93c766fe168cb2d2f"
     },
     "src/gen/hooks/useApprovePayout.ts": {
-      "source": "c3440e06bca60b2000477e69c1936e76cca4bb3d337bb6181ca490a8811541e6",
-      "output": "d59d8ee206bb4b411d3a1352bb30b3ddf9deb4035d840d925725be031a028ba7"
+      "source": "4af366161909dce0a7ac051774f6309d2af016b8f6ef1a087a1859b558999de9",
+      "output": "d4acb970eef0c5aafd6907f56f394486c13b82e49dd499e29f58c987306f6dcf"
     },
     "src/gen/hooks/useBanUser.ts": {
       "source": "79ebd9d247d36f7f7611c6d722834f9a08d6df92fba97abf1900ab24f311d8cf",
@@ -530,8 +530,8 @@
       "output": "9f2cc6aa40e17e975dfc5004d864718578d875221fe0acf0c931641bfb28cbcf"
     },
     "src/gen/hooks/useCreatePayout.ts": {
-      "source": "e7beb8ced6117be8ceff4306a2e63f9686cfc91cccca70b2485bc4209b40ad64",
-      "output": "88cef9d05fbf9eac73209d4f4eebbeb466f83ee251631b61cb2dd57cf8b7054a"
+      "source": "2017bc93471746a628fca5cb02c23f2e1b20f87b5265ed83b8b59f64ff669794",
+      "output": "fc17a44c4b6b817294c34f2d814af5898129e5aeb0be486971908e41f72956b5"
     },
     "src/gen/hooks/useCreatePayoutDestination.ts": {
       "source": "a15b2a6d92267b406d931d0b845f935217e5ace7a96b658a6019e2ddb68be7ab",
@@ -626,8 +626,8 @@
       "output": "df7db960be35b1d0d447ea99f66311d4f04c178aa87ba5fa04059caae2285eee"
     },
     "src/gen/hooks/useGetPayout.ts": {
-      "source": "4006ac0ff1fe63c3467f81ed68c2786af29675fe48159823ca6340696cd363ae",
-      "output": "2260ca1aff314f3a0060187bb2332dcb453effb2a047d4104d0b88e7bce96190"
+      "source": "0476aeced7fa3a64876d0ca149945f64b1d6109739416913c6d0be036c98cfb3",
+      "output": "ce18347238a6988fe128a501692f395e1e3d820ac2273e8e811b4e033519a1bd"
     },
     "src/gen/hooks/useGetReferralCode.ts": {
       "source": "b524d01cad85d1c1721d8dd5617a37b0ab0137184cbd768ea929d62bd5712f0b",
@@ -702,8 +702,8 @@
       "output": "636ee8d931fda08b6b40395c1a82ccbf2b8998f83aa8edb17797ae720cd53773"
     },
     "src/gen/hooks/useListPayouts.ts": {
-      "source": "999606e520383ef6806447d59e620c40781546765f90165c3478e743ea49617f",
-      "output": "70eba48f5c07d295e5839d26ee1f76341ef8e1c79f78318a9859d4de7549315d"
+      "source": "fb572c8f88781ef65cf19d14b31a116da80696a13e7dd522856543267ee8582e",
+      "output": "998ec36c2440d3f4798209c46ddc4e133a27ed1736975fd71c2703d31345b749"
     },
     "src/gen/hooks/useListProducts.ts": {
       "source": "e71743dca1882ef0fbeb06b88809b5d4301ed3f6944664d1e44e6739188165cd",
@@ -722,8 +722,8 @@
       "output": "7aae6a5617c95e20f4d325d939b5ac59e2a264749a46848ea20d2f5a3dea8b31"
     },
     "src/gen/hooks/useListTradingAccountPayouts.ts": {
-      "source": "9267560afbe1febbb8a0a37451bf8a2feeda9efa8a1e90388230e9c4e1d0cbd3",
-      "output": "b44b30aa167196b64202400c1292d782c48c02781f23e2b0f37e8bbac503b240"
+      "source": "04a255d5c9f9a989f5172436781f09421990daadea17b3a477c4a1a496a06c67",
+      "output": "afd15aea55b487a63e63b054ee0217e892a57a844b3998f722bfab4e3950167c"
     },
     "src/gen/hooks/useListTradingAccountSnapshots.ts": {
       "source": "f669a63428c0bb66b57e6994cd2c2edca54400bc90e14fdd24c3db8ab816fbd0",
@@ -754,8 +754,8 @@
       "output": "095747020e706b2a8805e0b864cf3bce584b8e85bee4bcf850b27feada04f00a"
     },
     "src/gen/hooks/usePayPayout.ts": {
-      "source": "ce5a36ba1e33076a099a941f2b748a3a8d9e77293b2e890138e4fdc9f3cf68b1",
-      "output": "470dc56e8a82862ca596984f53e1555c699c956beb0e2039d6cba778ea364ba7"
+      "source": "243af242baf9b7dd6941b19da138cd6bab7c1be978c67f2883c343842081377e",
+      "output": "d42651cc4a53b034a8a5bbb955a4c0832c675e156ad036728e6c42bba04e12a5"
     },
     "src/gen/hooks/useQuotePayoutDestination.ts": {
       "source": "82a9e367c1fe337c590baf3d5ae78ec6fc4fa282efdb40200d40ef9024ad3cfc",
@@ -786,8 +786,8 @@
       "output": "c9b6baef4b39a00b6b14f489fff242868706773a99932d5c6256a002975bca20"
     },
     "src/gen/hooks/useRejectPayout.ts": {
-      "source": "ac5a61718e33a2b233b966066bf9233cd3f06af585dd465018c7eae9e50f12f8",
-      "output": "efdfcf2af33180e592f6b458019001e096c797de3e1f2c8d6b13aa87058d63bb"
+      "source": "fd902b67bcf57d1146838fcb18683abb2b0e13083692465333d00fa5d7257e4a",
+      "output": "10d35e90c7431cd671e8b471f8e1df32f47a6c69b9b8052cf5dc6679878fd9a7"
     },
     "src/gen/hooks/useReplaceBridgeKey.ts": {
       "source": "b20057b53efcb61352ac5ac3a08aa7303361df8a694f4867a1d9e2b65de5f875",

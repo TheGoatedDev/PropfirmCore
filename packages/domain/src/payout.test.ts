@@ -33,18 +33,37 @@ const account: TradingAccount = {
 };
 
 describe("availablePayout", () => {
-    it("is profit times split minus reserved", () => {
-        expect(availablePayout(account, 0.8, 0)).toBe(2400);
-        expect(availablePayout(account, 0.8, 400)).toBe(2000);
+    it("is profit times split minus pending", () => {
+        expect(availablePayout(account, 0.8, [])).toBe(2400);
+        expect(
+            availablePayout(account, 0.8, [
+                { id: "1", status: "pending", amount: 400 },
+            ])
+        ).toBe(2000);
+    });
+
+    it("adds withdrawn payouts back before taking the split", () => {
+        // 3000 profit, 2400 already withdrawn: nothing left for the trader.
+        const after = { ...account, equity: 50_600 };
+        const paid = [{ id: "1", status: "paid" as const, amount: 2400 }];
+        expect(availablePayout(after, 0.8, paid)).toBe(0);
+    });
+
+    it("counts a sending payout as withdrawn, like approved and paid", () => {
+        const after = { ...account, equity: 50_600 };
+        const sending = [{ id: "1", status: "sending" as const, amount: 2400 }];
+        expect(availablePayout(after, 0.8, sending)).toBe(0);
     });
 
     it("floors at zero", () => {
-        expect(availablePayout({ ...account, equity: 49_000 }, 0.8, 0)).toBe(0);
+        expect(availablePayout({ ...account, equity: 49_000 }, 0.8, [])).toBe(
+            0
+        );
     });
 });
 
 describe("reservedAmount", () => {
-    it("sums pending and approved", () => {
+    it("sums pending only", () => {
         expect(
             reservedAmount([
                 {
@@ -68,7 +87,7 @@ describe("reservedAmount", () => {
                     amount: 999,
                 },
             ])
-        ).toBe(150);
+        ).toBe(100);
     });
 
     it("can skip one id", () => {

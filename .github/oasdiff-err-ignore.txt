@@ -41,3 +41,10 @@ GET /roles/{id} added the new `credentials` enum value to the `permissions/payou
 PUT /roles/{id} added the new `credentials` enum value to the `permissions/payout/items` response property for the response status `200`
 GET /trading-accounts/{id}/payouts added the new `sending` enum value to the `data/items/status` response property for the response status `200`
 POST /trading-accounts/{id}/payouts added the new `sending` enum value to the `status` response property for the response status `201`
+GET /payouts added the new `withdrawing` enum value to the `data/items/status` response property for the response status `200`
+GET /payouts/{id} added the new `withdrawing` enum value to the `status` response property for the response status `200`
+POST /payouts/{id}/approve added the new `withdrawing` enum value to the `status` response property for the response status `200`
+POST /payouts/{id}/pay added the new `withdrawing` enum value to the `status` response property for the response status `200`
+POST /payouts/{id}/reject added the new `withdrawing` enum value to the `status` response property for the response status `200`
+GET /trading-accounts/{id}/payouts added the new `withdrawing` enum value to the `data/items/status` response property for the response status `200`
+POST /trading-accounts/{id}/payouts added the new `withdrawing` enum value to the `status` response property for the response status `201`

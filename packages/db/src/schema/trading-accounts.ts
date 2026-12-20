@@ -56,6 +56,8 @@ export const tradingAccounts = pgTable("trading_accounts", {
     brokerId: text("broker_id").notNull(),
     brokerLogin: text("broker_login").notNull(),
     brokerPassword: text("broker_password").notNull(),
+    // Newest settled snapshot; an older redelivery is dropped. Not on the wire.
+    lastSnapshotAt: timestamp("last_snapshot_at", { withTimezone: true }),
 });
 
 export const snapshots = pgTable("snapshots", {
@@ -135,7 +137,10 @@ export const pendingCloses = pgTable(
 );
 
 // biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
-true satisfies Same<typeof tradingAccounts.$inferSelect, TradingAccount>;
+true satisfies Same<
+    typeof tradingAccounts.$inferSelect,
+    TradingAccount & { lastSnapshotAt: Date | null }
+>;
 // biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract
 true satisfies Same<
     typeof fills.$inferSelect,

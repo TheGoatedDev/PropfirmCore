@@ -59,6 +59,9 @@ export interface EventFields {
     "app.ingest.duplicate": boolean;
     "app.ingest.fill_count": number;
     "app.ingest.kind": "snapshot" | "fills";
+    "app.ingest.stale": boolean;
+    /** How far a dropped snapshot is behind the last one settled: broker clock skew. */
+    "app.ingest.stale_by_ms": number;
     /** Since the first enqueue; the same on every redelivery. */
     "app.job.age_ms": number;
     "app.job.attempt": number;
@@ -70,7 +73,7 @@ export interface EventFields {
     /** Enqueue to the start of the first run; set on attempt 1 only. */
     "app.job.queue_delay_ms": number;
     "app.job.will_retry": boolean;
-    /** stale_ref | unknown_user | final_state | older_than_start */
+    /** stale_ref | unknown_user | final_state | older_than_start | older_than_last */
     "app.kyc.event_ignored": string;
     "app.kyc.event_type": string;
     "app.kyc.provider": string;
@@ -102,6 +105,8 @@ export interface EventFields {
     "app.payout.reason": string;
     "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
+    /** Payouts still `withdrawing` after a sweep run. */
+    "app.payout.stuck": number;
     "app.payout.target_currency": string;
     "app.payout.tx_hash": string;
     "app.posthog.distinct_id": string;

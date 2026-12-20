@@ -7,6 +7,7 @@ import {
     CircleDot,
     Clock,
     Flag,
+    Loader,
     Mail,
     Send,
     ShieldAlert,
@@ -31,6 +32,7 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     failed: { tone: "destructive", icon: X },
     // Payout and payment
     pending: { tone: "warning", icon: Clock },
+    withdrawing: { tone: "warning", icon: Loader },
     approved: { tone: "info", icon: Check },
     rejected: { tone: "destructive", icon: X },
     paid: { tone: "success", icon: Banknote },

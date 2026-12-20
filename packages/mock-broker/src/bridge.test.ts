@@ -90,6 +90,17 @@ describe("handleBridge", () => {
         expect(m.get("a1")?.account.equity).toBe(50_600);
     });
 
+    it("a repeated webhook-id moves money once", () => {
+        const m = books();
+        const { raw, headers } = signed({
+            type: "account.withdrawn",
+            data: { accountId: "a1", amount: 240_000, currency: "USD" },
+        });
+        expect(handleBridge(m, "secret", headers, raw).status).toBe(204);
+        expect(handleBridge(m, "secret", headers, raw).status).toBe(204);
+        expect(m.get("a1")?.account.equity).toBe(50_600);
+    });
+
     it("200 provision creates book", () => {
         const m = new Map();
         const { raw, headers } = signed({

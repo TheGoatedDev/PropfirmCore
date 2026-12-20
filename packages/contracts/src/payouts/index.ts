@@ -7,6 +7,8 @@ import {
 
 export const payoutStatuses = [
     "pending",
+    // Approved, money move sent to the broker but not yet committed.
+    "withdrawing",
     "approved",
     "sending",
     "rejected",
