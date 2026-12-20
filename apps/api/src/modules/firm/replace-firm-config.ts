@@ -1,4 +1,5 @@
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { PayoutRail } from "@propfirmcore/contracts/payouts";
 import type { Db } from "@propfirmcore/db";
 import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
@@ -7,6 +8,7 @@ import {
     needsCredentials,
 } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
 import { hasKycCredentials } from "@/modules/kyc/infrastructure/kyc-credentials.ts";
+import { hasRailCredentials } from "@/modules/payouts/infrastructure/rail-credentials.ts";
 import {
     loadFirm,
     missingInUse,
@@ -18,6 +20,7 @@ import {
 export type ReplaceFirmError =
     | "firm_id_immutable"
     | "checkout_credentials_missing"
+    | "rail_credentials_missing"
     | "kyc_credentials_missing"
     | {
           code: "unknown_id" | "in_use";
@@ -60,6 +63,16 @@ async function replace(
         !(await hasCheckoutCredentials(db, provider))
     ) {
         return err("checkout_credentials_missing");
+    }
+    const before = [current.payout.rails?.bank, current.payout.rails?.crypto];
+    const added = [body.payout.rails?.bank, body.payout.rails?.crypto].filter(
+        (rail): rail is PayoutRail => !!rail && !before.includes(rail)
+    );
+    const ready = await Promise.all(
+        added.map((rail) => hasRailCredentials(db, rail))
+    );
+    if (ready.includes(false)) {
+        return err("rail_credentials_missing");
     }
     const kycProvider = body.modules.kyc.provider;
     if (

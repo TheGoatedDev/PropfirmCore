@@ -8,8 +8,11 @@ import { startNodeSdk } from "@opentelemetry/sdk-node";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace";
 import { drainAll, RollupSpanProcessor } from "@propfirmcore/telemetry";
 
-// ESM imports (pino) only get patched through this loader hook.
-register("@opentelemetry/instrumentation/hook.mjs", import.meta.url);
+// ESM imports (pino) only get patched through this loader hook. It cannot
+// parse JSX (packages/emails templates), and nothing there needs patching.
+register("@opentelemetry/instrumentation/hook.mjs", import.meta.url, {
+    data: { exclude: [/\.tsx$/u] },
+});
 
 // Wide events need room: the SDK drops attributes after 128 by default.
 process.env.OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT ??= "512";

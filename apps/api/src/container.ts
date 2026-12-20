@@ -18,6 +18,9 @@ import { statsModule } from "@/modules/stats/index.ts";
 import { tradingAccountsModule } from "@/modules/trading-accounts/index.ts";
 import { usersModule } from "@/modules/users/index.ts";
 import type { Auth } from "@/shared/auth.ts";
+import type { DataKey } from "@/shared/data-key.ts";
+import type { Mailer } from "@/shared/mailer.ts";
+import { disabledMailer } from "@/shared/mailer.ts";
 import { defaultProblemBase } from "@/shared/problem.ts";
 
 /** The live Firm config. Replaced on PUT /firm and on `firm_config` NOTIFY. */
@@ -34,12 +37,15 @@ export interface Infra {
     bridgeOf: BridgeOf;
     /** Our own web origins: the only ones allowed, with credentials. */
     corsOrigins: string[];
+    /** Encrypts data at rest; null when DATA_ENCRYPTION_KEY is not set. */
+    dataKey: DataKey | null;
     db: Db;
     /** The Firm config as one request or job saw it when it started. */
     firm: FirmConfig;
     firmHolder: FirmHolder;
     /** The request's host, normalized; null outside a request. */
     host: string | null;
+    mailer: Mailer;
     /** Problem `type` URIs are <problemBaseUrl>/problems/<code>. */
     problemBaseUrl: string;
     publish: IngestPublish;
@@ -48,6 +54,8 @@ export interface Infra {
     secrets: BrokerSecrets;
     /** A response that does not match its schema becomes a 500 (not in production). */
     strictResponses: boolean;
+    /** Trader web origin, for links in emails. */
+    traderUrl: string;
     /** Read X-Forwarded-Host: only behind our own proxy (Caddy). */
     trustProxy: boolean;
 }
@@ -101,6 +109,9 @@ export function createAppContainer(): AppContainer {
         corsOrigins: asValue<string[]>([]),
         problemBaseUrl: asValue(defaultProblemBase),
         strictResponses: asValue(true),
+        dataKey: asValue<DataKey | null>(null),
+        mailer: asValue(disabledMailer),
+        traderUrl: asValue("http://localhost:5173"),
         // Above a bridge call's worst case: 3 attempts of 5 s plus backoff.
         requestTimeoutMs: asValue(30_000),
         ...modules,

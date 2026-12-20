@@ -16,6 +16,9 @@ x-api-env: &api-env
     FIRM_CONFIG_PATH: ${FIRM_CONFIG_PATH:-/app/packages/config/firm.example.json}
     OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     DEMO_RESET: ${DEMO_RESET:-}
+    SMTP_URL: ${SMTP_URL:-}
+    MAIL_FROM: ${MAIL_FROM:-}
+    DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-}
 
 services:
     caddy:

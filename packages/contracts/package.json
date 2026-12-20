@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@noble/hashes": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

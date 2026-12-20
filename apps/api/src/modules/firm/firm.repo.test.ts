@@ -114,24 +114,40 @@ describe("unknownIds", () => {
     });
 });
 
+const railed = {
+    ...cfg,
+    payout: {
+        ...cfg.payout,
+        rails: { bank: "webhook" as const, crypto: "usdc" as const },
+        webhookUrl: "https://payer.example.com/payouts",
+        chain: "base" as const,
+        destinationHoldHours: 48,
+    },
+};
+
 describe("assembleFirm", () => {
-    it("roundtrips example seed", () => {
+    it.each([
+        ["example seed", cfg],
+        ["payout rails", railed],
+    ])("roundtrips %s", (_, seed) => {
+        const { onUncoverable, ...payoutSettings } = seed.payout;
         const assembled = assembleFirm({
             firm: {
-                id: cfg.id,
-                name: cfg.name,
-                dailyCloseTz: cfg.dailyClose.tz,
-                dailyCloseTime: cfg.dailyClose.time,
-                modulesAffiliates: cfg.modules.affiliates,
-                modulesKyc: cfg.modules.kyc.enabled,
-                modulesKycGate: cfg.modules.kyc.gate,
-                modulesKycProvider: cfg.modules.kyc.provider,
-                checkoutProvider: cfg.checkout.provider,
-                checkoutCurrency: cfg.checkout.currency,
-                payoutOnUncoverable: cfg.payout.onUncoverable,
-                affiliatesRate: cfg.affiliates.rate,
-                affiliatesCookieDays: cfg.affiliates.cookieDays,
-                affiliatesWindowMonths: cfg.affiliates.windowMonths,
+                id: seed.id,
+                name: seed.name,
+                dailyCloseTz: seed.dailyClose.tz,
+                dailyCloseTime: seed.dailyClose.time,
+                modulesAffiliates: seed.modules.affiliates,
+                modulesKyc: seed.modules.kyc.enabled,
+                modulesKycGate: seed.modules.kyc.gate,
+                modulesKycProvider: seed.modules.kyc.provider,
+                checkoutProvider: seed.checkout.provider,
+                checkoutCurrency: seed.checkout.currency,
+                payoutOnUncoverable: onUncoverable,
+                payoutSettings,
+                affiliatesRate: seed.affiliates.rate,
+                affiliatesCookieDays: seed.affiliates.cookieDays,
+                affiliatesWindowMonths: seed.affiliates.windowMonths,
             },
             // Out of order on purpose: position decides, not row order.
             brands: [
@@ -143,7 +159,7 @@ describe("assembleFirm", () => {
                     listed: true,
                     brand: { color: "#e11d48" },
                 },
-                ...cfg.brands.map(({ id, name, hosts, listed, ...brand }) => ({
+                ...seed.brands.map(({ id, name, hosts, listed, ...brand }) => ({
                     id,
                     position: 0,
                     name,
@@ -152,7 +168,7 @@ describe("assembleFirm", () => {
                     brand,
                 })),
             ],
-            brokers: cfg.brokers.map((b, position) => ({
+            brokers: seed.brokers.map((b, position) => ({
                 id: b.id,
                 name: b.name,
                 position,
@@ -164,7 +180,7 @@ describe("assembleFirm", () => {
                 bridgeFailureCount: 0,
                 bridgeDisabledAt: null,
             })),
-            products: cfg.products.map((p, position) => ({
+            products: seed.products.map((p, position) => ({
                 id: p.id,
                 name: p.name,
                 position,
@@ -174,14 +190,14 @@ describe("assembleFirm", () => {
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
                 affiliateRate: p.affiliate?.rate ?? null,
             })),
-            productBrokers: cfg.products.flatMap((p) =>
+            productBrokers: seed.products.flatMap((p) =>
                 p.brokers.map((brokerId, position) => ({
                     productId: p.id,
                     brokerId,
                     position,
                 }))
             ),
-            phases: cfg.products.flatMap((p) =>
+            phases: seed.products.flatMap((p) =>
                 p.phases.map((ph, idx) => ({
                     productId: p.id,
                     idx,
@@ -201,9 +217,9 @@ describe("assembleFirm", () => {
             ),
         });
         expect(assembled).toEqual({
-            ...cfg,
+            ...seed,
             brands: [
-                ...cfg.brands,
+                ...seed.brands,
                 {
                     id: "beta",
                     name: "Beta",

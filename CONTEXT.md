@@ -221,7 +221,7 @@ _Avoid_: Invoice, charge, order
 ### Money out
 
 **Payout**:
-Money out. An obligation to send the trader their share of funded sim profit. Cash still leaves the firm by hand.
+Money out. An obligation to send the trader their share of funded sim profit. Cash leaves the firm by hand, or through a Rail.
 _Avoid_: Withdrawal, profit split, disbursement
 
 **Payout split**:
@@ -240,13 +240,25 @@ Trader requested a payout. Nothing deducted yet. The amount is reserved against 
 **Approved**:
 Admin accepted the request. The bridge has withdrawn the amount from the trading account. Cash has not been sent.
 
+**Sending**:
+Pay handed the current attempt to a Rail. Waiting for the rail to report sent or failed. Cannot be rejected. Failed goes back to approved; Pay again starts the next attempt.
+_Avoid_: Processing, in flight
+
 **Rejected**:
 Admin or policy denied the request. If it was already approved, the bridge deposits the amount back.
 _Avoid_: Canceled, declined
 
 **Paid**:
-Admin marked the cash as sent outside the system. No sim change.
+Cash sent: an admin marked it sent by hand, or the Rail confirmed the current attempt. No sim change.
 _Avoid_: Settled, completed
+
+**Destination**:
+Where a trader's cash goes: a bank account (IBAN, ACH, UK sort code) or a USDC wallet. Stored encrypted. Confirmed by email, then usable after a hold. A payout copies its destination at request time; later edits do not change it.
+_Avoid_: Payment method, beneficiary
+
+**Rail**:
+What sends cash for one destination kind, set in `payout.rails`: `webhook` (the firm's own payer service, signed) `wise` (bank only, from the firm's Wise balance), or `usdc` (crypto only, from the firm's Circle wallet). A kind with no rail is paid by hand from the CSV export. Each Pay is one attempt, keyed `<payoutId>:<attempt>`. Rules in ADR 0032.
+_Avoid_: Payment provider, gateway
 
 **Available**:
 `(equity - startBalance) * split - sum(pending + approved)`.

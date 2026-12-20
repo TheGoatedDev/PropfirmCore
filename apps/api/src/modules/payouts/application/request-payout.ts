@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Payout } from "@propfirmcore/contracts/payouts";
 import type { Db, Tx } from "@propfirmcore/db";
-import { payments, payouts } from "@propfirmcore/db";
+import { payments, payoutDestinationCopies, payouts } from "@propfirmcore/db";
 import { onFundedPhase } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
 import { and, eq } from "drizzle-orm";
@@ -18,17 +18,25 @@ import {
     availableFor,
     productPayout,
 } from "@/modules/payouts/domain/payout-rules.ts";
+import { getOwnDestination } from "@/modules/payouts/infrastructure/destinations.repo.ts";
 import {
     loadAccount,
     loadOpen,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
+
+export interface RequestPayoutInput {
+    amount: number;
+    destinationId?: string;
+    tradingAccountId: string;
+    userId: string;
+}
 
 /** Request inside the transaction that holds the account row lock. */
 async function requestIn(
     tx: Tx,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    input: { userId: string; tradingAccountId: string; amount: number }
+    input: RequestPayoutInput
 ): Promise<Result<PayoutDone, PayoutError>> {
     const account = await loadAccount(tx, input.tradingAccountId, true);
     if (!account) {
@@ -70,6 +78,22 @@ async function requestIn(
     if (input.amount > available) {
         return err("amount_too_high" as const);
     }
+    const destination = input.destinationId
+        ? await getOwnDestination(tx, input.userId, input.destinationId)
+        : undefined;
+    if (input.destinationId) {
+        event.set({ "app.payout_destination.id": input.destinationId });
+        const now = new Date();
+        if (
+            !(
+                destination?.confirmedAt &&
+                destination.usableAt &&
+                destination.usableAt <= now
+            )
+        ) {
+            return err("destination_not_usable" as const);
+        }
+    }
     if (spec.mode === "freezeUntilApproved") {
         const bridge = bridgeOf(account.brokerId);
         if (!bridge) {
@@ -91,8 +115,26 @@ async function requestIn(
         status: "pending",
         reason: null,
         createdAt: new Date(),
+        rail: null,
+        providerRef: null,
+        attempt: 0,
+        sendingSince: null,
+        needsAttention: false,
     };
     await tx.insert(payouts).values(payout);
+    if (destination) {
+        await tx.insert(payoutDestinationCopies).values({
+            payoutId: payout.id,
+            destinationId: destination.id,
+            kind: destination.kind,
+            format: destination.format,
+            holderName: destination.holderName,
+            label: destination.label,
+            details: destination.details,
+            providerRef: destination.providerRef,
+        });
+        event.set({ "app.payout_destination.kind": destination.kind });
+    }
     event.set({
         "app.payout.id": payout.id,
         "app.trading_account.id": payout.tradingAccountId,
@@ -105,7 +147,7 @@ export function requestPayout(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    input: { userId: string; tradingAccountId: string; amount: number }
+    input: RequestPayoutInput
 ): ResultAsync<PayoutDone, PayoutError> {
     return new ResultAsync(
         db.transaction((tx) => requestIn(tx, firm, bridgeOf, input))

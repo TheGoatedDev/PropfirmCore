@@ -1,4 +1,9 @@
-import { expect, it as test } from "vitest";
+import { createDb, payoutDestinations } from "@propfirmcore/db";
+import { eq } from "drizzle-orm";
+import { afterAll, expect, inject, it as test } from "vitest";
+
+const { db, pool } = createDb(inject("databaseUrl"));
+afterAll(() => pool.end());
 
 const base = `http://localhost:${process.env.TEST_API_PORT ?? 3000}/v1`;
 const ingest = { Authorization: "Bearer dev" };
@@ -145,9 +150,38 @@ test("approve debit then net snapshot stays active", async () => {
         .poll(async () => (await account(id)).equity, { timeout: 10_000 })
         .toBe(5_300_000);
 
+    const added = await post(
+        "/payout-destinations",
+        {
+            kind: "bank",
+            format: "iban",
+            holderName: "Ann Lee",
+            currency: "EUR",
+            iban: "DE89370400440532013000",
+        },
+        { cookie: trader.cookie }
+    );
+    expect(added.status).toBe(201);
+    const dest = (await added.json()) as { id: string };
+    const unconfirmed = await post(
+        `/trading-accounts/${id}/payouts`,
+        { amount: 240_000, destinationId: dest.id },
+        { cookie: trader.cookie }
+    );
+    expect(unconfirmed.status).toBe(409);
+    expect((await unconfirmed.json()).code).toBe("destination_not_usable");
+    // Skip the email and the 24h hold: confirmed a minute ago, usable now.
+    await db
+        .update(payoutDestinations)
+        .set({
+            confirmedAt: new Date(),
+            usableAt: new Date(Date.now() - 60_000),
+        })
+        .where(eq(payoutDestinations.id, dest.id));
+
     const req = await post(
         `/trading-accounts/${id}/payouts`,
-        { amount: 240_000 },
+        { amount: 240_000, destinationId: dest.id },
         { cookie: trader.cookie }
     );
     expect(req.status).toBe(201);
@@ -155,7 +189,21 @@ test("approve debit then net snapshot stays active", async () => {
         id: string;
         amount: number;
         currency: string;
+        destination: { label: string; holderName: string } | null;
+        traderName: string;
     };
+    expect(payout.destination).toEqual({
+        kind: "bank",
+        label: "IBAN •• 3000",
+        holderName: "Ann Lee",
+    });
+    expect(payout.traderName).toBe("Trader");
+    // Removing the destination later does not touch the payout's copy.
+    const removed = await fetch(`${base}/payout-destinations/${dest.id}`, {
+        method: "DELETE",
+        headers: { ...origin, cookie: trader.cookie },
+    });
+    expect(removed.status).toBe(204);
     // Money on the wire is integer minor units with an ISO 4217 code.
     expect(payout.amount).toBe(240_000);
     expect(payout.currency).toBe("USD");
@@ -168,6 +216,29 @@ test("approve debit then net snapshot stays active", async () => {
     expect(book.equity).toBe(5_060_000);
     expect(book.dailyStartEquity).toBe(5_060_000);
     expect(book.status).toBe("active");
+
+    const exported = await fetch(`${base}/payouts/export`, {
+        headers: { cookie: admin.cookie, accept: "text/csv" },
+    });
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get("content-type")).toContain("text/csv");
+    expect(await exported.text()).toContain(
+        `${payout.id},Trader,${email},${id},2400.00,USD,`
+    );
+    const csvLine = (
+        await (
+            await fetch(`${base}/payouts/export`, {
+                headers: { cookie: admin.cookie },
+            })
+        ).text()
+    )
+        .split("\r\n")
+        .find((l) => l.startsWith(payout.id));
+    expect(csvLine).toContain(",iban,Ann Lee,DE89370400440532013000,,,,,EUR,");
+    const traderExport = await fetch(`${base}/payouts/export`, {
+        headers: { cookie: trader.cookie },
+    });
+    expect(traderExport.status).toBe(403);
 
     const net = await post(
         `/ingest/trading-accounts/${id}/snapshots`,

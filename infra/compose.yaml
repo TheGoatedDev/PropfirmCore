@@ -38,6 +38,13 @@ services:
             timeout: 3s
             retries: 10
 
+    # Catches every email in dev: http://localhost:8025.
+    mailpit:
+        image: axllent/mailpit:v1.34.1
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+
     migrate:
         profiles: [ "app" ]
         build:
@@ -76,6 +83,8 @@ services:
             TRUST_PROXY: "true"
             BOOTSTRAP_ADMIN_EMAIL: admin@example.com
             BOOTSTRAP_ADMIN_PASSWORD: changeme
+            SMTP_URL: smtp://mailpit:1025
+            DATA_ENCRYPTION_KEY: ZGV2LWtleS1wcm9wZmlybWNvcmUtbG9jYWwtZGV2ISE=
             # Set to http://jaeger:4318 with the o11y profile to see traces.
             OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
         depends_on:

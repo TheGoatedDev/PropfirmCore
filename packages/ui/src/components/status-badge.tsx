@@ -7,6 +7,8 @@ import {
     CircleDot,
     Clock,
     Flag,
+    Mail,
+    Send,
     ShieldAlert,
     ShieldCheck,
     ShieldX,
@@ -40,6 +42,10 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     warn: { tone: "warning", icon: TriangleAlert },
     flag: { tone: "flag", icon: Flag },
     fail: { tone: "destructive", icon: X },
+    // Payout destination and rail. A held destination borrows `pending`: `held` is Commission's.
+    unconfirmed: { tone: "warning", icon: Mail },
+    usable: { tone: "success", icon: Check },
+    sending: { tone: "info", icon: Send },
     // Commission
     accrued: { tone: "info", icon: CircleDot },
     held: { tone: "flag", icon: ShieldAlert },

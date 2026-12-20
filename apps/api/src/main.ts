@@ -18,6 +18,7 @@ import { kycSettings } from "@/modules/kyc/infrastructure/kyc-settings.ts";
 import { createAuth } from "@/shared/auth.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
+import { processServices } from "@/shared/process-services.ts";
 import { reloadJob } from "@/shared/reload-job.ts";
 
 const { db, pool, listen } = createDb(env.DATABASE_URL);
@@ -55,6 +56,7 @@ const container = createAppContainer().register({
     corsOrigins: asValue(env.CORS_ORIGINS),
     problemBaseUrl: asValue(env.PROBLEM_BASE_URL ?? env.BETTER_AUTH_URL),
     strictResponses: asValue(env.NODE_ENV !== "production"),
+    ...processServices(),
 });
 const { auth, firmHolder, secrets } = container.cradle;
 await loadBrokerSecrets(db, secrets);

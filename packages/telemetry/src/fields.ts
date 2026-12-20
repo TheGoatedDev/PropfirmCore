@@ -77,6 +77,8 @@ export interface EventFields {
     /** The provider's raw reason code; never free text. */
     "app.kyc.provider_code": string;
     "app.kyc.status": string;
+    "app.mail.outcome": "sent" | "failed";
+    "app.mail.template": string;
     "app.payment.count": number;
     "app.payment.event_duplicate": boolean;
     "app.payment.event_id": string;
@@ -84,10 +86,24 @@ export interface EventFields {
     "app.payment.id": string;
     "app.payment.status": string;
     "app.payment.status_from": string;
+    "app.payout_destination.id": string;
+    "app.payout_destination.kind": "bank" | "crypto";
+    "app.payout_rail.event_duplicate": boolean;
+    "app.payout_rail.event_type": string;
+    "app.payout_rail.flagged": number;
+    "app.payout_rail.polled": number;
+    "app.payout_rail.settled": number;
+    "app.payout.attempt": number;
     "app.payout.count": number;
+    "app.payout.fee_minor": number;
     "app.payout.id": string;
+    "app.payout.provider_ref": string;
+    "app.payout.rail": string;
     "app.payout.reason": string;
+    "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
+    "app.payout.target_currency": string;
+    "app.payout.tx_hash": string;
     "app.posthog.distinct_id": string;
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;

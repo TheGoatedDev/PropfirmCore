@@ -13,8 +13,12 @@ export interface PayoutDone {
 }
 
 export type PayoutError =
+    | { code: "rail_refused"; detail: string }
     | "not_found"
     | "forbidden"
+    | "destination_not_usable"
+    | "payout_sending"
+    | "rail_not_ready"
     | "kyc_required"
     | "not_pending"
     | "not_approved"

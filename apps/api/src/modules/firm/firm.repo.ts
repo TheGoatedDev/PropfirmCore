@@ -129,7 +129,10 @@ export function assembleFirm(input: {
             provider: input.firm.checkoutProvider,
             currency: input.firm.checkoutCurrency,
         },
-        payout: { onUncoverable: input.firm.payoutOnUncoverable },
+        payout: {
+            ...input.firm.payoutSettings,
+            onUncoverable: input.firm.payoutOnUncoverable,
+        },
         affiliates: {
             rate: input.firm.affiliatesRate,
             cookieDays: input.firm.affiliatesCookieDays,
@@ -379,6 +382,7 @@ export async function replaceFirm(
     cfg: FirmConfigWrite,
     keys: SeedKeys = new Map()
 ): Promise<void> {
+    const { onUncoverable, ...payoutSettings } = cfg.payout;
     await db.transaction(async (tx) => {
         await tx
             .insert(firms)
@@ -393,7 +397,8 @@ export async function replaceFirm(
                 modulesKycProvider: cfg.modules.kyc.provider,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
-                payoutOnUncoverable: cfg.payout.onUncoverable,
+                payoutOnUncoverable: onUncoverable,
+                payoutSettings,
                 affiliatesRate: cfg.affiliates.rate,
                 affiliatesCookieDays: cfg.affiliates.cookieDays,
                 affiliatesWindowMonths: cfg.affiliates.windowMonths,
@@ -410,7 +415,8 @@ export async function replaceFirm(
                     modulesKycProvider: cfg.modules.kyc.provider,
                     checkoutProvider: cfg.checkout.provider,
                     checkoutCurrency: cfg.checkout.currency,
-                    payoutOnUncoverable: cfg.payout.onUncoverable,
+                    payoutOnUncoverable: onUncoverable,
+                    payoutSettings,
                     affiliatesRate: cfg.affiliates.rate,
                     affiliatesCookieDays: cfg.affiliates.cookieDays,
                     affiliatesWindowMonths: cfg.affiliates.windowMonths,

@@ -20,7 +20,11 @@ import { mountCheckout } from "@/modules/checkout/index.ts";
 import { mountFirm } from "@/modules/firm/index.ts";
 import { mountIngest } from "@/modules/ingest/index.ts";
 import { mountKyc } from "@/modules/kyc/index.ts";
-import { mountPayouts } from "@/modules/payouts/index.ts";
+import {
+    mountDestinations,
+    mountPayoutRails,
+    mountPayouts,
+} from "@/modules/payouts/index.ts";
 import { mountRoles } from "@/modules/roles/index.ts";
 import { mountStats } from "@/modules/stats/index.ts";
 import { mountTradingAccounts } from "@/modules/trading-accounts/index.ts";
@@ -171,6 +175,8 @@ export function createApp(container: AppContainer) {
     mountCheckout(v1);
     mountTradingAccounts(v1);
     mountPayouts(v1);
+    mountDestinations(v1);
+    mountPayoutRails(v1);
     mountKyc(v1);
     mountUsers(v1);
     mountRoles(v1);

@@ -83,11 +83,16 @@ export async function setup(project: TestProject) {
         "databaseUrl",
         infra.databaseUrl
     );
+    (project.provide as (key: "mailUrl", value: string) => void)(
+        "mailUrl",
+        infra.mailUrl
+    );
     const env = {
         ...process.env,
         ...testAppEnv,
         DATABASE_URL: infra.databaseUrl,
         NATS_URL: infra.natsUrl,
+        SMTP_URL: infra.smtpUrl,
     };
     const api = run("start", env);
     await waitHealth();

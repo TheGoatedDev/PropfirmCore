@@ -10,8 +10,10 @@ import {
     retryDueCloses,
     runIngestWorker,
 } from "@/modules/ingest/index.ts";
+import { reconcilePayouts } from "@/modules/payouts/application/reconcile-payouts.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
+import { processServices } from "@/shared/process-services.ts";
 import { reloadJob } from "@/shared/reload-job.ts";
 
 const { db, pool, listen } = createDb(env.DATABASE_URL);
@@ -20,8 +22,9 @@ const container = createAppContainer().register({
     firmHolder: asValue<FirmHolder>({
         current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
     }),
+    ...processServices(),
 });
-const { firmHolder, secrets } = container.cradle;
+const { firmHolder, secrets, dataKey } = container.cradle;
 await loadBrokerSecrets(db, secrets);
 const unlisten = await listen("firm_config", () =>
     reloadJob("firm_reload", async () => {
@@ -31,6 +34,14 @@ const unlisten = await listen("firm_config", () =>
 );
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 const worker = await runIngestWorker(nc, container);
+// Every worker polls; reports apply once, so overlap is harmless.
+const reconcile = setInterval(
+    () =>
+        void reloadJob("payout_reconcile", () =>
+            reconcilePayouts(db, firmHolder.current, dataKey)
+        ),
+    10 * 60_000
+);
 // Breach closes the bridge has not confirmed yet: one wide event per run.
 const closeRetry = setInterval(() => {
     reloadJob("close_retry", () =>
@@ -38,6 +49,7 @@ const closeRetry = setInterval(() => {
     );
 }, env.CLOSE_RETRY_MS);
 onShutdown(async () => {
+    clearInterval(reconcile);
     // Stop pulling, finish the current run (its event included), then close.
     clearInterval(closeRetry);
     await worker.stop();

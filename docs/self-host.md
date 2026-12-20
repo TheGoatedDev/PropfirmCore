@@ -86,6 +86,66 @@ To try it locally, run `stripe listen --forward-to
 localhost:3000/v1/payment-webhooks/stripe` and use its `whsec_` with a test
 key.
 
+## Payouts
+
+By default PropfirmCore does not send cash. Approve a payout, send the money
+from your bank, then Pay it to mark it paid. On the admin Payouts page,
+Export approved downloads a CSV of every approved payout paid by hand
+(trader name and email, trading account, amount in major units, currency,
+full destination details) for your bank batch. The export needs the
+`payout:pay` permission.
+
+To have Pay send the cash, run a payer service and set the webhook rail:
+
+1. Firm settings, Webhook rail secret: save a Standard Webhooks secret
+   (`whsec_…`) that your service also holds.
+2. Firm settings, Payouts: choose Signed webhook for bank or crypto payouts
+   and set the payer service URL.
+
+Pay then POSTs `{ type: "payout.send", key, payoutId, attempt, amount,
+currency, destination }`, signed, with `webhook-id` set to `key`. Amount is
+in minor units. Dedupe on `key`. Reply 2xx (optionally `{ ref }`), or 4xx to
+refuse. A refused attempt goes back to approved. Once the cash moves (or
+cannot), POST `{ type: "payout.sent" | "payout.failed", key, ref? }`, signed
+with the same secret, to `/v1/payout-webhooks/webhook`. Answer
+`GET <url>/<key>` with `{ status: "sent" | "failed" | "pending" }`, or 404
+for a key you never received.
+
+To pay bank payouts from a Wise business balance instead:
+
+1. Firm settings, Wise: save an API token, the business profile id and
+   Wise's webhook public key (sandbox or live, from Wise's webhook docs).
+   For a UK or EEA profile also save an SCA private key whose public key
+   you uploaded in Wise, or funding fails Strong Customer Authentication.
+   For sandbox set the API URL to `https://api.wise-sandbox.com`.
+2. In Wise, subscribe `https://<api>/v1/payout-webhooks/wise` to
+   `transfers#state-change`.
+3. Firm settings, Payouts: choose Wise for bank payouts.
+
+To pay crypto payouts in USDC from a Circle developer-controlled wallet:
+
+1. Firm settings, USDC (Circle): save the API key, entity secret, wallet
+   id and Circle's USDC token id for the wallet's chain. Fund the wallet
+   with USDC and gas, or use Circle Gas Station.
+2. In Circle, subscribe `https://<api>/v1/payout-webhooks/usdc` to
+   `transactions.outbound`.
+3. Firm settings, Payouts: choose USDC (Circle) for crypto payouts. The
+   firm currency must be USD.
+
+Traders then see Wise's fee before they request. Wise cannot take ACH
+destinations (it needs the holder's address), so pay those by hand.
+
+Traders save their bank account or USDC wallet under Payout destinations.
+That needs two settings in `.env`:
+
+- `SMTP_URL` (and `MAIL_FROM`): each new destination is confirmed by email.
+- `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`): destinations are
+  stored encrypted with it. Back it up with the database. Without it, saved
+  destinations cannot be read.
+
+A confirmed destination takes payouts after a hold, 24 hours unless Firm
+config sets `payout.destinationHoldHours`.
+
 ## MetaTrader 5 broker
 
 The MT5 bridge connects a firm's MT5 server through the Manager API, which

@@ -14,9 +14,20 @@ type CreatePayoutResponses = {
   tradingAccountId: string;
   amount: number;
   currency: string;
-  status: 'pending' | 'approved' | 'rejected' | 'paid';
+  status: 'pending' | 'approved' | 'sending' | 'rejected' | 'paid';
   reason: ('uncoverable' | 'admin') | null;
   createdAt: string;
+  rail: ('webhook' | 'wise' | 'usdc') | null;
+  providerRef: string | null;
+  attempt: number;
+  sendingSince: string | null;
+  needsAttention: boolean;
+  destination: {
+    kind: 'bank' | 'crypto';
+    label: string;
+    holderName: string;
+  } | null;
+  traderName: string;
 });
   '400': Problem;
   '401': Problem;
@@ -41,6 +52,7 @@ type CreatePayoutResponseHeaders = { '201': ({
 export function createPayout<ThrowOnError extends boolean = true>(options: Options<({
   body: ({
   amount: number;
+  destinationId?: string;
 });
   path: ({
   id: string;

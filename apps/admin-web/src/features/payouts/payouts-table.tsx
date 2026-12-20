@@ -8,7 +8,9 @@ import {
     payPayout,
     rejectPayout,
 } from "@propfirmcore/api-client";
+import { payoutStatuses } from "@propfirmcore/contracts/payouts";
 import { fromMinor } from "@propfirmcore/contracts/shared";
+import { buttonVariants } from "@propfirmcore/ui/components/button";
 import { useConfirm } from "@propfirmcore/ui/components/confirm-dialog";
 import type {
     ColumnFiltersState,
@@ -30,23 +32,33 @@ import {
 } from "@propfirmcore/ui/lib/table-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { Banknote, Check, SquareMousePointer, X } from "lucide-react";
+import {
+    Banknote,
+    Check,
+    Download,
+    SquareMousePointer,
+    TriangleAlert,
+    X,
+} from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { useCan } from "@/hooks/use-access.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
-const payoutStatuses = ["pending", "approved", "rejected", "paid"] as const;
-
 type Updater<T> = T | ((old: T) => T);
 
 interface Row {
     amount: number;
     currency: string;
+    destination: { kind: string; label: string; holderName: string } | null;
     id: string;
+    needsAttention: boolean;
+    providerRef: string | null;
+    rail: string | null;
     reason: string | null;
     status: string;
+    traderName: string;
     tradingAccountId: string;
 }
 
@@ -65,11 +77,76 @@ const payoutCalls = {
     reject: rejectPayout,
     pay: payPayout,
 } as const;
-const payoutToasts = {
-    approve: "Payout approved",
-    reject: "Payout rejected",
-    pay: "Payout paid",
-} as const;
+const payoutToasts: Record<string, string> = {
+    approved: "Payout approved",
+    rejected: "Payout rejected",
+    paid: "Payout paid",
+    sending: "Payout sent to the rail",
+};
+
+const spaces = /\s+/gu;
+const sameName = (a: string, b: string) =>
+    a.trim().replace(spaces, " ").toLowerCase() ===
+    b.trim().replace(spaces, " ").toLowerCase();
+
+/** Masked destination, with the holder name beside the trader's account name. */
+function DestinationCell({ row }: { row: Row }) {
+    const d = row.destination;
+    if (!d) {
+        return <span className="text-muted-foreground">By hand</span>;
+    }
+    const differs = !sameName(d.holderName, row.traderName);
+    return (
+        <span className="block space-y-0.5">
+            <span className="block font-mono">{d.label}</span>
+            <span
+                className="text-muted-foreground flex items-center gap-1 text-xs"
+                data-testid={`payout-holder-${row.id}`}
+            >
+                {differs ? (
+                    <TriangleAlert
+                        aria-label="Holder name differs from the account name"
+                        className="text-warning size-3.5"
+                    />
+                ) : null}
+                {d.holderName}
+                {differs ? ` · account: ${row.traderName}` : ""}
+            </span>
+        </span>
+    );
+}
+
+/** Status, plus the rail and its reference once a rail has the payout. */
+function StatusCell({ row }: { row: Row }) {
+    return (
+        <span className="block space-y-0.5">
+            <StatusBadge
+                data-testid={`payout-status-${row.id}`}
+                status={row.status}
+            />
+            {row.rail ? (
+                <span
+                    className="text-muted-foreground block text-xs"
+                    data-testid={`payout-rail-${row.id}`}
+                >
+                    {formatEnum(row.rail)}
+                    {row.providerRef ? (
+                        <span className="font-mono"> · {row.providerRef}</span>
+                    ) : null}
+                </span>
+            ) : null}
+            {row.needsAttention ? (
+                <span
+                    className="text-warning flex items-center gap-1 text-xs font-medium"
+                    data-testid={`payout-attention-${row.id}`}
+                >
+                    <TriangleAlert aria-hidden className="size-3.5" />
+                    Needs attention: no rail answer in 72h
+                </span>
+            ) : null}
+        </span>
+    );
+}
 
 export function PayoutsTable() {
     const setError = useUi((s) => s.setError);
@@ -110,10 +187,13 @@ export function PayoutsTable() {
             action: "approve" | "reject" | "pay";
         }) => {
             const call = payoutCalls[input.action];
-            await call({ path: { id: input.id }, headers: idempotent() });
+            return await call({
+                path: { id: input.id },
+                headers: idempotent(),
+            });
         },
-        onSuccess: async (_, { action }) => {
-            toast.success(payoutToasts[action]);
+        onSuccess: async (payout) => {
+            toast.success(payoutToasts[payout.status] ?? "Payout updated");
             await qc.invalidateQueries({ predicate: byUrl("/payouts") });
         },
         onError: (error) => setError(errorMessage(error, "Action failed")),
@@ -202,7 +282,7 @@ export function PayoutsTable() {
                 onSelect: () => run(row.id, "approve"),
             },
             {
-                label: "Mark paid",
+                label: "Pay",
                 icon: <Banknote />,
                 testId: `payout-pay-${row.id}`,
                 hidden: !can("payout", "pay"),
@@ -235,12 +315,31 @@ export function PayoutsTable() {
 
     return (
         <DataTable
+            actions={
+                can("payout", "pay") && (
+                    // A plain link: the browser saves the CSV from Content-Disposition.
+                    <a
+                        className={buttonVariants({ variant: "outline" })}
+                        data-testid="export-approved-payouts"
+                        download
+                        href="/api/v1/payouts/export"
+                    >
+                        <Download />
+                        Export approved
+                    </a>
+                )
+            }
             columnFilters={columnFilters}
             columns={col.columns([
                 col.accessor("id", { header: "ID", enableSorting: false }),
                 col.accessor("tradingAccountId", {
                     header: "Trading account",
                     enableSorting: false,
+                }),
+                col.accessor("destination", {
+                    header: "Destination",
+                    enableSorting: false,
+                    cell: ({ row }) => <DestinationCell row={row.original} />,
                 }),
                 col.accessor("amount", {
                     header: () => (
@@ -270,12 +369,7 @@ export function PayoutsTable() {
                             })),
                         },
                     },
-                    cell: ({ row }) => (
-                        <StatusBadge
-                            data-testid={`payout-status-${row.original.id}`}
-                            status={row.original.status}
-                        />
-                    ),
+                    cell: ({ row }) => <StatusCell row={row.original} />,
                 }),
                 col.accessor("reason", {
                     header: "Reason",
