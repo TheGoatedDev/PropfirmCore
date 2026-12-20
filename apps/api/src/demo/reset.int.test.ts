@@ -13,7 +13,8 @@ import {
 import { afterAll, beforeAll, expect, it as test } from "vitest";
 
 // Its own Postgres, NATS, API and worker: the reset wipes every table.
-const port = "3110";
+// Override when another worktree runs this file at the same time.
+const port = process.env.TEST_DEMO_PORT ?? "3110";
 const origin = `http://localhost:${port}`;
 const base = `${origin}/v1`;
 let env: NodeJS.ProcessEnv;
