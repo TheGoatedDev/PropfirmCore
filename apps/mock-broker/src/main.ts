@@ -131,6 +131,9 @@ await waitHealth(baseUrl);
 log.info("mill up");
 
 // The API restarts under tsx watch; a refused fetch must not kill the mill.
-const runTick = makeTicker(tick, (err) => log.warn({ err, kind: "tick" }));
+const runTick = makeTicker(tick, {
+    onError: (err) => log.warn({ err, kind: "tick" }, "tick failing"),
+    onRecover: () => log.info({ kind: "tick" }, "tick recovered"),
+});
 setInterval(() => void runTick(), tickMs);
 void runTick();
