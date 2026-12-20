@@ -36,9 +36,10 @@ above the rate and the long window has 10 or more bad events.
 
 Threshold alerts outside the SLOs:
 
-| Alert                    | Fires when                                        | Action | Runbook                                                                      |
-| ------------------------ | ------------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
-| ingest-broker-clock-skew | max `app.ingest.stale_by_ms` over 15 min > 30 000 | Ticket | [runbooks/ingest-broker-clock-skew.md](runbooks/ingest-broker-clock-skew.md) |
+| Alert                     | Fires when                                                                 | Action | Runbook                                                                        |
+| ------------------------- | -------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
+| payouts-stuck-withdrawing | `job payouts_sweep` events have `app.payout.stuck` > 0 for 10 min in a row | Page   | [runbooks/payouts-stuck-withdrawing.md](runbooks/payouts-stuck-withdrawing.md) |
+| ingest-broker-clock-skew  | max `app.ingest.stale_by_ms` over 15 min > 30 000                          | Ticket | [runbooks/ingest-broker-clock-skew.md](runbooks/ingest-broker-clock-skew.md)   |
 
 No other alerts on request paths. Queue depth, disk and certificate expiry are
 infrastructure alerts.

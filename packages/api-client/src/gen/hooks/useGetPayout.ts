@@ -25,7 +25,7 @@ type GetPayoutStatus200 = {
   tradingAccountId: string;
   amount: number;
   currency: string;
-  status: 'pending' | 'approved' | 'sending' | 'rejected' | 'paid';
+  status: 'pending' | 'withdrawing' | 'approved' | 'sending' | 'rejected' | 'paid';
   reason: ('uncoverable' | 'admin') | null;
   createdAt: string;
   rail: ('webhook' | 'wise' | 'usdc') | null;

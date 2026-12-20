@@ -29,12 +29,12 @@ export async function loadAccount(db: Exec, id: string, lock = false) {
     return rows[0] ? tradingAccountFromRow(rows[0]) : null;
 }
 
-export async function lockPayout(db: Exec, id: string) {
+export async function lockPayout(db: Exec, id: string, skipLocked = false) {
     const rows = await db
         .select()
         .from(payouts)
         .where(eq(payouts.id, id))
-        .for("update")
+        .for("update", skipLocked ? { skipLocked: true } : {})
         .limit(1);
     return rows[0];
 }

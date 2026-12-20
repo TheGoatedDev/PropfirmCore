@@ -87,6 +87,17 @@ async function rejectIn(
         });
         return ok({ payout: next, tradingAccount: account });
     }
+    return depositBackIn(tx, firm, bridgeOf, payout);
+}
+
+/** Reject an approved or withdrawing payout: put its money back in the book. */
+async function depositBackIn(
+    tx: Tx,
+    firm: FirmConfig,
+    bridgeOf: BridgeOf,
+    payout: Payout
+): Promise<Result<PayoutDone, PayoutError>> {
+    const payoutId = payout.id;
     const account = await loadAccount(tx, payout.tradingAccountId, true);
     if (!account) {
         return err("not_found" as const);
@@ -97,8 +108,18 @@ async function rejectIn(
     }
     let nextAccount: TradingAccount;
     try {
+        // Withdrawing: the broker may or may not hold the withdraw. Resend it by
+        // key so it surely has, then deposit it back: net zero either way.
+        const out =
+            payout.status === "withdrawing"
+                ? await bridge.withdraw(
+                      account,
+                      payout.amount,
+                      `payout-${payout.id}-withdraw`
+                  )
+                : account;
         nextAccount = await bridge.deposit(
-            account,
+            out,
             payout.amount,
             `payout-${payout.id}-deposit`
         );
@@ -123,6 +144,23 @@ async function rejectIn(
             lastSnapshotAt: new Date(),
         })
         .where(eq(tradingAccounts.id, account.id));
+    if (
+        payout.status === "withdrawing" &&
+        productPayout(firm, account.productId)?.mode ===
+            "freezeUntilApproved" &&
+        !staysFrozen(
+            firm,
+            account.productId,
+            await loadOpen(tx, account.id),
+            payout.id
+        )
+    ) {
+        try {
+            await bridge.unfreeze(nextAccount);
+        } catch (cause) {
+            event.exception(cause);
+        }
+    }
     event.set({
         "app.payout.id": payoutId,
         "app.trading_account.id": payout.tradingAccountId,

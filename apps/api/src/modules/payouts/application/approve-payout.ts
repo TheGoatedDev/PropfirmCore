@@ -20,6 +20,7 @@ import type {
 } from "@/modules/payouts/domain/payout-rules.ts";
 import {
     availableFor,
+    productPayout,
     staysFrozen,
 } from "@/modules/payouts/domain/payout-rules.ts";
 import {
@@ -76,16 +77,24 @@ async function rejectUncoverable(
     });
 }
 
-/** Approve inside the transaction that holds the payout row lock. */
-async function approveIn(
+/**
+ * Step 1: check the payout and record the intent to withdraw. Commits
+ * `withdrawing` before any money moves, so a lost commit after the broker
+ * call is never mistaken for a pending payout. Returns null once withdrawing.
+ */
+async function intentIn(
     tx: Tx,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
     payoutId: string
-): Promise<Result<PayoutDone, PayoutError>> {
+): Promise<Result<PayoutDone | null, PayoutError>> {
     const payout = await lockPayout(tx, payoutId);
     if (!payout) {
         return err("not_found" as const);
+    }
+    // The broker may already hold this withdraw: finish it, checks were passed.
+    if (payout.status === "withdrawing") {
+        return ok(null);
     }
     if (payout.status !== "pending") {
         return err("not_pending" as const);
@@ -125,6 +134,44 @@ async function approveIn(
             open
         );
     }
+    await tx
+        .update(payouts)
+        .set({ status: "withdrawing", reason: null })
+        .where(eq(payouts.id, payoutId));
+    return ok(null);
+}
+
+/**
+ * Step 2: send the keyed withdraw and commit `approved`. A failure leaves the
+ * payout withdrawing; approving again, or the sweeper, resends the same key.
+ * `skipLocked` returns null when another run holds the payout.
+ */
+export async function finishIn(
+    tx: Tx,
+    firm: FirmConfig,
+    bridgeOf: BridgeOf,
+    payoutId: string,
+    skipLocked = false
+): Promise<Result<PayoutDone | null, PayoutError>> {
+    const payout = await lockPayout(tx, payoutId, skipLocked);
+    if (!payout) {
+        return skipLocked ? ok(null) : err("not_found" as const);
+    }
+    const account = await loadAccount(tx, payout.tradingAccountId, true);
+    if (!account) {
+        return err("not_found" as const);
+    }
+    // Another run finished it first.
+    if (payout.status === "approved") {
+        return ok({ payout, tradingAccount: account });
+    }
+    if (payout.status !== "withdrawing") {
+        return err("not_pending" as const);
+    }
+    const bridge = bridgeOf(account.brokerId);
+    if (!bridge) {
+        return err("unknown_bridge" as const);
+    }
     const withdrawn = await bridgeCall(() =>
         bridge.withdraw(account, payout.amount, `payout-${payout.id}-withdraw`)
     );
@@ -149,9 +196,11 @@ async function approveIn(
             lastSnapshotAt: new Date(),
         })
         .where(eq(tradingAccounts.id, account.id));
+    const open = await loadOpen(tx, account.id);
     if (
-        product.payout?.mode === "freezeUntilApproved" &&
-        !staysFrozen(firm, product.id, open, payout.id)
+        productPayout(firm, account.productId)?.mode ===
+            "freezeUntilApproved" &&
+        !staysFrozen(firm, account.productId, open, payout.id)
     ) {
         try {
             await bridge.unfreeze(nextAccount);
@@ -175,8 +224,17 @@ export function approvePayout(
 ): ResultAsync<PayoutDone, PayoutError> {
     // ponytail: row lock held during bridge HTTP, outbox/NAK if payout volume hurts
     return new ResultAsync(
-        businessSpan("payout approve", () =>
-            db.transaction((tx) => approveIn(tx, firm, bridgeOf, payoutId))
-        )
+        businessSpan("payout approve", async () => {
+            const intent = await db.transaction((tx) =>
+                intentIn(tx, firm, bridgeOf, payoutId)
+            );
+            if (intent.isErr() || intent.value) {
+                return intent as Result<PayoutDone, PayoutError>;
+            }
+            const done = await db.transaction((tx) =>
+                finishIn(tx, firm, bridgeOf, payoutId)
+            );
+            return done as Result<PayoutDone, PayoutError>;
+        })
     );
 }

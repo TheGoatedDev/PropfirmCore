@@ -274,11 +274,14 @@ export function PayoutsTable() {
                     }),
             },
             {
-                label: "Approve",
+                label:
+                    row.status === "withdrawing" ? "Retry withdraw" : "Approve",
                 icon: <Check />,
                 testId: `payout-approve-${row.id}`,
                 hidden: !can("payout", "approve"),
-                disabled: row.status !== "pending",
+                // Approving a withdrawing payout finishes its money move.
+                disabled:
+                    row.status !== "pending" && row.status !== "withdrawing",
                 onSelect: () => run(row.id, "approve"),
             },
             {
@@ -295,7 +298,10 @@ export function PayoutsTable() {
                 variant: "destructive",
                 testId: `payout-reject-${row.id}`,
                 hidden: !can("payout", "reject"),
-                disabled: row.status !== "pending" && row.status !== "approved",
+                disabled:
+                    row.status !== "pending" &&
+                    row.status !== "approved" &&
+                    row.status !== "withdrawing",
                 onSelect: async () => {
                     const ok = await confirm({
                         title: `Reject this payout of ${formatAmount(fromMinor(row.amount, row.currency))}?`,

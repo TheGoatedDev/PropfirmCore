@@ -105,6 +105,8 @@ export interface EventFields {
     "app.payout.reason": string;
     "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
+    /** Payouts still `withdrawing` after a sweep run. */
+    "app.payout.stuck": number;
     "app.payout.target_currency": string;
     "app.payout.tx_hash": string;
     "app.posthog.distinct_id": string;

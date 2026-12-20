@@ -2,8 +2,8 @@ import { createId } from "@paralleldrive/cuid2";
 import { withEvent } from "@propfirmcore/telemetry";
 
 /**
- * One wide event per LISTEN/NOTIFY reload run. A failed run is not retried:
- * the next NOTIFY, or the reconnect's onlisten, reloads again.
+ * One wide event per background run (LISTEN/NOTIFY reload, timer sweep). A failed run is not retried:
+ * the next NOTIFY, reconnect or tick runs again.
  */
 export function reloadJob(
     name: string,

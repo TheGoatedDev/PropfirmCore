@@ -3,11 +3,16 @@ import type { TradingAccount } from "@propfirmcore/contracts/trading-accounts";
 
 type Claim = Pick<Payout, "id" | "status" | "amount">;
 
-/** Pending payouts: profit claimed but still in the book. */
+/** Payouts claimed but not yet taken out of the book. */
+export function held(status: Payout["status"]): boolean {
+    return status === "pending" || status === "withdrawing";
+}
+
+/** Pending and withdrawing payouts: profit claimed but still in the book. */
 export function reservedAmount(payouts: Claim[], exceptId?: string): number {
     let n = 0;
     for (const p of payouts) {
-        if (p.status === "pending" && p.id !== exceptId) {
+        if (held(p.status) && p.id !== exceptId) {
             n += p.amount;
         }
     }
@@ -52,8 +57,7 @@ export function fillsFrozen(
     payouts: Pick<Payout, "status">[]
 ): boolean {
     return (
-        mode === "freezeUntilApproved" &&
-        payouts.some((p) => p.status === "pending")
+        mode === "freezeUntilApproved" && payouts.some((p) => held(p.status))
     );
 }
 

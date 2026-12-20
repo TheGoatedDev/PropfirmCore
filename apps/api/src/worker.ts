@@ -11,6 +11,7 @@ import {
     runIngestWorker,
 } from "@/modules/ingest/index.ts";
 import { reconcilePayouts } from "@/modules/payouts/application/reconcile-payouts.ts";
+import { sweepWithdrawing } from "@/modules/payouts/index.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 import { processServices } from "@/shared/process-services.ts";
@@ -48,10 +49,17 @@ const closeRetry = setInterval(() => {
         retryDueCloses(db, container.cradle.bridgeOf)
     );
 }, env.CLOSE_RETRY_MS);
+// A timer scan, not a queued job: a crash before any publish is still found.
+const sweep = setInterval(() => {
+    reloadJob("payouts_sweep", () =>
+        sweepWithdrawing(db, firmHolder.current, container.cradle.bridgeOf)
+    );
+}, 60_000);
 onShutdown(async () => {
     clearInterval(reconcile);
     // Stop pulling, finish the current run (its event included), then close.
     clearInterval(closeRetry);
+    clearInterval(sweep);
     await worker.stop();
     await nc.drain();
     await unlisten();

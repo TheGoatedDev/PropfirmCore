@@ -253,6 +253,13 @@
       "when": 1797771912413,
       "tag": "0035_last_snapshot_at",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797772314526,
+      "tag": "0036_payout_withdrawing",
+      "breakpoints": true
     }
   ]
 }
