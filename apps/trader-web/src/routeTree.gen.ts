@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAffiliateRouteImport } from './routes/_app/affiliate'
 import { Route as AppPayoutDestinationsRouteImport } from './routes/_app/payout-destinations'
 import { Route as GuestSigninRouteImport } from './routes/_guest/signin'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
 import { Route as PayoutDestinationsConfirmRouteImport } from './routes/payout-destinations.confirm'
 import { Route as AppCheckoutReturnRouteImport } from './routes/_app/checkout.return'
+import { Route as AppKycReturnRouteImport } from './routes/_app/kyc.return'
 import { Route as AppTradingAccountsIdRouteImport } from './routes/_app/trading-accounts.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -30,6 +32,11 @@ const GuestRoute = GuestRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAffiliateRoute = AppAffiliateRouteImport.update({
+  id: '/affiliate',
+  path: '/affiliate',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPayoutDestinationsRoute = AppPayoutDestinationsRouteImport.update({
@@ -58,6 +65,11 @@ const AppCheckoutReturnRoute = AppCheckoutReturnRouteImport.update({
   path: '/checkout/return',
   getParentRoute: () => AppRoute,
 } as any)
+const AppKycReturnRoute = AppKycReturnRouteImport.update({
+  id: '/kyc/return',
+  path: '/kyc/return',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTradingAccountsIdRoute = AppTradingAccountsIdRouteImport.update({
   id: '/trading-accounts/$id',
   path: '/trading-accounts/$id',
@@ -66,63 +78,75 @@ const AppTradingAccountsIdRoute = AppTradingAccountsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/affiliate': typeof AppAffiliateRoute
   '/payout-destinations': typeof AppPayoutDestinationsRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
   '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/checkout/return': typeof AppCheckoutReturnRoute
+  '/kyc/return': typeof AppKycReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/affiliate': typeof AppAffiliateRoute
   '/payout-destinations': typeof AppPayoutDestinationsRoute
   '/signin': typeof GuestSigninRoute
   '/signup': typeof GuestSignupRoute
   '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/checkout/return': typeof AppCheckoutReturnRoute
+  '/kyc/return': typeof AppKycReturnRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
+  '/_app/affiliate': typeof AppAffiliateRoute
   '/_app/payout-destinations': typeof AppPayoutDestinationsRoute
   '/_guest/signin': typeof GuestSigninRoute
   '/_guest/signup': typeof GuestSignupRoute
   '/payout-destinations/confirm': typeof PayoutDestinationsConfirmRoute
   '/_app/': typeof AppIndexRoute
   '/_app/checkout/return': typeof AppCheckoutReturnRoute
+  '/_app/kyc/return': typeof AppKycReturnRoute
   '/_app/trading-accounts/$id': typeof AppTradingAccountsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/affiliate'
     | '/payout-destinations'
     | '/signin'
     | '/signup'
     | '/payout-destinations/confirm'
     | '/checkout/return'
+    | '/kyc/return'
     | '/trading-accounts/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/affiliate'
     | '/payout-destinations'
     | '/signin'
     | '/signup'
     | '/payout-destinations/confirm'
     | '/checkout/return'
+    | '/kyc/return'
     | '/trading-accounts/$id'
   id:
     | '__root__'
     | '/_app'
     | '/_guest'
+    | '/_app/affiliate'
     | '/_app/payout-destinations'
     | '/_guest/signin'
     | '/_guest/signup'
     | '/payout-destinations/confirm'
     | '/_app/'
     | '/_app/checkout/return'
+    | '/_app/kyc/return'
     | '/_app/trading-accounts/$id'
   fileRoutesById: FileRoutesById
 }
@@ -153,6 +177,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/affiliate': {
+      id: '/_app/affiliate'
+      path: '/affiliate'
+      fullPath: '/affiliate'
+      preLoaderRoute: typeof AppAffiliateRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/payout-destinations': {
@@ -190,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCheckoutReturnRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/kyc/return': {
+      id: '/_app/kyc/return'
+      path: '/kyc/return'
+      fullPath: '/kyc/return'
+      preLoaderRoute: typeof AppKycReturnRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/trading-accounts/$id': {
       id: '/_app/trading-accounts/$id'
       path: '/trading-accounts/$id'
@@ -201,16 +239,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAffiliateRoute: typeof AppAffiliateRoute
   AppPayoutDestinationsRoute: typeof AppPayoutDestinationsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCheckoutReturnRoute: typeof AppCheckoutReturnRoute
+  AppKycReturnRoute: typeof AppKycReturnRoute
   AppTradingAccountsIdRoute: typeof AppTradingAccountsIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAffiliateRoute: AppAffiliateRoute,
   AppPayoutDestinationsRoute: AppPayoutDestinationsRoute,
   AppIndexRoute: AppIndexRoute,
   AppCheckoutReturnRoute: AppCheckoutReturnRoute,
+  AppKycReturnRoute: AppKycReturnRoute,
   AppTradingAccountsIdRoute: AppTradingAccountsIdRoute,
 }
 

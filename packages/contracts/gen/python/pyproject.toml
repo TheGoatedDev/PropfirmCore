@@ -1,0 +1,10 @@
+[project]
+name = "contracts"
+version = "0.0.0"
+description = "Pydantic models generated from @propfirmcore/contracts. Do not edit."
+requires-python = ">=3.14,<3.15"
+dependencies = ["pydantic==2.14.4"]
+
+[build-system]
+requires = ["uv_build==0.11.16"]
+build-backend = "uv_build"

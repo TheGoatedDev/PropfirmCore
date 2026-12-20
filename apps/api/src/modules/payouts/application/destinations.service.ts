@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import type { FirmBrand } from "@propfirmcore/contracts/brand";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type {
     DestinationDetails,
@@ -59,24 +60,25 @@ export function destinationOut(
     };
 }
 
-/** Brand for emails: the firm's, with a relative logo made absolute. */
-export function emailBrand(firm: FirmConfig, traderUrl: string): EmailBrand {
-    const logo = firm.brand.logoUrl;
+/** Brand for emails: the request's Brand, with a relative logo made absolute. */
+export function emailBrand(brand: FirmBrand, traderUrl: string): EmailBrand {
+    const logo = brand.logoUrl;
     return {
-        firmName: firm.name,
-        color: firm.brand.color,
+        firmName: brand.name,
+        color: brand.color,
         logoUrl: logo ? new URL(logo, traderUrl).toString() : undefined,
-        supportEmail: firm.brand.supportEmail,
+        supportEmail: brand.supportEmail,
     };
 }
 
 export function makeDestinations({
+    brand,
     db,
     firm,
     mailer,
     dataKey,
     traderUrl,
-}: Pick<Infra, "db" | "firm" | "mailer" | "dataKey" | "traderUrl">) {
+}: Pick<Infra, "brand" | "db" | "firm" | "mailer" | "dataKey" | "traderUrl">) {
     return {
         async create(
             trader: { id: string; name: string; email: string },
@@ -129,7 +131,7 @@ export function makeDestinations({
             );
             confirmUrl.searchParams.set("token", token);
             const mail = await renderEmail("confirmDestination", {
-                brand: emailBrand(firm, traderUrl),
+                brand: emailBrand(brand, traderUrl),
                 confirmUrl: confirmUrl.toString(),
                 destination: row.label,
                 holdHours: holdHoursOf(firm),

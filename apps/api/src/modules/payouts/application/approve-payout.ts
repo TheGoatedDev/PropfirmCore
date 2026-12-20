@@ -103,7 +103,7 @@ async function approveIn(
         return rejectUncoverable(tx, firm, product, bridge, account, payout);
     }
     const withdrawn = await bridgeCall(() =>
-        bridge.withdraw(account, payout.amount)
+        bridge.withdraw(account, payout.amount, `payout-${payout.id}-withdraw`)
     );
     if (withdrawn.isErr()) {
         return err(withdrawn.error);

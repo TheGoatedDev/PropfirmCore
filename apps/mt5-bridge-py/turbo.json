@@ -1,0 +1,16 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "dependsOn": ["^traces"],
+      "inputs": ["src/**", "tests/**", "pyproject.toml", "../../uv.lock"],
+      "outputs": []
+    },
+    "lint": {
+      "inputs": ["src/**", "tests/**", "../../pyproject.toml"]
+    },
+    "typecheck": {
+      "inputs": ["src/**", "tests/**", "../../pyproject.toml", "../../uv.lock"]
+    }
+  }
+}

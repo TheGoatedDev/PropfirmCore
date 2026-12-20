@@ -75,6 +75,39 @@ export const brandSchema = z.object({
         .describe("Corner radius in rem. Default 0.625."),
 });
 
+/** A lowercase host name without port, such as `beta.example.com`. */
+export const hostSchema = z
+    .string()
+    .max(253)
+    .regex(
+        // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/,
+        "Use a lowercase host name without port"
+    );
+
+export const brandIdSchema = z
+    .string()
+    .max(40)
+    // biome-ignore lint/style/useUnicodeRegex: Zod copies flags into the OpenAPI pattern as "/u"
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+
+/** One face the Firm sells under. The first in `FirmConfig.brands` is the default. */
+export const firmBrandSchema = brandSchema.extend({
+    id: brandIdSchema.describe("Fixed once made. Products point at it."),
+    name: z.string().trim().min(1, "Name is required").max(80),
+    hosts: z
+        .array(hostSchema)
+        .max(20)
+        .default([])
+        .describe(
+            "Hosts that show this Brand. An unknown host shows the default Brand."
+        ),
+    listed: z
+        .boolean()
+        .default(false)
+        .describe("Shown in the footer of the Firm's other Brands."),
+});
+
 /** Every text pair meets WCAG AA once the theme resolves. */
 export function refineBrand(val: Brand, ctx: z.RefinementCtx) {
     for (const issue of contrastIssues(val)) {
@@ -85,6 +118,13 @@ export function refineBrand(val: Brand, ctx: z.RefinementCtx) {
 /** What GET /firm/brand returns: public, so the sign-in page can show it. */
 export const brandViewSchema = z.object({
     name: z.string(),
+    firmName: z
+        .string()
+        .nullable()
+        .describe("The Firm behind the Brand. Null when the names match."),
+    siblings: z
+        .array(z.object({ name: z.string(), url: z.string() }))
+        .describe("The Firm's other listed Brands."),
     logoUrl: z.string().nullable(),
     logoDarkUrl: z.string().nullable(),
     faviconUrl: z.string().nullable(),
@@ -105,10 +145,42 @@ export type Brand = z.infer<typeof brandSchema>;
 /** As stored: defaults not yet applied. */
 export type BrandInput = z.input<typeof brandSchema>;
 export type BrandView = z.infer<typeof brandViewSchema>;
+export type FirmBrand = z.infer<typeof firmBrandSchema>;
+export type FirmBrandInput = z.input<typeof firmBrandSchema>;
 
-export function brandView(name: string, brand: Brand): BrandView {
+const portOrDot = /(?::\d+|\.)$/u;
+
+/** Lowercase, without port or trailing dot. Null for a missing host. */
+export function normalizeHost(host: string | null | undefined): string | null {
+    const h = host?.trim().toLowerCase().replace(portOrDot, "");
+    return h || null;
+}
+
+/** Picks the Brand for a host: the one that lists it, else the default (first). */
+export function brandForHost<B extends { hosts: string[] }>(
+    brands: B[],
+    host: string | null | undefined
+): B {
+    const h = normalizeHost(host);
+    const pick = (h && brands.find((b) => b.hosts.includes(h))) || brands[0];
+    if (!pick) {
+        throw new Error("a Firm has at least one Brand");
+    }
+    return pick;
+}
+
+/** The public view of one Brand, with the Firm's other listed Brands. */
+export function brandView(
+    firmName: string,
+    brand: FirmBrand,
+    all: FirmBrand[] = [brand]
+): BrandView {
     return {
-        name,
+        name: brand.name,
+        firmName: firmName === brand.name ? null : firmName,
+        siblings: all
+            .filter((b) => b.id !== brand.id && b.listed && b.hosts[0])
+            .map((b) => ({ name: b.name, url: `https://${b.hosts[0]}` })),
         logoUrl: brand.logoUrl ?? null,
         logoDarkUrl: brand.logoDarkUrl ?? null,
         faviconUrl: brand.faviconUrl ?? null,

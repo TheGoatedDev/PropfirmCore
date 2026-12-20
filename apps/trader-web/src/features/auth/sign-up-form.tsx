@@ -28,6 +28,10 @@ import type {
 } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import {
+    clearReferral,
+    readReferral,
+} from "@/features/affiliates/referral-cookie.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { fetchMe } from "@/lib/api.ts";
 
@@ -111,14 +115,16 @@ export function SignUpForm() {
 
     async function submit(body: FormValues) {
         setError(null);
+        const referralCode = readReferral(document.cookie);
         const { error } = await signUpWithEmailAndPassword({
-            body,
+            body: referralCode ? { ...body, referralCode } : body,
             throwOnError: false,
         });
         if (error) {
             setError(errorMessage(error, "Sign up failed"));
             return;
         }
+        clearReferral();
         await qc.query({ queryKey: getMeQueryKey(), queryFn: fetchMe });
         await navigate({ to: "/" });
     }

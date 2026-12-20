@@ -21,13 +21,18 @@ type GetMeResponses = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   kycVerified: boolean;
+  kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
+  kycLastError: ('document_unreadable' | 'document_expired' | 'document_unsupported' | 'selfie_mismatch' | 'other') | null;
   kyc: {
     enabled: boolean;
     gate: 'payout' | 'funded';
+    provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
   } | null;
+  affiliates: boolean;
 });
   '401': Problem;
   '406': Problem;

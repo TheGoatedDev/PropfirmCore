@@ -89,7 +89,11 @@ async function rejectIn(
     }
     let nextAccount: TradingAccount;
     try {
-        nextAccount = await bridge.deposit(account, payout.amount);
+        nextAccount = await bridge.deposit(
+            account,
+            payout.amount,
+            `payout-${payout.id}-deposit`
+        );
     } catch (cause) {
         event.exception(cause);
         return err("bridge_failed" as const);

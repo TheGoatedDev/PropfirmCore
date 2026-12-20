@@ -60,6 +60,7 @@ import { format } from "date-fns";
 import { CircleCheck, CircleX, RefreshCw, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
 import { fetchFirm } from "@/features/firm/firm-api.ts";
+import { KycCheck, KycStatus } from "@/features/kyc/kyc-status.tsx";
 import {
     failConfirm,
     reactivateConfirm,
@@ -501,9 +502,20 @@ export function AccountDetail({ id }: { id: string }) {
                                 ["Broker login", acc.brokerLogin],
                                 [
                                     "KYC",
-                                    acc.kycVerified
-                                        ? "Verified"
-                                        : "Not verified",
+                                    acc.kyc ? (
+                                        <KycStatus key="kyc" kyc={acc.kyc} />
+                                    ) : (
+                                        "Not verified"
+                                    ),
+                                ],
+                                [
+                                    "KYC check",
+                                    acc.kyc?.kycProviderRef ? (
+                                        <KycCheck
+                                            key="kyc-check"
+                                            kyc={acc.kyc}
+                                        />
+                                    ) : null,
                                 ],
                                 ["Start balance", formatAmount(start)],
                                 ["Peak equity", formatAmount(acc.peakEquity)],

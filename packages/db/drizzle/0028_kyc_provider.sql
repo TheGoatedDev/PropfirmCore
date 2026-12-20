@@ -1,0 +1,1 @@
+ALTER TABLE "firm" ADD COLUMN "modules_kyc_provider" text DEFAULT 'manual' NOT NULL;

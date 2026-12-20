@@ -19,6 +19,7 @@ import {
     Building2,
     Cable,
     CreditCard,
+    Handshake,
     House,
     Landmark,
     Package,
@@ -157,6 +158,17 @@ export function AppLayout() {
                         >
                             <SidebarItem icon={<Landmark />}>
                                 Payouts
+                            </SidebarItem>
+                        </Link>
+                    )}
+                    {can("affiliate", "list") && (
+                        <Link
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
+                            data-testid="nav-affiliates"
+                            to="/affiliates"
+                        >
+                            <SidebarItem icon={<Handshake />}>
+                                Affiliates
                             </SidebarItem>
                         </Link>
                     )}

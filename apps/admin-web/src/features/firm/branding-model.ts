@@ -10,6 +10,7 @@ import {
     colorModes,
     defaultTokens,
     hexSchema,
+    hostSchema,
     parseColor,
     refineBrand,
     resolveTheme,
@@ -23,8 +24,12 @@ export interface BrandForm {
     color: string;
     defaultMode: ColorMode;
     faviconUrl: string;
+    /** Comma or space separated. */
+    hosts: string;
+    listed: boolean;
     logoDarkUrl: string;
     logoUrl: string;
+    name: string;
     radius: string;
     supportEmail: string;
     tokens: Record<ThemeMode, Record<BrandToken, string>>;
@@ -35,7 +40,25 @@ const tokenFields = z.object(
     Object.fromEntries(brandTokens.map((t) => [t, z.union([blank, hexSchema])]))
 );
 
+const hostSeparator = /[\s,]+/u;
+
+/** Hosts as typed: split on commas and spaces, lowercased. */
+export function splitHosts(value: string): string[] {
+    return value
+        .split(hostSeparator)
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean);
+}
+
 const formSchema = z.object({
+    name: z.string().trim().min(1, "Name is required").max(80),
+    hosts: z
+        .string()
+        .refine(
+            (v) => splitHosts(v).every((h) => hostSchema.safeParse(h).success),
+            "Use host names without port, such as beta.example.com"
+        ),
+    listed: z.boolean(),
     logoUrl: z.union([blank, assetUrlSchema]),
     logoDarkUrl: z.union([blank, assetUrlSchema]),
     faviconUrl: z.union([blank, assetUrlSchema]),
@@ -63,12 +86,17 @@ const emptyTokens = () =>
         string
     >;
 
-export function toForm(brand: Brand): BrandForm {
+export function toForm(
+    brand: Brand & { name?: string; hosts?: string[]; listed?: boolean }
+): BrandForm {
     const tokens = {} as BrandForm["tokens"];
     for (const mode of themeModes) {
         tokens[mode] = { ...emptyTokens(), ...brand.tokens?.[mode] };
     }
     return {
+        name: brand.name ?? "",
+        hosts: (brand.hosts ?? []).join(", "),
+        listed: brand.listed ?? false,
         logoUrl: brand.logoUrl ?? "",
         logoDarkUrl: brand.logoDarkUrl ?? "",
         faviconUrl: brand.faviconUrl ?? "",
@@ -109,6 +137,15 @@ export function fromForm(v: BrandForm): Brand {
         out.tokens = tokens;
     }
     return out;
+}
+
+/** The Brand's name, hosts and listing, as saved. */
+export function identityOf(v: BrandForm) {
+    return {
+        name: v.name.trim(),
+        hosts: [...new Set(splitHosts(v.hosts))],
+        listed: v.listed,
+    };
 }
 
 /** Every token's CSS value for a mode as the apps would apply it. */

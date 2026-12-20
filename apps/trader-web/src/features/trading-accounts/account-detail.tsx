@@ -16,6 +16,7 @@ import {
     listTradingAccountPayoutsQueryKey,
     listTradingAccountSnapshots,
     listTradingAccountSnapshotsQueryKey,
+    problemOf,
     quotePayoutDestination,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
@@ -76,6 +77,8 @@ import type {
 } from "react-hook-form";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { KycNotice } from "@/features/kyc/kyc-banner.tsx";
+import { useLiveMe } from "@/features/kyc/use-me.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 import { noDestination, requestPayoutFormSchema } from "./payout-form.ts";
@@ -238,8 +241,42 @@ function PayoutFee({
     );
 }
 
+/** The payout form, defaulting to the trader's first usable destination. */
+function usePayoutForm() {
+    const destinations = useQuery({
+        queryKey: listPayoutDestinationsQueryKey(),
+        queryFn: () => listPayoutDestinations(),
+        select: (data) => data.data.filter((d) => d.status === "usable"),
+    });
+    const usable = destinations.data ?? [];
+    const payoutForm = useForm<
+        PayoutFormValues,
+        unknown,
+        z.output<typeof requestPayoutFormSchema>
+    >({
+        resolver: zodResolver(requestPayoutFormSchema),
+        defaultValues: { amount: "", destinationId: noDestination },
+    });
+    const firstUsable = usable[0]?.id;
+    useEffect(() => {
+        if (firstUsable && !payoutForm.getValues("destinationId")) {
+            payoutForm.setValue("destinationId", firstUsable);
+        }
+    }, [firstUsable, payoutForm]);
+    const renderDestination = useCallback(
+        ({
+            field,
+        }: {
+            field: ControllerRenderProps<PayoutFormValues, "destinationId">;
+        }) => <DestinationSelect field={field} usable={usable} />,
+        [usable]
+    );
+    return { usable, payoutForm, renderDestination };
+}
+
 export function AccountDetail({ id }: { id: string }) {
     const setError = useUi((s) => s.setError);
+    const me = useLiveMe();
     const qc = useQueryClient();
 
     const account = useQuery({
@@ -295,34 +332,7 @@ export function AccountDetail({ id }: { id: string }) {
         select: (data) => data.data,
     });
 
-    const destinations = useQuery({
-        queryKey: listPayoutDestinationsQueryKey(),
-        queryFn: () => listPayoutDestinations(),
-        select: (data) => data.data.filter((d) => d.status === "usable"),
-    });
-    const usable = destinations.data ?? [];
-    const payoutForm = useForm<
-        PayoutFormValues,
-        unknown,
-        z.output<typeof requestPayoutFormSchema>
-    >({
-        resolver: zodResolver(requestPayoutFormSchema),
-        defaultValues: { amount: "", destinationId: noDestination },
-    });
-    const firstUsable = usable[0]?.id;
-    useEffect(() => {
-        if (firstUsable && !payoutForm.getValues("destinationId")) {
-            payoutForm.setValue("destinationId", firstUsable);
-        }
-    }, [firstUsable, payoutForm]);
-    const renderDestination = useCallback(
-        ({
-            field,
-        }: {
-            field: ControllerRenderProps<PayoutFormValues, "destinationId">;
-        }) => <DestinationSelect field={field} usable={usable} />,
-        [usable]
-    );
+    const { usable, payoutForm, renderDestination } = usePayoutForm();
 
     const requestPayout = useMutation({
         mutationFn: async (input: z.output<typeof requestPayoutFormSchema>) => {
@@ -499,6 +509,13 @@ export function AccountDetail({ id }: { id: string }) {
                             />
                         </form>
                     </Form>
+                ) : null}
+                {problemOf(requestPayout.error)?.code === "kyc_required" ? (
+                    <KycNotice
+                        me={me}
+                        testId="kyc-inline"
+                        title="Verify your identity to request a payout"
+                    />
                 ) : null}
                 {(payouts.data ?? []).length === 0 ? (
                     <EmptyNote>No payouts yet.</EmptyNote>

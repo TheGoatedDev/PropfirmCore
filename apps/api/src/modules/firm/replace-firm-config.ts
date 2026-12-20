@@ -7,6 +7,7 @@ import {
     hasCheckoutCredentials,
     needsCredentials,
 } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
+import { hasKycCredentials } from "@/modules/kyc/infrastructure/kyc-credentials.ts";
 import { hasRailCredentials } from "@/modules/payouts/infrastructure/rail-credentials.ts";
 import {
     loadFirm,
@@ -20,6 +21,7 @@ export type ReplaceFirmError =
     | "firm_id_immutable"
     | "checkout_credentials_missing"
     | "rail_credentials_missing"
+    | "kyc_credentials_missing"
     | {
           code: "unknown_id" | "in_use";
           detail: string;
@@ -71,6 +73,14 @@ async function replace(
     );
     if (ready.includes(false)) {
         return err("rail_credentials_missing");
+    }
+    const kycProvider = body.modules.kyc.provider;
+    if (
+        kycProvider !== current.modules.kyc.provider &&
+        kycProvider !== "manual" &&
+        !(await hasKycCredentials(db, kycProvider))
+    ) {
+        return err("kyc_credentials_missing");
     }
     const stuck = missingInUse(body, await usedIds(db));
     if (stuck.length) {

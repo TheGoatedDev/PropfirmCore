@@ -2,12 +2,47 @@
 
 import { cn } from "@propfirmcore/ui/lib/utils";
 import type * as React from "react";
+import { useEffect, useRef, useState } from "react";
+
+/** True while the element is wider inside than its box. */
+function useOverflows(ref: React.RefObject<HTMLElement | null>): boolean {
+    const [overflows, setOverflows] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) {
+            return;
+        }
+        const check = () => setOverflows(el.scrollWidth > el.clientWidth);
+        check();
+        if (typeof ResizeObserver === "undefined") {
+            return;
+        }
+        const observer = new ResizeObserver(check);
+        observer.observe(el);
+        if (el.firstElementChild) {
+            observer.observe(el.firstElementChild);
+        }
+        return () => observer.disconnect();
+    }, [ref]);
+    return overflows;
+}
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+    const ref = useRef<HTMLDivElement>(null);
+    // A scrolling box must take focus, or keyboard users cannot scroll it.
+    const scroll = useOverflows(ref)
+        ? {
+              "aria-label": props["aria-label"] ?? "Table",
+              role: "region",
+              tabIndex: 0,
+          }
+        : {};
     return (
         <div
             className="relative w-full overflow-x-auto"
             data-slot="table-container"
+            ref={ref}
+            {...scroll}
         >
             <table
                 className={cn(

@@ -12,6 +12,7 @@ type ListProductsResponses = {
   data: {
     id: string;
     name: string;
+    brandId: string;
     brokers: {
       id: string;
       name: string;
@@ -48,6 +49,9 @@ type ListProductsResponses = {
       split: number;
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
+    };
+    affiliate?: {
+      rate: number;
     };
     currency: string;
   }[];

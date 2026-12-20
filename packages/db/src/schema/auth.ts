@@ -1,31 +1,58 @@
 import { createId } from "@paralleldrive/cuid2";
+import { kycErrors, kycStatuses } from "@propfirmcore/contracts/kyc";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
     boolean,
     index,
     integer,
+    pgEnum,
     pgTable,
     text,
     timestamp,
     uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
-    id: text("id")
-        .primaryKey()
-        .$defaultFn(() => createId()),
-    name: text("name").notNull(),
-    email: text("email").notNull().unique(),
-    emailVerified: boolean("email_verified").default(false).notNull(),
-    image: text("image"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-        .defaultNow()
-        .$onUpdate(() => new Date())
-        .notNull(),
-    role: text("role").default("trader").notNull(),
-    kycVerified: boolean("kyc_verified").default(false).notNull(),
-    banned: boolean("banned").default(false).notNull(),
-});
+export const kycStatusEnum = pgEnum("kyc_status", kycStatuses);
+export const kycErrorEnum = pgEnum("kyc_error", kycErrors);
+
+export const user = pgTable(
+    "user",
+    {
+        id: text("id")
+            .primaryKey()
+            .$defaultFn(() => createId()),
+        name: text("name").notNull(),
+        email: text("email").notNull().unique(),
+        emailVerified: boolean("email_verified").default(false).notNull(),
+        image: text("image"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at")
+            .defaultNow()
+            .$onUpdate(() => new Date())
+            .notNull(),
+        role: text("role").default("trader").notNull(),
+        kycStatus: kycStatusEnum("kyc_status").default("none").notNull(),
+        /** Provider of the current session; null after an admin override. */
+        kycProvider: text("kyc_provider"),
+        /** Provider's session or applicant id; webhooks must match it. */
+        kycProviderRef: text("kyc_provider_ref"),
+        /** Last start; provider events dated before it are stale. */
+        kycStartedAt: timestamp("kyc_started_at", { withTimezone: true }),
+        kycLastError: kycErrorEnum("kyc_last_error"),
+        kycUpdatedAt: timestamp("kyc_updated_at", { withTimezone: true }),
+        banned: boolean("banned").default(false).notNull(),
+        /** The Affiliate whose code this User signed up through (ADR 0034). */
+        referredById: text("referred_by_id").references(
+            (): AnyPgColumn => user.id
+        ),
+        // Millisecond precision so a JS Date cursor round-trips exactly.
+        referredAt: timestamp("referred_at", {
+            withTimezone: true,
+            precision: 3,
+        }),
+    },
+    (t) => [index("user_referred_by_idx").on(t.referredById, t.referredAt)]
+);
 
 export const session = pgTable(
     "session",

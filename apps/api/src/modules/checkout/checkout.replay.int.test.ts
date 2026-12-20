@@ -8,6 +8,7 @@ import { paymentEvents, tradingAccounts } from "@propfirmcore/db";
 import { eq } from "drizzle-orm";
 import { errAsync, okAsync } from "neverthrow";
 import { afterAll, describe, expect, test as it } from "vitest";
+import { markCommissionPaid } from "@/modules/affiliates/index.ts";
 import { makeCheckout } from "@/modules/checkout/application/checkout.service.ts";
 import { lifecycleFixture } from "@/modules/checkout/application/lifecycle.fixture.ts";
 import type { PaymentEventType } from "@/modules/checkout/domain/payment-lifecycle.ts";
@@ -38,7 +39,18 @@ const EVENT_TYPE: Record<number, PaymentEventType> = {
 };
 
 const f = lifecycleFixture();
-const checkout = makeCheckout({ db: f.db, firm: f.firm, bridgeOf: f.bridgeOf });
+// Every traced Payment is from a Referred User inside the window.
+const firm = {
+    ...f.firm,
+    modules: { ...f.firm.modules, affiliates: true },
+};
+const checkout = makeCheckout({
+    db: f.db,
+    firm,
+    bridgeOf: f.bridgeOf,
+    brand: firm.brands[0],
+    host: null,
+});
 const product = f.firm.products.find((p) => p.id === "50k");
 const fundedPhase = product?.phases.findIndex((p) => p.kind === "funded") ?? -1;
 
@@ -80,7 +92,10 @@ describe("checkout spec conformance", () => {
 
     it.each(files)("%s", async (file) => {
         const { states } = JSON.parse(readFileSync(join(TRACES, file), "utf8"));
-        const { id } = await f.payment("spec");
+        const { id, affiliateId = "" } = await f.payment("spec", "pending", {
+            referred: true,
+        });
+        let unit = 0; // the Commission amount; the spec counts in units of it
 
         for (const raw of states.slice(1)) {
             const s = vars(raw);
@@ -131,6 +146,16 @@ describe("checkout spec conformance", () => {
                     }
                     break;
                 }
+                case "markPaid": {
+                    const res = await markCommissionPaid(
+                        f.db,
+                        firm,
+                        affiliateId,
+                        affiliateId
+                    );
+                    res._unsafeUnwrap(); // the spec pays only a positive Payable
+                    break;
+                }
                 default:
                     throw new Error(`unknown action ${action}`);
             }
@@ -141,6 +166,12 @@ describe("checkout spec conformance", () => {
             expect(real.accounts, at).toBe(int(s.accounts));
             expect(real.accountFailed, at).toBe(s.accountFailed);
             expect(await seenIds(id), at).toEqual(ints(s.seen));
+            const c = await f.commission(id, affiliateId);
+            unit ||= c.amount ?? 0;
+            expect(c.status, at).toBe(s.commission);
+            expect(c.paid, at).toBe(s.commissionPaid);
+            expect(c.clawbacks, at).toBe(int(s.clawback));
+            expect(unit ? c.paidOut / unit : 0, at).toBe(int(s.paidOut));
         }
     });
 });

@@ -140,16 +140,38 @@ describe("assembleFirm", () => {
                 modulesAffiliates: seed.modules.affiliates,
                 modulesKyc: seed.modules.kyc.enabled,
                 modulesKycGate: seed.modules.kyc.gate,
-                modulesMultiBrand: seed.modules.multiBrand,
+                modulesKycProvider: seed.modules.kyc.provider,
                 checkoutProvider: seed.checkout.provider,
                 checkoutCurrency: seed.checkout.currency,
                 payoutOnUncoverable: onUncoverable,
                 payoutSettings,
-                brand: seed.brand,
+                affiliatesRate: seed.affiliates.rate,
+                affiliatesCookieDays: seed.affiliates.cookieDays,
+                affiliatesWindowMonths: seed.affiliates.windowMonths,
             },
-            brokers: seed.brokers.map((b) => ({
+            // Out of order on purpose: position decides, not row order.
+            brands: [
+                {
+                    id: "beta",
+                    position: 1,
+                    name: "Beta",
+                    hosts: ["beta.test"],
+                    listed: true,
+                    brand: { color: "#e11d48" },
+                },
+                ...seed.brands.map(({ id, name, hosts, listed, ...brand }) => ({
+                    id,
+                    position: 0,
+                    name,
+                    hosts,
+                    listed,
+                    brand,
+                })),
+            ],
+            brokers: seed.brokers.map((b, position) => ({
                 id: b.id,
                 name: b.name,
+                position,
                 bridgeProvider: b.bridge.provider,
                 bridgeUrl: b.bridge.url ?? null,
                 bridgeKey: null,
@@ -158,17 +180,21 @@ describe("assembleFirm", () => {
                 bridgeFailureCount: 0,
                 bridgeDisabledAt: null,
             })),
-            products: seed.products.map((p) => ({
+            products: seed.products.map((p, position) => ({
                 id: p.id,
                 name: p.name,
+                position,
+                brandId: p.brandId,
                 payoutSplit: p.payout?.split ?? null,
                 payoutMode: p.payout?.mode ?? null,
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
+                affiliateRate: p.affiliate?.rate ?? null,
             })),
             productBrokers: seed.products.flatMap((p) =>
-                p.brokers.map((brokerId) => ({
+                p.brokers.map((brokerId, position) => ({
                     productId: p.id,
                     brokerId,
+                    position,
                 }))
             ),
             phases: seed.products.flatMap((p) =>
@@ -190,6 +216,19 @@ describe("assembleFirm", () => {
                 }))
             ),
         });
-        expect(assembled).toEqual(seed);
+        expect(assembled).toEqual({
+            ...seed,
+            brands: [
+                ...seed.brands,
+                {
+                    id: "beta",
+                    name: "Beta",
+                    hosts: ["beta.test"],
+                    listed: true,
+                    color: "#e11d48",
+                    defaultMode: "system",
+                },
+            ],
+        });
     });
 });

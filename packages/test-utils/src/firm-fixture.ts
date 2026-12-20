@@ -48,6 +48,7 @@ export async function addProductInUse(
                 ...live.products,
                 {
                     name,
+                    brandId: "main",
                     brokers: ["loopback"],
                     phases: [
                         {

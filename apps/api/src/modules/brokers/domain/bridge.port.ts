@@ -10,9 +10,11 @@ export interface Bridge {
         account: TradingAccount,
         positionId: string
     ) => Promise<void>;
+    /** `operationId` is stable across retries of one business operation, so the Broker applies it once. */
     deposit: (
         account: TradingAccount,
-        amount: number
+        amount: number,
+        operationId?: string
     ) => Promise<TradingAccount>;
     freeze: (account: TradingAccount) => Promise<void>;
     provision: (
@@ -20,8 +22,10 @@ export interface Bridge {
         balance: number
     ) => Promise<Provisioned>;
     unfreeze: (account: TradingAccount) => Promise<void>;
+    /** `operationId` is stable across retries of one business operation, so the Broker applies it once. */
     withdraw: (
         account: TradingAccount,
-        amount: number
+        amount: number,
+        operationId?: string
     ) => Promise<TradingAccount>;
 }

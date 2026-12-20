@@ -55,9 +55,10 @@ function emptyPhase(): ProductWrite["phases"][0] {
     };
 }
 
-export function emptyProduct(): ProductWrite {
+export function emptyProduct(brandId: string): ProductWrite {
     return {
         name: "",
+        brandId,
         brokers: [],
         phases: [emptyPhase()],
     };
@@ -81,7 +82,7 @@ const payoutModeChoices: Choice[] = payoutModes.map((m) => ({
             : "Fills are refused while a payout is pending, then sim is withdrawn on approve.",
 }));
 
-function NumberInput({
+export function NumberInput({
     id,
     value,
     onChange,
@@ -108,7 +109,11 @@ function NumberInput({
         <div className="relative">
             <Input
                 aria-invalid={invalid || undefined}
-                className={suffix ? "pr-8 tabular-nums" : "tabular-nums"}
+                className={
+                    suffix
+                        ? `${suffix.length > 1 ? "pr-20" : "pr-8"} tabular-nums`
+                        : "tabular-nums"
+                }
                 id={id}
                 inputMode="decimal"
                 min={min}
@@ -128,7 +133,7 @@ function NumberInput({
 }
 
 /** Rule fractions are stored 0–1 (ADR 0009) and edited as percentages. */
-function PercentInput({
+export function PercentInput({
     id,
     value,
     onChange,
@@ -194,6 +199,24 @@ const renderPayoutSplit: ControllerProps<
             onChange={field.onChange}
             value={field.value}
         />
+        <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliateRate: ControllerProps<
+    ProductInput,
+    "affiliate.rate"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliate-rate">Commission rate</FormLabel>
+        <PercentInput
+            id="affiliate-rate"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+        />
+        <FormDescription>Leave empty to use the firm default.</FormDescription>
         <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
     </FormItem>
 );
@@ -481,11 +504,13 @@ function PhaseFields({
 
 export function ProductForm({
     product,
+    brands,
     brokers,
     onSave,
     saving,
 }: {
     product: ProductWrite;
+    brands: { id: string; name: string }[];
     brokers: { id: string; name: string }[];
     onSave: (next: ProductWrite) => void;
     saving: boolean;
@@ -535,6 +560,39 @@ export function ProductForm({
         ),
         [brokers]
     );
+    const renderBrand = useCallback<
+        ControllerProps<ProductInput, "brandId">["render"]
+    >(
+        ({ field }) => (
+            <FormItem>
+                <FormLabel htmlFor="product-brand">Brand</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger
+                        className="w-full"
+                        data-testid="product-brand"
+                        id="product-brand"
+                    >
+                        <SelectValue>
+                            {(v: string) =>
+                                brands.find((b) => b.id === v)?.name ?? v
+                            }
+                        </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {brands.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>
+                                {b.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <FormDescription>
+                    Sold only on this Brand's hosts.
+                </FormDescription>
+            </FormItem>
+        ),
+        [brands]
+    );
     const watched = form.watch("phases");
     const funded = watched.some((p) => p.kind === "funded");
 
@@ -569,6 +627,11 @@ export function ProductForm({
                         control={form.control}
                         name="name"
                         render={renderName}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="brandId"
+                        render={renderBrand}
                     />
                 </SettingsSection>
 
@@ -629,6 +692,17 @@ export function ProductForm({
                             to Funded to configure them.
                         </p>
                     )}
+                </SettingsSection>
+
+                <SettingsSection
+                    description="What an Affiliate earns when a trader they referred buys this product. Used while the affiliates module is on."
+                    title="Affiliates"
+                >
+                    <FormField
+                        control={form.control}
+                        name="affiliate.rate"
+                        render={renderAffiliateRate}
+                    />
                 </SettingsSection>
 
                 {can("firm", "write") && (

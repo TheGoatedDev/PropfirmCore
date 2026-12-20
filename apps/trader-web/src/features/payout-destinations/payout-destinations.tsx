@@ -33,7 +33,7 @@ import {
 } from "@propfirmcore/ui/components/select";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
-import { formatDateTime } from "@propfirmcore/ui/lib/format";
+import { formatDateTime, formatEnum } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -202,8 +202,10 @@ function DestinationRow({
                     <span className="font-mono text-sm">{d.label}</span>
                     <StatusBadge
                         data-testid={`destination-status-${d.id}`}
-                        status={d.status}
-                    />
+                        status={d.status === "held" ? "pending" : d.status}
+                    >
+                        {formatEnum(d.status)}
+                    </StatusBadge>
                 </div>
                 <p className="text-muted-foreground text-sm">
                     {d.holderName}. {statusText(d)}

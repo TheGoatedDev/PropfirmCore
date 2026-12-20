@@ -28,6 +28,7 @@ import { useUi } from "@/hooks/use-ui.ts";
 type Updater<T> = T | ((old: T) => T);
 
 interface Row {
+    brand: string;
     id: string;
     name: string;
     phases: number;
@@ -98,13 +99,17 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
             .map((p) => ({
                 id: p.id,
                 name: p.name,
+                brand:
+                    firm.data?.brands.find((b) => b.id === p.brandId)?.name ??
+                    p.brandId,
                 phases: p.phases.length,
             }))
             .filter((p) => {
                 if (
                     needle &&
                     !p.id.toLowerCase().includes(needle) &&
-                    !p.name.toLowerCase().includes(needle)
+                    !p.name.toLowerCase().includes(needle) &&
+                    !p.brand.toLowerCase().includes(needle)
                 ) {
                     return false;
                 }
@@ -210,6 +215,10 @@ export function ProductsTable({ actions }: { actions?: ReactNode }) {
                         header: "Name",
                         enableSorting: false,
                         meta: textFilter,
+                    }),
+                    col.accessor("brand", {
+                        header: "Brand",
+                        enableSorting: false,
                     }),
                     col.accessor("phases", {
                         header: "Phases",

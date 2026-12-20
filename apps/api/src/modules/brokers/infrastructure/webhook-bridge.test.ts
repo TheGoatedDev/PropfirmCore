@@ -177,6 +177,25 @@ describe("webhookBridge", () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
+    it("a money call sent again for the same operation keeps its webhook-id", async () => {
+        const fetchMock = ok();
+        vi.stubGlobal("fetch", fetchMock);
+        const bridge = createWebhookBridge(target);
+        // An admin approves, the bridge applies it, the answer is lost; the admin approves again.
+        await bridge.withdraw(account, 10, "payout-p1-withdraw");
+        await bridge.withdraw(account, 10, "payout-p1-withdraw");
+        await bridge.deposit(account, 10, "payout-p1-deposit");
+        expect(sent(fetchMock, 0).headers["webhook-id"]).toBe(
+            "msg_payout-p1-withdraw"
+        );
+        expect(sent(fetchMock, 1).headers["webhook-id"]).toBe(
+            sent(fetchMock, 0).headers["webhook-id"]
+        );
+        expect(sent(fetchMock, 2).headers["webhook-id"]).toBe(
+            "msg_payout-p1-deposit"
+        );
+    });
+
     it("provision sends minor units and returns the login", async () => {
         const fetchMock = vi
             .fn()
@@ -190,6 +209,18 @@ describe("webhookBridge", () => {
         expect(sent(fetchMock).body).toMatchObject({
             type: "account.provisioned",
             data: { accountId: "a1", balance: 5_000_000, currency: "USD" },
+        });
+    });
+
+    it("provision succeeds when the global Response is another class", async () => {
+        // @hono/node-server swaps the global Response; fetch still returns undici's.
+        const reply = Response.json({ login: "mt5", password: "pw" });
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply));
+        vi.stubGlobal("Response", class NodeServerResponse {});
+        const bridge = createWebhookBridge(target);
+        await expect(bridge.provision(account, 50_000)).resolves.toEqual({
+            login: "mt5",
+            password: "pw",
         });
     });
 

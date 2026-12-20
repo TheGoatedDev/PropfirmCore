@@ -7,6 +7,8 @@ import {
     onUncoverablePolicies,
     refineFirmSettings,
 } from "@propfirmcore/contracts/firm";
+import type { KycProvider } from "@propfirmcore/contracts/kyc";
+import { kycProviders } from "@propfirmcore/contracts/kyc";
 import type { Choice } from "@propfirmcore/ui/components/choice-group";
 import { ChoiceGroup } from "@propfirmcore/ui/components/choice-group";
 import type { ComboboxOption } from "@propfirmcore/ui/components/combobox";
@@ -30,10 +32,12 @@ import {
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
 import { Switch } from "@propfirmcore/ui/components/switch";
 import { formatEnum } from "@propfirmcore/ui/lib/format";
+import { kycProviderLabel } from "@propfirmcore/ui/lib/kyc";
 import type { ChangeEvent, ComponentProps } from "react";
 import { useCallback, useMemo } from "react";
 import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
+import { NumberInput, PercentInput } from "@/features/firm/product-form.tsx";
 import { useCan } from "@/hooks/use-access.ts";
 
 function utcOffset(tz: string): string {
@@ -390,7 +394,7 @@ const renderModulesKycEnabled: ControllerProps<
 >["render"] = ({ field }) => (
     <ModuleRow
         checked={field.value}
-        description="Require a verified identity before money moves. Admins verify traders from Trading accounts."
+        description="Require a verified identity before money moves. Admins can always mark a trader verified."
         id="mod-kyc"
         label="KYC"
         onCheckedChange={field.onChange}
@@ -414,30 +418,122 @@ const renderModulesKycGate: ControllerProps<
     </FormItem>
 );
 
+const kycProviderHelp: Record<KycProvider, string> = {
+    manual: "Staff check documents off-platform and mark traders verified.",
+    stripe: "Traders verify on Stripe Identity. Needs its keys in KYC keys below.",
+    sumsub: "Traders verify on Sumsub. Needs its keys in KYC keys below.",
+    veriff: "Traders verify on Veriff. Needs its keys in KYC keys below.",
+    didit: "Traders verify on Didit. Needs its keys in KYC keys below.",
+};
+
+const renderModulesKycProvider: ControllerProps<
+    FirmSettings,
+    "modules.kyc.provider"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem className="sm:col-span-2">
+        <FormLabel htmlFor="kyc-provider">KYC provider</FormLabel>
+        <Select onValueChange={field.onChange} value={field.value}>
+            <SelectTrigger
+                className="w-full"
+                data-testid="modules-kyc-provider"
+                id="kyc-provider"
+            >
+                <SelectValue>
+                    {(v: KycProvider) => kycProviderLabel[v]}
+                </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+                {kycProviders.map((p) => (
+                    <SelectItem key={p} value={p}>
+                        {kycProviderLabel[p]}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+        <FormDescription>{kycProviderHelp[field.value]}</FormDescription>
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
 const renderModulesAffiliates: ControllerProps<
     FirmSettings,
     "modules.affiliates"
 >["render"] = ({ field }) => (
     <ModuleRow
         checked={field.value}
-        description="Stored only. No feature reads this yet."
+        description="Traders refer others with a code and earn Commission on their purchases."
         id="mod-affiliates"
         label="Affiliates"
         onCheckedChange={field.onChange}
     />
 );
 
-const renderModulesMultiBrand: ControllerProps<
+const renderAffiliatesRate: ControllerProps<
     FirmSettings,
-    "modules.multiBrand"
->["render"] = ({ field }) => (
-    <ModuleRow
-        checked={field.value}
-        description="Stored only. No feature reads this yet."
-        id="mod-multi-brand"
-        label="Multi-brand"
-        onCheckedChange={field.onChange}
-    />
+    "affiliates.rate"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-rate">Default commission rate</FormLabel>
+        <PercentInput
+            id="affiliates-rate"
+            invalid={fieldState.invalid}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+        />
+        <FormDescription>
+            Of each purchase. A product can override it.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "0–100%" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliatesCookieDays: ControllerProps<
+    FirmSettings,
+    "affiliates.cookieDays"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-cookie-days">
+            Referral link lasts
+        </FormLabel>
+        <NumberInput
+            id="affiliates-cookie-days"
+            invalid={fieldState.invalid}
+            min={1}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            suffix="days"
+            value={field.value}
+        />
+        <FormDescription>
+            The first link a visitor opens counts if they sign up within this.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "1–365 days" : null}</FormMessage>
+    </FormItem>
+);
+
+const renderAffiliatesWindowMonths: ControllerProps<
+    FirmSettings,
+    "affiliates.windowMonths"
+>["render"] = ({ field, fieldState }) => (
+    <FormItem>
+        <FormLabel htmlFor="affiliates-window-months">
+            Commission window
+        </FormLabel>
+        <NumberInput
+            id="affiliates-window-months"
+            invalid={fieldState.invalid}
+            min={1}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            suffix="months"
+            value={field.value}
+        />
+        <FormDescription>
+            Purchases this long after sign-up earn Commission.
+        </FormDescription>
+        <FormMessage>{fieldState.error ? "1–120 months" : null}</FormMessage>
+    </FormItem>
 );
 
 export function FirmSettingsForm({
@@ -466,6 +562,7 @@ export function FirmSettingsForm({
     const kycOn = form.watch("modules.kyc.enabled");
     const rails = form.watch("payout.rails");
     const webhookOn = rails?.bank === "webhook" || rails?.crypto === "webhook";
+    const affiliatesOn = form.watch("modules.affiliates");
     const tz = form.watch("dailyClose.tz");
     const time = form.watch("dailyClose.time");
     const discard = useCallback(() => form.reset(settings), [form, settings]);
@@ -586,16 +683,37 @@ export function FirmSettingsForm({
                             render={renderModulesKycGate}
                         />
                     ) : null}
+                    {kycOn ? (
+                        <FormField
+                            control={form.control}
+                            name="modules.kyc.provider"
+                            render={renderModulesKycProvider}
+                        />
+                    ) : null}
                     <FormField
                         control={form.control}
                         name="modules.affiliates"
                         render={renderModulesAffiliates}
                     />
-                    <FormField
-                        control={form.control}
-                        name="modules.multiBrand"
-                        render={renderModulesMultiBrand}
-                    />
+                    {affiliatesOn ? (
+                        <>
+                            <FormField
+                                control={form.control}
+                                name="affiliates.rate"
+                                render={renderAffiliatesRate}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="affiliates.cookieDays"
+                                render={renderAffiliatesCookieDays}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="affiliates.windowMonths"
+                                render={renderAffiliatesWindowMonths}
+                            />
+                        </>
+                    ) : null}
                 </SettingsSection>
 
                 {can("firm", "write") && (

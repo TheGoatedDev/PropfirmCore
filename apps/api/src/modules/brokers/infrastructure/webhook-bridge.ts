@@ -56,9 +56,10 @@ class DeliveryError extends Error {
  */
 export async function deliver(
     target: WebhookTarget,
-    payloadEvent: BridgeEvent
+    payloadEvent: BridgeEvent,
+    operationId?: string
 ): Promise<Response> {
-    const id = `msg_${createId()}`;
+    const id = `msg_${operationId ?? createId()}`;
     const signers = (target.keys ?? []).map(
         (k) => new Webhook(k, { format: "raw" })
     );
@@ -70,6 +71,8 @@ export async function deliver(
             // biome-ignore lint/performance/noAwaitInLoops: retry backoff must wait between attempts
             await sleep(250 * 2 ** (n - 2));
         }
+        // Tag the outcome: @hono/node-server swaps the global Response, so
+        // `instanceof Response` is false for what fetch returns.
         const outcome = await withEvent(
             `webhook ${payloadEvent.type}`,
             {
@@ -127,13 +130,16 @@ export async function deliver(
                 throw new DeliveryError(`bridge ${res.status}`, { retry });
             },
             links
-        ).catch((err: unknown) => err);
-        if (outcome instanceof Response) {
+        ).then(
+            (res) => ({ ok: true as const, res }),
+            (err: unknown) => ({ ok: false as const, err })
+        );
+        if (outcome.ok) {
             await report(target.health?.succeeded());
-            return outcome;
+            return outcome.res;
         }
-        last = outcome;
-        if (outcome instanceof DeliveryError && !outcome.retry) {
+        last = outcome.err;
+        if (outcome.err instanceof DeliveryError && !outcome.err.retry) {
             break;
         }
     }
@@ -153,28 +159,35 @@ async function report(p: Promise<void> | undefined): Promise<void> {
 export function createWebhookBridge(target: WebhookTarget): Bridge {
     const cur = (target.currency ?? "USD").toUpperCase();
     const minor = (n: number) => toMinor(n, cur);
-    const send = (e: BridgeEvent) => deliver(target, e);
+    const send = (e: BridgeEvent, operationId?: string) =>
+        deliver(target, e, operationId);
     return {
-        async withdraw(account, amount) {
-            await send({
-                type: "account.withdrawn",
-                data: {
-                    accountId: account.id,
-                    amount: minor(amount),
-                    currency: cur,
+        async withdraw(account, amount, operationId) {
+            await send(
+                {
+                    type: "account.withdrawn",
+                    data: {
+                        accountId: account.id,
+                        amount: minor(amount),
+                        currency: cur,
+                    },
                 },
-            });
+                operationId
+            );
             return applyPayout(account, amount);
         },
-        async deposit(account, amount) {
-            await send({
-                type: "account.deposited",
-                data: {
-                    accountId: account.id,
-                    amount: minor(amount),
-                    currency: cur,
+        async deposit(account, amount, operationId) {
+            await send(
+                {
+                    type: "account.deposited",
+                    data: {
+                        accountId: account.id,
+                        amount: minor(amount),
+                        currency: cur,
+                    },
                 },
-            });
+                operationId
+            );
             return applyPayout(account, -amount);
         },
         async freeze(account) {

@@ -3,6 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { roleHasPermission } from "@propfirmcore/access/server";
 import { productListSchema, productToWire } from "@propfirmcore/contracts/firm";
 import { snapshotToWire } from "@propfirmcore/contracts/ingest";
+import type { KycAdminView } from "@propfirmcore/contracts/kyc";
 import { idParamSchema } from "@propfirmcore/contracts/shared";
 import {
     fillListSchema,
@@ -15,7 +16,7 @@ import {
     userTradingAccountListSchema,
 } from "@propfirmcore/contracts/trading-accounts";
 import { event } from "@propfirmcore/telemetry";
-import type { AppEnv } from "@/container.ts";
+import type { AppEnv, Cradle } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc } from "@/shared/http.ts";
 import { tags } from "@/shared/openapi.ts";
@@ -37,14 +38,24 @@ import {
     listUserAccounts,
 } from "./trading-accounts.queries.ts";
 
+/** The host Brand's Product ids: a trader sees only accounts on these. */
+function brandProductIds({ brand, firm }: Pick<Cradle, "brand" | "firm">) {
+    return firm.products.filter((p) => p.brandId === brand.id).map((p) => p.id);
+}
+
 function canRead(
     who: { id: string; role: string },
-    account: { userId: string }
+    account: { userId: string; productId: string },
+    ofBrand: string[]
 ) {
-    if (account.userId === who.id) {
+    if (roleHasPermission(who.role, "tradingAccount", "read")) {
         return true;
     }
-    return roleHasPermission(who.role, "tradingAccount", "read");
+    return account.userId === who.id && ofBrand.includes(account.productId);
+}
+
+function kycFields(k: KycAdminView | undefined) {
+    return k ? { kycVerified: k.kycStatus === "verified", kyc: k } : {};
 }
 
 function canSeeKyc(role: string) {
@@ -62,7 +73,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             request: { query: cursorQuerySchema },
             responses: {
                 200: {
-                    description: "Challenge products this firm sells.",
+                    description: "Products the Brand on this host sells.",
                     content: {
                         "application/json": { schema: productListSchema },
                     },
@@ -72,14 +83,15 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, firm } = c.var.scope.cradle;
+            const { auth, brand, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
             if (!session) {
                 throw new Problem(401);
             }
-            const products = firm.products.map((p) => ({
+            const ofBrand = firm.products.filter((p) => p.brandId === brand.id);
+            const products = ofBrand.map((p) => ({
                 ...productToWire(p, firm.checkout.currency),
                 currency: firm.checkout.currency.toUpperCase(),
                 brokers: p.brokers.map((id) => ({
@@ -116,7 +128,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db, firm } = c.var.scope.cradle;
+            const { auth, brand, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -128,6 +140,8 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             const listed = await listAccounts(db, {
                 who,
                 ...query,
+                // A trader's own list shows this host's Brand; Staff see all.
+                ownProductIds: brandProductIds({ brand, firm }),
             });
             event.set({ "app.trading_account.count": listed.data.length });
             const wire = (a: (typeof listed.data)[number]) =>
@@ -143,7 +157,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 {
                     data: listed.data.map((a) => ({
                         ...wire(a),
-                        kycVerified: kyc.get(a.userId) ?? false,
+                        ...kycFields(kyc.get(a.userId)),
                     })),
                     total: listed.total,
                 },
@@ -180,7 +194,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             },
         }),
         async (c) => {
-            const { auth, db, firm } = c.var.scope.cradle;
+            const { auth, brand, db, firm } = c.var.scope.cradle;
             const session = await auth.api.getSession({
                 headers: c.req.raw.headers,
             });
@@ -189,10 +203,27 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const { id } = c.req.valid("param");
             event.set({ "app.target_user.id": id });
-            if (!canRead(actorOf(session.user), { userId: id })) {
+            const who = actorOf(session.user);
+            if (
+                who.id !== id &&
+                !roleHasPermission(who.role, "tradingAccount", "read")
+            ) {
                 throw new Problem(404);
             }
-            const page = await listUserAccounts(db, id, c.req.valid("query"));
+            // A trader's own list shows this host's Brand; Staff see all.
+            const ofBrand = roleHasPermission(
+                who.role,
+                "tradingAccount",
+                "list"
+            )
+                ? undefined
+                : brandProductIds({ brand, firm });
+            const page = await listUserAccounts(
+                db,
+                id,
+                c.req.valid("query"),
+                ofBrand
+            );
             event.set({ "app.trading_account.count": page.data.length });
             return c.json(
                 {
@@ -239,7 +270,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(404);
             }
             const who = actorOf(session.user);
-            if (!canRead(who, account)) {
+            if (!canRead(who, account, brandProductIds(c.var.scope.cradle))) {
                 throw new Problem(404);
             }
             const wire = tradingAccountToWire(account, firm.checkout.currency);
@@ -248,7 +279,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             }
             const kyc = await kycByUserIds(db, [account.userId]);
             return c.json(
-                { ...wire, kycVerified: kyc.get(account.userId) ?? false },
+                { ...wire, ...kycFields(kyc.get(account.userId)) },
                 200
             );
         }
@@ -288,7 +319,13 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             if (!account) {
                 throw new Problem(404);
             }
-            if (!canRead(actorOf(session.user), account)) {
+            if (
+                !canRead(
+                    actorOf(session.user),
+                    account,
+                    brandProductIds(c.var.scope.cradle)
+                )
+            ) {
                 throw new Problem(404);
             }
             const page = await listFills(db, id, c.req.valid("query"));
@@ -341,7 +378,13 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
             if (!account) {
                 throw new Problem(404);
             }
-            if (!canRead(actorOf(session.user), account)) {
+            if (
+                !canRead(
+                    actorOf(session.user),
+                    account,
+                    brandProductIds(c.var.scope.cradle)
+                )
+            ) {
                 throw new Problem(404);
             }
             const page = await listSnapshots(db, id, c.req.valid("query"));
@@ -544,7 +587,7 @@ export function mountTradingAccounts(app: OpenAPIHono<AppEnv>) {
                 throw new Problem(404);
             }
             const who = actorOf(session.user);
-            if (!canRead(who, account)) {
+            if (!canRead(who, account, brandProductIds(c.var.scope.cradle))) {
                 throw new Problem(404);
             }
             const staff = roleHasPermission(who.role, "tradingAccount", "read");

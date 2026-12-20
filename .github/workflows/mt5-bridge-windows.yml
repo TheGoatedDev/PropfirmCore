@@ -1,0 +1,60 @@
+name: mt5-bridge-windows
+
+# MT5Manager is Windows only. This checks the bridge against the real module
+# and builds its Windows image, on PRs that touch the bridge.
+on:
+    pull_request:
+        types: [ opened, synchronize, reopened, ready_for_review ]
+        paths:
+            - "apps/mt5-bridge-py/**"
+            - "packages/contracts/gen/python/**"
+            - "pyproject.toml"
+            - "uv.lock"
+            - ".python-version"
+            - "infra/docker/mt5-bridge.windows.Dockerfile"
+            - ".github/workflows/mt5-bridge-windows.yml"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: mt5-bridge-windows-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+env:
+    UV_MALWARE_CHECK: "1"
+
+jobs:
+    windows:
+        if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+        runs-on: windows-2022
+        timeout-minutes: 45
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+              with:
+                  enable-cache: true
+
+            # Runs the name check against the real MT5Manager (skipped elsewhere).
+            # The trace replay needs Quint traces and runs in ci.yml.
+            - run: uv sync --locked --all-packages
+            - run: uv run pytest -q --ignore=tests/test_bridge_replay.py
+              working-directory: apps/mt5-bridge-py
+
+            - name: Build the image
+              run: docker build -f infra/docker/mt5-bridge.windows.Dockerfile --build-arg "GIT_SHA=${GITHUB_SHA}" -t mt5-bridge:ci .
+
+            - name: MT5Manager loads in the image
+              run: docker run --rm --entrypoint "C:\\app\\.venv\\Scripts\\python.exe" mt5-bridge:ci -c "import MT5Manager; print(MT5Manager.ManagerAPI)"
+
+            - name: The entrypoint checks its config
+              run: |
+                  docker run --rm \
+                      -e CORE_URL=http://core.invalid -e INGEST_KEY=x -e BRIDGE_KEY=x \
+                      -e FIRM_CURRENCY=USD -e MT5_CLIENT=fake -e 'MT5_GROUP=demo\prop' \
+                      mt5-bridge:ci --check-config

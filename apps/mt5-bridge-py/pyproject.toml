@@ -1,0 +1,34 @@
+[project]
+name = "mt5-bridge"
+version = "0.0.0"
+description = "Webhook bridge and Ingest feed between PropfirmCore and an MT5 server (Manager API)."
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "contracts",
+    "fastapi==0.168.3",
+    "httpx==0.29.0",
+    "mt5manager==5.0.6231; sys_platform == 'win32'",
+    "opentelemetry-exporter-otlp==1.46.2",
+    "opentelemetry-instrumentation-fastapi==0.67b2",
+    "opentelemetry-instrumentation-httpx==0.67b2",
+    "opentelemetry-sdk==1.46.2",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "standardwebhooks==1.4.2",
+    "uvicorn==0.58.0",
+]
+
+[project.scripts]
+mt5-bridge = "mt5_bridge.main:run"
+
+[tool.uv.sources]
+contracts = { workspace = true }
+
+[build-system]
+requires = ["uv_build==0.11.16"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["tests"]

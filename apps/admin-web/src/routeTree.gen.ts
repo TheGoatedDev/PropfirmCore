@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAffiliatesRouteImport } from './routes/_app/affiliates'
 import { Route as AppBrokersRouteImport } from './routes/_app/brokers'
 import { Route as AppFirmRouteImport } from './routes/_app/firm'
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
@@ -21,6 +22,8 @@ import { Route as AppRolesRouteImport } from './routes/_app/roles'
 import { Route as AppTradingAccountsRouteImport } from './routes/_app/trading-accounts'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as GuestSigninRouteImport } from './routes/_guest/signin'
+import { Route as AppAffiliatesIndexRouteImport } from './routes/_app/affiliates.index'
+import { Route as AppAffiliatesIdRouteImport } from './routes/_app/affiliates.$id'
 import { Route as AppBrokersIndexRouteImport } from './routes/_app/brokers.index'
 import { Route as AppBrokersIdRouteImport } from './routes/_app/brokers.$id'
 import { Route as AppBrokersNewRouteImport } from './routes/_app/brokers.new'
@@ -43,6 +46,11 @@ const GuestRoute = GuestRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAffiliatesRoute = AppAffiliatesRouteImport.update({
+  id: '/affiliates',
+  path: '/affiliates',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBrokersRoute = AppBrokersRouteImport.update({
@@ -89,6 +97,16 @@ const GuestSigninRoute = GuestSigninRouteImport.update({
   id: '/signin',
   path: '/signin',
   getParentRoute: () => GuestRoute,
+} as any)
+const AppAffiliatesIndexRoute = AppAffiliatesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAffiliatesRoute,
+} as any)
+const AppAffiliatesIdRoute = AppAffiliatesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppAffiliatesRoute,
 } as any)
 const AppBrokersIndexRoute = AppBrokersIndexRouteImport.update({
   id: '/',
@@ -143,6 +161,7 @@ const AppTradingAccountsIdRoute = AppTradingAccountsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/affiliates': typeof AppAffiliatesRouteWithChildren
   '/brokers': typeof AppBrokersRouteWithChildren
   '/firm': typeof AppFirmRouteWithChildren
   '/payments': typeof AppPaymentsRoute
@@ -152,12 +171,14 @@ export interface FileRoutesByFullPath {
   '/trading-accounts': typeof AppTradingAccountsRouteWithChildren
   '/users': typeof AppUsersRoute
   '/signin': typeof GuestSigninRoute
+  '/affiliates/$id': typeof AppAffiliatesIdRoute
   '/brokers/$id': typeof AppBrokersIdRoute
   '/brokers/new': typeof AppBrokersNewRoute
   '/firm/branding': typeof AppFirmBrandingRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
+  '/affiliates/': typeof AppAffiliatesIndexRoute
   '/brokers/': typeof AppBrokersIndexRoute
   '/firm/': typeof AppFirmIndexRoute
   '/products/': typeof AppProductsIndexRoute
@@ -170,12 +191,14 @@ export interface FileRoutesByTo {
   '/roles': typeof AppRolesRoute
   '/users': typeof AppUsersRoute
   '/signin': typeof GuestSigninRoute
+  '/affiliates/$id': typeof AppAffiliatesIdRoute
   '/brokers/$id': typeof AppBrokersIdRoute
   '/brokers/new': typeof AppBrokersNewRoute
   '/firm/branding': typeof AppFirmBrandingRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/new': typeof AppProductsNewRoute
   '/trading-accounts/$id': typeof AppTradingAccountsIdRoute
+  '/affiliates': typeof AppAffiliatesIndexRoute
   '/brokers': typeof AppBrokersIndexRoute
   '/firm': typeof AppFirmIndexRoute
   '/products': typeof AppProductsIndexRoute
@@ -185,6 +208,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
+  '/_app/affiliates': typeof AppAffiliatesRouteWithChildren
   '/_app/brokers': typeof AppBrokersRouteWithChildren
   '/_app/firm': typeof AppFirmRouteWithChildren
   '/_app/payments': typeof AppPaymentsRoute
@@ -195,12 +219,14 @@ export interface FileRoutesById {
   '/_app/users': typeof AppUsersRoute
   '/_guest/signin': typeof GuestSigninRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/affiliates/$id': typeof AppAffiliatesIdRoute
   '/_app/brokers/$id': typeof AppBrokersIdRoute
   '/_app/brokers/new': typeof AppBrokersNewRoute
   '/_app/firm/branding': typeof AppFirmBrandingRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/new': typeof AppProductsNewRoute
   '/_app/trading-accounts/$id': typeof AppTradingAccountsIdRoute
+  '/_app/affiliates/': typeof AppAffiliatesIndexRoute
   '/_app/brokers/': typeof AppBrokersIndexRoute
   '/_app/firm/': typeof AppFirmIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -210,6 +236,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/affiliates'
     | '/brokers'
     | '/firm'
     | '/payments'
@@ -219,12 +246,14 @@ export interface FileRouteTypes {
     | '/trading-accounts'
     | '/users'
     | '/signin'
+    | '/affiliates/$id'
     | '/brokers/$id'
     | '/brokers/new'
     | '/firm/branding'
     | '/products/$id'
     | '/products/new'
     | '/trading-accounts/$id'
+    | '/affiliates/'
     | '/brokers/'
     | '/firm/'
     | '/products/'
@@ -237,12 +266,14 @@ export interface FileRouteTypes {
     | '/roles'
     | '/users'
     | '/signin'
+    | '/affiliates/$id'
     | '/brokers/$id'
     | '/brokers/new'
     | '/firm/branding'
     | '/products/$id'
     | '/products/new'
     | '/trading-accounts/$id'
+    | '/affiliates'
     | '/brokers'
     | '/firm'
     | '/products'
@@ -251,6 +282,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_guest'
+    | '/_app/affiliates'
     | '/_app/brokers'
     | '/_app/firm'
     | '/_app/payments'
@@ -261,12 +293,14 @@ export interface FileRouteTypes {
     | '/_app/users'
     | '/_guest/signin'
     | '/_app/'
+    | '/_app/affiliates/$id'
     | '/_app/brokers/$id'
     | '/_app/brokers/new'
     | '/_app/firm/branding'
     | '/_app/products/$id'
     | '/_app/products/new'
     | '/_app/trading-accounts/$id'
+    | '/_app/affiliates/'
     | '/_app/brokers/'
     | '/_app/firm/'
     | '/_app/products/'
@@ -299,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/affiliates': {
+      id: '/_app/affiliates'
+      path: '/affiliates'
+      fullPath: '/affiliates'
+      preLoaderRoute: typeof AppAffiliatesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/brokers': {
@@ -363,6 +404,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/signin'
       preLoaderRoute: typeof GuestSigninRouteImport
       parentRoute: typeof GuestRoute
+    }
+    '/_app/affiliates/': {
+      id: '/_app/affiliates/'
+      path: '/'
+      fullPath: '/affiliates/'
+      preLoaderRoute: typeof AppAffiliatesIndexRouteImport
+      parentRoute: typeof AppAffiliatesRoute
+    }
+    '/_app/affiliates/$id': {
+      id: '/_app/affiliates/$id'
+      path: '/$id'
+      fullPath: '/affiliates/$id'
+      preLoaderRoute: typeof AppAffiliatesIdRouteImport
+      parentRoute: typeof AppAffiliatesRoute
     }
     '/_app/brokers/': {
       id: '/_app/brokers/'
@@ -437,6 +492,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppAffiliatesRouteChildren {
+  AppAffiliatesIdRoute: typeof AppAffiliatesIdRoute
+  AppAffiliatesIndexRoute: typeof AppAffiliatesIndexRoute
+}
+
+const AppAffiliatesRouteChildren: AppAffiliatesRouteChildren = {
+  AppAffiliatesIdRoute: AppAffiliatesIdRoute,
+  AppAffiliatesIndexRoute: AppAffiliatesIndexRoute,
+}
+
+const AppAffiliatesRouteWithChildren = AppAffiliatesRoute._addFileChildren(
+  AppAffiliatesRouteChildren,
+)
+
 interface AppBrokersRouteChildren {
   AppBrokersIdRoute: typeof AppBrokersIdRoute
   AppBrokersNewRoute: typeof AppBrokersNewRoute
@@ -496,6 +565,7 @@ const AppTradingAccountsRouteWithChildren =
   AppTradingAccountsRoute._addFileChildren(AppTradingAccountsRouteChildren)
 
 interface AppRouteChildren {
+  AppAffiliatesRoute: typeof AppAffiliatesRouteWithChildren
   AppBrokersRoute: typeof AppBrokersRouteWithChildren
   AppFirmRoute: typeof AppFirmRouteWithChildren
   AppPaymentsRoute: typeof AppPaymentsRoute
@@ -508,6 +578,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAffiliatesRoute: AppAffiliatesRouteWithChildren,
   AppBrokersRoute: AppBrokersRouteWithChildren,
   AppFirmRoute: AppFirmRouteWithChildren,
   AppPaymentsRoute: AppPaymentsRoute,

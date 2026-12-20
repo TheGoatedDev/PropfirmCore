@@ -8,6 +8,7 @@ import {
     firmSettingsSchema,
     refineFirmConfig,
     refineFirmSettings,
+    upgradeFirmInput,
 } from "./index.ts";
 
 const needs3To1 = /needs 3:1/u;
@@ -24,11 +25,15 @@ const valid = {
     dailyClose: { tz: "America/New_York", time: "17:00" },
     modules: {
         affiliates: false,
-        kyc: { enabled: false, gate: "payout" as const },
-        multiBrand: false,
+        kyc: {
+            enabled: false,
+            gate: "payout" as const,
+            provider: "manual" as const,
+        },
     },
     checkout: { provider: "manual" as const, currency: "USD" },
     payout: { onUncoverable: "failApprove" as const },
+    brands: [{ id: "main", name: "Acme" }],
     brokers: [
         { id: "loopback", name: "Loopback", bridge: { provider: "loopback" } },
     ],
@@ -36,6 +41,7 @@ const valid = {
         {
             id: "50k",
             name: "50k one-step",
+            brandId: "main",
             brokers: ["loopback"],
             phases: [
                 {
@@ -389,19 +395,23 @@ describe("parseFirmConfig", () => {
     });
 });
 
-describe("brand", () => {
-    it("refuses a brand colour that fails contrast, at brand.color", () => {
+describe("brands", () => {
+    it("refuses a brand colour that fails contrast, at brands.0.color", () => {
         const r = firmConfigSchema.safeParse({
             ...valid,
-            brand: { color: "#fff59d" },
+            brands: [{ id: "main", name: "Acme", color: "#fff59d" }],
         });
         expect(r.success).toBe(false);
-        expect(r.error?.issues[0]?.path).toEqual(["brand", "color"]);
+        expect(r.error?.issues[0]?.path).toEqual(["brands", 0, "color"]);
         expect(r.error?.issues[0]?.message).toMatch(needs3To1);
     });
 
-    it("defaults to empty on a config without one", () => {
-        expect(parseFirmConfig(valid).brand).toEqual({
+    it("defaults hosts, listed and mode", () => {
+        expect(parseFirmConfig(valid).brands[0]).toEqual({
+            id: "main",
+            name: "Acme",
+            hosts: [],
+            listed: false,
             defaultMode: "system",
         });
     });
@@ -409,9 +419,122 @@ describe("brand", () => {
     it("rejects an unsafe logo URL", () => {
         const r = firmConfigSchema.safeParse({
             ...valid,
-            brand: { logoUrl: "http://example.com/x.png" },
+            brands: [
+                {
+                    id: "main",
+                    name: "Acme",
+                    logoUrl: "http://example.com/x.png",
+                },
+            ],
         });
         expect(r.success).toBe(false);
-        expect(r.error?.issues[0]?.path).toEqual(["brand", "logoUrl"]);
+        expect(r.error?.issues[0]?.path).toEqual(["brands", 0, "logoUrl"]);
+    });
+
+    it("needs at least one Brand", () => {
+        expect(
+            firmConfigSchema.safeParse({ ...valid, brands: [] }).success
+        ).toBe(false);
+    });
+
+    it("refuses a host with a port or capitals", () => {
+        for (const host of ["beta.localhost:3000", "Beta.example.com"]) {
+            const r = firmConfigSchema.safeParse({
+                ...valid,
+                brands: [{ id: "main", name: "Acme", hosts: [host] }],
+            });
+            expect(r.success).toBe(false);
+        }
+    });
+
+    it("refuses a host on two Brands, at the second", () => {
+        const r = firmConfigSchema.superRefine(refineFirmConfig).safeParse({
+            ...valid,
+            brands: [
+                { id: "main", name: "Acme", hosts: ["acme.test"] },
+                { id: "beta", name: "Beta", hosts: ["beta.test", "acme.test"] },
+            ],
+        });
+        expect(r.success).toBe(false);
+        expect(r.error?.issues.map((i) => i.path)).toEqual([
+            ["brands", 1, "hosts", 1],
+        ]);
+    });
+
+    it("refuses a duplicate Brand id", () => {
+        const r = firmConfigSchema.superRefine(refineFirmConfig).safeParse({
+            ...valid,
+            brands: [
+                { id: "main", name: "Acme" },
+                { id: "main", name: "Beta" },
+            ],
+        });
+        expect(r.error?.issues.map((i) => i.path)).toEqual([
+            ["brands", 1, "id"],
+        ]);
+    });
+
+    it("refuses a product on an unknown Brand, so a Brand with products cannot be removed", () => {
+        const r = firmConfigSchema.superRefine(refineFirmConfig).safeParse({
+            ...valid,
+            products: [{ ...valid.products[0], brandId: "beta" }],
+        });
+        expect(r.error?.issues.map((i) => i.path)).toEqual([
+            ["products", 0, "brandId"],
+        ]);
+    });
+});
+
+describe("upgradeFirmInput", () => {
+    it("turns an old single brand into the default Brand named after the Firm", () => {
+        const { brands: _, ...rest } = valid;
+        const old = {
+            ...rest,
+            brand: { color: "#e11d48" },
+            products: rest.products.map(({ brandId: _b, ...p }) => p),
+        };
+        const cfg = parseFirmConfig(upgradeFirmInput(old));
+        expect(cfg.brands).toEqual([
+            expect.objectContaining({
+                id: "main",
+                name: "Acme",
+                color: "#e11d48",
+            }),
+        ]);
+        expect(cfg.products[0]?.brandId).toBe("main");
+    });
+
+    it("leaves a config with brands alone", () => {
+        expect(upgradeFirmInput(valid)).toBe(valid);
+    });
+});
+
+describe("affiliates", () => {
+    it("defaults the settings on a config without them", () => {
+        expect(parseFirmConfig(valid).affiliates).toEqual({
+            rate: 0.1,
+            cookieDays: 30,
+            windowMonths: 12,
+        });
+    });
+
+    it("refuses a rate above 1 and a zero cookie window", () => {
+        const r = firmConfigSchema.safeParse({
+            ...valid,
+            affiliates: { rate: 1.5, cookieDays: 0, windowMonths: 12 },
+        });
+        expect(r.error?.issues.map((i) => i.path)).toEqual([
+            ["affiliates", "rate"],
+            ["affiliates", "cookieDays"],
+        ]);
+    });
+
+    it("keeps a product's own rate", () => {
+        const [product] = valid.products;
+        const parsed = parseFirmConfig({
+            ...valid,
+            products: [{ ...product, affiliate: { rate: 0.2 } }],
+        });
+        expect(parsed.products[0]?.affiliate).toEqual({ rate: 0.2 });
     });
 });

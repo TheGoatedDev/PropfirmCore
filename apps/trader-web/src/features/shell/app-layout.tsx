@@ -1,7 +1,8 @@
 import { errorMessage, getMeQueryKey, signOut } from "@propfirmcore/api-client";
-import { Alert, AlertTitle } from "@propfirmcore/ui/components/alert";
 import { AppShell, SidebarItem } from "@propfirmcore/ui/components/app-shell";
 import {
+    BrandByline,
+    BrandFooter,
     BrandLogo,
     useBrand,
     useDocumentTitle,
@@ -14,8 +15,9 @@ import {
     useMatches,
     useNavigate,
 } from "@tanstack/react-router";
-import { House, Landmark, ShieldAlert } from "lucide-react";
+import { House, Landmark, Users } from "lucide-react";
 import { useCallback } from "react";
+import { KycBanner } from "@/features/kyc/kyc-banner.tsx";
 import { useUi } from "@/hooks/use-ui.ts";
 
 const route = getRouteApi("/_app");
@@ -72,6 +74,7 @@ export function AppLayout() {
                     <span className={brand?.logoUrl ? "sr-only" : undefined}>
                         {name}
                     </span>
+                    <BrandByline className="hidden self-end pb-0.5 sm:inline" />
                 </Link>
             }
             onCrumb={onCrumb}
@@ -94,18 +97,28 @@ export function AppLayout() {
                             Payout destinations
                         </SidebarItem>
                     </Link>
+                    {me.affiliates ? (
+                        <Link
+                            className="hover:bg-muted block rounded-lg px-2 py-1.5 text-sm"
+                            data-testid="nav-affiliate"
+                            to="/affiliate"
+                        >
+                            <SidebarItem icon={<Users />}>
+                                Affiliate
+                            </SidebarItem>
+                        </Link>
+                    ) : null}
                 </nav>
             }
             title={name}
             user={me}
         >
-            {me.kyc && !me.kycVerified ? (
-                <Alert data-testid="kyc-banner" variant="warning">
-                    <ShieldAlert aria-hidden />
-                    <AlertTitle>KYC required</AlertTitle>
-                </Alert>
-            ) : null}
+            {/* The return page shows the check itself. */}
+            {matches.some((m) => m.routeId === "/_app/kyc/return") ? null : (
+                <KycBanner />
+            )}
             <Outlet />
+            <BrandFooter className="mt-8 border-t pt-4" />
         </AppShell>
     );
 }

@@ -1,6 +1,6 @@
 {
-  "id": "cef7629a-cc63-4cd2-8229-45df32af2e5c",
-  "prevId": "37ac1272-1e2a-435c-816a-cf2a739081ea",
+  "id": "7f6da6d9-e720-484e-8671-b8e3a308c6d2",
+  "prevId": "7a96f9ac-9e06-475b-b22b-419949ad4007",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -481,12 +481,44 @@
           "notNull": true,
           "default": "'trader'"
         },
-        "kyc_verified": {
-          "name": "kyc_verified",
-          "type": "boolean",
+        "kyc_status": {
+          "name": "kyc_status",
+          "type": "kyc_status",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": false
+          "default": "'none'"
+        },
+        "kyc_provider": {
+          "name": "kyc_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kyc_provider_ref": {
+          "name": "kyc_provider_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kyc_started_at": {
+          "name": "kyc_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kyc_last_error": {
+          "name": "kyc_last_error",
+          "type": "kyc_error",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kyc_updated_at": {
+          "name": "kyc_updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "banned": {
           "name": "banned",
@@ -950,6 +982,13 @@
           "notNull": true,
           "default": "'payout'"
         },
+        "modules_kyc_provider": {
+          "name": "modules_kyc_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'manual'"
+        },
         "modules_multi_brand": {
           "name": "modules_multi_brand",
           "type": "boolean",
@@ -974,13 +1013,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
-        },
-        "payout_settings": {
-          "name": "payout_settings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
         },
         "brand": {
           "name": "brand",
@@ -1274,253 +1306,19 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payout_destination_copies": {
-      "name": "payout_destination_copies",
+    "public.kyc_credentials": {
+      "name": "kyc_credentials",
       "schema": "",
       "columns": {
-        "payout_id": {
-          "name": "payout_id",
+        "provider": {
+          "name": "provider",
           "type": "text",
           "primaryKey": true,
           "notNull": true
         },
-        "destination_id": {
-          "name": "destination_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "payout_destination_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "format": {
-          "name": "format",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "holder_name": {
-          "name": "holder_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "details": {
-          "name": "details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_ref": {
-          "name": "provider_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "payout_destination_copies_payout_id_payouts_id_fk": {
-          "name": "payout_destination_copies_payout_id_payouts_id_fk",
-          "tableFrom": "payout_destination_copies",
-          "tableTo": "payouts",
-          "columnsFrom": [
-            "payout_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "payout_destination_copies_destination_id_payout_destinations_id_fk": {
-          "name": "payout_destination_copies_destination_id_payout_destinations_id_fk",
-          "tableFrom": "payout_destination_copies",
-          "tableTo": "payout_destinations",
-          "columnsFrom": [
-            "destination_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payout_destinations": {
-      "name": "payout_destinations",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "payout_destination_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "format": {
-          "name": "format",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "holder_name": {
-          "name": "holder_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "details": {
-          "name": "details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_ref": {
-          "name": "provider_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "confirm_token_hash": {
-          "name": "confirm_token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "confirm_expires_at": {
-          "name": "confirm_expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "confirmed_at": {
-          "name": "confirmed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "usable_at": {
-          "name": "usable_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "removed_at": {
-          "name": "removed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "payout_destinations_user_idx": {
-          "name": "payout_destinations_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payout_destinations_token_idx": {
-          "name": "payout_destinations_token_idx",
-          "columns": [
-            {
-              "expression": "confirm_token_hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payout_destinations_user_id_user_id_fk": {
-          "name": "payout_destinations_user_id_user_id_fk",
-          "tableFrom": "payout_destinations",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payout_rail_credentials": {
-      "name": "payout_rail_credentials",
-      "schema": "",
-      "columns": {
-        "rail": {
-          "name": "rail",
-          "type": "payout_rail",
-          "typeSchema": "public",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "secret": {
-          "name": "secret",
-          "type": "text",
+        "keys": {
+          "name": "keys",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": true
         },
@@ -1534,64 +1332,6 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payout_rail_events": {
-      "name": "payout_rail_events",
-      "schema": "",
-      "columns": {
-        "event_id": {
-          "name": "event_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "payout_id": {
-          "name": "payout_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "attempt": {
-          "name": "attempt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "received_at": {
-          "name": "received_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "payout_rail_events_payout_id_payouts_id_fk": {
-          "name": "payout_rail_events_payout_id_payouts_id_fk",
-          "tableFrom": "payout_rail_events",
-          "tableTo": "payouts",
-          "columnsFrom": [
-            "payout_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -1652,39 +1392,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "rail": {
-          "name": "rail",
-          "type": "payout_rail",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "provider_ref": {
-          "name": "provider_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "attempt": {
-          "name": "attempt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "sending_since": {
-          "name": "sending_since",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "needs_attention": {
-          "name": "needs_attention",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {
@@ -1699,27 +1406,6 @@
             },
             {
               "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payouts_sending_idx": {
-          "name": "payouts_sending_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "sending_since",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2194,6 +1880,28 @@
     }
   },
   "enums": {
+    "public.kyc_error": {
+      "name": "kyc_error",
+      "schema": "public",
+      "values": [
+        "document_unreadable",
+        "document_expired",
+        "document_unsupported",
+        "selfie_mismatch",
+        "other"
+      ]
+    },
+    "public.kyc_status": {
+      "name": "kyc_status",
+      "schema": "public",
+      "values": [
+        "none",
+        "pending",
+        "requires_input",
+        "verified",
+        "rejected"
+      ]
+    },
     "public.payment_status": {
       "name": "payment_status",
       "schema": "public",
@@ -2239,23 +1947,6 @@
         "funded"
       ]
     },
-    "public.payout_destination_kind": {
-      "name": "payout_destination_kind",
-      "schema": "public",
-      "values": [
-        "bank",
-        "crypto"
-      ]
-    },
-    "public.payout_rail": {
-      "name": "payout_rail",
-      "schema": "public",
-      "values": [
-        "webhook",
-        "wise",
-        "usdc"
-      ]
-    },
     "public.payout_reason": {
       "name": "payout_reason",
       "schema": "public",
@@ -2270,7 +1961,6 @@
       "values": [
         "pending",
         "approved",
-        "sending",
         "rejected",
         "paid"
       ]

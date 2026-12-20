@@ -424,6 +424,61 @@ describe("api", () => {
     });
 });
 
+describe("GET /v1/firm/brand picks the Brand from the host", () => {
+    const branded = {
+        current: {
+            ...firm,
+            brands: [
+                { ...firm.brands[0], hosts: ["acme.test"] },
+                {
+                    id: "beta",
+                    name: "Beta",
+                    hosts: ["beta.test"],
+                    listed: true,
+                    defaultMode: "dark" as const,
+                },
+            ],
+        },
+    };
+    const get = async (headers: Record<string, string>, trustProxy = false) => {
+        const r = await app({
+            firmHolder: asValue(branded),
+            trustProxy: asValue(trustProxy),
+        }).request("/v1/firm/brand", { headers });
+        return {
+            vary: r.headers.get("vary"),
+            body: (await r.json()) as {
+                name: string;
+                firmName: string | null;
+                siblings: { name: string; url: string }[];
+            },
+        };
+    };
+
+    it("serves the Brand that lists the host, naming the Firm", async () => {
+        const { body, vary } = await get({ host: "beta.test:443" });
+        expect(body.name).toBe("Beta");
+        expect(body.firmName).toBe(firm.name);
+        expect(body.siblings).toEqual([]);
+        expect(vary).toContain("Host, X-Forwarded-Host");
+    });
+
+    it("serves the default Brand for an unknown host, with listed siblings", async () => {
+        const { body } = await get({ host: "unknown.test" });
+        expect(body.name).toBe(firm.brands[0].name);
+        expect(body.firmName).toBeNull();
+        expect(body.siblings).toEqual([
+            { name: "Beta", url: "https://beta.test" },
+        ]);
+    });
+
+    it("reads X-Forwarded-Host only behind a trusted proxy", async () => {
+        const headers = { host: "api:3000", "x-forwarded-host": "beta.test" };
+        expect((await get(headers)).body.name).toBe(firm.brands[0].name);
+        expect((await get(headers, true)).body.name).toBe("Beta");
+    });
+});
+
 describe("better auth errors", () => {
     const authWith = (res: Response) =>
         app({ auth: asValue({ ...auth, handler: async () => res } as Auth) });

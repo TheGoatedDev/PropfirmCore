@@ -15,8 +15,10 @@ function PageSection({
 } & React.ComponentProps<"section">) {
     return (
         <section className={cn("space-y-3", className)} {...props}>
-            <div className="flex min-h-8 items-center justify-between gap-3">
-                <h2 className="text-base font-medium">{title}</h2>
+            <div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
+                <h2 className="min-w-0 text-base font-medium break-words">
+                    {title}
+                </h2>
                 {action}
             </div>
             {children}

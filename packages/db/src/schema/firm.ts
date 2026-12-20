@@ -34,9 +34,18 @@ export const firms = pgTable("firm", {
     dailyCloseTz: text("daily_close_tz").notNull(),
     dailyCloseTime: text("daily_close_time").notNull(),
     modulesAffiliates: boolean("modules_affiliates").notNull(),
+    affiliatesRate: doublePrecision("affiliates_rate").notNull().default(0.1),
+    affiliatesCookieDays: integer("affiliates_cookie_days")
+        .notNull()
+        .default(30),
+    affiliatesWindowMonths: integer("affiliates_window_months")
+        .notNull()
+        .default(12),
     modulesKyc: boolean("modules_kyc").notNull(),
     modulesKycGate: kycGateEnum("modules_kyc_gate").notNull().default("payout"),
-    modulesMultiBrand: boolean("modules_multi_brand").notNull(),
+    modulesKycProvider: text("modules_kyc_provider")
+        .notNull()
+        .default("manual"),
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable").notNull(),
@@ -45,6 +54,15 @@ export const firms = pgTable("firm", {
         .$type<Omit<FirmPayout, "onUncoverable">>()
         .notNull()
         .default({}),
+});
+
+/** The Firm's Brands. Position 0 is the default. Hosts are checked unique in config. */
+export const brands = pgTable("brands", {
+    id: text("id").primaryKey(),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    hosts: text("hosts").array().notNull().default([]),
+    listed: boolean("listed").notNull().default(false),
     brand: jsonb("brand").$type<BrandInput>().notNull().default({}),
 });
 
@@ -53,9 +71,15 @@ export const products = pgTable("products", {
         .primaryKey()
         .$defaultFn(() => createId()),
     name: text("name").notNull(),
+    /** Index in the Firm config; rows are read back in this order. */
+    position: integer("position").notNull().default(0),
+    brandId: text("brand_id")
+        .notNull()
+        .references(() => brands.id),
     payoutSplit: doublePrecision("payout_split"),
     payoutMode: payoutModeEnum("payout_mode"),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable"),
+    affiliateRate: doublePrecision("affiliate_rate"),
 });
 
 export const productBrokers = pgTable(
@@ -63,6 +87,8 @@ export const productBrokers = pgTable(
     {
         productId: text("product_id").notNull(),
         brokerId: text("broker_id").notNull(),
+        /** Index in the Product's broker list. */
+        position: integer("position").notNull().default(0),
     },
     (t) => [primaryKey({ columns: [t.productId, t.brokerId] })]
 );

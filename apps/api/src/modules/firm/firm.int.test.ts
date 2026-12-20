@@ -177,6 +177,7 @@ test("PUT /firm mints ids; rejects unknown ids", async () => {
 
     const evalOnly = {
         name: "minted",
+        brandId: "main",
         brokers: [live.brokers[0]?.id ?? "loopback"],
         phases: [
             {
@@ -271,6 +272,43 @@ test("PUT /firm needs the current ETag as If-Match", async () => {
     expect(ok.headers.get("etag")).toBe(etag);
 });
 
+test("PUT /firm keeps the order products and brokers were sent in", async () => {
+    const signin = await post("/auth/sign-in/email", {
+        email: "admin@example.com",
+        password: "changeme",
+    });
+    const headers = {
+        origin: new URL(base).origin,
+        "content-type": "application/json",
+        cookie: cookie(signin),
+    };
+    const got = await fetch(`${base}/firm`, { headers });
+    const live = await got.json();
+    // Editing the first product rewrites its row, which moves it in the heap.
+    const [first, ...rest] = live.products;
+    const sent = {
+        ...live,
+        products: [{ ...first, name: `${first.name} edited` }, ...rest],
+    };
+    const put = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": got.headers.get("etag") ?? "" },
+        body: JSON.stringify(sent),
+    });
+    expect(put.status).toBe(200);
+    const after = await (await fetch(`${base}/firm`, { headers })).json();
+    const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
+    expect(ids(after.products)).toEqual(ids(sent.products));
+    expect(ids(after.brokers)).toEqual(ids(sent.brokers));
+    // Put the name back for later tests.
+    const restore = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
+        body: JSON.stringify(live),
+    });
+    expect(restore.status).toBe(200);
+});
+
 test("GET /firm/brand is public and sends only brand fields", async () => {
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",
@@ -283,7 +321,14 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
     };
     const got = await fetch(`${base}/firm`, { headers });
     const etag = got.headers.get("etag") ?? "";
-    const live = (await got.json()) as { name: string; brand: object };
+    const live = (await got.json()) as {
+        name: string;
+        brands: [Record<string, unknown>, ...Record<string, unknown>[]];
+    };
+    const withLook = (look: object) => ({
+        ...live,
+        brands: [{ ...live.brands[0], ...look }, ...live.brands.slice(1)],
+    });
 
     const brand = {
         logoUrl: "https://cdn.example.com/logo.svg",
@@ -294,7 +339,7 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
     const put = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: { ...headers, "if-match": etag },
-        body: JSON.stringify({ ...live, brand }),
+        body: JSON.stringify(withLook(brand)),
     });
     expect(put.status).toBe(200);
 
@@ -311,32 +356,28 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
     const unsafe = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
-        body: JSON.stringify({
-            ...live,
-            brand: { logoUrl: "javascript:alert(1)" },
-        }),
+        body: JSON.stringify(withLook({ logoUrl: "javascript:alert(1)" })),
     });
     expect(unsafe.status).toBe(422);
 
     const unreadable = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
-        body: JSON.stringify({ ...live, brand: { color: "#fff59d" } }),
+        body: JSON.stringify(withLook({ color: "#fff59d" })),
     });
     expect(unreadable.status).toBe(422);
     const problem = (await unreadable.json()) as {
         errors: { path: string; message: string }[];
     };
-    expect(problem.errors[0]?.path).toBe("brand.color");
+    expect(problem.errors[0]?.path).toBe("brands.0.color");
     expect(problem.errors[0]?.message).toMatch(contrastMessage);
 
     const colored = await fetch(`${base}/firm`, {
         method: "PUT",
         headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
-        body: JSON.stringify({
-            ...live,
-            brand: { ...brand, color: "#e11d48", defaultMode: "dark" },
-        }),
+        body: JSON.stringify(
+            withLook({ ...brand, color: "#e11d48", defaultMode: "dark" })
+        ),
     });
     expect(colored.status).toBe(200);
     const themed = (await (await fetch(`${base}/firm/brand`)).json()) as {
@@ -350,6 +391,76 @@ test("GET /firm/brand is public and sends only brand fields", async () => {
         method: "PUT",
         headers: { ...headers, "if-match": colored.headers.get("etag") ?? "" },
         body: JSON.stringify(live),
+    });
+    expect(restored.status).toBe(200);
+});
+
+test("PUT /firm keeps Brands in order; a Brand with products or a shared host is refused", async () => {
+    const signin = await post("/auth/sign-in/email", {
+        email: "admin@example.com",
+        password: "changeme",
+    });
+    const headers = {
+        origin: new URL(base).origin,
+        "content-type": "application/json",
+        cookie: cookie(signin),
+    };
+    const put = (body: unknown) =>
+        putFirm(`${base}/firm`, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(body),
+        });
+    interface Live {
+        brands: { id: string; name: string; hosts: string[] }[];
+        products: { id?: string; name: string; brandId: string }[];
+    }
+    const live = (await (
+        await fetch(`${base}/firm`, { headers })
+    ).json()) as Live;
+    const id = `beta${crypto.randomUUID().slice(0, 8)}`;
+    const beta = { id, name: "Beta", hosts: [`${id}.localhost`], listed: true };
+    const { id: _, ...first } = live.products[0];
+    const product = { ...first, name: `on ${id}`, brandId: id };
+
+    const added = await put({
+        ...live,
+        brands: [...live.brands, beta],
+        products: [...live.products, product],
+    });
+    expect(added.status).toBe(200);
+    const after = (await added.json()) as Live;
+    expect(after.brands.map((b) => b.id)).toEqual([
+        ...live.brands.map((b) => b.id),
+        id,
+    ]);
+    expect(after.products.find((p) => p.name === product.name)?.brandId).toBe(
+        id
+    );
+
+    // The default Brand takes Beta's host too: refused at the second holder.
+    const shared = await put({
+        ...after,
+        brands: after.brands.map((b) =>
+            b.id === id ? b : { ...b, hosts: [...b.hosts, ...beta.hosts] }
+        ),
+    });
+    expect(shared.status).toBe(422);
+
+    const orphan = await put({
+        ...after,
+        brands: after.brands.filter((b) => b.id !== id),
+    });
+    expect(orphan.status).toBe(422);
+    const problem = (await orphan.json()) as { errors: { path: string }[] };
+    expect(problem.errors.map((e) => e.path)).toContain(
+        `products.${after.products.length - 1}.brandId`
+    );
+
+    const restored = await put({
+        ...after,
+        brands: after.brands.filter((b) => b.id !== id),
+        products: after.products.filter((p) => p.brandId !== id),
     });
     expect(restored.status).toBe(200);
 });

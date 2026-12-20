@@ -10,6 +10,7 @@ import {
     Mail,
     Send,
     ShieldAlert,
+    ShieldCheck,
     ShieldX,
     TriangleAlert,
     Undo2,
@@ -41,13 +42,23 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     warn: { tone: "warning", icon: TriangleAlert },
     flag: { tone: "flag", icon: Flag },
     fail: { tone: "destructive", icon: X },
-    // Payout destination and rail
+    // Payout destination and rail. A held destination borrows `pending`: `held` is Commission's.
     unconfirmed: { tone: "warning", icon: Mail },
-    held: { tone: "warning", icon: Clock },
     usable: { tone: "success", icon: Check },
     sending: { tone: "info", icon: Send },
+    // Commission
+    accrued: { tone: "info", icon: CircleDot },
+    held: { tone: "flag", icon: ShieldAlert },
+    reversed: { tone: "outline", icon: Undo2 },
+    clawback: { tone: "destructive", icon: Undo2 },
+    adjustment: { tone: "outline", icon: CircleDot },
+    disabled: { tone: "destructive", icon: Ban },
     // User
     banned: { tone: "destructive", icon: Ban },
+    // KYC
+    none: { tone: "outline", icon: CircleDot },
+    requires_input: { tone: "warning", icon: TriangleAlert },
+    verified: { tone: "success", icon: ShieldCheck },
 };
 
 function StatusBadge({

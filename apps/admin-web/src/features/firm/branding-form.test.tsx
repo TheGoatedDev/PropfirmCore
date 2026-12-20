@@ -13,11 +13,19 @@ vi.mock("@/hooks/use-access.ts", () => ({ useCan: () => () => true }));
 
 afterEach(cleanup);
 
+const identity = { name: "Acme", hosts: ["acme.test"], listed: false };
+
 function renderForm(onSave = vi.fn()) {
     render(
         <BrandingForm
-            brand={{ supportEmail: "help@acme.test", defaultMode: "system" }}
-            name="Acme"
+            brand={{
+                id: "main",
+                name: "Acme",
+                hosts: ["acme.test"],
+                listed: false,
+                supportEmail: "help@acme.test",
+                defaultMode: "system",
+            }}
             onSave={onSave}
             saving={false}
         />
@@ -34,6 +42,7 @@ describe("BrandingForm", () => {
         await userEvent.click(screen.getByTestId("brand-save"));
 
         expect(onSave).toHaveBeenCalledWith({
+            ...identity,
             logoUrl: "https://cdn.acme.test/logo.svg",
             supportEmail: "help@acme.test",
             defaultMode: "system",
@@ -63,6 +72,7 @@ describe("BrandingForm", () => {
         await userEvent.click(screen.getByTestId("brand-save"));
 
         expect(onSave).toHaveBeenCalledWith({
+            ...identity,
             supportEmail: "help@acme.test",
             color: "#e11d48",
             defaultMode: "dark",
@@ -98,6 +108,7 @@ describe("ThemeEditor", () => {
 
         await userEvent.click(screen.getByTestId("brand-save"));
         expect(onSave).toHaveBeenCalledWith({
+            ...identity,
             supportEmail: "help@acme.test",
             defaultMode: "system",
             radius: 0.25,
@@ -120,5 +131,38 @@ describe("ThemeEditor", () => {
         await userEvent.click(screen.getByTestId("brand-save"));
         expect(onSave).not.toHaveBeenCalled();
         expect(await screen.findByText(MUTED_CONTRAST_ERROR)).toBeTruthy();
+    });
+
+    it("saves the name, hosts split and lowercased, and listed", async () => {
+        const onSave = renderForm();
+        await userEvent.clear(screen.getByTestId("brand-name"));
+        await userEvent.click(screen.getByTestId("brand-name"));
+        await userEvent.paste("Alpha");
+        await userEvent.click(screen.getByTestId("brand-hosts"));
+        await userEvent.paste(", Alpha.test  www.alpha.test");
+        await userEvent.click(screen.getByTestId("brand-listed"));
+        await userEvent.click(screen.getByTestId("brand-save"));
+
+        expect(onSave).toHaveBeenCalledWith(
+            expect.objectContaining({
+                name: "Alpha",
+                hosts: ["acme.test", "alpha.test", "www.alpha.test"],
+                listed: true,
+            })
+        );
+    });
+
+    it("refuses a host with a port", async () => {
+        const onSave = renderForm();
+        await userEvent.click(screen.getByTestId("brand-hosts"));
+        await userEvent.paste(", beta.test:8080");
+        await userEvent.click(screen.getByTestId("brand-save"));
+
+        expect(
+            await screen.findByText(
+                "Use host names without port, such as beta.example.com"
+            )
+        ).toBeTruthy();
+        expect(onSave).not.toHaveBeenCalled();
     });
 });

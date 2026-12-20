@@ -4,9 +4,13 @@ import { event } from "@propfirmcore/telemetry";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
+/** Hosts come from the request, so the cache keeps only this many. */
+const maxHosts = 64;
+
 /**
- * Server side: the Firm's public brand for the HTML shell. Kept in memory for
- * `ttlMs`; a slow or failed API gives null so the page still renders neutral.
+ * Server side: the public Brand for the HTML shell, per host (the API picks
+ * the Brand from the forwarded host). Kept in memory for `ttlMs`; a slow or
+ * failed API gives null so the page still renders neutral.
  */
 export function createBrandSource({
     url,
@@ -20,22 +24,32 @@ export function createBrandSource({
     ttlMs?: number;
     timeoutMs?: number;
     now?: () => number;
-}): () => Promise<BrandView | null> {
-    let hit: { at: number; brand: BrandView } | undefined;
-    return async () => {
+}): (host?: string | null) => Promise<BrandView | null> {
+    const hits = new Map<string, { at: number; brand: BrandView }>();
+    return async (host) => {
+        const key = host?.toLowerCase() ?? "";
+        const hit = hits.get(key);
         if (hit && now() - hit.at < ttlMs) {
             event.set({ "app.brand.cache": "hit" });
             return hit.brand;
         }
-        const brand = await load();
+        const brand = await load(host);
         event.set({ "app.brand.cache": brand ? "miss" : "error" });
+        if (brand) {
+            hits.delete(key);
+            hits.set(key, { at: now(), brand });
+            if (hits.size > maxHosts) {
+                hits.delete(hits.keys().next().value ?? "");
+            }
+        }
         return brand;
     };
 
-    async function load(): Promise<BrandView | null> {
+    async function load(host?: string | null): Promise<BrandView | null> {
         try {
             const res = await fetch(`${url}/v1/firm/brand`, {
                 signal: AbortSignal.timeout(timeoutMs),
+                ...(host ? { headers: { "x-forwarded-host": host } } : {}),
             });
             if (!res.ok) {
                 return null;
@@ -45,7 +59,6 @@ export function createBrandSource({
             if (!parsed.success) {
                 return null;
             }
-            hit = { at: now(), brand: parsed.data };
             return parsed.data;
         } catch {
             return null;

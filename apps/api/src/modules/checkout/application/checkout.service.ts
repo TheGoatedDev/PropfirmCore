@@ -29,17 +29,24 @@ function done<T extends Partial<PaymentDone>>(result: T): T {
 }
 
 export function makeCheckout({
+    brand,
     db,
     firm,
     bridgeOf,
-}: Pick<Infra, "db" | "firm" | "bridgeOf">) {
+    host,
+}: Pick<Infra, "brand" | "db" | "firm" | "bridgeOf" | "host">) {
     return {
         start(input: { userId: string; productId: string; brokerId: string }) {
             event.set({
                 "app.product.id": input.productId,
                 "app.broker.id": input.brokerId,
             });
-            return startCheckout(db, firm, bridgeOf, input).map(done);
+            // Traders buy on the Brand's host and come back to it.
+            return startCheckout(db, firm, bridgeOf, {
+                ...input,
+                brandId: brand.id,
+                returnHost: host && brand.hosts.includes(host) ? host : null,
+            }).map(done);
         },
         /** Admin Complete: the payment's provider must say it holds the money. */
         complete(paymentId: string) {

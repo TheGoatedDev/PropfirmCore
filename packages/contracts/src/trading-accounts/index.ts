@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { rulesetSchema } from "#/firm/index.ts";
 import { fillWireSchema, snapshotWireSchema } from "#/ingest/index.ts";
+import { kycAdminViewSchema } from "#/kyc/index.ts";
 import {
     currencyCodeSchema,
     cursorPageSchema,
@@ -67,6 +68,7 @@ export const userTradingAccountListSchema = cursorPageSchema(
 
 export const tradingAccountOutSchema = tradingAccountWireSchema.extend({
     kycVerified: z.boolean().optional(),
+    kyc: kycAdminViewSchema.optional(),
 });
 
 export const tradingAccountListSchema = offsetPageSchema(

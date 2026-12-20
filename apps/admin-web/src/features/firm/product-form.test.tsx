@@ -12,9 +12,10 @@ afterEach(cleanup);
 function renderForm(onSave = vi.fn()) {
     render(
         <ProductForm
+            brands={[{ id: "main", name: "Acme" }]}
             brokers={[{ id: "b1", name: "Broker one" }]}
             onSave={onSave}
-            product={emptyProduct()}
+            product={emptyProduct("main")}
             saving={false}
         />
     );

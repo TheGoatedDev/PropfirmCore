@@ -17,3 +17,4 @@ export {
     seedBooks,
     trySeedBook,
 } from "./ingest.ts";
+export { makeTicker } from "./ticker.ts";

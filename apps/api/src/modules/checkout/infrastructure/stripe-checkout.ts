@@ -51,8 +51,12 @@ const notVerified = (detail: string): NotVerified => ({
     detail,
 });
 
-function returnUrl(paymentId: string): string {
+/** The trader URL, on the Brand's host when there is one (same scheme). */
+export function returnUrl(paymentId: string, host?: string | null): string {
     const url = new URL("/checkout/return", stripeSettings.returnUrl);
+    if (host) {
+        url.host = host;
+    }
     url.searchParams.set("payment", paymentId);
     return url.toString();
 }
@@ -169,8 +173,8 @@ export const stripeAdapter: CheckoutAdapter = {
                     },
                 ],
                 expires_at: Math.floor(Date.now() / 1000) + sessionTtlSeconds,
-                success_url: returnUrl(req.paymentId),
-                cancel_url: returnUrl(req.paymentId),
+                success_url: returnUrl(req.paymentId, req.returnHost),
+                cancel_url: returnUrl(req.paymentId, req.returnHost),
             },
             { idempotencyKey: `checkout-${req.paymentId}` }
         );

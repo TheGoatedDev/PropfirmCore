@@ -7,11 +7,17 @@
  * outside the allowlist (user-agent, content-type, content-length).
  */
 export interface EventFields {
+    "app.affiliate.code_created": boolean;
+    "app.affiliate.id": string;
     "app.api_key.id": string;
     "app.api.operation_id": string;
     "app.auth.method": "session" | "api_key";
     /** The server's in-memory Firm brand cache. */
     "app.brand.cache": "hit" | "miss" | "error";
+    /** `hit` when a Brand lists the host, `default` when it fell back. */
+    "app.brand.host_match": "hit" | "default";
+    /** The Brand the request's host picked. */
+    "app.brand.id": string;
     "app.bridge.failed_call": string;
     "app.broker.bridge_disabled": boolean;
     "app.broker.bridge_key_set": boolean;
@@ -21,6 +27,17 @@ export interface EventFields {
     "app.checkout.provider": string;
     "app.client.platform": string;
     "app.client.version": string;
+    /** Breach closes the bridge failed to confirm in this unit of work. */
+    "app.close.failed": number;
+    /** Breach closes still waiting, across all accounts. */
+    "app.close.pending": number;
+    /** Breach closes the bridge confirmed in this unit of work. */
+    "app.close.sent": number;
+    "app.commission_payout.amount_minor": number;
+    "app.commission_payout.id": string;
+    "app.commission.id": string;
+    "app.commission.kind": "commission" | "clawback" | "adjustment";
+    "app.commission.status": string;
     "app.db.duration_ms": number;
 
     // Rollups (written by RollupSpanProcessor)
@@ -53,7 +70,13 @@ export interface EventFields {
     /** Enqueue to the start of the first run; set on attempt 1 only. */
     "app.job.queue_delay_ms": number;
     "app.job.will_retry": boolean;
-    "app.kyc.verified": boolean;
+    /** stale_ref | unknown_user | final_state | older_than_start */
+    "app.kyc.event_ignored": string;
+    "app.kyc.event_type": string;
+    "app.kyc.provider": string;
+    /** The provider's raw reason code; never free text. */
+    "app.kyc.provider_code": string;
+    "app.kyc.status": string;
     "app.mail.outcome": "sent" | "failed";
     "app.mail.template": string;
     "app.payment.count": number;
@@ -82,10 +105,11 @@ export interface EventFields {
     "app.payout.target_currency": string;
     "app.payout.tx_hash": string;
     "app.posthog.distinct_id": string;
-
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;
     "app.product.id": string;
+    "app.referral.affiliate_id": string;
+    "app.referral.code_valid": boolean;
     // Request (semconv http.* comes from @hono/otel)
     "app.request.id": string;
     "app.role.count": number;

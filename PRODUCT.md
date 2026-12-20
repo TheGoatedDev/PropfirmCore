@@ -33,13 +33,13 @@ The firm owns the stack and the data. There is one Firm per stack, on the firm's
 
 ## Capabilities and Constraints
 
-- Terminology is binding. See `CONTEXT.md` for the glossary and its "Avoid" lists. Use Firm (not tenant or brand), Product (not challenge or plan), Trading account (not account or challenge account), Funded (not live) and Sim (play money, not cash).
+- Terminology is binding. See `CONTEXT.md` for the glossary and its "Avoid" lists. Use Firm (not tenant), Brand for a name the Firm sells under, Product (not challenge or plan), Trading account (not account or challenge account), Funded (not live) and Sim (play money, not cash).
 - Rules: targets and drawdowns are 0–1 fractions of start balance. Drawdown is static from start, not trailing (ADR 0009). Rule results are `pass`, `fail`, `continue`, `warn` and `flag`. A failed book is never reused.
 - Bridges: `loopback` and `webhook` only. An MT5 adapter is a future target, and no platform-specific integration exists yet.
 - Checkout: the `manual` adapter only. No card processor is integrated.
 - Currency is a single firm-level setting. Times use date-fns (`@date-fns/tz`) and the firm timezone.
-- Modules: `kyc` (gate on `payout` or `funded`), `affiliates`, and `multiBrand` (a flag only, unimplemented).
-- Firm branding: an Admin sets the Brand on `/firm/branding` (logo, dark logo, favicon, support email, brand colour, default mode, surface token overrides per mode, corner radius). Status colours are not editable. Both apps and the signed-out pages show it, and tab titles read `<page> · <Firm>` (trader) and `<page> · <Firm> Admin` (admin). See ADR 0027.
+- Modules: `kyc` (gate on `payout` or `funded`; provider `manual`, Stripe Identity, Sumsub, Veriff or Didit, see ADR 0032) and `affiliates` (referral codes and a Commission ledger, ADR 0034). A Firm sells under one or more Brands, picked by Host; each Product belongs to one (ADR 0033).
+- Firm branding: an Admin adds Brands and sets each one on `/firm/branding` (name, hosts, listed, logo, dark logo, favicon, support email, brand colour, default mode, surface token overrides per mode, corner radius). Status colours are not editable. Both apps and the signed-out pages show it, and tab titles read `<page> · <Brand>` (trader) and `<page> · <Brand> Admin` (admin, the default Brand). A Brand named apart from the Firm shows "by <Firm>". See ADR 0027 and ADR 0033.
 - Stack: React, Vite, TanStack Router and Query, Tailwind v4 and shadcn on `@base-ui/react`, all shared through `packages/ui`.
 
 ## Brand Commitments
