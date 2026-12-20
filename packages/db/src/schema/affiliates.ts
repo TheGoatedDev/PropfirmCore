@@ -15,7 +15,7 @@ import {
 import { user } from "./auth.ts";
 import { payments } from "./checkout.ts";
 
-/** A User who opted in to refer others (ADR 0032). One row per User. */
+/** A User who opted in to refer others (ADR 0034). One row per User. */
 export const affiliates = pgTable("affiliates", {
     userId: text("user_id")
         .primaryKey()

@@ -7,7 +7,7 @@ const failsMoney = new Set(["refunded", "charged_back"]);
 
 /**
  * What a Payment moving from `from` to `to` does to its Commission
- * (ADR 0032, packages/specs/checkout.qnt `commissionAfter`). `accrue` means
+ * (ADR 0034, packages/specs/checkout.qnt `commissionAfter`). `accrue` means
  * a new Commission may be made; `clawback` means a paid one must be offset.
  */
 export function commissionMove(

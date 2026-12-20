@@ -22,7 +22,8 @@ export function GuestLayout() {
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             ) : null}
-            <GuestBrand suffix="Admin">
+            {/* Staff sign in here; links to trader Brands are not for them. */}
+            <GuestBrand footer={false} suffix="Admin">
                 <Outlet />
             </GuestBrand>
         </div>

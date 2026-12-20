@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Brand } from "@propfirmcore/contracts/brand";
+import type { Brand, FirmBrand } from "@propfirmcore/contracts/brand";
 import {
     defaultTokens,
     deriveTokens,
@@ -17,6 +17,7 @@ import {
 } from "@propfirmcore/ui/components/form";
 import { Input } from "@propfirmcore/ui/components/input";
 import { SaveBar, SettingsSection } from "@propfirmcore/ui/components/settings";
+import { Switch } from "@propfirmcore/ui/components/switch";
 import { useCallback } from "react";
 import type { ControllerProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
@@ -25,6 +26,7 @@ import {
     asHex,
     brandFormSchema,
     fromForm,
+    identityOf,
     toForm,
 } from "@/features/firm/branding-model.ts";
 import { ColorField } from "@/features/firm/color-field.tsx";
@@ -118,15 +120,76 @@ const renderMode: ControllerProps<BrandForm, "defaultMode">["render"] = ({
     </FormItem>
 );
 
+const renderName: ControllerProps<BrandForm, "name">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="brand-name">Name</FormLabel>
+        <Input
+            aria-describedby="brand-name-desc"
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="brand-name"
+            id="brand-name"
+            {...field}
+        />
+        <FormDescription id="brand-name-desc">
+            What traders see. A name other than the Firm's shows "by" the Firm.
+        </FormDescription>
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderHosts: ControllerProps<BrandForm, "hosts">["render"] = ({
+    field,
+    fieldState,
+}) => (
+    <FormItem>
+        <FormLabel htmlFor="brand-hosts">Hosts</FormLabel>
+        <Input
+            aria-describedby="brand-hosts-desc"
+            aria-invalid={fieldState.invalid || undefined}
+            data-testid="brand-hosts"
+            id="brand-hosts"
+            placeholder="beta.example.com"
+            {...field}
+        />
+        <FormDescription id="brand-hosts-desc">
+            Comma separated. A host no Brand lists shows the first Brand.
+        </FormDescription>
+        <FormMessage>{fieldState.error?.message}</FormMessage>
+    </FormItem>
+);
+
+const renderListed: ControllerProps<BrandForm, "listed">["render"] = ({
+    field,
+}) => (
+    <div className="flex items-start justify-between gap-4 sm:col-span-2">
+        <div className="space-y-0.5">
+            <FormLabel htmlFor="brand-listed">Listed</FormLabel>
+            <FormDescription id="brand-listed-desc">
+                Linked from the footer of the Firm's other Brands.
+            </FormDescription>
+        </div>
+        <Switch
+            aria-describedby="brand-listed-desc"
+            checked={field.value}
+            data-testid="brand-listed"
+            id="brand-listed"
+            nativeButton
+            onCheckedChange={field.onChange}
+            render={<button type="button" />}
+        />
+    </div>
+);
+
 export function BrandingForm({
-    name,
     brand,
     onSave,
     saving,
 }: {
-    name: string;
-    brand: Brand;
-    onSave: (next: Brand) => void;
+    brand: FirmBrand;
+    onSave: (next: Brand & ReturnType<typeof identityOf>) => void;
     saving: boolean;
 }) {
     const can = useCan();
@@ -180,10 +243,33 @@ export function BrandingForm({
             <form
                 className="pb-4"
                 noValidate
-                onSubmit={form.handleSubmit((v) => onSave(fromForm(v)))}
+                onSubmit={form.handleSubmit((v) =>
+                    onSave({ ...fromForm(v), ...identityOf(v) })
+                )}
             >
                 <SettingsSection
-                    description={`What traders see for ${name}. The name is set on the Firm page.`}
+                    description="The name and hosts traders reach this Brand on."
+                    title="Brand"
+                >
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={renderName}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="hosts"
+                        render={renderHosts}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="listed"
+                        render={renderListed}
+                    />
+                </SettingsSection>
+
+                <SettingsSection
+                    description="Logos, favicon and support email for this Brand."
                     title="Identity"
                 >
                     {fields.map((f) => (

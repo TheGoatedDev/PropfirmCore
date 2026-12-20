@@ -48,6 +48,7 @@ export function EditProduct({ id }: { id: string }) {
     return (
         <div>
             <ProductForm
+                brands={firm.data.brands}
                 brokers={firm.data.brokers}
                 onSave={save.mutate}
                 product={product}

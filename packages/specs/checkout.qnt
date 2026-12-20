@@ -1,5 +1,5 @@
 // Spec: the Payment lifecycle (checkout, refunds, disputes), and the
-// Commission it earns the referring Affiliate (ADR 0032).
+// Commission it earns the referring Affiliate (ADR 0034).
 // Consumers: apps/api/src/modules/checkout/checkout.replay.int.test.ts (TS).
 // Invariant: a Payment provisions at most one trading account, moves only along
 // the allowed transitions, fails its account when refunded or charged back,

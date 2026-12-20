@@ -26,7 +26,7 @@ export interface CommissionPayoutDone {
 }
 
 /**
- * Staff mark an Affiliate's whole Payable paid (ADR 0032). The Affiliate row
+ * Staff mark an Affiliate's whole Payable paid (ADR 0034). The Affiliate row
  * lock makes two concurrent calls pay once: the second finds nothing payable.
  */
 export function markCommissionPaid(

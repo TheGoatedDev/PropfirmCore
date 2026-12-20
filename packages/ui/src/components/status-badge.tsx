@@ -8,6 +8,7 @@ import {
     Clock,
     Flag,
     ShieldAlert,
+    ShieldCheck,
     ShieldX,
     TriangleAlert,
     Undo2,
@@ -48,6 +49,10 @@ const statuses: Record<string, { tone: Tone; icon: LucideIcon }> = {
     disabled: { tone: "destructive", icon: Ban },
     // User
     banned: { tone: "destructive", icon: Ban },
+    // KYC
+    none: { tone: "outline", icon: CircleDot },
+    requires_input: { tone: "warning", icon: TriangleAlert },
+    verified: { tone: "success", icon: ShieldCheck },
 };
 
 function StatusBadge({

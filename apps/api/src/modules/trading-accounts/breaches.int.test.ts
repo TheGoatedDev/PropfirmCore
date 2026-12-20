@@ -56,6 +56,7 @@ test("traders see warnings on their account; admins also see flags", async () =>
                 ...live.products,
                 {
                     name,
+                    brandId: "main",
                     brokers: ["loopback"],
                     phases: [
                         {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { kycGates } from "#/firm/index.ts";
+import { kycErrorEnum, kycProviderEnum, kycStatusEnum } from "#/kyc/index.ts";
 import { permissionsSchema } from "#/roles/index.ts";
 
 export const meSchema = z.object({
@@ -8,10 +9,13 @@ export const meSchema = z.object({
     role: z.string(),
     permissions: permissionsSchema,
     kycVerified: z.boolean(),
+    kycStatus: kycStatusEnum,
+    kycLastError: kycErrorEnum.nullable(),
     kyc: z
         .object({
             enabled: z.boolean(),
             gate: z.enum(kycGates),
+            provider: kycProviderEnum,
         })
         .nullable(),
     /** The Firm's affiliates module is on. */

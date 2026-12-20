@@ -14,7 +14,8 @@ export function createAuth(
     opts: {
         secret: string;
         baseURL: string;
-        trustedOrigins?: string[];
+        /** A function is read per request, so new Brand hosts count at once. */
+        trustedOrigins?: string[] | (() => string[]);
         /** The Affiliate a sign-up's `referralCode` names, if it attributes. */
         referrerOf?: (code: string) => Promise<string | null>;
     }
@@ -32,12 +33,6 @@ export function createAuth(
         emailAndPassword: { enabled: true },
         user: {
             additionalFields: {
-                kycVerified: {
-                    type: "boolean",
-                    required: false,
-                    defaultValue: false,
-                    input: false,
-                },
                 // Set only by the create hook below, never by the client.
                 referredById: { type: "string", required: false, input: false },
                 referredAt: { type: "date", required: false, input: false },

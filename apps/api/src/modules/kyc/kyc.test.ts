@@ -9,24 +9,33 @@ import {
 const off = {
     modules: {
         affiliates: false,
-        kyc: { enabled: false, gate: "payout" as const },
-        multiBrand: false,
+        kyc: {
+            enabled: false,
+            gate: "payout" as const,
+            provider: "manual" as const,
+        },
     },
 };
 
 const payout = {
     modules: {
         affiliates: false,
-        kyc: { enabled: true, gate: "payout" as const },
-        multiBrand: false,
+        kyc: {
+            enabled: true,
+            gate: "payout" as const,
+            provider: "manual" as const,
+        },
     },
 };
 
 const funded = {
     modules: {
         affiliates: false,
-        kyc: { enabled: true, gate: "funded" as const },
-        multiBrand: false,
+        kyc: {
+            enabled: true,
+            gate: "funded" as const,
+            provider: "manual" as const,
+        },
     },
 };
 
@@ -58,6 +67,7 @@ describe("kyc gates", () => {
         expect(kycForMe(payout as never)).toEqual({
             enabled: true,
             gate: "payout",
+            provider: "manual",
         });
     });
 

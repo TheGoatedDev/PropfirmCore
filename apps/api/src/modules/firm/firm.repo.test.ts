@@ -125,15 +125,33 @@ describe("assembleFirm", () => {
                 modulesAffiliates: cfg.modules.affiliates,
                 modulesKyc: cfg.modules.kyc.enabled,
                 modulesKycGate: cfg.modules.kyc.gate,
-                modulesMultiBrand: cfg.modules.multiBrand,
+                modulesKycProvider: cfg.modules.kyc.provider,
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
                 affiliatesRate: cfg.affiliates.rate,
                 affiliatesCookieDays: cfg.affiliates.cookieDays,
                 affiliatesWindowMonths: cfg.affiliates.windowMonths,
-                brand: cfg.brand,
             },
+            // Out of order on purpose: position decides, not row order.
+            brands: [
+                {
+                    id: "beta",
+                    position: 1,
+                    name: "Beta",
+                    hosts: ["beta.test"],
+                    listed: true,
+                    brand: { color: "#e11d48" },
+                },
+                ...cfg.brands.map(({ id, name, hosts, listed, ...brand }) => ({
+                    id,
+                    position: 0,
+                    name,
+                    hosts,
+                    listed,
+                    brand,
+                })),
+            ],
             brokers: cfg.brokers.map((b, position) => ({
                 id: b.id,
                 name: b.name,
@@ -150,6 +168,7 @@ describe("assembleFirm", () => {
                 id: p.id,
                 name: p.name,
                 position,
+                brandId: p.brandId,
                 payoutSplit: p.payout?.split ?? null,
                 payoutMode: p.payout?.mode ?? null,
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
@@ -181,6 +200,19 @@ describe("assembleFirm", () => {
                 }))
             ),
         });
-        expect(assembled).toEqual(cfg);
+        expect(assembled).toEqual({
+            ...cfg,
+            brands: [
+                ...cfg.brands,
+                {
+                    id: "beta",
+                    name: "Beta",
+                    hosts: ["beta.test"],
+                    listed: true,
+                    color: "#e11d48",
+                    defaultMode: "system",
+                },
+            ],
+        });
     });
 });

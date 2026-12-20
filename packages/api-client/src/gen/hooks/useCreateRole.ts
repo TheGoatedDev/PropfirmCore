@@ -22,7 +22,7 @@ type CreateRoleStatus201 = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
     affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
@@ -40,7 +40,7 @@ type CreateRoleOptions = {
     firm?: ('read' | 'write')[];
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
-    kyc?: 'write'[];
+    kyc?: ('write' | 'credentials')[];
     affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
 });

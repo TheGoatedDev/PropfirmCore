@@ -51,9 +51,10 @@ export function NewProduct() {
     return (
         <div>
             <ProductForm
+                brands={firm.data.brands}
                 brokers={firm.data.brokers}
                 onSave={save.mutate}
-                product={emptyProduct()}
+                product={emptyProduct(firm.data.brands[0].id)}
                 saving={save.isPending}
             />
         </div>

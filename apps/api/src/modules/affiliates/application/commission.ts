@@ -13,7 +13,7 @@ type Payment = typeof payments.$inferSelect;
 
 /**
  * The Commission side of a Payment moving `from` → `to`, inside the
- * payment's transaction and row lock (ADR 0032).
+ * payment's transaction and row lock (ADR 0034).
  */
 export async function applyCommission(
     tx: Tx,

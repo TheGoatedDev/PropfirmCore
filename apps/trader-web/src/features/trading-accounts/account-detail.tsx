@@ -14,6 +14,7 @@ import {
     listTradingAccountPayoutsQueryKey,
     listTradingAccountSnapshots,
     listTradingAccountSnapshotsQueryKey,
+    problemOf,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
@@ -64,6 +65,8 @@ import type {
 } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { KycNotice } from "@/features/kyc/kyc-banner.tsx";
+import { useLiveMe } from "@/features/kyc/use-me.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 import { requestPayoutFormSchema } from "./payout-form.ts";
@@ -118,6 +121,7 @@ function renderAmount({
 
 export function AccountDetail({ id }: { id: string }) {
     const setError = useUi((s) => s.setError);
+    const me = useLiveMe();
     const qc = useQueryClient();
 
     const account = useQuery({
@@ -343,6 +347,13 @@ export function AccountDetail({ id }: { id: string }) {
                             </Button>
                         </form>
                     </Form>
+                ) : null}
+                {problemOf(requestPayout.error)?.code === "kyc_required" ? (
+                    <KycNotice
+                        me={me}
+                        testId="kyc-inline"
+                        title="Verify your identity to request a payout"
+                    />
                 ) : null}
                 {(payouts.data ?? []).length === 0 ? (
                     <EmptyNote>No payouts yet.</EmptyNote>

@@ -19,7 +19,13 @@ const firm = {
     ...f.firm,
     checkout: { provider: "stripe" as const, currency: "usd" },
 };
-const checkout = makeCheckout({ db: f.db, firm, bridgeOf: f.bridgeOf });
+const checkout = makeCheckout({
+    db: f.db,
+    firm,
+    bridgeOf: f.bridgeOf,
+    brand: firm.brands[0],
+    host: null,
+});
 let mock: Awaited<ReturnType<typeof startStripeMock>> | undefined;
 
 beforeAll(async () => {

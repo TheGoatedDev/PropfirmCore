@@ -16,7 +16,7 @@ import {
 import { listEntries } from "@/modules/affiliates/infrastructure/ledger.repo.ts";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 
-/** Staff work on Affiliates (ADR 0032). Works while the module is off. */
+/** Staff work on Affiliates (ADR 0034). Works while the module is off. */
 export function makeAffiliatesAdmin({ db, firm }: Pick<Infra, "db" | "firm">) {
     const { currency } = firm.checkout;
     const canList = (who: Actor) =>

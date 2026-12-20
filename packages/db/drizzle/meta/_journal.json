@@ -187,36 +187,50 @@
     {
       "idx": 26,
       "version": "7",
-      "when": 1797718829675,
-      "tag": "0026_affiliates",
+      "when": 1797720003054,
+      "tag": "0026_kyc_status",
       "breakpoints": true
     },
     {
       "idx": 27,
       "version": "7",
-      "when": 1797719253322,
-      "tag": "0027_referrals",
+      "when": 1797720003717,
+      "tag": "0027_drop_kyc_verified",
       "breakpoints": true
     },
     {
       "idx": 28,
       "version": "7",
-      "when": 1797719473792,
-      "tag": "0028_commission_ledger",
+      "when": 1797720079568,
+      "tag": "0028_kyc_provider",
       "breakpoints": true
     },
     {
       "idx": 29,
       "version": "7",
-      "when": 1797719784706,
-      "tag": "0029_affiliates_created_at_ms",
+      "when": 1797720516130,
+      "tag": "0029_kyc_credentials",
       "breakpoints": true
     },
     {
       "idx": 30,
       "version": "7",
-      "when": 1797723757153,
-      "tag": "0030_firm_config_order",
+      "when": 1797724542334,
+      "tag": "0030_drop_multi_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797724593753,
+      "tag": "0031_brands",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797767459584,
+      "tag": "0032_affiliates",
       "breakpoints": true
     }
   ]

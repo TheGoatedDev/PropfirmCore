@@ -21,8 +21,8 @@ type ReplaceFirmStatus200 = {
     kyc: {
       enabled: boolean;
       gate: 'payout' | 'funded';
+      provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
@@ -36,7 +36,7 @@ type ReplaceFirmStatus200 = {
     cookieDays: number;
     windowMonths: number;
   };
-  brand?: {
+  brands: {
     logoUrl?: string;
     logoDarkUrl?: string;
     faviconUrl?: string;
@@ -88,7 +88,11 @@ type ReplaceFirmStatus200 = {
       };
     };
     radius?: number;
-  };
+    id: string;
+    name: string;
+    hosts?: string[];
+    listed?: boolean;
+  }[];
   brokers: {
     id: string;
     name: string;
@@ -103,6 +107,7 @@ type ReplaceFirmStatus200 = {
   products: {
     id: string;
     name: string;
+    brandId: string;
     brokers: string[];
     phases: {
       name: string;
@@ -156,8 +161,8 @@ type ReplaceFirmOptions = {
     kyc: {
       enabled: boolean;
       gate: 'payout' | 'funded';
+      provider?: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
@@ -171,7 +176,7 @@ type ReplaceFirmOptions = {
     cookieDays: number;
     windowMonths: number;
   };
-  brand?: {
+  brands: {
     logoUrl?: string;
     logoDarkUrl?: string;
     faviconUrl?: string;
@@ -223,7 +228,11 @@ type ReplaceFirmOptions = {
       };
     };
     radius?: number;
-  };
+    id: string;
+    name: string;
+    hosts?: string[];
+    listed?: boolean;
+  }[];
   brokers: {
     id?: string;
     name: string;
@@ -238,6 +247,7 @@ type ReplaceFirmOptions = {
   products: {
     id?: string;
     name: string;
+    brandId: string;
     brokers: string[];
     phases: {
       name: string;

@@ -44,7 +44,13 @@ const firm = {
     ...f.firm,
     modules: { ...f.firm.modules, affiliates: true },
 };
-const checkout = makeCheckout({ db: f.db, firm, bridgeOf: f.bridgeOf });
+const checkout = makeCheckout({
+    db: f.db,
+    firm,
+    bridgeOf: f.bridgeOf,
+    brand: firm.brands[0],
+    host: null,
+});
 const product = f.firm.products.find((p) => p.id === "50k");
 const fundedPhase = product?.phases.findIndex((p) => p.kind === "funded") ?? -1;
 

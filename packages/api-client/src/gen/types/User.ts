@@ -30,10 +30,6 @@ export type User = {
    * @default false
    */
   readonly banned?: boolean;
-  /**
-   * @default false
-   */
-  readonly kycVerified?: boolean;
   readonly referredById?: string;
   /**
    * @description

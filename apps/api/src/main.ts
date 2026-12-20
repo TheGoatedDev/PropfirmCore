@@ -13,6 +13,8 @@ import { loadCheckoutSecrets } from "@/modules/checkout/infrastructure/checkout-
 import { stripeSettings } from "@/modules/checkout/infrastructure/stripe-checkout.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
 import { connectIngest, natsPublish } from "@/modules/ingest/index.ts";
+import { loadKycSecrets } from "@/modules/kyc/infrastructure/kyc-credentials.ts";
+import { kycSettings } from "@/modules/kyc/infrastructure/kyc-settings.ts";
 import { createAuth } from "@/shared/auth.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
@@ -21,24 +23,34 @@ import { reloadJob } from "@/shared/reload-job.ts";
 const { db, pool, listen } = createDb(env.DATABASE_URL);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 
-const liveFirm: FirmHolder = {
+const holder: FirmHolder = {
     current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
 };
+// Sign-in from any Brand host passes Better Auth's origin check.
+const schemes = env.NODE_ENV === "production" ? ["https"] : ["https", "http"];
+const trustedOrigins = () => [
+    ...env.CORS_ORIGINS,
+    ...holder.current.brands.flatMap((b) =>
+        b.hosts.flatMap((h) => schemes.map((s) => `${s}://${h}`))
+    ),
+];
+
 const container = createAppContainer().register({
     db: asValue(db),
-    firmHolder: asValue(liveFirm),
+    firmHolder: asValue(holder),
     auth: asFunction(({ db: scopedDb }) =>
         createAuth(scopedDb, {
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
-            trustedOrigins: env.CORS_ORIGINS,
+            trustedOrigins,
             referrerOf: async (code) =>
-                liveFirm.current.modules.affiliates
+                holder.current.modules.affiliates
                     ? ((await activeAffiliateByCode(scopedDb, code))?.userId ??
                       null)
                     : null,
         })
     ).singleton(),
+    trustProxy: asValue(env.TRUST_PROXY),
     publish: asValue(natsPublish(nc)),
     corsOrigins: asValue(env.CORS_ORIGINS),
     problemBaseUrl: asValue(env.PROBLEM_BASE_URL ?? env.BETTER_AUTH_URL),
@@ -49,6 +61,8 @@ await loadBrokerSecrets(db, secrets);
 stripeSettings.returnUrl = env.TRADER_URL;
 stripeSettings.apiUrl = env.STRIPE_API_URL;
 await loadCheckoutSecrets(db);
+kycSettings.traderUrl = env.TRADER_URL;
+await loadKycSecrets(db);
 
 if (env.BOOTSTRAP_ADMIN_EMAIL && env.BOOTSTRAP_ADMIN_PASSWORD) {
     await bootstrapAdmin(db, auth, {
@@ -68,6 +82,7 @@ const unlistenFirm = await listen("firm_config", () =>
         firmHolder.current = await loadLiveFirm(db);
         await loadBrokerSecrets(db, secrets);
         await loadCheckoutSecrets(db);
+        await loadKycSecrets(db);
     })
 );
 

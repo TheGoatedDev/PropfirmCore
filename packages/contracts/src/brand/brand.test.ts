@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandSchema, brandView, isAssetUrl } from "./index.ts";
+import { brandForHost, brandSchema, brandView, isAssetUrl } from "./index.ts";
 
 describe("isAssetUrl", () => {
     it.each(["https://cdn.example.com/logo.svg", "/brand/logo.png"])(
@@ -45,10 +45,39 @@ describe("brandSchema", () => {
     });
 });
 
+const main = {
+    id: "main",
+    name: "Acme",
+    hosts: ["acme.test"],
+    listed: false,
+    defaultMode: "system" as const,
+};
+const beta = {
+    ...main,
+    id: "beta",
+    name: "Beta",
+    hosts: ["beta.test", "b.test"],
+};
+
 describe("brandView", () => {
+    it("names the Firm when the Brand's name differs", () => {
+        expect(brandView("Acme", beta).firmName).toBe("Acme");
+    });
+
+    it("lists only listed siblings, at their first host", () => {
+        const hidden = { ...beta, id: "gamma", name: "Gamma" };
+        const all = [main, { ...beta, listed: true }, hidden];
+        expect(brandView("Acme", main, all).siblings).toEqual([
+            { name: "Beta", url: "https://beta.test" },
+        ]);
+        expect(brandView("Acme", all[1] ?? beta, all).siblings).toEqual([]);
+    });
+
     it("sends nulls for unset fields", () => {
-        expect(brandView("Acme", { defaultMode: "system" })).toEqual({
+        expect(brandView("Acme", main)).toEqual({
             name: "Acme",
+            firmName: null,
+            siblings: [],
             logoUrl: null,
             logoDarkUrl: null,
             faviconUrl: null,
@@ -56,6 +85,22 @@ describe("brandView", () => {
             defaultMode: "system",
             theme: { light: {}, dark: {}, radius: null },
         });
+    });
+});
+
+describe("brandForHost", () => {
+    const all = [main, beta];
+    it.each([
+        ["beta.test", "beta"],
+        ["B.TEST", "beta"],
+        ["beta.test:8080", "beta"],
+        ["beta.test.", "beta"],
+        ["acme.test", "main"],
+        ["unknown.test", "main"],
+        ["", "main"],
+        [null, "main"],
+    ])("%s picks %s", (host, id) => {
+        expect(brandForHost(all, host).id).toBe(id);
     });
 });
 

@@ -1,14 +1,17 @@
 import { z } from "zod";
+import { kycAdminViewSchema } from "#/kyc/index.ts";
 import { offsetPageSchema } from "#/shared/index.ts";
 
-export const userOutSchema = z.object({
-    id: z.string(),
-    email: z.string(),
-    name: z.string(),
-    role: z.string(),
-    banned: z.boolean(),
-    createdAt: z.iso.datetime(),
-});
+export const userOutSchema = z
+    .object({
+        id: z.string(),
+        email: z.string(),
+        name: z.string(),
+        role: z.string(),
+        banned: z.boolean(),
+        createdAt: z.iso.datetime(),
+    })
+    .extend(kycAdminViewSchema.shape);
 
 export const userListSchema = offsetPageSchema(userOutSchema);
 

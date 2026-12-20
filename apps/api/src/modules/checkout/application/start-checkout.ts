@@ -33,17 +33,27 @@ export function startCheckout(
     db: Db,
     firm: FirmConfig,
     bridgeOf: BridgeOf,
-    input: { userId: string; productId: string; brokerId: string }
+    input: {
+        userId: string;
+        productId: string;
+        brokerId: string;
+        /** The Brand the buyer is on; another Brand's Product is unknown here. */
+        brandId: string;
+        /** The Brand host the buyer returns to after paying; null for the default. */
+        returnHost: string | null;
+    }
 ): ResultAsync<
     PaymentDone & { redirectUrl: string | null },
     StartCheckoutError
 > {
     return safeTry(async function* () {
-        const fee = productFee(firm, input.productId);
+        const product = firm.products.find(
+            (p) => p.id === input.productId && p.brandId === input.brandId
+        );
+        const fee = product ? productFee(firm, product.id) : null;
         if (fee === null) {
             return err("unknown_product" as const);
         }
-        const product = firm.products.find((p) => p.id === input.productId);
         if (!product?.brokers.includes(input.brokerId)) {
             return err("unknown_broker" as const);
         }
@@ -90,6 +100,7 @@ export function startCheckout(
                 productName: product.name,
                 amount: fee,
                 currency: firm.checkout.currency,
+                returnHost: input.returnHost,
             });
         } catch (cause) {
             // No session: the payment can never be paid, so it fails now.

@@ -4,6 +4,7 @@ import {
     byUrl,
     errorMessage,
     listProductsQueryOptions,
+    problemOf,
 } from "@propfirmcore/api-client";
 import { buyProductBodySchema } from "@propfirmcore/contracts/checkout";
 import {
@@ -31,6 +32,8 @@ import { useCallback, useState } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { KycNotice } from "@/features/kyc/kyc-banner.tsx";
+import { useLiveMe } from "@/features/kyc/use-me.ts";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
 
@@ -82,6 +85,7 @@ function toProducts(data: { data: unknown[] }) {
 
 export function ProductCatalog() {
     const setError = useUi((s) => s.setError);
+    const me = useLiveMe();
     const qc = useQueryClient();
     const [paymentId, setPaymentId] = useState<string | null>(null);
 
@@ -131,6 +135,15 @@ export function ProductCatalog() {
             >
                 Products
             </h2>
+            {problemOf(buy.error)?.code === "kyc_required" ? (
+                <div className="mb-3">
+                    <KycNotice
+                        me={me}
+                        testId="kyc-inline"
+                        title="Verify your identity to buy a funded account"
+                    />
+                </div>
+            ) : null}
             {paymentId ? (
                 <Alert className="mb-3">
                     <Clock aria-hidden />

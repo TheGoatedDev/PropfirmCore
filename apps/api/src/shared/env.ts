@@ -24,6 +24,11 @@ export const env = createEnv({
                     .filter(Boolean)
             )
             .pipe(z.array(z.url())),
+        /** `true` only behind our own proxy (Caddy): then X-Forwarded-Host picks the Brand. */
+        TRUST_PROXY: z
+            .enum(["true", "false"])
+            .default("false")
+            .transform((v) => v === "true"),
         /** Public origin that serves /problems/<code>; defaults to BETTER_AUTH_URL. */
         PROBLEM_BASE_URL: z.url().optional(),
         /** Trader web origin: Stripe Checkout sends traders back to /checkout/return there. */

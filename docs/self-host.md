@@ -53,6 +53,15 @@ edit the firm in the admin app; the file is not read again.
 The example firm's loopback ingest key is `dev`. Rotate it in the admin app
 (Brokers) before any real broker sends data.
 
+## More than one Brand
+
+A Firm can sell under several Brands on the same deployment (ADR 0033). In
+the admin app, open Branding, add a Brand and give it its hosts, such as
+`beta.example.com`. Point each host's DNS at the same server and add it to
+your TLS proxy (in Coolify, add the domain to the `caddy` service). A host no
+Brand lists shows the first Brand. Traders sign in with one login on every
+Brand; each Brand shows only its own Products.
+
 ## Card payments (Stripe)
 
 The example firm takes payments by hand: an admin marks each one paid.

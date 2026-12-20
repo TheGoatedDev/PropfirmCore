@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createServer } from "node:net";
 import {
     migrate,
     startInfra,
@@ -13,7 +14,13 @@ import {
 import { afterAll, beforeAll, expect, it as test } from "vitest";
 
 // Its own Postgres, NATS, API and worker: the reset wipes every table.
-const port = "3110";
+// A port the OS hands out, so a parallel run elsewhere cannot hold it.
+const port = await new Promise<string>((resolve) => {
+    const probe = createServer().listen(0, () => {
+        const { port: free } = probe.address() as { port: number };
+        probe.close(() => resolve(String(free)));
+    });
+});
 const origin = `http://localhost:${port}`;
 const base = `${origin}/v1`;
 let env: NodeJS.ProcessEnv;

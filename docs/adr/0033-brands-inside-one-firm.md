@@ -1,0 +1,13 @@
+# Brands inside one Firm
+
+A firm may sell under more than one name, for example a futures brand and a forex brand. Running one stack per name (ADR 0011) means separate traders, books, Staff and Broker setup for one business. So a Firm now has one or more Brands on the same stack.
+
+A Brand is a name, a list of hosts, the look from ADR 0027 (logos, favicon, support email, colour, mode, tokens, radius) and a `listed` flag. `FirmConfig.brands` holds them in order; the first is the default. Each Product has a `brandId` and belongs to one Brand. Everything else stays on the Firm: Brokers, checkout and its credentials, KYC, daily close, payout policy, Roles and Staff. Config stays one write, `PUT /v1/firm`, and is stored in a `brands` table with a `brand_id` on `products`. A config file without `brands` still loads: its `brand` becomes the default Brand `main`, named after the Firm, and migration 0031 does the same for a live database.
+
+The Host picks the Brand. `X-Forwarded-Host` counts only when `TRUST_PROXY=true`, else `Host`. A Host no Brand lists gets the default Brand, so localhost, e2e and a fresh self-host keep working. A host may sit on only one Brand. `GET /v1/firm/brand` returns the Host's Brand, the Firm's name when it differs from the Brand's, and the Firm's other listed Brands with a link to their first host. Trader views (`/v1/products`, a trader's own accounts and payouts) show only the Host Brand's Products, and buying another Brand's Product answers as an unknown Product. Staff views and Permissions stay Firm-wide (ADR 0015). Admin-web stays one app under `/admin` and shows the default Brand on every host.
+
+The Brands are open about the Firm behind them: a Brand named differently from the Firm shows "<Brand> by <Firm>". Users are one pool across Brands. One login works on every Brand's host (sign-in is per host, because cookies are), KYC is done once, and sign-up with a used email says the account exists. Hiding that two Brands are one Firm would need a user pool per Brand, a checkout merchant per Brand and admin on a host of its own; nothing asks for that yet.
+
+Narrows ADR 0011: Host routing is allowed, only to pick a Brand inside the one Firm. Narrows ADR 0027: a Firm has many Brands, stored in their own table, and the name traders see is the Brand's.
+
+Rejected: Brands as separate Firms on one stack (ADR 0011's reasons stand), a Product on many Brands (a price change would hit every Brand at once), a user pool per Brand (Better Auth keys users by email alone), per-Brand checkout (one merchant for now), a 404 for an unknown Host, a `/v1/brands` API (config would take two writes), and a `multiBrand` flag (the Brand count says it).

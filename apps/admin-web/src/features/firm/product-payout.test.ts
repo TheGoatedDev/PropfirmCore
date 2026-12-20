@@ -32,6 +32,7 @@ describe("productForSave", () => {
     it("drops the payout spec from an eval-only product", () => {
         const saved = productForSave({
             name: "Eval only",
+            brandId: "main",
             brokers: ["mock"],
             phases: [evalPhase],
             payout,
@@ -43,6 +44,7 @@ describe("productForSave", () => {
     it("keeps the payout spec when a phase is funded", () => {
         const saved = productForSave({
             name: "Two step",
+            brandId: "main",
             brokers: ["mock"],
             phases: [evalPhase, fundedPhase],
             payout,
@@ -54,6 +56,7 @@ describe("productForSave", () => {
     it("adds the default payout spec to a funded product missing one", () => {
         const saved = productForSave({
             name: "No spec",
+            brandId: "main",
             brokers: ["mock"],
             phases: [evalPhase, fundedPhase],
         });

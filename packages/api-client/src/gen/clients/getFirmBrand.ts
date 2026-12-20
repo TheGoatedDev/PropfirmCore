@@ -10,6 +10,11 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 type GetFirmBrandResponses = {
   '200': ({
   name: string;
+  firmName: string | null;
+  siblings: {
+    name: string;
+    url: string;
+  }[];
   logoUrl: string | null;
   logoDarkUrl: string | null;
   faviconUrl: string | null;
@@ -35,8 +40,8 @@ type GetFirmBrandResponseHeaders = { '200': ({
 
 /**
  * `GET /firm/brand`
- * @description Public, so signed-out pages can show it. Only brand fields; no other Firm config.
- * @summary Get the Firm brand
+ * @description Public, so signed-out pages can show it. The host picks the Brand; an unknown host gets the default. Only brand fields; no other Firm config.
+ * @summary Get the Brand for this host
  */
 export function getFirmBrand<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
