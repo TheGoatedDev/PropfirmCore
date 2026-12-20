@@ -2,10 +2,9 @@ import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type { Payout } from "@propfirmcore/contracts/payouts";
 import type { Db, Tx } from "@propfirmcore/db";
-import { payments, payoutDestinationCopies, payouts } from "@propfirmcore/db";
+import { payoutDestinationCopies, payouts } from "@propfirmcore/db";
 import { onFundedPhase } from "@propfirmcore/domain";
 import { event } from "@propfirmcore/telemetry";
-import { and, eq } from "drizzle-orm";
 import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
@@ -22,6 +21,7 @@ import { getOwnDestination } from "@/modules/payouts/infrastructure/destinations
 import {
     loadAccount,
     loadOpen,
+    paymentDisputed,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
 export interface RequestPayoutInput {
@@ -45,17 +45,7 @@ async function requestIn(
     if (account.userId !== input.userId) {
         return err("forbidden" as const);
     }
-    const disputed = await tx
-        .select({ id: payments.id })
-        .from(payments)
-        .where(
-            and(
-                eq(payments.tradingAccountId, account.id),
-                eq(payments.status, "disputed")
-            )
-        )
-        .limit(1);
-    if (disputed.length > 0) {
+    if (await paymentDisputed(tx, account.id)) {
         return err("payment_disputed" as const);
     }
     if (kycBlocksCash(firm, await kycVerifiedOf(tx, input.userId))) {

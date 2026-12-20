@@ -7,7 +7,7 @@ import {
     tradingAccounts,
     tradingAccountToRow,
 } from "@propfirmcore/db";
-import { onUncoverableFor } from "@propfirmcore/domain";
+import { onFundedPhase, onUncoverableFor } from "@propfirmcore/domain";
 import { businessSpan, event } from "@propfirmcore/telemetry";
 import { eq } from "drizzle-orm";
 import type { Result } from "neverthrow";
@@ -18,11 +18,15 @@ import type {
     PayoutDone,
     PayoutError,
 } from "@/modules/payouts/domain/payout-rules.ts";
-import { availableFor } from "@/modules/payouts/domain/payout-rules.ts";
+import {
+    availableFor,
+    staysFrozen,
+} from "@/modules/payouts/domain/payout-rules.ts";
 import {
     loadAccount,
     loadOpen,
     lockPayout,
+    paymentDisputed,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 import { bridgeCall } from "./bridge-call.ts";
 
@@ -36,12 +40,16 @@ async function rejectUncoverable(
     product: Product,
     bridge: Bridge,
     account: TradingAccount,
-    payout: LockedPayout
+    payout: LockedPayout,
+    open: Payout[]
 ): Promise<Result<PayoutDone, PayoutError>> {
     if (onUncoverableFor(firm, product) !== "autoReject") {
         return err("uncoverable" as const);
     }
-    if (product.payout?.mode === "freezeUntilApproved") {
+    if (
+        product.payout?.mode === "freezeUntilApproved" &&
+        !staysFrozen(firm, product.id, open, payout.id)
+    ) {
         const unfrozen = await bridgeCall(() => bridge.unfreeze(account));
         if (unfrozen.isErr()) {
             return err(unfrozen.error);
@@ -97,10 +105,25 @@ async function approveIn(
     if (!product) {
         return err("unknown_product" as const);
     }
+    // The account may have failed, or its payment been disputed, since the request.
+    if (account.status !== "active" || !onFundedPhase(account, product)) {
+        return err("not_funded" as const);
+    }
+    if (await paymentDisputed(tx, account.id)) {
+        return err("payment_disputed" as const);
+    }
     const open = await loadOpen(tx, account.id);
     const available = availableFor(account, firm, open, payout.id);
     if (payout.amount > available) {
-        return rejectUncoverable(tx, firm, product, bridge, account, payout);
+        return rejectUncoverable(
+            tx,
+            firm,
+            product,
+            bridge,
+            account,
+            payout,
+            open
+        );
     }
     const withdrawn = await bridgeCall(() =>
         bridge.withdraw(account, payout.amount, `payout-${payout.id}-withdraw`)
@@ -120,9 +143,16 @@ async function approveIn(
         .where(eq(payouts.id, payoutId));
     await tx
         .update(tradingAccounts)
-        .set(tradingAccountToRow(nextAccount))
+        // Snapshots taken before this money move are not net of it: drop them.
+        .set({
+            ...tradingAccountToRow(nextAccount),
+            lastSnapshotAt: new Date(),
+        })
         .where(eq(tradingAccounts.id, account.id));
-    if (product.payout?.mode === "freezeUntilApproved") {
+    if (
+        product.payout?.mode === "freezeUntilApproved" &&
+        !staysFrozen(firm, product.id, open, payout.id)
+    ) {
         try {
             await bridge.unfreeze(nextAccount);
         } catch (cause) {

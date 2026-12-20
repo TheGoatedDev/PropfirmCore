@@ -16,9 +16,13 @@ import type {
     PayoutDone,
     PayoutError,
 } from "@/modules/payouts/domain/payout-rules.ts";
-import { productPayout } from "@/modules/payouts/domain/payout-rules.ts";
+import {
+    productPayout,
+    staysFrozen,
+} from "@/modules/payouts/domain/payout-rules.ts";
 import {
     loadAccount,
+    loadOpen,
     lockPayout,
 } from "@/modules/payouts/infrastructure/payouts.repo.ts";
 
@@ -50,7 +54,11 @@ async function rejectIn(
             return err("not_found" as const);
         }
         const spec = productPayout(firm, account.productId);
-        if (spec?.mode === "freezeUntilApproved") {
+        const open = await loadOpen(tx, account.id);
+        if (
+            spec?.mode === "freezeUntilApproved" &&
+            !staysFrozen(firm, account.productId, open, payout.id)
+        ) {
             const bridge = bridgeOf(account.brokerId);
             if (!bridge) {
                 return err("unknown_bridge" as const);
@@ -109,7 +117,11 @@ async function rejectIn(
         .where(eq(payouts.id, payoutId));
     await tx
         .update(tradingAccounts)
-        .set(tradingAccountToRow(nextAccount))
+        // Snapshots taken before this money move are not net of it: drop them.
+        .set({
+            ...tradingAccountToRow(nextAccount),
+            lastSnapshotAt: new Date(),
+        })
         .where(eq(tradingAccounts.id, account.id));
     event.set({
         "app.payout.id": payoutId,
