@@ -141,7 +141,7 @@ function StatusCell({ row }: { row: Row }) {
                     data-testid={`payout-attention-${row.id}`}
                 >
                     <TriangleAlert aria-hidden className="size-3.5" />
-                    Needs attention: no answer from the rail in 72 hours
+                    Needs attention: no rail answer in 72h
                 </span>
             ) : null}
         </span>
