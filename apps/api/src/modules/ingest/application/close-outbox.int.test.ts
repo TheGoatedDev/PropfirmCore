@@ -20,7 +20,13 @@ for (const phase of firm.products.find((p) => p.id === "50k")?.phases ?? []) {
 
 async function account(): Promise<string> {
     const { id } = await f.payment();
-    const checkout = makeCheckout({ db: f.db, firm, bridgeOf: f.bridgeOf });
+    const checkout = makeCheckout({
+        db: f.db,
+        firm,
+        bridgeOf: f.bridgeOf,
+        brand: firm.brands[0],
+        host: null,
+    });
     const done = await checkout.complete(id);
     if (done.isErr()) {
         throw new Error(String(done.error));

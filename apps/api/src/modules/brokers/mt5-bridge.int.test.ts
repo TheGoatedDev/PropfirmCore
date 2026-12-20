@@ -117,6 +117,7 @@ beforeAll(async () => {
 
     // A webhook Broker at the bridge, and a product on it whose maxLot closes the trade.
     interface Live {
+        brands: { id: string }[];
         brokers: { id?: string; name: string }[];
         products: { id?: string; name: string }[];
     }
@@ -153,6 +154,7 @@ beforeAll(async () => {
                 ...afterBroker.products,
                 {
                     name,
+                    brandId: afterBroker.brands[0]?.id,
                     brokers: [brokerId],
                     phases: [
                         {

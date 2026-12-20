@@ -71,6 +71,8 @@ async function newAccount(): Promise<TradingAccount> {
         db: f.db,
         firm,
         bridgeOf: f.bridgeOf,
+        brand: firm.brands[0],
+        host: null,
     }).complete(id);
     done._unsafeUnwrap();
     const { account } = await f.state(id);
