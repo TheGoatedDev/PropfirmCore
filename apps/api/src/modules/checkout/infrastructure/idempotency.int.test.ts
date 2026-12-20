@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createDb, idempotencyKeys } from "@propfirmcore/db";
 import { lt } from "drizzle-orm";
 import { afterAll, expect, inject, it as test } from "vitest";
@@ -93,4 +94,37 @@ test("expires keys older than 24h", async () => {
         .from(idempotencyKeys)
         .where(lt(idempotencyKeys.createdAt, new Date(Date.now() - day)));
     expect(stale).toEqual([]);
+});
+
+test("a key left in flight by a crashed request is taken over after five minutes", async () => {
+    const signup = await fetch(`${base}/auth/sign-up/email`, {
+        method: "POST",
+        headers: { origin, "content-type": "application/json" },
+        body: JSON.stringify({
+            name: "Trader",
+            email: `idem-crash${Date.now()}@example.com`,
+            password: "password12",
+        }),
+    });
+    const { user } = (await signup.json()) as { user: { id: string } };
+    const trader = cookie(signup);
+    const key = crypto.randomUUID();
+    const body = { brokerId: "loopback" };
+    const requestHash = createHash("sha256")
+        .update(`POST /v1/products/50k/buy\n${JSON.stringify(body)}`)
+        .digest("hex");
+    // The first try claimed the key, then its process died before answering.
+    await db.insert(idempotencyKeys).values({
+        scope: user.id,
+        key,
+        method: "POST",
+        path: "/v1/products/50k/buy",
+        requestHash,
+        createdAt: new Date(Date.now() - 10 * 60_000),
+    });
+
+    const retry = await buy(trader, body, key);
+
+    expect(retry.status).toBe(200);
+    expect(await payments(trader)).toHaveLength(1);
 });
