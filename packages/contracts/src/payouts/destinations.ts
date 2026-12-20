@@ -67,8 +67,8 @@ export function isChecksumAddress(value: string): boolean {
 const holderName = z
     .string()
     .trim()
-    .min(2)
-    .max(140)
+    .min(2, "Enter your full name")
+    .max(140, "Keep the name to 140 characters")
     .describe("Name on the account.");
 
 const ibanSchema = z.object({

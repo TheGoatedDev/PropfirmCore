@@ -68,6 +68,16 @@ describe("createDestinationBodySchema", () => {
         });
         expect(maskDestination(d)).toBe("0x5a…eAed");
     });
+    it("asks for the name in words, not Zod's default", () => {
+        const r = createDestinationBodySchema.safeParse({
+            kind: "bank",
+            format: "iban",
+            holderName: " ",
+            currency: "EUR",
+            iban: "DE89370400440532013000",
+        });
+        expect(r.error?.issues[0]?.message).toBe("Enter your full name");
+    });
     it("refuses an ACH account in EUR", () => {
         expect(
             createDestinationBodySchema.safeParse({
