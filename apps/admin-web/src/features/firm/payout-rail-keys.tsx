@@ -144,14 +144,14 @@ function KeyInput({
     ...field
 }: {
     field: KeyField;
+    id: string;
     invalid: boolean;
     name: string;
     onBlur: () => void;
     onChange: (v: string) => void;
     value: string;
 }) {
-    const id = `rail-key-${f.name}`;
-    const { onChange } = field;
+    const { id, onChange } = field;
     const change = useCallback(
         (e: { target: { value: string } }) => onChange(e.target.value),
         [onChange]
@@ -210,7 +210,7 @@ function RailKeysForm({ keys }: { keys: RailKeys }) {
         (f: KeyField): ControllerProps<FieldValues, string>["render"] =>
             ({ field, fieldState }) => (
                 <FormItem className="sm:col-span-2">
-                    <FormLabel htmlFor={`rail-key-${f.name}`}>
+                    <FormLabel htmlFor={`rail-key-${keys.rail}-${f.name}`}>
                         {f.label}
                         {f.optional ? (
                             <span className="text-muted-foreground font-normal">
@@ -221,6 +221,7 @@ function RailKeysForm({ keys }: { keys: RailKeys }) {
                     </FormLabel>
                     <KeyInput
                         field={f}
+                        id={`rail-key-${keys.rail}-${f.name}`}
                         invalid={fieldState.invalid}
                         name={field.name}
                         onBlur={field.onBlur}
@@ -231,7 +232,7 @@ function RailKeysForm({ keys }: { keys: RailKeys }) {
                     <FormMessage>{fieldState.error?.message}</FormMessage>
                 </FormItem>
             ),
-        []
+        [keys.rail]
     );
     const submit = useMemo(
         () => form.handleSubmit((values) => save.mutate(values)),
