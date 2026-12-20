@@ -73,7 +73,9 @@ afterAll(async () => {
     await f.close();
 });
 
-const files = readdirSync(TRACES).filter((file) => file.endsWith(".itf.json"));
+const files = readdirSync(TRACES).filter(
+    (file) => file.startsWith("checkout_") && file.endsWith(".itf.json")
+);
 
 async function seenIds(paymentId: string) {
     const rows = await f.db

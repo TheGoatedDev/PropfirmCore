@@ -12,3 +12,8 @@ coverage
 .output
 .nitro
 .tanstack
+.venv
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

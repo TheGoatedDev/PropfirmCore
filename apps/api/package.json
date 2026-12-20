@@ -57,6 +57,7 @@
   "devDependencies": {
     "@opentelemetry/context-async-hooks": "catalog:",
     "@opentelemetry/core": "catalog:",
+    "@propfirmcore/mt5-bridge": "workspace:*",
     "@propfirmcore/specs": "workspace:*",
     "@propfirmcore/test-utils": "workspace:*",
     "@types/node": "catalog:",

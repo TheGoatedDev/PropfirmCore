@@ -1,1 +1,2 @@
 pnpm audit --prod --audit-level high
+pnpm --filter @propfirmcore/mt5-bridge run audit

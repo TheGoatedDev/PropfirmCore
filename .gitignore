@@ -20,3 +20,9 @@ TODO.md
 # Quint
 packages/specs/traces/
 _apalache-out/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

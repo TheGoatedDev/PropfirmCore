@@ -19,6 +19,7 @@ import {
     pgTable,
     primaryKey,
     text,
+    timestamp,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth.ts";
 
@@ -106,6 +107,31 @@ export const ruleBreaches = pgTable(
             columns: [t.tradingAccountId, t.phaseIndex, t.ruleId, t.subjectId],
         }),
     ]
+);
+
+/**
+ * Breach closes waiting for the Broker to confirm. Written in the settle
+ * transaction; a row goes only when the bridge answers 2xx.
+ */
+export const pendingCloses = pgTable(
+    "pending_closes",
+    {
+        tradingAccountId: text("trading_account_id")
+            .notNull()
+            .references(() => tradingAccounts.id),
+        positionId: text("position_id").notNull(),
+        attempts: integer("attempts").notNull().default(0),
+        nextAttemptAt: timestamp("next_attempt_at", {
+            withTimezone: true,
+            precision: 3,
+        })
+            .notNull()
+            .defaultNow(),
+        createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
+            .notNull()
+            .defaultNow(),
+    },
+    (t) => [primaryKey({ columns: [t.tradingAccountId, t.positionId] })]
 );
 
 // biome-ignore lint/suspicious/noUnusedExpressions: compile-time check that the row type matches the contract

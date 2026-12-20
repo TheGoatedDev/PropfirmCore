@@ -1,6 +1,7 @@
 import { asFunction } from "awilix";
 import { makeSettle } from "./application/ingest.service.ts";
 
+export { retryDueCloses } from "./application/pending-closes.ts";
 export {
     type IngestPublish,
     noopIngestPublish,

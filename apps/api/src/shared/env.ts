@@ -8,6 +8,8 @@ export const env = createEnv({
         DATABASE_URL: z.string().min(1),
         NATS_URL: z.string().min(1),
         NATS_TOKEN: z.string().min(1),
+        // How often the worker retries breach closes the bridge has not confirmed.
+        CLOSE_RETRY_MS: z.coerce.number().int().positive().default(5000),
         BETTER_AUTH_SECRET: z.string().min(1),
         BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
         PORT: z.coerce.number().default(3000),

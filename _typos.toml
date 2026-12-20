@@ -11,3 +11,7 @@ extend-exclude = [
     "packages/api-client/openapi.json",
     "packages/api-client/src/gen",
 ]
+
+[default.extend-words]
+# Jordanian dinar (ISO 4217).
+JOD = "JOD"

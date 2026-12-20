@@ -24,6 +24,7 @@ import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import { kycBlocksFundedEntry, kycVerifiedOf } from "@/modules/kyc/index.ts";
+import { enqueueCloses, sendPendingCloses } from "./pending-closes.ts";
 
 async function loadExisting(
     tx: Tx,
@@ -70,29 +71,6 @@ async function persistBreaches(
             }))
         )
         .onConflictDoNothing();
-}
-
-async function runCloses(
-    bridgeOf: BridgeOf,
-    account: TradingAccount,
-    closes: SettleClose[]
-): Promise<void> {
-    if (closes.length === 0) {
-        return;
-    }
-    const bridge = bridgeOf(account.brokerId);
-    if (!bridge) {
-        return;
-    }
-    const seen = new Set<string>();
-    for (const c of closes) {
-        if (seen.has(c.positionId)) {
-            continue;
-        }
-        seen.add(c.positionId);
-        // biome-ignore lint/performance/noAwaitInLoops: one bridge call at a time; a failure stops the remaining closes
-        await bridge.closePosition(account, c.positionId);
-    }
 }
 
 function productOrNull(firm: FirmConfig, productId: string) {
@@ -202,6 +180,7 @@ async function settleSnapshot(
                 body.ts,
                 settled.breaches
             );
+            await enqueueCloses(tx, bridgeOf, settled.account, settled.closes);
             recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
         }
@@ -209,7 +188,7 @@ async function settleSnapshot(
     if (out.isErr()) {
         return err(out.error);
     }
-    await runCloses(bridgeOf, out.value.account, out.value.closes);
+    await sendPendingCloses(db, bridgeOf, out.value.account);
     return ok(out.value.account);
 }
 
@@ -306,6 +285,7 @@ async function settleFills(
                 lastFill.ts,
                 settled.breaches
             );
+            await enqueueCloses(tx, bridgeOf, settled.account, settled.closes);
             recordSettle(account, settled.account, settled);
             return ok({ account: settled.account, closes: settled.closes });
         }
@@ -313,6 +293,6 @@ async function settleFills(
     if (out.isErr()) {
         return err(out.error);
     }
-    await runCloses(bridgeOf, out.value.account, out.value.closes);
+    await sendPendingCloses(db, bridgeOf, out.value.account);
     return ok(out.value.account);
 }

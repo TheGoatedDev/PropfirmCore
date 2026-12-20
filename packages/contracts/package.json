@@ -10,6 +10,7 @@
     "./*": "./src/*/index.ts"
   },
   "scripts": {
+    "generate": "node scripts/emit-schema.ts && biome format --write gen/schema && uv run datamodel-codegen --input gen/schema/bridge.json --input-file-type jsonschema --output gen/python/src/contracts/models.py --output-model-type pydantic_v2.BaseModel --target-python-version 3.14 --use-annotated --use-union-operator --use-standard-collections --disable-timestamp --formatters ruff-format",
     "lint": "biome check .",
     "test": "vitest run --config ../../vitest.config.ts --project unit --dir .",
     "typecheck": "tsc --noEmit -p tsconfig.json"

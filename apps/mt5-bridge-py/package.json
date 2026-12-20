@@ -1,0 +1,15 @@
+{
+  "name": "@propfirmcore/mt5-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "audit": "uv export --package mt5-bridge --format requirements-txt --no-hashes | uvx pip-audit@2.10.0 -r /dev/stdin --no-deps --disable-pip",
+    "dev": "MT5_CLIENT=fake uv run --env-file ../../.env.example --env-file .env.example mt5-bridge",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "test": "uv run pytest -q",
+    "typecheck": "uv run ty check ."
+  },
+  "devDependencies": {
+    "@propfirmcore/specs": "workspace:*"
+  }
+}

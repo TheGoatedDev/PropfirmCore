@@ -56,9 +56,10 @@ class DeliveryError extends Error {
  */
 export async function deliver(
     target: WebhookTarget,
-    payloadEvent: BridgeEvent
+    payloadEvent: BridgeEvent,
+    operationId?: string
 ): Promise<Response> {
-    const id = `msg_${createId()}`;
+    const id = `msg_${operationId ?? createId()}`;
     const signers = (target.keys ?? []).map(
         (k) => new Webhook(k, { format: "raw" })
     );
@@ -158,28 +159,35 @@ async function report(p: Promise<void> | undefined): Promise<void> {
 export function createWebhookBridge(target: WebhookTarget): Bridge {
     const cur = (target.currency ?? "USD").toUpperCase();
     const minor = (n: number) => toMinor(n, cur);
-    const send = (e: BridgeEvent) => deliver(target, e);
+    const send = (e: BridgeEvent, operationId?: string) =>
+        deliver(target, e, operationId);
     return {
-        async withdraw(account, amount) {
-            await send({
-                type: "account.withdrawn",
-                data: {
-                    accountId: account.id,
-                    amount: minor(amount),
-                    currency: cur,
+        async withdraw(account, amount, operationId) {
+            await send(
+                {
+                    type: "account.withdrawn",
+                    data: {
+                        accountId: account.id,
+                        amount: minor(amount),
+                        currency: cur,
+                    },
                 },
-            });
+                operationId
+            );
             return applyPayout(account, amount);
         },
-        async deposit(account, amount) {
-            await send({
-                type: "account.deposited",
-                data: {
-                    accountId: account.id,
-                    amount: minor(amount),
-                    currency: cur,
+        async deposit(account, amount, operationId) {
+            await send(
+                {
+                    type: "account.deposited",
+                    data: {
+                        accountId: account.id,
+                        amount: minor(amount),
+                        currency: cur,
+                    },
                 },
-            });
+                operationId
+            );
             return applyPayout(account, -amount);
         },
         async freeze(account) {

@@ -121,6 +121,9 @@ Optional rule. An open position's quantity meets the number. Quantity is the sna
 **Close position**:
 Optional follow-on after a breach: the Broker is told to close that position, not the trading account. Loopback does nothing.
 
+**Pending close**:
+A close position the Broker has not confirmed yet. Written with the breach, retried until the Broker answers 2xx.
+
 ### Book
 
 **Trading account**:
@@ -254,6 +257,10 @@ Approve-time check when live available is less than the requested amount. Firm p
 **Bridge**:
 Outbound port on a Broker. Withdraw and deposit move sim. Freeze and unfreeze do not. Provision creates the remote book and returns login and password. Loopback does it in this process. HTTP ingest is inbound snapshots and fills, not this.
 _Avoid_: Broker adapter
+
+**MT5 bridge**:
+The service that is a webhook Broker for an MT5 server. Links a trading account to an MT5 user by the account id on the user.
+_Avoid_: MT5 adapter, connector
 
 **Bridge key**:
 A Broker's secret sent on outbound bridge calls. Set or cleared by an Admin. Optional. Only on an HTTP adapter Broker.

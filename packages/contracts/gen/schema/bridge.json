@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "BridgeEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AccountWithdrawn"
+        },
+        {
+          "$ref": "#/$defs/AccountDeposited"
+        },
+        {
+          "$ref": "#/$defs/AccountFrozen"
+        },
+        {
+          "$ref": "#/$defs/AccountUnfrozen"
+        },
+        {
+          "$ref": "#/$defs/AccountProvisioned"
+        },
+        {
+          "$ref": "#/$defs/PositionClosed"
+        }
+      ]
+    },
+    "BridgeProvisioned": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": ["login", "password"]
+    },
+    "SnapshotWire": {
+      "type": "object",
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equity": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "class": {
+                "type": "string",
+                "enum": ["fx", "futures", "crypto", "equity"]
+              },
+              "qty": {
+                "type": "number"
+              },
+              "avgPrice": {
+                "type": "number"
+              },
+              "openedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "closedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "realizedPnl": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "symbol",
+              "class",
+              "qty",
+              "avgPrice",
+              "openedAt",
+              "closedAt"
+            ]
+          }
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": [
+        "externalId",
+        "equity",
+        "balance",
+        "ts",
+        "positions",
+        "currency"
+      ]
+    },
+    "IngestFillsBody": {
+      "type": "object",
+      "properties": {
+        "fills": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "externalId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "positionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "class": {
+                "type": "string",
+                "enum": ["fx", "futures", "crypto", "equity"]
+              },
+              "qty": {
+                "type": "number"
+              },
+              "price": {
+                "type": "number"
+              },
+              "side": {
+                "type": "string",
+                "enum": ["buy", "sell"]
+              },
+              "ts": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "multiplier": {
+                "type": "number"
+              },
+              "tickSize": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "required": [
+              "externalId",
+              "positionId",
+              "symbol",
+              "class",
+              "qty",
+              "price",
+              "side",
+              "ts",
+              "multiplier",
+              "tickSize",
+              "currency"
+            ]
+          }
+        }
+      },
+      "required": ["fills"]
+    },
+    "SnapshotAccepted": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "externalId": {
+          "type": "string"
+        }
+      },
+      "required": ["accountId", "externalId"]
+    },
+    "FillsAccepted": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "externalIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["accountId", "externalIds"]
+    },
+    "TradingAccountWire": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phaseIndex": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "passed", "failed"]
+        },
+        "startBalance": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "equity": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "peakEquity": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "dailyStartEquity": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "tradingDayKey": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tradingDays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "dailyPnls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "pnl": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["day", "pnl"]
+          }
+        },
+        "ruleset": {
+          "type": "object",
+          "properties": {
+            "profitTarget": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxDrawdown": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "dailyDrawdown": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minTradingDays": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxWarnings": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "consistency": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": ["bestDay", "bestTrade"]
+                },
+                "threshold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "onBreach": {
+                  "type": "string",
+                  "enum": ["fail", "warn", "flag"]
+                },
+                "closeTrade": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["mode", "threshold", "onBreach"]
+            },
+            "weekend": {
+              "type": "object",
+              "properties": {
+                "onBreach": {
+                  "type": "string",
+                  "enum": ["fail", "warn", "flag"]
+                },
+                "closeTrade": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["onBreach"]
+            },
+            "maxLot": {
+              "type": "object",
+              "properties": {
+                "qty": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "onBreach": {
+                  "type": "string",
+                  "enum": ["fail", "warn", "flag"]
+                },
+                "closeTrade": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["qty", "onBreach"]
+            }
+          },
+          "required": [
+            "profitTarget",
+            "maxDrawdown",
+            "dailyDrawdown",
+            "minTradingDays"
+          ]
+        },
+        "brokerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "brokerLogin": {
+          "type": "string"
+        },
+        "brokerPassword": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productId",
+        "phaseIndex",
+        "status",
+        "startBalance",
+        "equity",
+        "balance",
+        "peakEquity",
+        "dailyStartEquity",
+        "tradingDayKey",
+        "tradingDays",
+        "dailyPnls",
+        "ruleset",
+        "brokerId",
+        "brokerLogin",
+        "brokerPassword",
+        "currency"
+      ]
+    },
+    "AccountWithdrawn": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "account.withdrawn"
+        },
+        "data": {
+          "$ref": "#/$defs/MoneyData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "MoneyData": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": ["accountId", "amount", "currency"]
+    },
+    "AccountDeposited": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "account.deposited"
+        },
+        "data": {
+          "$ref": "#/$defs/MoneyData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "AccountFrozen": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "account.frozen"
+        },
+        "data": {
+          "$ref": "#/$defs/AccountData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "AccountData": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["accountId"]
+    },
+    "AccountUnfrozen": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "account.unfrozen"
+        },
+        "data": {
+          "$ref": "#/$defs/AccountData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "AccountProvisioned": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "account.provisioned"
+        },
+        "data": {
+          "$ref": "#/$defs/ProvisionData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "ProvisionData": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": ["accountId", "balance", "currency"]
+    },
+    "PositionClosed": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "position.closed"
+        },
+        "data": {
+          "$ref": "#/$defs/CloseData"
+        }
+      },
+      "required": ["type", "data"]
+    },
+    "CloseData": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "positionId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["accountId", "positionId"]
+    }
+  }
+}

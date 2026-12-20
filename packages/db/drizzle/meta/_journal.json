@@ -232,6 +232,13 @@
       "when": 1797767459584,
       "tag": "0032_affiliates",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797768571773,
+      "tag": "0033_pending_closes",
+      "breakpoints": true
     }
   ]
 }

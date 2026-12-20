@@ -27,6 +27,12 @@ export interface EventFields {
     "app.checkout.provider": string;
     "app.client.platform": string;
     "app.client.version": string;
+    /** Breach closes the bridge failed to confirm in this unit of work. */
+    "app.close.failed": number;
+    /** Breach closes still waiting, across all accounts. */
+    "app.close.pending": number;
+    /** Breach closes the bridge confirmed in this unit of work. */
+    "app.close.sent": number;
     "app.commission_payout.amount_minor": number;
     "app.commission_payout.id": string;
     "app.commission.id": string;
@@ -83,7 +89,6 @@ export interface EventFields {
     "app.payout.reason": string;
     "app.payout.status": string;
     "app.posthog.distinct_id": string;
-
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;
     "app.product.id": string;

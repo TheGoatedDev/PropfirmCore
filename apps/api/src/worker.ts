@@ -5,7 +5,11 @@ import type { FirmHolder } from "@/container.ts";
 import { createAppContainer } from "@/container.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { ensureFirm, loadLiveFirm } from "@/modules/firm/index.ts";
-import { connectIngest, runIngestWorker } from "@/modules/ingest/index.ts";
+import {
+    connectIngest,
+    retryDueCloses,
+    runIngestWorker,
+} from "@/modules/ingest/index.ts";
 import { env } from "@/shared/env.ts";
 import { log } from "@/shared/logger.ts";
 import { reloadJob } from "@/shared/reload-job.ts";
@@ -27,8 +31,15 @@ const unlisten = await listen("firm_config", () =>
 );
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 const worker = await runIngestWorker(nc, container);
+// Breach closes the bridge has not confirmed yet: one wide event per run.
+const closeRetry = setInterval(() => {
+    reloadJob("close_retry", () =>
+        retryDueCloses(db, container.cradle.bridgeOf)
+    );
+}, env.CLOSE_RETRY_MS);
 onShutdown(async () => {
     // Stop pulling, finish the current run (its event included), then close.
+    clearInterval(closeRetry);
     await worker.stop();
     await nc.drain();
     await unlisten();
