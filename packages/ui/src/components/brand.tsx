@@ -164,6 +164,8 @@ export function BrandLogo({ className }: { className?: string }) {
                     className
                 )}
                 data-testid="brand-mark"
+                // The rail hides the name text, so the mark carries it.
+                {...(rail ? { role: "img", "aria-label": brand?.name } : {})}
             >
                 <Building2 aria-hidden className="size-5" />
             </span>

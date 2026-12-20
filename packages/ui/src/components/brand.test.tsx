@@ -177,6 +177,11 @@ describe("BrandLogo", () => {
         );
         expect(screen.queryByTestId("brand-logo")).toBeNull();
     });
+
+    it("names the neutral mark in the collapsed rail, where the name text is hidden", async () => {
+        collapsed({ ...acme, logoUrl: null, faviconUrl: null });
+        expect(await screen.findByRole("img", { name: "Acme" })).toBeTruthy();
+    });
 });
 
 describe("theme", () => {
