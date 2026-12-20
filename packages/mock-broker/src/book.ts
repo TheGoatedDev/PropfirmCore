@@ -6,6 +6,8 @@ export interface MockBook {
     /** The firm currency the API sent; snapshots go back in its minor units. */
     currency?: string;
     frozen: boolean;
+    /** webhook-ids already applied: Standard Webhooks retries reuse the id. */
+    seen?: Set<string>;
     seq: number;
 }
 

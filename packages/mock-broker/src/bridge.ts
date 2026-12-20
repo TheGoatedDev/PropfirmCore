@@ -90,6 +90,14 @@ export function handleBridge(
     if (!book) {
         return { status: 404 };
     }
+    const id = headers["webhook-id"];
+    book.seen ??= new Set();
+    if (id && book.seen.has(id)) {
+        return { status: 204 };
+    }
+    if (id) {
+        book.seen.add(id);
+    }
     applyAction(book, parsed.data);
     return { status: 204 };
 }
