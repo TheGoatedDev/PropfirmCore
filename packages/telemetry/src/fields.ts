@@ -59,6 +59,7 @@ export interface EventFields {
     "app.ingest.duplicate": boolean;
     "app.ingest.fill_count": number;
     "app.ingest.kind": "snapshot" | "fills";
+    "app.ingest.stale": boolean;
     /** Since the first enqueue; the same on every redelivery. */
     "app.job.age_ms": number;
     "app.job.attempt": number;

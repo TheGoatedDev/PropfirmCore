@@ -246,6 +246,13 @@
       "when": 1797770351576,
       "tag": "0034_payout_rails",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797771912413,
+      "tag": "0035_last_snapshot_at",
+      "breakpoints": true
     }
   ]
 }
