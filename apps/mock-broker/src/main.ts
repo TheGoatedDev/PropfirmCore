@@ -5,6 +5,7 @@ import {
     drift,
     handleBridge,
     makeIngestClient,
+    makeTicker,
     postFill,
     postSnapshot,
     trySeedBook,
@@ -129,14 +130,7 @@ async function tick() {
 await waitHealth(baseUrl);
 log.info("mill up");
 
-let ticking = false;
-setInterval(() => {
-    if (ticking) {
-        return;
-    }
-    ticking = true;
-    void tick().finally(() => {
-        ticking = false;
-    });
-}, tickMs);
-void tick();
+// The API restarts under tsx watch; a refused fetch must not kill the mill.
+const runTick = makeTicker(tick, (err) => log.warn({ err, kind: "tick" }));
+setInterval(() => void runTick(), tickMs);
+void runTick();
