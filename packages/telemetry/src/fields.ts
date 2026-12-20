@@ -71,7 +71,7 @@ export interface EventFields {
     /** Enqueue to the start of the first run; set on attempt 1 only. */
     "app.job.queue_delay_ms": number;
     "app.job.will_retry": boolean;
-    /** stale_ref | unknown_user | final_state | older_than_start */
+    /** stale_ref | unknown_user | final_state | older_than_start | older_than_last */
     "app.kyc.event_ignored": string;
     "app.kyc.event_type": string;
     "app.kyc.provider": string;

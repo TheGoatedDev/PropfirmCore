@@ -10,6 +10,7 @@ export type KycIgnored =
     | "unknown_user"
     | "stale_ref"
     | "older_than_start"
+    | "older_than_last"
     | "final_state";
 
 export type KycApplied =
@@ -41,6 +42,7 @@ export async function applyKycEvent(
                 provider: user.kycProvider,
                 ref: user.kycProviderRef,
                 startedAt: user.kycStartedAt,
+                updatedAt: user.kycUpdatedAt,
             })
             .from(user)
             .where(eq(user.id, ev.userId))
@@ -58,6 +60,10 @@ export async function applyKycEvent(
         if (row.startedAt && ev.occurredAt < row.startedAt) {
             return { applied: false, ignored: "older_than_start" };
         }
+        // Retries arrive out of order; an earlier event must not undo a later one.
+        if (row.updatedAt && ev.occurredAt < row.updatedAt) {
+            return { applied: false, ignored: "older_than_last" };
+        }
         const next = nextKycStatus(row.status, ev.status, ev.reopens);
         if (!next) {
             return { applied: false, ignored: "final_state" };
@@ -74,7 +80,7 @@ export async function applyKycEvent(
                         : null,
                 kycProvider: ended ? null : provider,
                 kycProviderRef: ended ? null : ev.ref,
-                kycUpdatedAt: new Date(),
+                kycUpdatedAt: ev.occurredAt,
             })
             .where(eq(user.id, ev.userId));
         return { applied: true, status: next };
