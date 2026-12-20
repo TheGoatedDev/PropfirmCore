@@ -53,11 +53,15 @@ function bigPosition(externalId: string): Snapshot {
     };
 }
 
-/** A bridge whose first `failures` closes throw. */
-function flakyBridge(failures: number) {
+/** A bridge whose first `failures` closes for account `id` throw. */
+function flakyBridge(id: string, failures: number) {
     const calls: string[] = [];
     const bridgeOf = (() => ({
-        closePosition: (_a: unknown, positionId: string) => {
+        closePosition: (a: { id: string }, positionId: string) => {
+            // The worker sweeps every account: rows other tests left stay pending.
+            if (a.id !== id) {
+                return Promise.reject(new Error("not this test's account"));
+            }
             calls.push(positionId);
             if (calls.length <= failures) {
                 return Promise.reject(new Error("bridge down"));
@@ -70,7 +74,7 @@ function flakyBridge(failures: number) {
 
 test("retries a close that failed after the settle committed", async () => {
     const id = await account();
-    const { calls, bridgeOf } = flakyBridge(1);
+    const { calls, bridgeOf } = flakyBridge(id, 1);
     const snap = bigPosition(`outbox-${crypto.randomUUID()}`);
 
     // A failed delivery throws so NATS redelivers it.
@@ -98,7 +102,7 @@ async function pending(id: string) {
 
 test("the worker retries a close after its backoff, with no new message", async () => {
     const id = await account();
-    const { calls, bridgeOf } = flakyBridge(2);
+    const { calls, bridgeOf } = flakyBridge(id, 2);
     await ingestSnapshot(
         f.db,
         firm,
@@ -133,7 +137,7 @@ test("the worker retries a close after its backoff, with no new message", async 
 
 test("a confirmed close leaves no pending row", async () => {
     const id = await account();
-    const { calls, bridgeOf } = flakyBridge(0);
+    const { calls, bridgeOf } = flakyBridge(id, 0);
     await ingestSnapshot(
         f.db,
         firm,
