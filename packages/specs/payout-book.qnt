@@ -44,6 +44,7 @@ module payoutBook {
   var mark: int              // trading_accounts.last_snapshot_at
   var bookAt: int            // the broker time the book reflects
   var lastMove: int          // time of the last withdraw or deposit
+  var movedBy: str           // what made it: none | approve | reject
   var overpaid: bool
   var cashBlocked: bool
   var paidRedeposited: bool
@@ -76,14 +77,14 @@ module payoutBook {
     frozen' = false, disputed' = false, active' = true,
     locked' = 0, lateWrite' = false,
     moved' = Set(), withdraws' = IDS.mapBy(_ => 0), deposits' = IDS.mapBy(_ => 0),
-    snaps' = Map(), clock' = 0, mark' = 0, bookAt' = 0, lastMove' = 0,
+    snaps' = Map(), clock' = 0, mark' = 0, bookAt' = 0, lastMove' = 0, movedBy' = "none",
     overpaid' = false, cashBlocked' = false, paidRedeposited' = false,
     witnessed' = Set(),
   }
 
   action keepBook = all {
     book' = book, clock' = clock, mark' = mark, bookAt' = bookAt,
-    lastMove' = lastMove, overpaid' = overpaid, cashBlocked' = cashBlocked,
+    lastMove' = lastMove, movedBy' = movedBy, overpaid' = overpaid, cashBlocked' = cashBlocked,
   }
   action keepBroker = all {
     broker' = broker, moved' = moved, withdraws' = withdraws, deposits' = deposits, snaps' = snaps,
@@ -95,12 +96,20 @@ module payoutBook {
   // Trader: asks for `a`; refused unless funded, undisputed and covered.
   action request(i: int, a: int): bool = {
     val ok = mayPay and 2 * a <= avail2(0)
+    // How far the ask is from the limit, against what approved payouts took out.
+    // Within that margin, any slip in counting approved payouts flips `ok`.
+    val gap = 2 * a - avail2(0)
+    val out = total(s => s == "approved", 0)
+    val edge = mayPay and out > 0 and -out < gap and gap <= out
     all {
       locked == 0, status.get(i) == "none",
       status' = if (ok) status.set(i, "pending") else status,
       amount' = if (ok) amount.set(i, a) else amount,
       frozen' = (frozen or ok),
-      keepBook, keepBroker, keepAccount, keepLock, keepWitness,
+      witnessed' = if (not(edge)) witnessed
+                   else if (ok) witnessed.union(Set("limitOk"))
+                   else witnessed.union(Set("limitOver")),
+      keepBook, keepBroker, keepAccount, keepLock,
     }
   }
 
@@ -118,7 +127,7 @@ module payoutBook {
       if (INTENT) all {
         status' = if (ok) status.set(i, "withdrawing") else status,
         frozen' = frozen,
-        book' = book, clock' = clock, mark' = mark, bookAt' = bookAt, lastMove' = lastMove,
+        book' = book, clock' = clock, mark' = mark, bookAt' = bookAt, lastMove' = lastMove, movedBy' = movedBy,
         keepBroker, keepWitness,
       } else moveOut(i, ok),
       amount' = amount,
@@ -142,6 +151,7 @@ module payoutBook {
       mark' = (if (ok and STALE_GUARD) clock + 1 else mark),
       bookAt' = if (ok) clock + 1 else bookAt,
       lastMove' = if (ok) clock + 1 else lastMove,
+      movedBy' = if (ok) "approve" else movedBy,
       witnessed' = (if (ok and not(lands(k))) witnessed.union(Set("deduped")) else witnessed),
     }
   }
@@ -192,6 +202,7 @@ module payoutBook {
       mark' = if (STALE_GUARD) clock + 1 else mark,
       bookAt' = clock + 1,
       lastMove' = clock + 1,
+      movedBy' = "reject",
       overpaid' = overpaid, cashBlocked' = cashBlocked,
       witnessed' = (if (moved.contains(w)) witnessed.union(Set("rescued")) else witnessed),
       keepAccount, keepLock,
@@ -233,6 +244,7 @@ module payoutBook {
     mark' = if (STALE_GUARD) clock + 1 else mark,
     bookAt' = clock + 1,
     lastMove' = clock + 1,
+    movedBy' = "reject",
     overpaid' = overpaid, cashBlocked' = cashBlocked,
     locked' = 0, lateWrite' = false,
     paidRedeposited' = (paidRedeposited or lateWrite),
@@ -267,7 +279,7 @@ module payoutBook {
     locked == 0,
     snaps' = snaps.put(clock, broker),
     clock' = clock + 1,
-    book' = book, mark' = mark, bookAt' = bookAt, lastMove' = lastMove,
+    book' = book, mark' = mark, bookAt' = bookAt, lastMove' = lastMove, movedBy' = movedBy,
     overpaid' = overpaid, cashBlocked' = cashBlocked,
     broker' = broker, moved' = moved, withdraws' = withdraws, deposits' = deposits,
     status' = status, amount' = amount, frozen' = frozen,
@@ -282,8 +294,13 @@ module payoutBook {
       book' = if (fresh) snaps.get(at) else book,
       mark' = if (fresh) at else mark,
       bookAt' = if (fresh) at else bookAt,
-      witnessed' = if (fresh) witnessed else witnessed.union(Set("stale")),
-      clock' = clock, lastMove' = lastMove,
+      // The newest snapshot taken, but from before the last money move: only
+      // the mark that approve and reject set can drop it.
+      witnessed' = if (fresh) witnessed
+                   else if (at < lastMove and snaps.keys().forall(k => k <= at))
+                     witnessed.union(Set("stale", if (movedBy == "approve") "preApprove" else "preReject"))
+                   else witnessed.union(Set("stale")),
+      clock' = clock, lastMove' = lastMove, movedBy' = movedBy,
       overpaid' = overpaid, cashBlocked' = cashBlocked,
       status' = status, amount' = amount, frozen' = frozen,
       keepBroker, keepAccount, keepLock,
@@ -366,6 +383,10 @@ module payoutBook {
   val witnessStale = not(witnessed.contains("stale"))
   val witnessDeduped = not(witnessed.contains("deduped"))
   val witnessRescued = not(witnessed.contains("rescued"))
+  val witnessLimitOk = not(witnessed.contains("limitOk"))
+  val witnessLimitOver = not(witnessed.contains("limitOver"))
+  val witnessPreApprove = not(witnessed.contains("preApprove"))
+  val witnessPreReject = not(witnessed.contains("preReject"))
 }
 
 module fixed {
