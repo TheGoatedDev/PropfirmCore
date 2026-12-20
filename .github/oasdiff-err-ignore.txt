@@ -25,3 +25,7 @@ GET /roles added the new `credentials` enum value to the `data/items/permissions
 POST /roles added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `201`
 GET /roles/{id} added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `200`
 PUT /roles/{id} added the new `credentials` enum value to the `permissions/kyc/items` response property for the response status `200`
+GET /firm removed the required property `modules/multiBrand` from the response with the `200` status
+PUT /firm added the new required request property `brands`
+PUT /firm added the new required request property `products/items/brandId`
+PUT /firm removed the required property `modules/multiBrand` from the response with the `200` status

@@ -110,6 +110,7 @@ jobs:
                   # better-auth 1.7.7+ dropped account.issuer (security fix, nothing read it).
                   # ADR 0031 added payment statuses and payment:refund (additive), and the webhook ack's paymentId is null for ignored events (read only by the provider).
                   # ADR 0032 added kyc:credentials (additive).
+                  # ADR 0033 moved /firm to brands[] with a brandId per Product and dropped modules.multiBrand; admin-web, its only client, ships with it.
                   err-ignore: .github/oasdiff-err-ignore.txt
                   review: false
                   github-token: ""
