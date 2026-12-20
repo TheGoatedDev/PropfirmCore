@@ -3,8 +3,9 @@ import type {
     DestinationKind,
     PayoutRail,
 } from "@propfirmcore/contracts/payouts";
-import { z } from "zod";
+import type { z } from "zod";
 import type { PayoutRailAdapter } from "@/modules/payouts/domain/payout-rail.port.ts";
+import { usdcRail, usdcSecretSchema } from "./usdc-rail.ts";
 import { webhookRail, webhookSecretSchema } from "./webhook-rail.ts";
 import { wiseRail, wiseSecretSchema } from "./wise-rail.ts";
 
@@ -12,6 +13,7 @@ import { wiseRail, wiseSecretSchema } from "./wise-rail.ts";
 export const railAdapters: Partial<Record<string, PayoutRailAdapter>> = {
     webhook: webhookRail,
     wise: wiseRail,
+    usdc: usdcRail,
 };
 
 /** The rail the firm set for a destination kind; undefined means by hand. */
@@ -33,6 +35,5 @@ export const railSecretSchemas: Record<
 > = {
     webhook: webhookSecretSchema,
     wise: wiseSecretSchema as z.ZodType<Record<string, string>>,
-    // Filled in by the USDC slice.
-    usdc: z.never(),
+    usdc: usdcSecretSchema as z.ZodType<Record<string, string>>,
 };

@@ -28,6 +28,10 @@ const credentialViewSchema = z.object({
 });
 
 export function mountPayoutRails(app: OpenAPIHono<AppEnv>) {
+    // Circle checks a webhook endpoint with HEAD before subscribing it;
+    // Hono answers HEAD from the GET route.
+    app.get("/payout-webhooks/:rail", (c) => c.body(null, 200));
+
     app.openapi(
         createRoute({
             method: "post",

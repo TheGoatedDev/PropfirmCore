@@ -84,13 +84,16 @@ interface RailChoice {
 }
 const byHand: RailChoice = { value: "manual", label: "By hand (CSV export)" };
 const webhookChoice: RailChoice = { value: "webhook", label: "Signed webhook" };
-// Only rails with a working adapter; USDC joins when it ships.
 const bankRails: RailChoice[] = [
     byHand,
     webhookChoice,
     { value: "wise", label: "Wise" },
 ];
-const cryptoRails: RailChoice[] = [byHand, webhookChoice];
+const cryptoRails: RailChoice[] = [
+    byHand,
+    webhookChoice,
+    { value: "usdc", label: "USDC (Circle)" },
+];
 
 function RailSelect<R extends string>({
     id,

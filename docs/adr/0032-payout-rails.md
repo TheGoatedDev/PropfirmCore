@@ -32,6 +32,16 @@ The Wise rail pays bank destinations from the firm's Wise balance, over plain HT
 
 A bounce after `outgoing_payment_sent` arrives on a paid payout and changes nothing; an admin handles it in Wise. A send that crashed before storing the transfer id has no ref to poll; reconcile flags it after 72 hours.
 
+## USDC (Circle)
+
+The USDC rail pays crypto destinations from a Circle developer-controlled wallet (Programmable Wallets). Circle Mint was rejected: it pays only to addresses an admin approves by hand in its console. Credentials are an API key, the entity secret, the wallet id, Circle's USDC token id for the wallet's chain, and an optional API URL. The wallet's chain is the payout chain; `payout.chain` documents it, and the address check (EIP-55) is the same on every EVM chain.
+
+- Send: `POST /v1/w3s/developer/transactions/transfer` with `idempotencyKey` = a UUID derived from the attempt key, `refId` = the attempt key, and the amount as a 2-decimal USDC string (1:1 with USD; a non-USD firm currency is refused). Circle refuses a reused `entitySecretCiphertext`, so each send fetches Circle's entity public key and encrypts the secret again (RSA-OAEP, SHA-256).
+- Reports: `transactions.outbound` notifications are ECDSA P-256 signed (`X-Circle-Signature`, key from `GET /v2/notifications/publicKey/{X-Circle-Key-Id}`, cached by id). `refId` names the attempt. `COMPLETE` is sent. `FAILED`, `DENIED` and `CANCELLED` are failed. Other states, `STUCK` included, are pending. Status polls read `GET /v1/w3s/transactions/{id}`.
+- The webhook path answers HEAD (through GET) with 200, which Circle checks before it subscribes.
+
+Network fees come from the wallet's gas, not the payout, so the trader sees no fee.
+
 Out of scope: bulk pay (Pay stays per payout), automatic retries after a refusal, partial sends, and fee quotes for the webhook rail (the payer service owns fees).
 
 Rejected:

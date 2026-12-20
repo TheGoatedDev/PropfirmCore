@@ -1,5 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { FirmConfig } from "@propfirmcore/contracts/firm";
+import type { DestinationDetails } from "@propfirmcore/contracts/payouts";
+import { maskDestination } from "@propfirmcore/contracts/payouts";
 import type { Db } from "@propfirmcore/db";
 import {
     payoutDestinationCopies,
@@ -24,7 +26,14 @@ export async function seedPendingPayout(
     db: Db,
     dataKey: DataKey,
     firm: FirmConfig,
-    amount: number
+    amount: number,
+    to: DestinationDetails = {
+        kind: "bank",
+        format: "iban",
+        holderName: "Rail",
+        currency: "EUR",
+        iban: "DE89370400440532013000",
+    }
 ) {
     const product = firm.products.find((p) => p.id === "50k");
     if (!product) {
@@ -49,19 +58,12 @@ export async function seedPendingPayout(
         balance: opened.startBalance + 10 * amount,
     };
     await db.insert(tradingAccounts).values(tradingAccountToRow(account));
-    const details = dataKey.encrypt(
-        JSON.stringify({
-            format: "iban",
-            currency: "EUR",
-            iban: "DE89370400440532013000",
-        })
-    );
     const destination = {
-        kind: "bank" as const,
-        format: "iban",
-        holderName: "Rail",
-        label: "IBAN •• 3000",
-        details,
+        kind: to.kind,
+        format: to.format,
+        holderName: to.holderName,
+        label: maskDestination(to),
+        details: dataKey.encrypt(JSON.stringify(to)),
     };
     const [dest] = await db
         .insert(payoutDestinations)

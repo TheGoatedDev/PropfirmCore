@@ -1,4 +1,4 @@
-import { createHash, createSign, createVerify } from "node:crypto";
+import { createSign, createVerify } from "node:crypto";
 import type { DestinationDetails } from "@propfirmcore/contracts/payouts";
 import { toMinor } from "@propfirmcore/contracts/shared";
 import { event } from "@propfirmcore/telemetry";
@@ -10,7 +10,12 @@ import type {
     RailQuote,
     SendError,
 } from "@/modules/payouts/domain/payout-rail.port.ts";
-import { railTimeoutMs, sendErrorOf, unknownError } from "./http.ts";
+import {
+    railTimeoutMs,
+    sendErrorOf,
+    stableUuid,
+    unknownError,
+} from "./http.ts";
 
 /**
  * Wise, paying from the firm's Wise balance: recipient, quote, transfer
@@ -56,11 +61,7 @@ export function wiseOutcome(state: string): RailOutcome | "pending" {
 }
 
 /** Wise wants a UUID; derive a stable one from the attempt key. */
-export function transactionIdOf(key: string): string {
-    const h = createHash("sha256").update(`wise:${key}`).digest("hex");
-    const v = "89ab"[Number.parseInt(h[16] ?? "0", 16) % 4];
-    return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${v}${h.slice(17, 20)}-${h.slice(20, 32)}`;
-}
+export const transactionIdOf = (key: string) => stableUuid(`wise:${key}`);
 
 /** The Wise recipient body for a destination, or why Wise cannot take it. */
 export function recipientBody(

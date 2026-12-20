@@ -113,6 +113,16 @@ To pay bank payouts from a Wise business balance instead:
    `transfers#state-change`.
 3. Firm settings, Payouts: choose Wise for bank payouts.
 
+To pay crypto payouts in USDC from a Circle developer-controlled wallet:
+
+1. Firm settings, USDC (Circle): save the API key, entity secret, wallet
+   id and Circle's USDC token id for the wallet's chain. Fund the wallet
+   with USDC and gas, or use Circle Gas Station.
+2. In Circle, subscribe `https://<api>/v1/payout-webhooks/usdc` to
+   `transactions.outbound`.
+3. Firm settings, Payouts: choose USDC (Circle) for crypto payouts. The
+   firm currency must be USD.
+
 Traders then see Wise's fee before they request. Wise cannot take ACH
 destinations (it needs the holder's address), so pay those by hand.
 

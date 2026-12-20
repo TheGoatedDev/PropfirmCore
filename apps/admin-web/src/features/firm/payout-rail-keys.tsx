@@ -36,7 +36,7 @@ interface KeyField {
 interface RailKeys {
     description: string;
     fields: KeyField[];
-    rail: "webhook" | "wise";
+    rail: "webhook" | "wise" | "usdc";
     title: string;
 }
 
@@ -96,6 +96,44 @@ const railKeys: RailKeys[] = [
                 optional: true,
                 placeholder: "https://api.wise.com",
                 help: "Leave empty for live. Sandbox: https://api.wise-sandbox.com.",
+            },
+        ],
+    },
+    {
+        rail: "usdc",
+        title: "USDC (Circle)",
+        description:
+            "Pays crypto payouts in USDC from a Circle developer-controlled wallet. The wallet's chain is the payout chain; it needs gas or Circle Gas Station. Then subscribe /v1/payout-webhooks/usdc to transactions.outbound in Circle.",
+        fields: [
+            {
+                name: "apiKey",
+                label: "API key",
+                secret: true,
+                placeholder: "LIVE_API_KEY:…",
+                help: "From the Circle developer console.",
+            },
+            {
+                name: "entitySecret",
+                label: "Entity secret",
+                secret: true,
+                help: "The 32-byte hex secret you registered with Circle.",
+            },
+            {
+                name: "walletId",
+                label: "Wallet ID",
+                help: "The wallet payouts are sent from.",
+            },
+            {
+                name: "tokenId",
+                label: "USDC token ID",
+                help: "Circle's id for USDC on the wallet's chain.",
+            },
+            {
+                name: "apiUrl",
+                label: "API URL",
+                optional: true,
+                placeholder: "https://api.circle.com",
+                help: "Leave empty unless Circle gave you another host.",
             },
         ],
     },

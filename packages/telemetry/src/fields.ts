@@ -80,6 +80,7 @@ export interface EventFields {
     "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
     "app.payout.target_currency": string;
+    "app.payout.tx_hash": string;
     "app.posthog.distinct_id": string;
 
     // Client link (untrusted headers; never used for auth)
