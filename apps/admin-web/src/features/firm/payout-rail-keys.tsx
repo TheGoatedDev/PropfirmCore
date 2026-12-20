@@ -1,4 +1,3 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
     errorMessage,
     listPayoutRailCredentials,
@@ -18,103 +17,226 @@ import { Input } from "@propfirmcore/ui/components/input";
 import { SettingsSection } from "@propfirmcore/ui/components/settings";
 import { toast } from "@propfirmcore/ui/components/sonner";
 import { StatusBadge } from "@propfirmcore/ui/components/status-badge";
+import { Textarea } from "@propfirmcore/ui/components/textarea";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ControllerProps } from "react-hook-form";
+import { useCallback, useMemo } from "react";
+import type { ControllerProps, FieldValues } from "react-hook-form";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 
-const webhookKeySchema = z.object({
-    signingSecret: z.string().startsWith("whsec_"),
-});
-type WebhookKey = z.infer<typeof webhookKeySchema>;
-const empty: WebhookKey = { signingSecret: "" };
+interface KeyField {
+    help: string;
+    label: string;
+    multiline?: boolean;
+    name: string;
+    optional?: boolean;
+    placeholder?: string;
+    secret?: boolean;
+}
 
-const renderSigningSecret: ControllerProps<
-    WebhookKey,
-    "signingSecret"
->["render"] = ({ field, fieldState }) => (
-    <FormItem className="sm:col-span-2">
-        <FormLabel htmlFor="rail-webhook-secret">Signing secret</FormLabel>
+interface RailKeys {
+    description: string;
+    fields: KeyField[];
+    rail: "webhook" | "wise";
+    title: string;
+}
+
+const railKeys: RailKeys[] = [
+    {
+        rail: "webhook",
+        title: "Webhook rail secret",
+        description:
+            "Save the secret first, then choose Signed webhook for a destination kind above.",
+        fields: [
+            {
+                name: "signingSecret",
+                label: "Signing secret",
+                placeholder: "whsec_…",
+                secret: true,
+                help: "A Standard Webhooks secret your payer service also holds. It signs our sends and verifies its callbacks.",
+            },
+        ],
+    },
+    {
+        rail: "wise",
+        title: "Wise",
+        description:
+            "Pays bank payouts from your Wise balance. Save these, choose Wise for bank payouts above, then subscribe /v1/payout-webhooks/wise to transfers#state-change in Wise.",
+        fields: [
+            {
+                name: "apiToken",
+                label: "API token",
+                secret: true,
+                help: "Settings, API tokens, with full access.",
+            },
+            {
+                name: "profileId",
+                label: "Business profile ID",
+                placeholder: "12345678",
+                help: "The profile cash is paid from.",
+            },
+            {
+                name: "webhookPublicKey",
+                label: "Webhook public key",
+                multiline: true,
+                placeholder: "-----BEGIN PUBLIC KEY-----",
+                help: "Wise's signing key from its webhook docs: the sandbox key for sandbox, the live key for live.",
+            },
+            {
+                name: "scaPrivateKey",
+                label: "SCA private key",
+                multiline: true,
+                optional: true,
+                secret: true,
+                placeholder: "-----BEGIN PRIVATE KEY-----",
+                help: "Needed for UK and EEA profiles: upload its public key in Wise so funding can pass Strong Customer Authentication.",
+            },
+            {
+                name: "apiUrl",
+                label: "API URL",
+                optional: true,
+                placeholder: "https://api.wise.com",
+                help: "Leave empty for live. Sandbox: https://api.wise-sandbox.com.",
+            },
+        ],
+    },
+];
+
+function KeyInput({
+    field: f,
+    ...field
+}: {
+    field: KeyField;
+    invalid: boolean;
+    name: string;
+    onBlur: () => void;
+    onChange: (v: string) => void;
+    value: string;
+}) {
+    const id = `rail-key-${f.name}`;
+    const { onChange } = field;
+    const change = useCallback(
+        (e: { target: { value: string } }) => onChange(e.target.value),
+        [onChange]
+    );
+    const common = {
+        "aria-invalid": field.invalid || undefined,
+        "data-testid": id,
+        id,
+        name: field.name,
+        onBlur: field.onBlur,
+        onChange: change,
+        placeholder: f.placeholder,
+        value: field.value,
+    };
+    return f.multiline ? (
+        <Textarea {...common} className="font-mono text-xs" rows={4} />
+    ) : (
         <Input
-            aria-invalid={fieldState.invalid || undefined}
+            {...common}
             autoComplete="off"
-            data-testid="rail-webhook-secret"
-            id="rail-webhook-secret"
-            placeholder="whsec_…"
-            type="password"
-            {...field}
+            type={f.secret ? "password" : "text"}
         />
-        <FormDescription>
-            A Standard Webhooks secret your payer service also holds. It signs
-            our sends and verifies its callbacks.
-        </FormDescription>
-        <FormMessage>
-            {fieldState.error ? "Starts with whsec_." : null}
-        </FormMessage>
-    </FormItem>
-);
+    );
+}
 
-/** Payout rail secrets: write-only. Reads show whether set and the last 4. */
-export function PayoutRailKeys() {
+function RailKeysForm({ keys }: { keys: RailKeys }) {
     const qc = useQueryClient();
     const creds = useQuery({
         queryKey: listPayoutRailCredentialsQueryKey(),
         queryFn: () => listPayoutRailCredentials(),
     });
-    const form = useForm<WebhookKey>({
-        resolver: zodResolver(webhookKeySchema),
-        defaultValues: empty,
-    });
+    const empty = useMemo(
+        () => Object.fromEntries(keys.fields.map((f) => [f.name, ""])),
+        [keys]
+    );
+    const form = useForm<FieldValues>({ defaultValues: empty });
     const save = useMutation({
-        mutationFn: (body: WebhookKey) =>
-            replacePayoutRailCredentials({ path: { rail: "webhook" }, body }),
+        mutationFn: (values: FieldValues) =>
+            replacePayoutRailCredentials({
+                path: { rail: keys.rail },
+                // Empty optional fields are left out, not sent as "".
+                body: Object.fromEntries(
+                    Object.entries(values).filter(([, v]) => v !== "")
+                ) as Record<string, string>,
+            }),
         onSuccess: async () => {
             form.reset(empty);
-            toast.success("Webhook rail secret saved");
+            toast.success(`${keys.title} saved`);
             await qc.invalidateQueries({
                 queryKey: listPayoutRailCredentialsQueryKey(),
             });
         },
     });
-    const webhook = creds.data?.data.find((c) => c.rail === "webhook");
+    const set = creds.data?.data.find((c) => c.rail === keys.rail);
+    const render = useCallback(
+        (f: KeyField): ControllerProps<FieldValues, string>["render"] =>
+            ({ field, fieldState }) => (
+                <FormItem className="sm:col-span-2">
+                    <FormLabel htmlFor={`rail-key-${f.name}`}>
+                        {f.label}
+                        {f.optional ? (
+                            <span className="text-muted-foreground font-normal">
+                                {" "}
+                                (optional)
+                            </span>
+                        ) : null}
+                    </FormLabel>
+                    <KeyInput
+                        field={f}
+                        invalid={fieldState.invalid}
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        onChange={field.onChange}
+                        value={String(field.value ?? "")}
+                    />
+                    <FormDescription>{f.help}</FormDescription>
+                    <FormMessage>{fieldState.error?.message}</FormMessage>
+                </FormItem>
+            ),
+        []
+    );
+    const submit = useMemo(
+        () => form.handleSubmit((values) => save.mutate(values)),
+        [form, save]
+    );
 
     return (
         <Form {...form}>
-            <form
-                data-testid="rail-keys-form"
-                onSubmit={form.handleSubmit((body) => save.mutate(body))}
-            >
+            <form data-testid={`rail-keys-${keys.rail}`} onSubmit={submit}>
                 <SettingsSection
-                    description="Save the secret first, then choose Signed webhook for a destination kind above."
-                    title="Webhook rail secret"
+                    description={keys.description}
+                    title={keys.title}
                 >
-                    <p
-                        className="flex items-center gap-2 text-sm sm:col-span-2"
-                        data-testid="rail-keys-status"
-                    >
-                        <StatusBadge
-                            status={webhook?.set ? "active" : "pending"}
-                        >
-                            {webhook?.set ? "Set" : "Not set"}
+                    <p className="flex items-center gap-2 text-sm sm:col-span-2">
+                        <StatusBadge status={set?.set ? "active" : "pending"}>
+                            {set?.set ? "Set" : "Not set"}
                         </StatusBadge>
                         <span className="text-muted-foreground">
-                            {webhook?.set
-                                ? `Secret ending ${webhook.last4 ?? "····"}`
-                                : "The webhook rail stays off until a secret is saved."}
+                            {set?.set
+                                ? `Saved, ending ${set.last4 ?? "····"}. Saving again replaces every field.`
+                                : "This rail stays off until these are saved."}
                         </span>
                     </p>
-                    <FormField
-                        control={form.control}
-                        name="signingSecret"
-                        render={renderSigningSecret}
-                    />
+                    {keys.fields.map((f) => (
+                        <FormField
+                            control={form.control}
+                            key={f.name}
+                            name={f.name}
+                            render={render(f)}
+                            rules={{
+                                required: f.optional
+                                    ? false
+                                    : `${f.label} is required.`,
+                            }}
+                        />
+                    ))}
                     <div className="flex items-center gap-3 sm:col-span-2">
                         <Button
-                            data-testid="rail-keys-save"
+                            data-testid={`rail-keys-save-${keys.rail}`}
                             disabled={save.isPending}
                             type="submit"
                         >
-                            {webhook?.set ? "Replace secret" : "Save secret"}
+                            {set?.set ? "Replace" : "Save"}
                         </Button>
                         <FormMessage>
                             {save.error
@@ -125,5 +247,16 @@ export function PayoutRailKeys() {
                 </SettingsSection>
             </form>
         </Form>
+    );
+}
+
+/** Payout rail secrets: write-only. Reads show whether set and the last 4. */
+export function PayoutRailKeys() {
+    return (
+        <>
+            {railKeys.map((k) => (
+                <RailKeysForm key={k.rail} keys={k} />
+            ))}
+        </>
     );
 }

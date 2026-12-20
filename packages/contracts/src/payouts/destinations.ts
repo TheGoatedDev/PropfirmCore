@@ -1,7 +1,7 @@
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { z } from "zod";
-import { currencyCodeSchema } from "#/shared/index.ts";
+import { currencyCodeSchema, minorUnitsSchema } from "#/shared/index.ts";
 
 export const destinationKinds = ["bank", "crypto"] as const;
 export const bankFormats = ["iban", "ach", "sortCode"] as const;
@@ -170,6 +170,25 @@ export const confirmDestinationBodySchema = z.object({
     token: z.string().min(16).max(256),
 });
 
+export const destinationQuoteBodySchema = z.object({
+    amount: minorUnitsSchema
+        .positive()
+        .describe("Integer minor units of the firm currency."),
+});
+
+export const destinationQuoteSchema = z.object({
+    fee: minorUnitsSchema
+        .nullable()
+        .describe(
+            "Rail fee in minor units of the firm currency; null when the rail charges none."
+        ),
+    received: minorUnitsSchema
+        .nullable()
+        .describe("What arrives, in minor units of `currency`."),
+    currency: z.string().nullable(),
+});
+
+export type DestinationQuote = z.infer<typeof destinationQuoteSchema>;
 export type DestinationKind = (typeof destinationKinds)[number];
 export type DestinationStatus = (typeof destinationStatuses)[number];
 export type DestinationOut = z.infer<typeof destinationOutSchema>;

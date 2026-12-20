@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "7bf620026c2a7ae4e2afbea23d7c6dfa2122266f44185e32493b59cb16599761",
+      "hash": "934f6c03753a3cb0e15f9de9acbfe1d058be0a093a01f80b50bac2906f185615",
       "sources": [
         "openapi.json"
       ]
@@ -194,8 +194,8 @@
       "output": "b78757ac3f02ccb8ad81ca791ffddf366ba22d236f8d642ee8b40d38a3690832"
     },
     "src/gen/clients/index.ts": {
-      "source": "bad4bd82c336594568fedfbd9e834a9fafff9d318230c58c89c5272dfbfc0e75",
-      "output": "9e8896e02ae43d58486a961eb58765e3f4c930723ce10b6cf00ba3c21b58b55f"
+      "source": "5110ea007fd1e997a468bbab44e77876f80ff9f0491d835d8529800b98f02738",
+      "output": "a45b63d4ae0bc430c3fb2dd006b14a27b07d58c161bb6059e15cb8f31cd3fd51"
     },
     "src/gen/clients/linkSocialAccount.ts": {
       "source": "30511313d225f2833f190f9de8d0172f1362b87e432d89919df4959096fb6ae3",
@@ -272,6 +272,10 @@
     "src/gen/clients/payPayout.ts": {
       "source": "8b915a06d28c66219a18d1b83dd41fa430e46d4285c11cf5fa3b2a4104441fb5",
       "output": "36299990eb441e7f8cc3144cda0db74a2a4d8c357f1bbc8d242871a8e3e31a59"
+    },
+    "src/gen/clients/quotePayoutDestination.ts": {
+      "source": "11991c18de1ff3b04a1696c958b21eb88d9bc3a908c5117bedb1dbac488004a3",
+      "output": "d084554d72a1c10983fbbeb5be9f456bcddf8ad0a69fab3c42d41de20a318c30"
     },
     "src/gen/clients/reactivateTradingAccount.ts": {
       "source": "213205afcb11cdf38c145e591081b3525a9382f0deab8ac2bf29722cd32f7317",
@@ -418,8 +422,8 @@
       "output": "ad998e6416c30bbfdc21a96230c62c15dc9b8e167ecb473a5b01c73ec59b4643"
     },
     "src/gen/hooks/index.ts": {
-      "source": "72ab31bc789898f6ddb0a010f9db0e73bc4c9a2c90c837d371fe9b1803a786e1",
-      "output": "e7c08a1d91bfaf8fb859f4164bdd59ecc5fb7c2a9a13c6c0746d8d6dd9170f0f"
+      "source": "9560f4e44f05370d1b2ef49526aef0dfd7eea0a6be8bc4360ecb0cad4aa25cd3",
+      "output": "a751c9c4fd3195ba0f515344c9d35b586e4eef3eee1fe9c8eebc5c0491131149"
     },
     "src/gen/hooks/useApprovePayout.ts": {
       "source": "c3440e06bca60b2000477e69c1936e76cca4bb3d337bb6181ca490a8811541e6",
@@ -629,6 +633,10 @@
       "source": "ce5a36ba1e33076a099a941f2b748a3a8d9e77293b2e890138e4fdc9f3cf68b1",
       "output": "470dc56e8a82862ca596984f53e1555c699c956beb0e2039d6cba778ea364ba7"
     },
+    "src/gen/hooks/useQuotePayoutDestination.ts": {
+      "source": "82a9e367c1fe337c590baf3d5ae78ec6fc4fa282efdb40200d40ef9024ad3cfc",
+      "output": "dca6e5a19665a50a3838ff7543b0a0873ae066f227c335f8a3eac3b2b583be0e"
+    },
     "src/gen/hooks/useReactivateTradingAccount.ts": {
       "source": "e2b813fb3739bf19a197ee4ebf6562293cdeefb07d8734b60c5a358c68d7874c",
       "output": "233c6dc865d1339b638d701b6b685fd815cc3a06c4c9888d5f0be24c39299625"
@@ -774,8 +782,8 @@
       "output": "d6b23df1e85f179d9c52da46eab36cb9791693f4a6e9bef4ceef6087c7fe4c8c"
     },
     "src/gen/index.ts": {
-      "source": "9c8c59a4e4a7b0e2c92890ba11b264be8ddadb6131e427531ff1579d003f97d7",
-      "output": "e360a951d2f02bd9fdad6542e9dc65c5c3ff1e46f5213a10bbe9a66c127e5d90"
+      "source": "0cd7b1955aac37ae1e2ad6b48dff5ba5b4e068976c0180869e48b691fec054b6",
+      "output": "f7df40a7aad44f2d592bffc0d47671364d9f72386770b55964bb95397908995c"
     },
     "src/gen/types/Account.ts": {
       "source": "cb25a604d9daadfd9d8483f6cb92692deb6614e734b056d6d394837e2746225e",

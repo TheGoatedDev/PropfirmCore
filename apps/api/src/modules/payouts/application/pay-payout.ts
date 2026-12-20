@@ -114,6 +114,69 @@ async function startIn(
     });
 }
 
+/** Calls the rail for a payout now sending; stores what it returns. */
+async function send(
+    db: Db,
+    firm: FirmConfig,
+    s: Extract<Started, { kind: "send" }>
+): Promise<Result<Payout, PayoutError>> {
+    let { payout } = s;
+    const key = attemptKey(payout.id, payout.attempt);
+    const adapter = adapterOf(payout.rail ?? "");
+    if (!adapter) {
+        return ok(payout);
+    }
+    const sent = await adapter.send({
+        firm,
+        key,
+        payoutId: payout.id,
+        attempt: payout.attempt,
+        amount: payout.amount,
+        currency: payout.currency,
+        destination: s.details,
+        destinationRef: s.destinationRef,
+        secret: s.secret,
+    });
+    if (sent.isErr()) {
+        event.set({ "app.payout.send_error": sent.error.kind });
+        if (sent.error.kind === "unknown") {
+            return ok(payout);
+        }
+        payout =
+            (await applyRailReport(db, {
+                eventId: `refused:${key}`,
+                key,
+                outcome: "failed",
+            })) ?? payout;
+        return err({
+            code: "rail_refused",
+            detail: `The rail refused the payout: ${sent.error.detail}`,
+        });
+    }
+    const { destinationRef, ref } = sent.value;
+    if (destinationRef) {
+        // The next attempt reuses the recipient send created.
+        await db
+            .update(payoutDestinationCopies)
+            .set({ providerRef: destinationRef })
+            .where(eq(payoutDestinationCopies.payoutId, payout.id));
+    }
+    if (ref) {
+        payout = { ...payout, providerRef: ref };
+        await db
+            .update(payouts)
+            .set({ providerRef: ref })
+            .where(
+                and(
+                    eq(payouts.id, payout.id),
+                    eq(payouts.attempt, payout.attempt)
+                )
+            );
+        event.set({ "app.payout.provider_ref": ref });
+    }
+    return ok(payout);
+}
+
 /**
  * Pay: a payout with no rail for its destination is marked paid (cash sent
  * by hand). Otherwise it moves to sending first, then the rail is called, so
@@ -131,52 +194,14 @@ export function payPayout(
             if (started.isErr()) {
                 return err(started.error);
             }
-            let { payout } = started.value;
-            if (started.value.kind === "send") {
-                const s = started.value;
-                const key = attemptKey(payout.id, payout.attempt);
-                const adapter = adapterOf(payout.rail ?? "");
-                const sent = adapter
-                    ? await adapter.send({
-                          firm,
-                          key,
-                          payoutId: payout.id,
-                          attempt: payout.attempt,
-                          amount: payout.amount,
-                          currency: payout.currency,
-                          destination: s.details,
-                          destinationRef: s.destinationRef,
-                          secret: s.secret,
-                      })
-                    : null;
-                if (sent?.isOk() && sent.value.ref) {
-                    payout = { ...payout, providerRef: sent.value.ref };
-                    await db
-                        .update(payouts)
-                        .set({ providerRef: sent.value.ref })
-                        .where(
-                            and(
-                                eq(payouts.id, payout.id),
-                                eq(payouts.attempt, payout.attempt)
-                            )
-                        );
-                    event.set({ "app.payout.provider_ref": sent.value.ref });
-                } else if (sent?.isErr()) {
-                    event.set({ "app.payout.send_error": sent.error.kind });
-                    if (sent.error.kind === "refused") {
-                        payout =
-                            (await applyRailReport(db, {
-                                eventId: `refused:${key}`,
-                                key,
-                                outcome: "failed",
-                            })) ?? payout;
-                        return err({
-                            code: "rail_refused",
-                            detail: `The rail refused the payout: ${sent.error.detail}`,
-                        });
-                    }
-                }
+            const sent =
+                started.value.kind === "send"
+                    ? await send(db, firm, started.value)
+                    : ok(started.value.payout);
+            if (sent.isErr()) {
+                return err(sent.error);
             }
+            const payout = sent.value;
             return ok({
                 payout,
                 tradingAccount: await loadAccount(db, payout.tradingAccountId),

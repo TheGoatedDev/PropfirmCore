@@ -78,23 +78,34 @@ const uncoverableChoices: Choice[] = onUncoverablePolicies.map((p) => ({
             : "The payout is rejected with reason Uncoverable.",
 }));
 
-// Only rails with a working adapter; Wise and USDC join when they ship.
-const railChoices = [
-    { value: "manual", label: "By hand (CSV export)" },
-    { value: "webhook", label: "Signed webhook" },
-] as const;
+interface RailChoice {
+    label: string;
+    value: string;
+}
+const byHand: RailChoice = { value: "manual", label: "By hand (CSV export)" };
+const webhookChoice: RailChoice = { value: "webhook", label: "Signed webhook" };
+// Only rails with a working adapter; USDC joins when it ships.
+const bankRails: RailChoice[] = [
+    byHand,
+    webhookChoice,
+    { value: "wise", label: "Wise" },
+];
+const cryptoRails: RailChoice[] = [byHand, webhookChoice];
 
-function RailSelect({
+function RailSelect<R extends string>({
     id,
     value,
+    choices: railChoices,
     onChange,
 }: {
     id: string;
     value: string | undefined;
-    onChange: (v: "webhook" | undefined) => void;
+    choices: RailChoice[];
+    onChange: (v: R | undefined) => void;
 }) {
     const onValueChange = useCallback(
-        (v: string | null) => onChange(v === "webhook" ? v : undefined),
+        (v: string | null) =>
+            onChange(!v || v === "manual" ? undefined : (v as R)),
         [onChange]
     );
     return (
@@ -124,6 +135,7 @@ const renderBankRail: ControllerProps<
     <FormItem>
         <FormLabel htmlFor="rail-bank">Bank payouts</FormLabel>
         <RailSelect
+            choices={bankRails}
             id="rail-bank"
             onChange={field.onChange}
             value={field.value}
@@ -138,6 +150,7 @@ const renderCryptoRail: ControllerProps<
     <FormItem>
         <FormLabel htmlFor="rail-crypto">Crypto payouts</FormLabel>
         <RailSelect
+            choices={cryptoRails}
             id="rail-crypto"
             onChange={field.onChange}
             value={field.value}

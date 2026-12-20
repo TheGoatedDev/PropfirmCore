@@ -6,10 +6,12 @@ import type {
 import { z } from "zod";
 import type { PayoutRailAdapter } from "@/modules/payouts/domain/payout-rail.port.ts";
 import { webhookRail, webhookSecretSchema } from "./webhook-rail.ts";
+import { wiseRail, wiseSecretSchema } from "./wise-rail.ts";
 
 /** Rail adapters by id. Tests may add a `spec` rail. */
 export const railAdapters: Partial<Record<string, PayoutRailAdapter>> = {
     webhook: webhookRail,
+    wise: wiseRail,
 };
 
 /** The rail the firm set for a destination kind; undefined means by hand. */
@@ -30,7 +32,7 @@ export const railSecretSchemas: Record<
     z.ZodType<Record<string, string>>
 > = {
     webhook: webhookSecretSchema,
-    // Filled in by the Wise and USDC slices.
-    wise: z.never(),
+    wise: wiseSecretSchema as z.ZodType<Record<string, string>>,
+    // Filled in by the USDC slice.
     usdc: z.never(),
 };

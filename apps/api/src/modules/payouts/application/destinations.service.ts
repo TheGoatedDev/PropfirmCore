@@ -3,6 +3,7 @@ import type { FirmConfig } from "@propfirmcore/contracts/firm";
 import type {
     DestinationDetails,
     DestinationOut,
+    DestinationQuote,
     DestinationStatus,
 } from "@propfirmcore/contracts/payouts";
 import { maskDestination } from "@propfirmcore/contracts/payouts";
@@ -20,6 +21,11 @@ import {
     listDestinations,
     updateDestination,
 } from "@/modules/payouts/infrastructure/destinations.repo.ts";
+import { railSecret } from "@/modules/payouts/infrastructure/rail-credentials.ts";
+import {
+    adapterOf,
+    railFor,
+} from "@/modules/payouts/infrastructure/rails/index.ts";
 
 const tokenTtlMs = 24 * 60 * 60 * 1000;
 export const defaultHoldHours = 24;
@@ -79,8 +85,31 @@ export function makeDestinations({
             if (!(mailer.enabled && dataKey)) {
                 return err("destinations_unavailable" as const);
             }
+            // A rail that registers accounts (Wise) checks this one now, so a
+            // bad account fails here rather than at pay time.
+            const rail = railFor(firm, details.kind);
+            const adapter = rail ? adapterOf(rail) : undefined;
+            const secret = adapter?.prepare
+                ? await railSecret(db, dataKey, adapter.id)
+                : null;
+            let providerRef: string | null = null;
+            if (adapter?.prepare && secret) {
+                const prepared = await adapter.prepare({
+                    destination: details,
+                    secret,
+                });
+                if (prepared.isErr() && prepared.error.kind === "refused") {
+                    return err({
+                        code: "destination_refused" as const,
+                        detail: `The payout rail did not accept this account: ${prepared.error.detail}`,
+                    });
+                }
+                // Unknown: send registers it later.
+                providerRef = prepared.unwrapOr(null);
+            }
             const token = randomBytes(32).toString("base64url");
             const row = await insertDestination(db, {
+                providerRef,
                 userId: trader.id,
                 kind: details.kind,
                 format: details.format,
@@ -141,6 +170,57 @@ export function makeDestinations({
                 "app.payout_destination.kind": row.kind,
             });
             return ok(destinationOut(next, now));
+        },
+
+        /** The rail's fee and what arrives, for an amount in major units. */
+        async quote(userId: string, id: string, amount: number) {
+            const row = await getOwnDestination(db, userId, id);
+            if (!(row && dataKey)) {
+                return err("not_found" as const);
+            }
+            const none: DestinationQuote = {
+                fee: null,
+                received: null,
+                currency: null,
+            };
+            const rail = railFor(firm, row.kind);
+            const adapter = rail ? adapterOf(rail) : undefined;
+            const secret = adapter?.quote
+                ? await railSecret(db, dataKey, adapter.id)
+                : null;
+            if (!(adapter?.quote && secret)) {
+                return ok(none);
+            }
+            const destination = JSON.parse(
+                dataKey.decrypt(row.details)
+            ) as DestinationDetails;
+            let ref = row.providerRef;
+            if (!ref && adapter.prepare) {
+                const prepared = await adapter.prepare({ destination, secret });
+                if (prepared.isErr()) {
+                    return err({
+                        code: "destination_refused" as const,
+                        detail: `The payout rail did not accept this account: ${prepared.error.detail}`,
+                    });
+                }
+                ref = prepared.value;
+                await updateDestination(db, row.id, { providerRef: ref });
+            }
+            const quoted = await adapter.quote({
+                firm,
+                amount,
+                currency: firm.checkout.currency,
+                destination,
+                destinationRef: ref,
+                secret,
+            });
+            if (quoted.isErr()) {
+                return err({
+                    code: "rail_refused" as const,
+                    detail: `The rail could not quote this payout: ${quoted.error.detail}`,
+                });
+            }
+            return ok<DestinationQuote>(quoted.value);
         },
 
         async remove(userId: string, id: string) {

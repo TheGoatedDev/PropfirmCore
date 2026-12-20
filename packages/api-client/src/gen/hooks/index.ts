@@ -50,6 +50,7 @@ export { listUserTradingAccountsQueryKey, listUserTradingAccountsQueryOptions, u
 export { listUsersQueryKey, listUsersQueryOptions, useListUsers } from './useListUsers'
 export { passTradingAccountMutationKey, passTradingAccountMutationOptions, usePassTradingAccount } from './usePassTradingAccount'
 export { payPayoutMutationKey, payPayoutMutationOptions, usePayPayout } from './usePayPayout'
+export { quotePayoutDestinationMutationKey, quotePayoutDestinationMutationOptions, useQuotePayoutDestination } from './useQuotePayoutDestination'
 export { reactivateTradingAccountMutationKey, reactivateTradingAccountMutationOptions, useReactivateTradingAccount } from './useReactivateTradingAccount'
 export { receivePaymentWebhookMutationKey, receivePaymentWebhookMutationOptions, useReceivePaymentWebhook } from './useReceivePaymentWebhook'
 export { receivePayoutRailWebhookMutationKey, receivePayoutRailWebhookMutationOptions, useReceivePayoutRailWebhook } from './useReceivePayoutRailWebhook'

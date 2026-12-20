@@ -79,7 +79,7 @@ export function mountPayoutRails(app: OpenAPIHono<AppEnv>) {
             if (!parsed.value) {
                 return c.json({ ok: true as const, payoutId: null }, 200);
             }
-            const payout = await payouts.railReport(parsed.value);
+            const payout = await payouts.railReport(rail, parsed.value);
             return c.json(
                 { ok: true as const, payoutId: payout?.id ?? null },
                 200

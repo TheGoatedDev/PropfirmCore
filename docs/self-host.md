@@ -102,6 +102,20 @@ with the same secret, to `/v1/payout-webhooks/webhook`. Answer
 `GET <url>/<key>` with `{ status: "sent" | "failed" | "pending" }`, or 404
 for a key you never received.
 
+To pay bank payouts from a Wise business balance instead:
+
+1. Firm settings, Wise: save an API token, the business profile id and
+   Wise's webhook public key (sandbox or live, from Wise's webhook docs).
+   For a UK or EEA profile also save an SCA private key whose public key
+   you uploaded in Wise, or funding fails Strong Customer Authentication.
+   For sandbox set the API URL to `https://api.wise-sandbox.com`.
+2. In Wise, subscribe `https://<api>/v1/payout-webhooks/wise` to
+   `transfers#state-change`.
+3. Firm settings, Payouts: choose Wise for bank payouts.
+
+Traders then see Wise's fee before they request. Wise cannot take ACH
+destinations (it needs the holder's address), so pay those by hand.
+
 Traders save their bank account or USDC wallet under Payout destinations.
 That needs two settings in `.env`:
 

@@ -133,7 +133,7 @@ describe("payouts spec conformance", () => {
                         throw new Error(`report of unsettled ${key}`);
                     }
                     n += 1;
-                    await service.railReport({
+                    await service.railReport("webhook", {
                         eventId: `${key}:${n}`,
                         key,
                         outcome,

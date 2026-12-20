@@ -33,11 +33,19 @@ export interface SendError {
 
 export type RailOutcome = "sent" | "failed";
 
+/** Minor units: `fee` of the payout currency, `received` of `currency`. */
+export interface RailQuote {
+    currency: string;
+    fee: number;
+    received: number;
+}
+
 /** A rail's report on one attempt, from a callback or a status poll. */
 export interface RailEvent {
-    /** Unique per delivery the rail makes; retries reuse it. */
+    /** Unique per event the rail sends; retries reuse it. */
     eventId: string;
-    key: string;
+    /** Our attempt key; null when the rail names only its own `ref`. */
+    key: string | null;
     outcome: RailOutcome;
     /** The transfer's id or tx hash, when the rail gives one. */
     ref?: string;
@@ -51,7 +59,25 @@ export interface PayoutRailAdapter {
         body: string,
         secret: Record<string, string>
     ) => ResultAsync<RailEvent | null, "not_verified">;
-    send: (input: RailSend) => ResultAsync<{ ref: string | null }, SendError>;
+    /**
+     * Registers a destination at the rail (a Wise recipient). Returns its
+     * id, stored as the destination's providerRef. Rails without one omit it.
+     */
+    prepare?: (input: {
+        destination: DestinationDetails;
+        secret: Record<string, string>;
+    }) => ResultAsync<string, SendError>;
+    /** The fee and what arrives, for a rail that charges per send. */
+    quote?: (
+        input: Omit<RailSend, "attempt" | "key" | "payoutId">
+    ) => ResultAsync<RailQuote, SendError>;
+    /** `destinationRef` is set when send had to prepare the destination. */
+    send: (
+        input: RailSend
+    ) => ResultAsync<
+        { destinationRef?: string; ref: string | null },
+        SendError
+    >;
     /** `pending` while the rail has no final answer. */
     status: (input: {
         firm: FirmConfig;

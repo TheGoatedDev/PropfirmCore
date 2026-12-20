@@ -246,7 +246,7 @@ Where a trader's cash goes: a bank account (IBAN, ACH, UK sort code) or a USDC w
 _Avoid_: Payment method, beneficiary
 
 **Rail**:
-What sends cash for one destination kind, set in `payout.rails`: `webhook` (the firm's own payer service, signed). A kind with no rail is paid by hand from the CSV export. Each Pay is one attempt, keyed `<payoutId>:<attempt>`. Rules in ADR 0032.
+What sends cash for one destination kind, set in `payout.rails`: `webhook` (the firm's own payer service, signed) or `wise` (bank only, from the firm's Wise balance). A kind with no rail is paid by hand from the CSV export. Each Pay is one attempt, keyed `<payoutId>:<attempt>`. Rules in ADR 0032.
 _Avoid_: Payment provider, gateway
 
 **Available**:

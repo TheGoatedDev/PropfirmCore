@@ -5,8 +5,10 @@ import {
     createDestinationBodySchema,
     destinationListSchema,
     destinationOutSchema,
+    destinationQuoteBodySchema,
+    destinationQuoteSchema,
 } from "@propfirmcore/contracts/payouts";
-import { idParamSchema } from "@propfirmcore/contracts/shared";
+import { fromMinor, idParamSchema } from "@propfirmcore/contracts/shared";
 import type { AppEnv } from "@/container.ts";
 import { orProblem } from "@/shared/errors.ts";
 import { httpDesc, locationHeader, v1Path } from "@/shared/http.ts";
@@ -165,6 +167,61 @@ export function mountDestinations(app: OpenAPIHono<AppEnv>) {
                 )
             );
             return c.body(null, 204);
+        }
+    );
+
+    app.openapi(
+        createRoute({
+            method: "post",
+            path: "/payout-destinations/{id}/quote",
+            operationId: "quotePayoutDestination",
+            summary: "Quote a payout to a destination",
+            description:
+                "The rail's fee and what arrives for this amount, before you request the payout. The fee comes out of the amount. All nulls when the destination's rail charges no fee or the firm pays by hand.",
+            tags: [tags.payouts],
+            request: {
+                params: idParamSchema,
+                body: {
+                    content: {
+                        "application/json": {
+                            schema: destinationQuoteBodySchema,
+                        },
+                    },
+                    required: true,
+                },
+            },
+            responses: {
+                200: {
+                    description: "Quote.",
+                    content: {
+                        "application/json": { schema: destinationQuoteSchema },
+                    },
+                },
+                401: problem(httpDesc.unauthorized),
+                404: problem(httpDesc.notFound),
+                422: problem(httpDesc.invalid),
+                502: problem("The rail could not quote."),
+            },
+        }),
+        async (c) => {
+            const { auth, destinations, firm } = c.var.scope.cradle;
+            const session = await auth.api.getSession({
+                headers: c.req.raw.headers,
+            });
+            if (!session) {
+                throw new Problem(401);
+            }
+            const { id } = c.req.valid("param");
+            const { amount } = c.req.valid("json");
+            const { currency } = firm.checkout;
+            const q = orProblem(
+                await destinations.quote(
+                    session.user.id,
+                    id,
+                    fromMinor(amount, currency)
+                )
+            );
+            return c.json(q, 200);
         }
     );
 }

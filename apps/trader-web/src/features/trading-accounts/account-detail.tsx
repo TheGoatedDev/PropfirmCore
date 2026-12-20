@@ -16,6 +16,7 @@ import {
     listTradingAccountPayoutsQueryKey,
     listTradingAccountSnapshots,
     listTradingAccountSnapshotsQueryKey,
+    quotePayoutDestination,
 } from "@propfirmcore/api-client";
 import { snapshotFromWire } from "@propfirmcore/contracts/ingest";
 import { fromMinor, toMinor } from "@propfirmcore/contracts/shared";
@@ -67,12 +68,13 @@ import {
     formatPercent,
 } from "@propfirmcore/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
+    Control,
     ControllerFieldState,
     ControllerRenderProps,
 } from "react-hook-form";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { useUi } from "@/hooks/use-ui.ts";
 import { idempotent } from "@/lib/api.ts";
@@ -166,6 +168,73 @@ function DestinationSelect({
                 </SelectContent>
             </Select>
         </FormItem>
+    );
+}
+
+const money = (minor: number, currency: string) =>
+    new Intl.NumberFormat(undefined, { style: "currency", currency }).format(
+        fromMinor(minor, currency)
+    );
+
+/** The rail's fee and what arrives, once the amount stops changing. */
+function PayoutFee({
+    control,
+    currency,
+}: {
+    control: Control<PayoutFormValues>;
+    currency: string;
+}) {
+    const [amount, destinationId] = useWatch({
+        control,
+        name: ["amount", "destinationId"],
+    });
+    const major = Number(amount);
+    const [settled, setSettled] = useState<number | null>(null);
+    useEffect(() => {
+        const t = setTimeout(
+            () => setSettled(major > 0 ? toMinor(major, currency) : null),
+            400
+        );
+        return () => clearTimeout(t);
+    }, [major, currency]);
+    const destination =
+        destinationId && destinationId !== noDestination ? destinationId : null;
+    const quote = useQuery({
+        queryKey: ["payout-quote", destination, settled],
+        queryFn: () =>
+            quotePayoutDestination({
+                path: { id: destination ?? "" },
+                body: { amount: settled ?? 0 },
+            }),
+        enabled: Boolean(destination && settled),
+        staleTime: 60_000,
+        retry: false,
+    });
+    const q = quote.data;
+    if (quote.isError) {
+        return (
+            <p className="text-destructive basis-full text-sm" role="status">
+                {errorMessage(
+                    quote.error,
+                    "Could not get the fee for this payout."
+                )}
+            </p>
+        );
+    }
+    if (!(destination && q?.fee !== null && q?.fee !== undefined)) {
+        return null;
+    }
+    return (
+        <p
+            className="text-muted-foreground basis-full text-sm"
+            data-testid="payout-fee"
+            role="status"
+        >
+            Transfer fee {money(q.fee, currency)}, taken from the amount.
+            {q.received !== null && q.currency
+                ? ` You receive about ${money(q.received, q.currency)}.`
+                : null}
+        </p>
     );
 }
 
@@ -424,6 +493,10 @@ export function AccountDetail({ id }: { id: string }) {
                             >
                                 Request
                             </Button>
+                            <PayoutFee
+                                control={payoutForm.control}
+                                currency={account.data.currency}
+                            />
                         </form>
                     </Form>
                 ) : null}

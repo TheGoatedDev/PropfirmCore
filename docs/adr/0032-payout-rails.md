@@ -20,6 +20,18 @@ Rail secrets are on a `payout_rail_credentials` row per rail, sealed with `DATA_
 
 The webhook rail signs with Standard Webhooks (`standardwebhooks`), with `webhook-id` = the attempt key, so the payer service can dedupe sends. It answers `GET <url>/<key>` for status; 404 means it never got the key, which counts as failed.
 
+## Wise
+
+The Wise rail pays bank destinations from the firm's Wise balance, over plain HTTP on Wise's legacy v1/v3 paths. Its credentials are an API token, the business profile id, Wise's webhook public key, an optional SCA private key, and an optional API URL (sandbox).
+
+- Recipient: saving a bank destination while bank payouts use Wise creates a Wise recipient and stores its id on the destination. A refusal fails the save with 422 `destination_refused`, so a bad account fails before any payout. A destination saved before Wise was chosen gets its recipient on first quote or send, and the payout's copy keeps it for later attempts.
+- Fee: `POST /v1/payout-destinations/{id}/quote` returns Wise's fee and what arrives. The fee comes out of the amount (`sourceAmount` = the payout), and the trader sees it before requesting.
+- Send: quote (pay-in `BALANCE`), transfer with `customerTransactionId` = a UUID derived from the attempt key, then fund from balance. A UK or EEA profile answers funding with an SCA challenge (403 and `x-2fa-approval`); the rail signs the one-time token with the SCA key and retries. Refused funding cancels the transfer, so it cannot be funded later, and refuses the attempt.
+- Reports: the `transfers#state-change` webhook is RSA-SHA256 signed (`X-Signature-SHA256`) and names the Wise transfer id, not our key, so it applies to the payout whose current `providerRef` is that transfer. `outgoing_payment_sent` is sent. `cancelled`, `funds_refunded` and `charged_back` are failed. Every other state is pending. Delivery ids change per retry, so the event id is `wise:<transfer>:<state>`.
+- ACH is refused: Wise needs the holder's address for USD, and destinations do not collect one.
+
+A bounce after `outgoing_payment_sent` arrives on a paid payout and changes nothing; an admin handles it in Wise. A send that crashed before storing the transfer id has no ref to poll; reconcile flags it after 72 hours.
+
 Out of scope: bulk pay (Pay stays per payout), automatic retries after a refusal, partial sends, and fee quotes for the webhook rail (the payer service owns fees).
 
 Rejected:

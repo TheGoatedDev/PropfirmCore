@@ -1,4 +1,4 @@
-import type { Payout } from "@propfirmcore/contracts/payouts";
+import type { Payout, PayoutRail } from "@propfirmcore/contracts/payouts";
 import type { Db, Exec } from "@propfirmcore/db";
 import {
     payoutDestinationCopies,
@@ -8,6 +8,7 @@ import {
     user,
 } from "@propfirmcore/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { attemptKey } from "@/modules/payouts/domain/payout-rail.port.ts";
 import type { CreatedAtQuery } from "@/shared/pagination.ts";
 import { byCreatedAt, toPage } from "@/shared/pagination.ts";
 
@@ -90,6 +91,20 @@ export async function accountOwner(
 }
 
 /** Every approved payout with its trader and destination copy, oldest first. */
+/** The attempt key of the payout the rail knows by `ref`, if any. */
+export async function keyForRef(
+    db: Exec,
+    rail: PayoutRail,
+    ref: string
+): Promise<string | null> {
+    const [p] = await db
+        .select({ id: payouts.id, attempt: payouts.attempt })
+        .from(payouts)
+        .where(and(eq(payouts.rail, rail), eq(payouts.providerRef, ref)))
+        .limit(1);
+    return p ? attemptKey(p.id, p.attempt) : null;
+}
+
 export async function listApprovedForExport(db: Db) {
     return await db
         .select({

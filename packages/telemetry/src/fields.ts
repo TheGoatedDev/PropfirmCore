@@ -72,12 +72,14 @@ export interface EventFields {
     "app.payout_rail.settled": number;
     "app.payout.attempt": number;
     "app.payout.count": number;
+    "app.payout.fee_minor": number;
     "app.payout.id": string;
     "app.payout.provider_ref": string;
     "app.payout.rail": string;
     "app.payout.reason": string;
     "app.payout.send_error": "refused" | "unknown";
     "app.payout.status": string;
+    "app.payout.target_currency": string;
     "app.posthog.distinct_id": string;
 
     // Client link (untrusted headers; never used for auth)

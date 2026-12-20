@@ -83,6 +83,10 @@ const expected = {
         "This destination's rail has no credentials, or DATA_ENCRYPTION_KEY is not set.",
     ],
     rail_refused: [502, "The rail refused the payout. It is back to approved."],
+    destination_refused: [
+        422,
+        "The payout rail did not accept this account. Check the details.",
+    ],
     destination_not_usable: [
         409,
         "Pick a confirmed payout destination that is past its hold.",
