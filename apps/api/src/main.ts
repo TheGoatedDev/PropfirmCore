@@ -22,18 +22,29 @@ import { reloadJob } from "@/shared/reload-job.ts";
 const { db, pool, listen } = createDb(env.DATABASE_URL);
 const nc = await connectIngest(env.NATS_URL, env.NATS_TOKEN);
 
+const holder: FirmHolder = {
+    current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
+};
+// Sign-in from any Brand host passes Better Auth's origin check.
+const schemes = env.NODE_ENV === "production" ? ["https"] : ["https", "http"];
+const trustedOrigins = () => [
+    ...env.CORS_ORIGINS,
+    ...holder.current.brands.flatMap((b) =>
+        b.hosts.flatMap((h) => schemes.map((s) => `${s}://${h}`))
+    ),
+];
+
 const container = createAppContainer().register({
     db: asValue(db),
-    firmHolder: asValue<FirmHolder>({
-        current: await ensureFirm(db, env.FIRM_CONFIG_PATH),
-    }),
+    firmHolder: asValue(holder),
     auth: asFunction(({ db: scopedDb }) =>
         createAuth(scopedDb, {
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
-            trustedOrigins: env.CORS_ORIGINS,
+            trustedOrigins,
         })
     ).singleton(),
+    trustProxy: asValue(env.TRUST_PROXY),
     publish: asValue(natsPublish(nc)),
     corsOrigins: asValue(env.CORS_ORIGINS),
     problemBaseUrl: asValue(env.PROBLEM_BASE_URL ?? env.BETTER_AUTH_URL),

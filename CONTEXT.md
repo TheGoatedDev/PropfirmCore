@@ -11,7 +11,7 @@ The business that sells products on this stack. One per stack.
 _Avoid_: tenant, organization, brand, mill
 
 **Brand**:
-How the Firm looks to everyone, signed in or not: name, logos, favicon, support email, brand colour, default mode, surface colours, corner radius. Public. One per Firm. Never changes status colours.
+A face the Firm sells under: name, hosts, logos, favicon, support email, brand colour, default mode, surface colours, corner radius. Public. A Firm has one or more; one is the default. The Host picks the Brand; an unknown Host gets the default. Owns its Products. Shows "by <Firm>" when its name differs from the Firm's. A Trader signs in on any Brand with one login. Never changes status colours.
 _Avoid_: theme, skin, white label, tenant
 
 **User**:
@@ -60,7 +60,7 @@ _Avoid_: statement, scope, grant, capability
 ### Offering
 
 **Product**:
-A purchasable offering: ordered phases. Payout spec iff at least one phase is funded.
+A purchasable offering: ordered phases. Belongs to one Brand. Payout spec iff at least one phase is funded.
 _Avoid_: challenge, plan, program
 
 **Phase**:

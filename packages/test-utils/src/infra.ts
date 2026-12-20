@@ -12,6 +12,8 @@ export const testAppEnv = {
     PORT: apiPort,
     CORS_ORIGINS: `${traderUrl},${adminUrl}`,
     TRADER_URL: traderUrl,
+    // As behind Caddy: tests pick a Brand with X-Forwarded-Host.
+    TRUST_PROXY: "true",
     BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
     BOOTSTRAP_ADMIN_PASSWORD: "changeme",
     // Specs expect the loopback broker; a shell or act run with .env loaded points at the mock one.

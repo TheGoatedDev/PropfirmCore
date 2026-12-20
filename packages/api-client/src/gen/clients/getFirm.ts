@@ -22,7 +22,6 @@ type GetFirmResponses = {
       gate: 'payout' | 'funded';
       provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
     };
-    multiBrand: boolean;
   };
   checkout: {
     provider: 'manual' | 'stripe';
@@ -31,7 +30,7 @@ type GetFirmResponses = {
   payout: {
     onUncoverable: 'failApprove' | 'autoReject';
   };
-  brand?: {
+  brands: {
     logoUrl?: string;
     logoDarkUrl?: string;
     faviconUrl?: string;
@@ -83,7 +82,11 @@ type GetFirmResponses = {
       };
     };
     radius?: number;
-  };
+    id: string;
+    name: string;
+    hosts?: string[];
+    listed?: boolean;
+  }[];
   brokers: {
     id: string;
     name: string;
@@ -98,6 +101,7 @@ type GetFirmResponses = {
   products: {
     id: string;
     name: string;
+    brandId: string;
     brokers: string[];
     phases: {
       name: string;

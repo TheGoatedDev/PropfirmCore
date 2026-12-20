@@ -55,9 +55,10 @@ function emptyPhase(): ProductWrite["phases"][0] {
     };
 }
 
-export function emptyProduct(): ProductWrite {
+export function emptyProduct(brandId: string): ProductWrite {
     return {
         name: "",
+        brandId,
         brokers: [],
         phases: [emptyPhase()],
     };
@@ -481,11 +482,13 @@ function PhaseFields({
 
 export function ProductForm({
     product,
+    brands,
     brokers,
     onSave,
     saving,
 }: {
     product: ProductWrite;
+    brands: { id: string; name: string }[];
     brokers: { id: string; name: string }[];
     onSave: (next: ProductWrite) => void;
     saving: boolean;
@@ -535,6 +538,39 @@ export function ProductForm({
         ),
         [brokers]
     );
+    const renderBrand = useCallback<
+        ControllerProps<ProductInput, "brandId">["render"]
+    >(
+        ({ field }) => (
+            <FormItem>
+                <FormLabel htmlFor="product-brand">Brand</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger
+                        className="w-full"
+                        data-testid="product-brand"
+                        id="product-brand"
+                    >
+                        <SelectValue>
+                            {(v: string) =>
+                                brands.find((b) => b.id === v)?.name ?? v
+                            }
+                        </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {brands.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>
+                                {b.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <FormDescription>
+                    Sold only on this Brand's hosts.
+                </FormDescription>
+            </FormItem>
+        ),
+        [brands]
+    );
     const watched = form.watch("phases");
     const funded = watched.some((p) => p.kind === "funded");
 
@@ -569,6 +605,11 @@ export function ProductForm({
                         control={form.control}
                         name="name"
                         render={renderName}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="brandId"
+                        render={renderBrand}
                     />
                 </SettingsSection>
 

@@ -7,6 +7,8 @@ vi.mock("@propfirmcore/telemetry", () => ({ event: { set } }));
 
 const acme: BrandView = {
     name: "Acme",
+    firmName: null,
+    siblings: [],
     logoUrl: null,
     logoDarkUrl: null,
     faviconUrl: null,
@@ -94,5 +96,34 @@ describe("createBrandSource", () => {
             fetch: ok({ name: 1 }),
         });
         expect(await junk()).toBeNull();
+    });
+
+    it("forwards the host and caches each host on its own", async () => {
+        const fetch = ok(acme);
+        const brand = createBrandSource({ url: "http://api", fetch });
+        await brand("beta.test");
+        await brand("BETA.test");
+        await brand("acme.test");
+        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(fetch).toHaveBeenNthCalledWith(
+            1,
+            "http://api/v1/firm/brand",
+            expect.objectContaining({
+                headers: { "x-forwarded-host": "beta.test" },
+            })
+        );
+    });
+
+    it("keeps at most 64 hosts, dropping the oldest", async () => {
+        const fetch = ok(acme);
+        const brand = createBrandSource({ url: "http://api", fetch });
+        for (let i = 0; i <= 64; i += 1) {
+            // biome-ignore lint/performance/noAwaitInLoops: cache order is the point
+            await brand(`h${i}.test`);
+        }
+        await brand("h64.test");
+        expect(fetch).toHaveBeenCalledTimes(65);
+        await brand("h0.test");
+        expect(fetch).toHaveBeenCalledTimes(66);
     });
 });

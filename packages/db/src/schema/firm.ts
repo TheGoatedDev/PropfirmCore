@@ -39,10 +39,18 @@ export const firms = pgTable("firm", {
     modulesKycProvider: text("modules_kyc_provider")
         .notNull()
         .default("manual"),
-    modulesMultiBrand: boolean("modules_multi_brand").notNull(),
     checkoutProvider: text("checkout_provider").notNull(),
     checkoutCurrency: text("checkout_currency").notNull(),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable").notNull(),
+});
+
+/** The Firm's Brands. Position 0 is the default. Hosts are checked unique in config. */
+export const brands = pgTable("brands", {
+    id: text("id").primaryKey(),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    hosts: text("hosts").array().notNull().default([]),
+    listed: boolean("listed").notNull().default(false),
     brand: jsonb("brand").$type<BrandInput>().notNull().default({}),
 });
 
@@ -51,6 +59,9 @@ export const products = pgTable("products", {
         .primaryKey()
         .$defaultFn(() => createId()),
     name: text("name").notNull(),
+    brandId: text("brand_id")
+        .notNull()
+        .references(() => brands.id),
     payoutSplit: doublePrecision("payout_split"),
     payoutMode: payoutModeEnum("payout_mode"),
     payoutOnUncoverable: onUncoverableEnum("payout_on_uncoverable"),

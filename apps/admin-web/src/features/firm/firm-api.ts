@@ -14,6 +14,7 @@ import {
     firmViewWireSchema,
     refineFirmConfig,
 } from "@propfirmcore/contracts/firm";
+import { z } from "zod";
 
 export function cleanFirm(cfg: FirmConfigWrite): FirmConfigWrite {
     return {
@@ -57,9 +58,12 @@ export async function saveFirmSlice(
     try {
         next = firmConfigWriteInput.parse(cleanFirm(patch(current)));
     } catch (err) {
-        throw new Error(err instanceof Error ? err.message : "Invalid firm", {
-            cause: err,
-        });
+        // A ZodError's message is its issues as JSON; show the first one.
+        const first =
+            err instanceof z.ZodError ? err.issues[0]?.message : undefined;
+        const message =
+            first ?? (err instanceof Error ? err.message : "Invalid firm");
+        throw new Error(message, { cause: err });
     }
     const data = await replaceFirm({
         body: firmToWire(next),

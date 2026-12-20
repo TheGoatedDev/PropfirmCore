@@ -345,19 +345,6 @@ const renderModulesAffiliates: ControllerProps<
     />
 );
 
-const renderModulesMultiBrand: ControllerProps<
-    FirmSettings,
-    "modules.multiBrand"
->["render"] = ({ field }) => (
-    <ModuleRow
-        checked={field.value}
-        description="Stored only. No feature reads this yet."
-        id="mod-multi-brand"
-        label="Multi-brand"
-        onCheckedChange={field.onChange}
-    />
-);
-
 export function FirmSettingsForm({
     firm,
     onSave,
@@ -496,11 +483,6 @@ export function FirmSettingsForm({
                         control={form.control}
                         name="modules.affiliates"
                         render={renderModulesAffiliates}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="modules.multiBrand"
-                        render={renderModulesMultiBrand}
                     />
                 </SettingsSection>
 

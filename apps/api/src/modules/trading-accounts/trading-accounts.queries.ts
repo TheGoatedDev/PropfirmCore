@@ -35,6 +35,8 @@ export async function listAccounts(
     db: Db,
     input: {
         who: { id: string; role: string };
+        /** Without the list Permission, only accounts on these Products. */
+        ownProductIds?: string[];
         page: number;
         pageSize: number;
         q?: string;
@@ -45,6 +47,9 @@ export async function listAccounts(
     const parts: (SQL | undefined)[] = [];
     if (!roleHasPermission(input.who.role, "tradingAccount", "list")) {
         parts.push(eq(tradingAccounts.userId, input.who.id));
+        if (input.ownProductIds) {
+            parts.push(inArray(tradingAccounts.productId, input.ownProductIds));
+        }
     }
     const q = input.q?.trim();
     if (q) {
@@ -81,7 +86,9 @@ export async function listAccounts(
 export async function listUserAccounts(
     db: Db,
     userId: string,
-    page: CursorQuery & { status?: TradingAccountStatus }
+    page: CursorQuery & { status?: TradingAccountStatus },
+    /** When given, only accounts on these Products. */
+    productIds?: string[]
 ) {
     const rows = await db
         .select()
@@ -89,6 +96,9 @@ export async function listUserAccounts(
         .where(
             and(
                 eq(tradingAccounts.userId, userId),
+                productIds
+                    ? inArray(tradingAccounts.productId, productIds)
+                    : undefined,
                 page.status
                     ? eq(tradingAccounts.status, page.status)
                     : undefined,

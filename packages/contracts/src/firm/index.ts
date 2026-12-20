@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { brandSchema, refineBrand } from "#/brand/index.ts";
+import { firmBrandSchema, refineBrand } from "#/brand/index.ts";
 import { kycProviderEnum } from "#/kyc/index.ts";
 import {
     currencyCodeSchema,
@@ -141,6 +141,7 @@ function productFieldsOf<P extends z.ZodType>(phase: P) {
     return z.object({
         id: z.string().min(1),
         name: z.string().min(1),
+        brandId: z.string().min(1).describe("The Brand that sells it."),
         brokers: z.array(z.string().min(1)).min(1),
         phases: z.array(phase).min(1),
         payout: productPayoutSchema.optional(),
@@ -188,7 +189,6 @@ export const kycModuleSchema = z.object({
 export const modulesSchema = z.object({
     affiliates: z.boolean(),
     kyc: kycModuleSchema,
-    multiBrand: z.boolean(),
 });
 
 export function isTimeZone(tz: string): boolean {
@@ -329,6 +329,48 @@ export function refineBrokerRefs(
     }
 }
 
+/** Brand ids and hosts are unique, and every product names a known Brand. */
+export function refineBrandRefs(
+    val: {
+        brands: { id: string; hosts?: string[] }[];
+        products: { brandId: string }[];
+    },
+    ctx: z.RefinementCtx
+) {
+    const ids = new Set<string>();
+    const hosts = new Set<string>();
+    for (const [i, b] of val.brands.entries()) {
+        if (ids.has(b.id)) {
+            ctx.addIssue({
+                code: "custom",
+                message: "duplicate brand id",
+                path: ["brands", i, "id"],
+            });
+        }
+        ids.add(b.id);
+        for (const [hi, h] of (b.hosts ?? []).entries()) {
+            if (hosts.has(h)) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "host is already on another Brand",
+                    path: ["brands", i, "hosts", hi],
+                });
+            }
+            hosts.add(h);
+        }
+    }
+    for (const [pi, p] of val.products.entries()) {
+        if (!ids.has(p.brandId)) {
+            ctx.addIssue({
+                code: "custom",
+                message:
+                    "no such Brand; move or delete its products before removing a Brand",
+                path: ["products", pi, "brandId"],
+            });
+        }
+    }
+}
+
 /** Every check on a whole Firm config: settings, bridges, products, refs. */
 export function refineFirmConfig(
     val: {
@@ -336,7 +378,9 @@ export function refineFirmConfig(
         dailyClose: { tz: string };
         checkout: { currency: string };
         brokers: { id?: string; bridge: { provider: string; url?: string } }[];
+        brands: { id: string; hosts?: string[] }[];
         products: {
+            brandId: string;
             brokers: string[];
             phases: { kind: string }[];
             payout?: unknown;
@@ -345,6 +389,7 @@ export function refineFirmConfig(
     ctx: z.RefinementCtx
 ) {
     refineFirmSettings(val, ctx);
+    refineBrandRefs(val, ctx);
     for (const [i, b] of val.brokers.entries()) {
         refineBridge(b.bridge, ctx, ["brokers", i, "bridge"]);
     }
@@ -361,8 +406,38 @@ const firmFields = {
     modules: modulesSchema,
     checkout: checkoutSchema,
     payout: firmPayoutSchema,
-    brand: brandSchema.superRefine(refineBrand).prefault({}),
+    brands: z
+        .array(firmBrandSchema.superRefine(refineBrand))
+        .min(1)
+        .describe("The faces the Firm sells under. The first is the default."),
 };
+
+/** The id an upgraded config gives its one Brand; migration 0031 uses it too. */
+export const legacyBrandId = "main";
+
+/**
+ * Config files from before Brands had one `brand` object and no `brandId` on
+ * products: that becomes one default Brand named after the Firm.
+ */
+export function upgradeFirmInput(input: unknown): unknown {
+    if (!input || typeof input !== "object" || "brands" in input) {
+        return input;
+    }
+    const { brand, ...rest } = input as {
+        brand?: object;
+        name?: string;
+        products?: unknown;
+    };
+    const brands = [{ id: legacyBrandId, name: rest.name, ...brand }];
+    const products = Array.isArray(rest.products)
+        ? rest.products.map((p: unknown) =>
+              p && typeof p === "object" && !("brandId" in p)
+                  ? { ...p, brandId: legacyBrandId }
+                  : p
+          )
+        : rest.products;
+    return { ...rest, brands, products };
+}
 
 /**
  * Firm settings without brokers and products, every field required. The
