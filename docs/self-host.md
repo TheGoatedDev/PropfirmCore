@@ -107,7 +107,7 @@ the MT5 server:
 4. Put the bridge behind HTTPS on port 4100.
 
 Traders who buy a product on that Broker get an MT5 login. The bridge is
-not deployed by the compose file. Decisions are in ADR 0034. Locally,
+not deployed by the compose file. Decisions are in ADR 0035. Locally,
 `MT5_CLIENT=fake` runs it on an in-memory MT5 with a `/dev` API.
 
 ## Upgrade
