@@ -60,6 +60,8 @@ export interface EventFields {
     "app.ingest.fill_count": number;
     "app.ingest.kind": "snapshot" | "fills";
     "app.ingest.stale": boolean;
+    /** How far a dropped snapshot is behind the last one settled: broker clock skew. */
+    "app.ingest.stale_by_ms": number;
     /** Since the first enqueue; the same on every redelivery. */
     "app.job.age_ms": number;
     "app.job.attempt": number;

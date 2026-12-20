@@ -147,7 +147,11 @@ async function settleSnapshot(
             // A redelivery can arrive after a newer snapshot; it would roll the book back.
             const at = new Date(body.ts);
             if (row.lastSnapshotAt && at < row.lastSnapshotAt) {
-                event.set({ "app.ingest.stale": true });
+                event.set({
+                    "app.ingest.stale": true,
+                    "app.ingest.stale_by_ms":
+                        row.lastSnapshotAt.getTime() - at.getTime(),
+                });
                 return ok({ account, closes: [] });
             }
             const product = productOrNull(firm, account.productId);
