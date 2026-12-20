@@ -6,6 +6,7 @@ import { asFunction, asValue } from "awilix";
 import { createApp } from "@/app.ts";
 import type { FirmHolder } from "@/container.ts";
 import { createAppContainer } from "@/container.ts";
+import { activeAffiliateByCode } from "@/modules/affiliates/index.ts";
 import { bootstrapAdmin } from "@/modules/auth/index.ts";
 import { loadBrokerSecrets } from "@/modules/brokers/index.ts";
 import { loadCheckoutSecrets } from "@/modules/checkout/infrastructure/checkout-credentials.ts";
@@ -42,6 +43,11 @@ const container = createAppContainer().register({
             secret: env.BETTER_AUTH_SECRET,
             baseURL: env.BETTER_AUTH_URL,
             trustedOrigins,
+            referrerOf: async (code) =>
+                holder.current.modules.affiliates
+                    ? ((await activeAffiliateByCode(scopedDb, code))?.userId ??
+                      null)
+                    : null,
         })
     ).singleton(),
     trustProxy: asValue(env.TRUST_PROXY),

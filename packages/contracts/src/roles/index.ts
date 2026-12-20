@@ -11,6 +11,7 @@ export const catalog = {
     broker: ["credentials"],
     checkout: ["credentials"],
     kyc: ["write", "credentials"],
+    affiliate: ["list", "adjust", "pay", "disable"],
 } as const;
 
 export type Resource = keyof typeof catalog;

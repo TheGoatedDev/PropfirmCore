@@ -10,6 +10,10 @@ import { HTTPException } from "hono/http-exception";
 import { requestId } from "hono/request-id";
 import { timeout } from "hono/timeout";
 import type { AppContainer, AppEnv } from "@/container.ts";
+import {
+    mountAffiliates,
+    mountAffiliatesAdmin,
+} from "@/modules/affiliates/index.ts";
 import { mountAuth } from "@/modules/auth/index.ts";
 import { mountBrokerCredentials } from "@/modules/brokers/index.ts";
 import { mountCheckout } from "@/modules/checkout/index.ts";
@@ -172,6 +176,8 @@ export function createApp(container: AppContainer) {
     mountRoles(v1);
     mountStats(v1);
     mountIngest(v1);
+    mountAffiliates(v1);
+    mountAffiliatesAdmin(v1);
     app.route("/v1", v1);
 
     // Public: broker bridges are third-party consumers (ADR 0016).

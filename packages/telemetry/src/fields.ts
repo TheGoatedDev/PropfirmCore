@@ -7,6 +7,8 @@
  * outside the allowlist (user-agent, content-type, content-length).
  */
 export interface EventFields {
+    "app.affiliate.code_created": boolean;
+    "app.affiliate.id": string;
     "app.api_key.id": string;
     "app.api.operation_id": string;
     "app.auth.method": "session" | "api_key";
@@ -25,6 +27,11 @@ export interface EventFields {
     "app.checkout.provider": string;
     "app.client.platform": string;
     "app.client.version": string;
+    "app.commission_payout.amount_minor": number;
+    "app.commission_payout.id": string;
+    "app.commission.id": string;
+    "app.commission.kind": "commission" | "clawback" | "adjustment";
+    "app.commission.status": string;
     "app.db.duration_ms": number;
 
     // Rollups (written by RollupSpanProcessor)
@@ -80,6 +87,8 @@ export interface EventFields {
     // Client link (untrusted headers; never used for auth)
     "app.posthog.session_id": string;
     "app.product.id": string;
+    "app.referral.affiliate_id": string;
+    "app.referral.code_valid": boolean;
     // Request (semconv http.* comes from @hono/otel)
     "app.request.id": string;
     "app.role.count": number;

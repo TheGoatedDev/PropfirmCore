@@ -101,6 +101,7 @@ export function mountAuth(app: OpenAPIHono<AppEnv>) {
                     ) as z.infer<typeof meSchema>["permissions"],
                     ...(await kycOfMe(db, session.user.id)),
                     kyc: kycForMe(firm),
+                    affiliates: firm.modules.affiliates,
                 },
                 200
             );

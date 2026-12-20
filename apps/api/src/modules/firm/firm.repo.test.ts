@@ -129,6 +129,9 @@ describe("assembleFirm", () => {
                 checkoutProvider: cfg.checkout.provider,
                 checkoutCurrency: cfg.checkout.currency,
                 payoutOnUncoverable: cfg.payout.onUncoverable,
+                affiliatesRate: cfg.affiliates.rate,
+                affiliatesCookieDays: cfg.affiliates.cookieDays,
+                affiliatesWindowMonths: cfg.affiliates.windowMonths,
             },
             // Out of order on purpose: position decides, not row order.
             brands: [
@@ -149,9 +152,10 @@ describe("assembleFirm", () => {
                     brand,
                 })),
             ],
-            brokers: cfg.brokers.map((b) => ({
+            brokers: cfg.brokers.map((b, position) => ({
                 id: b.id,
                 name: b.name,
+                position,
                 bridgeProvider: b.bridge.provider,
                 bridgeUrl: b.bridge.url ?? null,
                 bridgeKey: null,
@@ -160,18 +164,21 @@ describe("assembleFirm", () => {
                 bridgeFailureCount: 0,
                 bridgeDisabledAt: null,
             })),
-            products: cfg.products.map((p) => ({
+            products: cfg.products.map((p, position) => ({
                 id: p.id,
                 name: p.name,
+                position,
                 brandId: p.brandId,
                 payoutSplit: p.payout?.split ?? null,
                 payoutMode: p.payout?.mode ?? null,
                 payoutOnUncoverable: p.payout?.onUncoverable ?? null,
+                affiliateRate: p.affiliate?.rate ?? null,
             })),
             productBrokers: cfg.products.flatMap((p) =>
-                p.brokers.map((brokerId) => ({
+                p.brokers.map((brokerId, position) => ({
                     productId: p.id,
                     brokerId,
+                    position,
                 }))
             ),
             phases: cfg.products.flatMap((p) =>

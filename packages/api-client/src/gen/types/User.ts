@@ -30,4 +30,10 @@ export type User = {
    * @default false
    */
   readonly banned?: boolean;
+  readonly referredById?: string;
+  /**
+   * @description
+   * Format: `date-time`
+   */
+  readonly referredAt?: string;
 }

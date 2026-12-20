@@ -18,6 +18,8 @@ export const meSchema = z.object({
             provider: kycProviderEnum,
         })
         .nullable(),
+    /** The Firm's affiliates module is on. */
+    affiliates: z.boolean(),
 });
 
 export type Me = z.infer<typeof meSchema>;
@@ -33,4 +35,6 @@ export const signUpBodySchema = z.object({
     name: z.string().min(1),
     email: z.email(),
     password: z.string().min(1),
+    /** A Referral code the visitor arrived with; ignored when it does not attribute. */
+    referralCode: z.string().max(32).optional(),
 });

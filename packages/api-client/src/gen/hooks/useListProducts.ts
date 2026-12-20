@@ -62,6 +62,9 @@ type ListProductsStatus200 = {
       mode: 'debitOnApprove' | 'freezeUntilApproved';
       onUncoverable?: 'failApprove' | 'autoReject';
     };
+    affiliate?: {
+      rate: number;
+    };
     currency: string;
   }[];
   nextCursor: string | null;

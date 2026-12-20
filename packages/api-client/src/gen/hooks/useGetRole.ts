@@ -33,6 +33,7 @@ type GetRoleStatus200 = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
 }

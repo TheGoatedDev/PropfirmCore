@@ -6,6 +6,7 @@ export const defaultPayout = {
 } as const satisfies NonNullable<ProductWrite["payout"]>;
 
 interface WithPayout {
+    affiliate?: { rate?: number };
     payout?: { split?: number; mode?: string };
     phases: readonly { kind: string }[];
 }
@@ -17,9 +18,14 @@ interface WithPayout {
  */
 export function productForSave<T extends WithPayout>(p: T): T {
     const funded = p.phases.some((ph) => ph.kind === "funded");
+    // An empty rate field means the firm default: no override.
+    const { affiliate, ...base } = p;
+    const out = (
+        Number.isFinite(affiliate?.rate) ? { ...base, affiliate } : base
+    ) as T;
     if (funded) {
-        return { ...p, payout: p.payout ?? { ...defaultPayout } };
+        return { ...out, payout: out.payout ?? { ...defaultPayout } };
     }
-    const { payout: _, ...rest } = p;
+    const { payout: _, ...rest } = out;
     return rest as T;
 }

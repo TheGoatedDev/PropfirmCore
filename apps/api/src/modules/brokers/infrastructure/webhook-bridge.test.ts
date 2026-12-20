@@ -193,6 +193,18 @@ describe("webhookBridge", () => {
         });
     });
 
+    it("provision succeeds when the global Response is another class", async () => {
+        // @hono/node-server swaps the global Response; fetch still returns undici's.
+        const reply = Response.json({ login: "mt5", password: "pw" });
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply));
+        vi.stubGlobal("Response", class NodeServerResponse {});
+        const bridge = createWebhookBridge(target);
+        await expect(bridge.provision(account, 50_000)).resolves.toEqual({
+            login: "mt5",
+            password: "pw",
+        });
+    });
+
     it("provision rejects a bad body", async () => {
         vi.stubGlobal(
             "fetch",

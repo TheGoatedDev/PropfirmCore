@@ -22,6 +22,7 @@ type ReplaceRoleResponses = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
 });
@@ -51,6 +52,7 @@ export function replaceRole<ThrowOnError extends boolean = true>(options: Option
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
 });
   path: ({

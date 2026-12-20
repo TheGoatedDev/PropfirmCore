@@ -22,6 +22,7 @@ type CreateRoleResponses = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   userCount: number;
 });
@@ -56,6 +57,7 @@ export function createRole<ThrowOnError extends boolean = true>(options: Options
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
 });
   path?: never;

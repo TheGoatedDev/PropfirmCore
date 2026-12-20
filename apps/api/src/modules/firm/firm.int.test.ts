@@ -272,6 +272,43 @@ test("PUT /firm needs the current ETag as If-Match", async () => {
     expect(ok.headers.get("etag")).toBe(etag);
 });
 
+test("PUT /firm keeps the order products and brokers were sent in", async () => {
+    const signin = await post("/auth/sign-in/email", {
+        email: "admin@example.com",
+        password: "changeme",
+    });
+    const headers = {
+        origin: new URL(base).origin,
+        "content-type": "application/json",
+        cookie: cookie(signin),
+    };
+    const got = await fetch(`${base}/firm`, { headers });
+    const live = await got.json();
+    // Editing the first product rewrites its row, which moves it in the heap.
+    const [first, ...rest] = live.products;
+    const sent = {
+        ...live,
+        products: [{ ...first, name: `${first.name} edited` }, ...rest],
+    };
+    const put = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": got.headers.get("etag") ?? "" },
+        body: JSON.stringify(sent),
+    });
+    expect(put.status).toBe(200);
+    const after = await (await fetch(`${base}/firm`, { headers })).json();
+    const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
+    expect(ids(after.products)).toEqual(ids(sent.products));
+    expect(ids(after.brokers)).toEqual(ids(sent.brokers));
+    // Put the name back for later tests.
+    const restore = await fetch(`${base}/firm`, {
+        method: "PUT",
+        headers: { ...headers, "if-match": put.headers.get("etag") ?? "" },
+        body: JSON.stringify(live),
+    });
+    expect(restore.status).toBe(200);
+});
+
 test("GET /firm/brand is public and sends only brand fields", async () => {
     const signin = await post("/auth/sign-in/email", {
         email: "admin@example.com",

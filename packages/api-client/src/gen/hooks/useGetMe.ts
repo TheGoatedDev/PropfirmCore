@@ -24,6 +24,7 @@ type GetMeStatus200 = {
     broker?: 'credentials'[];
     checkout?: 'credentials'[];
     kyc?: ('write' | 'credentials')[];
+    affiliate?: ('list' | 'adjust' | 'pay' | 'disable')[];
   };
   kycVerified: boolean;
   kycStatus: 'none' | 'pending' | 'requires_input' | 'verified' | 'rejected';
@@ -33,6 +34,7 @@ type GetMeStatus200 = {
     gate: 'payout' | 'funded';
     provider: 'manual' | 'stripe' | 'sumsub' | 'veriff' | 'didit';
   } | null;
+  affiliates: boolean;
 }
 
 export const getMeQueryKey = () => [{ url: '/auth/me' }] as const

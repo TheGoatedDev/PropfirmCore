@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "15b3ab7659047390b73c3a55e30808b72b3f0cb9403aba7735fa79beab10614f",
+      "hash": "8f49229fd6d7c4186429b70e5f92e897e414bd5df6c955e75aa475c623e2b236",
       "sources": [
         "openapi.json"
       ]
@@ -85,13 +85,21 @@
       "source": "412428bd2d7238cda321082bc19e40b386fbd371a7e522a6d5df0fe50b3ddeab",
       "output": "559e92ac08e840a92796311c84974b9b4512d8696b146498e2c94efa5d8bed3a"
     },
+    "src/gen/clients/createAffiliateAdjustment.ts": {
+      "source": "7c59d552cc3e1b932214db1f5968d25b597509c038b60950267527766c746ee0",
+      "output": "f395c91f400368cc209fec1f1c496c002434f1a5ecd7bba66ee54157da74dcd3"
+    },
+    "src/gen/clients/createCommissionPayout.ts": {
+      "source": "15d5d464b86742a9009169a98cac54061d8ffa56b3e43f45e8cb8a82ce78df29",
+      "output": "2575d53c473e7ac8dac860acd5621294dcb3e1c64c921ee35171df964cd4484a"
+    },
     "src/gen/clients/createPayout.ts": {
       "source": "624f6ba7a7f7017484d1765d4f8ae65456b5b0084ee13c37c61fa3c3fa4abdd4",
       "output": "2d825377b2ac318037bfd29420e0cfa2c284872a8ba3cc48ec05123502e969fa"
     },
     "src/gen/clients/createRole.ts": {
-      "source": "bb8a8cad40a332b9cf6959f4fc8c8a85fd3aa5ec0f6e3f565f2369057910afb5",
-      "output": "5a69115799aefc2126d17befd396b47df89cbe3a84fd9c374d14d84a68f8d01a"
+      "source": "b05fa45f230c782d8826c0cc7620c85d61e9f7ea6f1e2fbab0a77b2aec73f5ad",
+      "output": "e62b862b76dcaf05a53e7dc418ec4337236c965c1da96b41dea34e95a69305ff"
     },
     "src/gen/clients/createUser.ts": {
       "source": "2e209b37ca20d706004cff93819adc01223e8404b276d97dae880086d172425f",
@@ -109,6 +117,14 @@
       "source": "383828da8f64e13d2fb4a11f0aaff655007b082ef77472931164135be0122130",
       "output": "300d17e64a4564ac1b108386d9c8f7844cb708a30d899e7bdf86178a62cf65c9"
     },
+    "src/gen/clients/disableAffiliate.ts": {
+      "source": "ecb700839d6d99eeb37923b2f5060a4443997a7bfe38e93a5aa2be23f05eeb96",
+      "output": "4f5fcb3753f59f90e45f18878f823014753c83178c3eef9cbf5c72fb1e2bfec1"
+    },
+    "src/gen/clients/enableAffiliate.ts": {
+      "source": "a62399b430684cd8941ffe1df12a655613fdd9ff7569b871c2661e264edcfd73",
+      "output": "00247b8a4c3a80d9601ca4609411f43973b1bf9f100dadac28573ba7378430d6"
+    },
     "src/gen/clients/enableBridge.ts": {
       "source": "917fa9622919b1dfe359f047416b981f9790b55fc61143c48f158d673ce5b1d7",
       "output": "547a5b4faa5067fe63cf09116e1fee516c934fc060495e83578e909a753bd9f1"
@@ -125,13 +141,17 @@
       "source": "2636503392f3fefee26a90884b475ddb7c7705617470223e183809183cf95674",
       "output": "495dd48e60b06744548bba5e8af32a10de3f1bcd4e93f653e48f4144b82c5e33"
     },
+    "src/gen/clients/getAffiliate.ts": {
+      "source": "1a9198ccc6e4fe95d6570a9296bced67e4f182f6011e04465ad45f720966a01f",
+      "output": "2676bd2b01c468fc66a4cea2262ce4e08f3d4b8aac998b951958c625a4af2f8d"
+    },
     "src/gen/clients/getCallback.ts": {
       "source": "3e3147ed4fa31ef3530cf7349db303e501b49a6d6720a0b1a3bc1e13eddf7894",
       "output": "576e40de2ad5ac5b76aff2b3801eaf0c18aef5420e31f105161b32a1d6ce1a43"
     },
     "src/gen/clients/getFirm.ts": {
-      "source": "3edb3a3d4e0540d66a84dbd4fe805a7da4b76627c48eaa6d1ff83e78817f5b35",
-      "output": "d995a3abd221c894c50f18bfc95d2586dbe10d7fd5b4387631ffee30963b21cf"
+      "source": "7e04452e1437cd02799a605652b0de0529c7e7140ac12156e2a1b9590bcf4d80",
+      "output": "11575a22af188e68a9feb0427f1939623d6e47c3e83fe53a5fd4b61511e3ce29"
     },
     "src/gen/clients/getFirmBrand.ts": {
       "source": "6e85ac4ebeb239cf54017e6da0c115a63a3bbcbbdbfdf6089a048ac7696bf860",
@@ -142,8 +162,16 @@
       "output": "b78a26f166fe183f3474fd1fd9fc14a40584f75b52113b1108556a4590d0c4bd"
     },
     "src/gen/clients/getMe.ts": {
-      "source": "2206694b3e7f42543a1ede197ca4dfa3abd4ed4f601631f3bedd1eb5ac196a0b",
-      "output": "ef11925149761632e1e2705ea9a35b394c87b6db0d3a30fc9f749c679dd846a4"
+      "source": "16c6d8dee40e273b6891e698e25b917bbc72a9e672d49e7c213bfecf525b1462",
+      "output": "5e5e315927549a5dbfbf35d510c0f6978c72fc23eedff28cc8a1e8bd2a1a48af"
+    },
+    "src/gen/clients/getMyAffiliate.ts": {
+      "source": "364f0c4f9203122af9bd365d4f3f85598123dfb91c335f6eaa8b9a5f10c45c77",
+      "output": "3d568ae410f1086b522b343765ae49a843a3ee4d233062e2deb2aeecc3ba1a64"
+    },
+    "src/gen/clients/getMyEarnings.ts": {
+      "source": "e65afcf1d804cec8715726dbe8b554754774c3e94c76b402083d55a750c7f33d",
+      "output": "51f18c0a1bd34224d8708d606e1bec0547ab38cf6ca979ff9c27f12744ab8dc5"
     },
     "src/gen/clients/getPayment.ts": {
       "source": "53a7eac18bd407282d0867fd19f7c521597c55ba4ddb95e59f28019e8bcd68c9",
@@ -153,9 +181,13 @@
       "source": "e27df7976d96f17cf7cf3f4ebf015b355a3a34667684e2c6e46ededd5f34efcb",
       "output": "4100297209a5da36a1bbd65d08a1b5320564073673965e4ebfb68aac618bb526"
     },
+    "src/gen/clients/getReferralCode.ts": {
+      "source": "f1645d3e69341ea552857f8fafe33d13cbf690aee9672381049a5bd093b90343",
+      "output": "660e57a5d49e7df5ca9f96bb74271965a24bd738c445e585c7ec6beb335a11b9"
+    },
     "src/gen/clients/getRole.ts": {
-      "source": "345a08341fec4556ee24229be33e65c517d6321c22d1ddca1da5554b4936217f",
-      "output": "9633a0a061d3ee9d6785a956a277a0a145c480b9389140e0bb97c24f4b23f427"
+      "source": "acb813cb415ec2c671b016746764cbe0e1861162f998391689b0655274f12596",
+      "output": "034b8ac07520a8c37aca6cc90039f5e9e28d6a9d4ed5b2329a2383804cea3dc2"
     },
     "src/gen/clients/getSession.ts": {
       "source": "9312e6b3069115b827bc69a5264d831ede1c72af4fb8f6edda986c5953199395",
@@ -178,12 +210,24 @@
       "output": "94145f7ecd0e09dd1205bd0a2e37d015e309d577dae236f2831bb9a3b6e2a6c6"
     },
     "src/gen/clients/index.ts": {
-      "source": "cb06371290dfb04dc845c9710fd705a141a9c4c77128bd07a8f58d76a86e6a1d",
-      "output": "382b51a134f3223b13cbf36f094b6cbe796b5b4f563c57ac8d0406b3d8f0c258"
+      "source": "895685a895b9df6f770f1f333417e6d292243150c46faebaa36154d218f690d9",
+      "output": "02c49427f51db8e976cea432cf49724bad8e5fc194e15888746cbe3e639f824a"
+    },
+    "src/gen/clients/joinAffiliates.ts": {
+      "source": "72acf62953e65718124a62708dfd503dcd1c354e2b371813c5a748981e087696",
+      "output": "40b8df3fcccdfd39fe7de3db70110cd5264bd032f6c2f5fff1ed5c9d40133ded"
     },
     "src/gen/clients/linkSocialAccount.ts": {
       "source": "30511313d225f2833f190f9de8d0172f1362b87e432d89919df4959096fb6ae3",
       "output": "4c41951f353d2da69d282889d8f6500f8ecac9c5b01026d50f3ff8c807bed810"
+    },
+    "src/gen/clients/listAffiliateEntries.ts": {
+      "source": "03b5bb271c2cb481670ef1b20572fe05a21af5736d8874a791647cc51198d17e",
+      "output": "e43ba2b5c243aed38e59aed33cb1650a2496934c6c8cc9b9775d48a8134d1f3c"
+    },
+    "src/gen/clients/listAffiliates.ts": {
+      "source": "fe54df24085caf2dfb058d75ef9c898a10862f6c2db9e01ed6cd176bff8675b9",
+      "output": "310821549cc7d631ac6cce8521eeb0f95017c83b0e7ab0a152f8aab23e1a3e23"
     },
     "src/gen/clients/listCheckoutCredentials.ts": {
       "source": "c9f855c4eb97e6c830c4dff38b046a199ca8138ca49856242466914816653a57",
@@ -192,6 +236,14 @@
     "src/gen/clients/listKycCredentials.ts": {
       "source": "607172f82ecfca9d3c2b293917bcfce454bf5542a7befd7f760d014a96a05986",
       "output": "1b0f9cef3cef48d06458e3f04c9dd5d65e463dcbfe86cf3164b1c45cc0e1a6b5"
+    },
+    "src/gen/clients/listMyCommissionEntries.ts": {
+      "source": "3b9550889cfaf0386b19644ee5e87da13776c829f9e6b5c7782a9ae40a8a582b",
+      "output": "cbd8934ce2a7c8cb9bcea3b0d7bbe8e85d515101db5b131d26b0b846f0d4c0a3"
+    },
+    "src/gen/clients/listMyReferrals.ts": {
+      "source": "a8f3c91861c790221a86457eccbccc78b8e1621d18bba766ff615605e3fe1ca1",
+      "output": "38a24c342fbf0f58f1ea76fd54375b223946f88a15fc3eb31e5bfce6d5fe3e90"
     },
     "src/gen/clients/listPayments.ts": {
       "source": "f9c0fdfd48d1cae2d7aa69c2fed91bc7d41c5bd11d83e904b57a4d12c536c099",
@@ -202,12 +254,12 @@
       "output": "db4f7fd0e680589eed36b82c98439661725bf9fec7bf1fb72518e2db570d33cd"
     },
     "src/gen/clients/listProducts.ts": {
-      "source": "e61c507bff6b641f84e5ef77f027a6fd3be89561ec30417090da5581ec20face",
-      "output": "fac3c8709a5cbad1a1cff64b6ae35be1edae54f915b228b302da00413ffb7e01"
+      "source": "9bea97f127aff0a807b69e258490f5cc2af29f548e317dd3789eff02deab61f9",
+      "output": "11154906ad0945a41c29f70cb61eb970e5927aac53ebba1a47fb71c434cd922f"
     },
     "src/gen/clients/listRoles.ts": {
-      "source": "2bfec73036dace0fb045e6aba229f52166104ef8c12013b95c99635113526468",
-      "output": "531aa1909178cfb98bcc0238189957edf11252374d06b710ca43490f8fc97f4d"
+      "source": "e424bd0ba32db0398cbf35f67219bdb8538a7059883abdd752eac0982e8d7c81",
+      "output": "022387a06a43c77fc01e778acbf4e20b4ed4433e2effd90edbbbf86afaef87c8"
     },
     "src/gen/clients/listTradingAccountBreaches.ts": {
       "source": "d5486ace2f6080cc4d5393039d9c7e79297143bf6deb8596a440a38c1a3cbd91",
@@ -286,16 +338,16 @@
       "output": "ac2dba74dcfeb5e5f60c98094603c905ad79b7ce69c6ce8bc208d749b1e937e0"
     },
     "src/gen/clients/replaceFirm.ts": {
-      "source": "a522f4155b173bc4dd66eb6ee2eb49cb265943a3db1f241f1e030789eb0bd582",
-      "output": "d219d06f0c859eb75475b4ae370399285edb3f93dd74405c5c7dd8d3d45e5a3f"
+      "source": "285e41fb6ab9a6661c6b7a4764059af68529a3663787c6bd951522126de0a683",
+      "output": "3212dbf517dc5058e261ed61158f1b8d210d8d04387eedc224de80f1d9335722"
     },
     "src/gen/clients/replaceKycCredentials.ts": {
       "source": "0deaa960463d5f7f764495f3a2ca14b0b91bd3c979daa7a7f6b01b7d414a29fc",
       "output": "037219cd653196dc54d3e1c37eb719a40de92ce517a51ba48793fb47e7d31e53"
     },
     "src/gen/clients/replaceRole.ts": {
-      "source": "e8edfb98bd7ae3116ef30ae9bc661bd020bf9d2914c9cdb1f5e784feeecd8066",
-      "output": "a4024634942c2fe81a0c9da99c946bbed6aa1fb4fff5a6b15091329b5723913c"
+      "source": "ac9d5b60ce21844b911fd58c90f6eb88c27b64b0ceceabfff7ee64c3ff621421",
+      "output": "f951765e68b937c32ff68783af76e740d48adfebc93b99dec2d9f58fbcf17cea"
     },
     "src/gen/clients/replaceUserKyc.ts": {
       "source": "99278db52eb19a3e59b4b32b88a5fb98bab5beec22cf110e0ffaf850343c1b63",
@@ -402,8 +454,8 @@
       "output": "ad998e6416c30bbfdc21a96230c62c15dc9b8e167ecb473a5b01c73ec59b4643"
     },
     "src/gen/hooks/index.ts": {
-      "source": "e26086a90a3e389a48523fe0e16b4f0dbd808a325df0549a02fcf13190f94f04",
-      "output": "a6d9c959a268284ec290d9d02a01c65ac2bfbf4dd9f2179aa5f413c632568d26"
+      "source": "c432eef0961414ac54ef1e02ec617d6aebd522e5ef74d6bb3e77bd19f1d7fad9",
+      "output": "21b6e478b178738390088c4a351eac9440831d467b8e3c7ff18d3f4e60b6b886"
     },
     "src/gen/hooks/useApprovePayout.ts": {
       "source": "aad2f1fe6844e4915172f21b00f5cae08c04cbf3a0329d8f0572a80e88bea4bb",
@@ -429,13 +481,21 @@
       "source": "0090ace28b27fe52444eb2a9963cdc7b263f8e127aaf4ac7488304e081eea34f",
       "output": "69639314c869db273e223dedb527f7a960c08a31d61b071cec9b58dfcd6e2337"
     },
+    "src/gen/hooks/useCreateAffiliateAdjustment.ts": {
+      "source": "145211c19795f6205654f5691051688daa2dc8d91d68a540a5f05d5cdc17c15a",
+      "output": "2225a56c3b65d6463e4a72467de918d1c61ebc57359027784ba08de3ad2215bf"
+    },
+    "src/gen/hooks/useCreateCommissionPayout.ts": {
+      "source": "3476cd4884c7a84dfc34e2be082c199a3f4715d22f1e047825a67dc56717b039",
+      "output": "9f2cc6aa40e17e975dfc5004d864718578d875221fe0acf0c931641bfb28cbcf"
+    },
     "src/gen/hooks/useCreatePayout.ts": {
       "source": "c3395b905b45d84ebf0eaeca798d2139631d91d28b2383ac7c6b1cb97ad748f0",
       "output": "d5369ee20599f8b7bd9892c41076d9b69d407dee1545f79eac93eea76afe0c7f"
     },
     "src/gen/hooks/useCreateRole.ts": {
-      "source": "80d32d2610b6ac6839d42bd173988ff66ae438ad6cbfa9d212a33f766555592d",
-      "output": "7f132a9f192bf62996c2c757d45f1e6b37113d51ec5d7072007df09a2ac54ee4"
+      "source": "19e205197500573d0e9a1b343a16bb5476218b9b18c3e6d3e4b27e023712585e",
+      "output": "58947c5ec7aceb24f138818a70580a87c0a42b8890a8829f7af912a6eefd700b"
     },
     "src/gen/hooks/useCreateUser.ts": {
       "source": "0d4236285d1bf56692e3a8bfde4233e134fdfcc6ed1a70d121ea502f01c77755",
@@ -453,6 +513,14 @@
       "source": "9792fd3684142a2e9f4a56b2615af168f41bc653111eec3e87594ad11690db83",
       "output": "23dc1541fdab1fd8230d7ff233e7a74eb0d65e2ed166df6ae358e28c142d191b"
     },
+    "src/gen/hooks/useDisableAffiliate.ts": {
+      "source": "88bc8e8c3aa493e6ae80b33bcfc6672c3f68b55f0b1665521ddc307e639a75ee",
+      "output": "acd64873a99e00c0850ffd82c059a0da82ebb8bf57d4b48f61619bd3e99be429"
+    },
+    "src/gen/hooks/useEnableAffiliate.ts": {
+      "source": "fe0c59ac3dee5f5a8dada45ca156489a4e99245ce38fac420133c625b8905c15",
+      "output": "be86c72cf3350d50af38c6f3f9bd9cfd3dbc7f6b41603900c0b6a5c1bdd43744"
+    },
     "src/gen/hooks/useEnableBridge.ts": {
       "source": "3292c5848ddf1f87373b8c8a4da29112d13d43a7cfaf0716e6968bfc814090eb",
       "output": "8c2547d2b11d24e44f1345ac2d17e006d85bd4501a17f8e11da02bccf99a88c4"
@@ -469,13 +537,17 @@
       "source": "dabcb581ea0b07fc129889087df2378332056859104cc936732e292f7d86172e",
       "output": "db76c3362fe0ad3b37928b8706a631de5d1936a6f4e78a3e6e137b27357a6898"
     },
+    "src/gen/hooks/useGetAffiliate.ts": {
+      "source": "981d4414625908d7e752a95313f749a4cf8ab768cae4de478a46f065e775d213",
+      "output": "8a8270bbae62ae472614086d0f066f441232818623b2c7b8f48c11cd391e83d7"
+    },
     "src/gen/hooks/useGetCallback.ts": {
       "source": "6e4508472fa10d22f45581c21238ef61cbe3e3b24e193f48bbbb455209ff8d04",
       "output": "13c959bbb8535d0d477acb41b9df3629e9b107f522553e816856c54337e7f044"
     },
     "src/gen/hooks/useGetFirm.ts": {
-      "source": "a7d3613cbf715ea7e73228bf4401d138d8a32d9f656b035645e7f16ae63c34b1",
-      "output": "8418b24fef1f13decf3e0de43978d7872fe2ef732405beb4ec8fcbbc62e365cc"
+      "source": "bb92d9adc92be775869f3bb120a9f9400e1f70cd7c7abd2c2feccd1cc2d5808e",
+      "output": "24ea3aac6be4c6cbe9631d41e3c79bdb1989b78f2ca89e38d44f4ff1db0786bb"
     },
     "src/gen/hooks/useGetFirmBrand.ts": {
       "source": "14e60159eb6ee99518b2f31e9fc929fcd1095c5f7a8b5bc1486ae8e628563b3b",
@@ -486,8 +558,16 @@
       "output": "c2283fc08797034c90c272eb732211e3b1fae1c09a45d563cf1528ea4d891ea1"
     },
     "src/gen/hooks/useGetMe.ts": {
-      "source": "d9d81641eeebf3dad7c1231ec7d3ddd9418376969735962f66e504cd1feefad7",
-      "output": "d25c0b25d57a59656fff904beed9ce65bf5bb194bc93afeb67a30a4790322377"
+      "source": "e1a6ac8a2bf6b8535594ba0400742d46ab6a2f1ec6c1b0c1a2261af6bca3c670",
+      "output": "596f419e80889252abdac47755d688aa333a364ffced5438919b1297bb382c53"
+    },
+    "src/gen/hooks/useGetMyAffiliate.ts": {
+      "source": "cdab94640e49abec76b76da97a5db8bbc0d3b4b74601f2e38858c0488368b260",
+      "output": "4fa003dada46a32c8f431ec288b017bdde4efd7ad2c4606e844771c299cb2bcb"
+    },
+    "src/gen/hooks/useGetMyEarnings.ts": {
+      "source": "9e0e0e606552380b0ed48871ed268f4e3b157a744b4c3975a9447b1fe85c4844",
+      "output": "80b36305bee9b6d77fd03895f9f0dc314219d1ee86c2be9453f1b36c32a93133"
     },
     "src/gen/hooks/useGetPayment.ts": {
       "source": "b65dce8500f16ab14a4982e17fc551f6d4df0a42664f56128d592f5cc30a8f9f",
@@ -497,9 +577,13 @@
       "source": "3b753907d6ce3301be72e3b173eb480fd525330b68bcbe7e45d058dbe22dc889",
       "output": "b699f3d733eecee3ed5d08966dfed52c0bffe0fd420910acd2090d460db1d4f2"
     },
+    "src/gen/hooks/useGetReferralCode.ts": {
+      "source": "b524d01cad85d1c1721d8dd5617a37b0ab0137184cbd768ea929d62bd5712f0b",
+      "output": "d7976b87c726303f2bce97d89e8a00f45dfceef2b3a5e4c60a75548c85e6cf8d"
+    },
     "src/gen/hooks/useGetRole.ts": {
-      "source": "f6dbca88f538cedc09692250834655e6bd6e8d0d3bce541b76d1e1f7a0db7b40",
-      "output": "a6b1d86ed3343972462748124a675b0eec4d26c77b9d5e04649f14711002293e"
+      "source": "0bc4bb757749e7bb704d7b45e56bec9aaf2304b19008d7f45f9b7c916be947ed",
+      "output": "dca046dce6d65c4e4286731cfa48576189f6a5308d78c352ac8310d72d3cab13"
     },
     "src/gen/hooks/useGetSession.ts": {
       "source": "46722a7296fce92e5645a4271c8ca6b5b73d34ac8fe2382e7c9d910183d8308d",
@@ -521,9 +605,21 @@
       "source": "1954df6bb512c8e313fc5627b17cb48ca27db900ec8e18eb8362fb88a3132185",
       "output": "d0a38536cf8aa56ee44f0d9fd213738d5aed09dccbd7279546d18b38ce1e6785"
     },
+    "src/gen/hooks/useJoinAffiliates.ts": {
+      "source": "11e6236bff48720ade92e0d3b03f117a11cfb3d3cd91fc19d2966183c926b969",
+      "output": "941324f52fd426a35e4167fa54a3e1c091447eb18d2563de467eb62a83ca9655"
+    },
     "src/gen/hooks/useLinkSocialAccount.ts": {
       "source": "1bf68f11d226e804cd20c1d6c5aee48f5d4386c0d78a67a5d72a9b4fb35b271b",
       "output": "32a2fcc263053b5baad03f3b6403a5a8ffa3d4d6dc3b6499ece2f13d8a4c9841"
+    },
+    "src/gen/hooks/useListAffiliateEntries.ts": {
+      "source": "7d1949282a04b96ceb5c2cc958fb9ae78ead840dab054a5bf0fcf1085e637192",
+      "output": "f564602347b76615db19055d03c45263f9303bf87e06dd78e6a9dfbe7c93ce55"
+    },
+    "src/gen/hooks/useListAffiliates.ts": {
+      "source": "4623206cd8757af992e4eb966e6822dab87dc05716c952c0bd3c5468453688c7",
+      "output": "ab7f779b5ecc23ca13b036057d159e43b8b6de8ea73258edd03915e891e379a9"
     },
     "src/gen/hooks/useListCheckoutCredentials.ts": {
       "source": "2fec35376e4b4ac139de0c5f767b53499db2466f8246a2c16816fe9c7abf467b",
@@ -532,6 +628,14 @@
     "src/gen/hooks/useListKycCredentials.ts": {
       "source": "0e84862e172a2846ba9bcc7e0837844cbc7f9d1fb918d887c82ddb0c370f381e",
       "output": "d7d890b1d7da2804d79da9e8b01e2b40943db67d19592fe285192f1d70ab6860"
+    },
+    "src/gen/hooks/useListMyCommissionEntries.ts": {
+      "source": "4163f9ed14976018217928b94fae7078c6d99c19faef466ca8c0b8ae2d0f87ff",
+      "output": "123bf5d689c3dccfb5e8ce72d10f81f5d77ae2b185ce53c88c9c8d183e516b61"
+    },
+    "src/gen/hooks/useListMyReferrals.ts": {
+      "source": "e42d76c68181d0b5db27cf91125835e3091df0a3c39a009705a2d9697e0fcb98",
+      "output": "f3fd6229ba630643c5a298f4a03b2882267e6711e7ac32076f2e8f348765d71a"
     },
     "src/gen/hooks/useListPayments.ts": {
       "source": "4c312aea501986317a559693947d29ef4c4b4685c909f60a60d2e20825eaa2e1",
@@ -542,12 +646,12 @@
       "output": "20c4cdd228c20ce670338e98b615c7fd66f446ac431616450a30ae7fa76b067e"
     },
     "src/gen/hooks/useListProducts.ts": {
-      "source": "afca577a2c8f689af6c4422019b50feafde33642121d57022a37aaa2ce91245f",
-      "output": "80b4a2af688193da485cb16047a9baf3adcd9c4149d441d95cea9a9d2291af91"
+      "source": "e71743dca1882ef0fbeb06b88809b5d4301ed3f6944664d1e44e6739188165cd",
+      "output": "cbd728bcd6b4f079374ca7bc4e797fe3e82b7d2c2c578dea88fe0886b82b2228"
     },
     "src/gen/hooks/useListRoles.ts": {
-      "source": "52f750eda6bb6510adf336295d9d1d88a24316dcb3305719388c19f7c0d60546",
-      "output": "9d5daf81fa702eb2d395f4f0daa52e9612908d0ed636af5ff833d54cb56eabf1"
+      "source": "fb0ff5d8027f7cd26112a8908a60fb7756c07416e9d8c20af7402aec04cd3546",
+      "output": "0453414a388e2b05b89974da981f0b829569ab760785ca488471ed2904a2787f"
     },
     "src/gen/hooks/useListTradingAccountBreaches.ts": {
       "source": "80d4605b2b582bf8e234cacba2dac55b1d770670506697c0f556eb3b45d3da60",
@@ -626,16 +730,16 @@
       "output": "328f8adbdd89e172681aad3ba3417f1425117b23fc61ba257e43fd8841224027"
     },
     "src/gen/hooks/useReplaceFirm.ts": {
-      "source": "591e06c6fdd86f5e58ac67575d8de8ac555cefa1880553d61156828b726c401b",
-      "output": "a6293ac33c3402665b88645ae9359940992eab753ed1d6fc1b5a93261d589fdb"
+      "source": "e15486bf4298a1742037194ad9f2bb35351389e10b0491aa83cd285ba47c31ac",
+      "output": "c348765b062c5aa38c8e067efe303bc9c04a8c2ce72aa498e5ef1a69f1b3a311"
     },
     "src/gen/hooks/useReplaceKycCredentials.ts": {
       "source": "23310ccf4023c7cfe2e0d0ff574d700239dfb615f1531194be3bca9c327fe872",
       "output": "8a84afe39433e49d4a3cc67d992c862e383947ab1c0a8ab786133f929e31c088"
     },
     "src/gen/hooks/useReplaceRole.ts": {
-      "source": "aaf5d7aa271e56461ffa14a1e51d0e555ddc0c6ec020fc0c81e4e971d67a7955",
-      "output": "ec02b0bf65f54366c919315bd50a203b2b9a12a5af3bef97a5dc436f511c59f5"
+      "source": "416a160eebac8fbcec036148c109afecb3446928e4a1b56f15e3f77e8056386b",
+      "output": "9723936da3d071f19c217cde5eb3c5e3b859eef19feeba81b7e8731b6d785231"
     },
     "src/gen/hooks/useReplaceUserKyc.ts": {
       "source": "bed05f8639034f1fb6f91749cf0ab7875cd8188091b22867e641c8887a4c57ac",
@@ -742,8 +846,8 @@
       "output": "d6b23df1e85f179d9c52da46eab36cb9791693f4a6e9bef4ceef6087c7fe4c8c"
     },
     "src/gen/index.ts": {
-      "source": "7a3a6f898dff8c8d04734767ec1d9437228ccbac8cc4c1c08a04f373d6dd1645",
-      "output": "4124597f6101d713e4c8e981f75651e31eef8320f45955a0bc20834ac77aae2b"
+      "source": "7efa02155a4e0b979be003237e8cd119998f77b378bf8f5285ebe44ecbee4c30",
+      "output": "5e71e41e72688a16466677e0d2c1bc8a554cf8f9ddf9dc2945bdf29c5dad8e3d"
     },
     "src/gen/types/Account.ts": {
       "source": "cb25a604d9daadfd9d8483f6cb92692deb6614e734b056d6d394837e2746225e",
@@ -758,8 +862,8 @@
       "output": "b9011acaed82886293f71fc183c9e3b912a99fd76303a3e070838fd51a7e9e45"
     },
     "src/gen/types/User.ts": {
-      "source": "d7fb16fa189a00f8057a30e942915fc3b65dd9d0a75a3ce6d60b624d48794dc1",
-      "output": "ec000b5825c4126f6e3156c86b75d9af26993dd42ffc6804a95b34ae17e0a583"
+      "source": "3f5022efd8d6bd703d6ca9de25b4d4ae6ff3ffcd40204f4a1530765fd416f62b",
+      "output": "b0280bb7049a16456fc6637ef414ea4130841b2aa7bfaca2b903a1926b5a907e"
     },
     "src/gen/types/Verification.ts": {
       "source": "57367fee07bbe448ddf6b0b0c48a13f65bd53d4529ef1d7792128f585e241609",

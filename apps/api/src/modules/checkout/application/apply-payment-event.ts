@@ -14,6 +14,7 @@ import { businessSpan, event } from "@propfirmcore/telemetry";
 import { and, eq } from "drizzle-orm";
 import type { Result } from "neverthrow";
 import { err, ok, ResultAsync } from "neverthrow";
+import { applyCommission } from "@/modules/affiliates/index.ts";
 import type { BridgeOf } from "@/modules/brokers/index.ts";
 import type { PaymentEventType } from "@/modules/checkout/domain/payment-lifecycle.ts";
 import {
@@ -176,6 +177,7 @@ async function apply(
         .update(payments)
         .set({ status: target, tradingAccountId })
         .where(eq(payments.id, payment.id));
+    await applyCommission(tx, firm, payment, payment.status, target);
     await record();
     event.set({
         "app.payment.status": target,

@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "simulate:random": "quint run checkout.qnt --main=fixed --invariant=safe --max-steps=20 --max-samples=100000",
-    "test": "quint run checkout.qnt --main=fixed --invariant=safe --max-steps=12 --max-samples=5000 --seed=0x5eed && ! quint run checkout.qnt --main=buggy --invariant=safe --max-steps=12 --max-samples=5000 --seed=0x5eed",
+    "test": "quint run checkout.qnt --main=fixed --invariant=safe --max-steps=12 --max-samples=5000 --seed=0x5eed && ! quint run checkout.qnt --main=buggy --invariant=safe --max-steps=12 --max-samples=5000 --seed=0x5eed && ! quint run checkout.qnt --main=noClawback --invariant=safe --max-steps=12 --max-samples=5000 --seed=0x5eed",
     "traces": "rm -rf traces && mkdir traces && quint run checkout.qnt --main=fixed --invariant=safe --max-steps=12 --max-samples=50 --n-traces=50 --mbt --seed=0x5eed --out-itf='traces/checkout_{seq}.itf.json'",
     "typecheck": "quint typecheck checkout.qnt",
-    "verify": "quint verify checkout.qnt --main=fixed --invariant=safe --max-steps=6 --apalache-version=0.62.4 && ! quint verify checkout.qnt --main=buggy --invariant=safe --max-steps=6 --apalache-version=0.62.4",
+    "verify": "quint verify checkout.qnt --main=fixed --invariant=safe --max-steps=6 --apalache-version=0.62.4 && ! quint verify checkout.qnt --main=buggy --invariant=safe --max-steps=6 --apalache-version=0.62.4 && ! quint verify checkout.qnt --main=noClawback --invariant=safe --max-steps=6 --apalache-version=0.62.4",
     "verify:deep": "quint verify checkout.qnt --main=fixed --invariant=safe --max-steps=12 --apalache-version=0.62.4"
   },
   "devDependencies": {
