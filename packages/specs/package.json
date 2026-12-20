@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "simulate:random": "SPECS='checkout.qnt kyc.qnt payouts.qnt' sh scripts/check.sh run --max-steps=20 --max-samples=100000 --no-buggy && SPECS=bridge.qnt sh scripts/check.sh run --max-steps=30 --max-samples=100000 --no-buggy",
-    "test": "SPECS='checkout.qnt kyc.qnt payouts.qnt' sh scripts/check.sh run --max-steps=12 --max-samples=5000 --seed=0x5eed && SPECS=bridge.qnt sh scripts/check.sh run --max-steps=20 --max-samples=5000 --seed=0x5eed",
+    "simulate:random": "SPECS='checkout.qnt kyc.qnt payouts.qnt payout-book.qnt' sh scripts/check.sh run --max-steps=20 --max-samples=100000 --no-buggy && SPECS=bridge.qnt sh scripts/check.sh run --max-steps=30 --max-samples=100000 --no-buggy",
+    "test": "SPECS='checkout.qnt kyc.qnt payouts.qnt payout-book.qnt' sh scripts/check.sh run --max-steps=12 --max-samples=5000 --seed=0x5eed && SPECS=bridge.qnt sh scripts/check.sh run --max-steps=20 --max-samples=5000 --seed=0x5eed",
     "traces": "sh scripts/traces.sh",
     "typecheck": "for f in *.qnt; do quint typecheck \"$f\" || exit 1; done",
-    "verify": "SPECS='checkout.qnt kyc.qnt bridge.qnt' sh scripts/check.sh verify --max-steps=6 --apalache-version=0.62.4 && SPECS=payouts.qnt sh scripts/check.sh verify --max-steps=8 --apalache-version=0.62.4",
-    "verify:deep": "SPECS='checkout.qnt kyc.qnt payouts.qnt' sh scripts/check.sh verify --max-steps=12 --apalache-version=0.62.4 --no-buggy && SPECS=bridge.qnt sh scripts/check.sh verify --max-steps=10 --apalache-version=0.62.4 --no-buggy"
+    "verify": "SPECS='checkout.qnt kyc.qnt bridge.qnt payout-book.qnt' sh scripts/check.sh verify --max-steps=6 --apalache-version=0.62.4 && SPECS=payouts.qnt sh scripts/check.sh verify --max-steps=8 --apalache-version=0.62.4",
+    "verify:deep": "SPECS='checkout.qnt kyc.qnt payouts.qnt payout-book.qnt' sh scripts/check.sh verify --max-steps=12 --apalache-version=0.62.4 --no-buggy && SPECS=bridge.qnt sh scripts/check.sh verify --max-steps=10 --apalache-version=0.62.4 --no-buggy"
   },
   "devDependencies": {
     "@informalsystems/quint": "catalog:"
